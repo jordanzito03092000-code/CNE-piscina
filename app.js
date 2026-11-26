@@ -114,7 +114,7 @@ function drawCronoResults(){
 }
 
 // ——— Sèrie ———
-const serie={session:null,item:null,stroke:null,run:null};
+const serie={session:null,item:null,stroke:null,run:null,lib:false};
 const strokeOf=txt=>{const t=(txt||'').toLowerCase();return /esquena/.test(t)?'Esquena':/braça|braza/.test(t)?'Braça':/papallona|dofí/.test(t)?'Papallona':/estils/.test(t)?'Estils':/crol|lliure/.test(t)?'Lliure':null};
 const restSec=r=>{if(!r)return 0;const s=String(r).replace(/["”]/g,'').trim();if(s.includes(':')){const [m,x]=s.split(':');return Number(m)*60+Number(x)}if(s.includes("'"))return Number(s.replace("'",''))*60;return Number(s.replace(',','.'))||0};
 function itemLabel(i){if(!i.dist)return i.text||'';return `${i.reps>1?i.reps+'×':''}${i.dist}${i.zone?' '+(i.zone==='VO2'?'VO₂max':i.zone):''}${i.desc?' '+i.desc:''}${i.rest?' · r'+i.rest:''}`}
@@ -124,19 +124,23 @@ function parseLine(line){const [body,...np]=line.split('|');const m=body.trim().
 function targetFor(id,i,stroke){const f=factor(i.zone);if(!f||!i.dist||['peus','pull','tècnica'].includes(i.kind))return null;const ref=S.pkg.refs?.[id]?.[S.ui.pool]?.[stroke];return ref?ref.t*(i.dist/ref.d)/f:null}
 function drawSerie(){
  if(serie.item)return drawItem();
+ if(serie.lib&&!serie.session)return drawLibrary();
  const all=(S.pkg.sessions||[]).filter(x=>!S.ui.group||x.group===S.ui.group);
  if(!serie.session){const t=today();
   $('#main').innerHTML=`<section class="card"><h2>Sèrie del dia</h2>${all.length?all.map(x=>`<button type="button" class="item" data-ses="${esc(x.id)}"><strong>${esc(x.name)}</strong><small>${x.date===t?'Avui':esc(x.date.split('-').reverse().join('/'))} · ${esc(x.group)} · ${x.metres} m</small></button>`).join(''):'<p class="muted">No hi ha sessions dels propers dies per a aquest grup. Desa-les al PC (Entrenaments) i torna a preparar el fitxer.</p>'}</section>
+  <button type="button" class="item" id="libOpen"><strong>Biblioteca d’entrenaments</strong><small>${(S.pkg.library||[]).length?`${S.pkg.library.length} entrenaments · busca’n un i fes-lo servir amb el rellotge`:'Encara no hi és: torna a preparar el fitxer al PC'}</small></button>
   <section class="card"><h2>Escriu l’entrenament</h2><label for="wText">Una sèrie per línia. Pots posar blocs amb #</label><textarea id="wText" rows="6" placeholder="# Escalfament&#10;300 suau&#10;# Principal&#10;8x100 AEL crol r20&#10;6x50 VEL @1:00&#10;# Calma&#10;200 suau">${esc(S.ui.wText||'')}</textarea><button type="button" id="wGo" class="big" style="margin-top:10px">Rellotge d’entrenament</button></section>
   <section class="card"><h2>Sèrie ràpida</h2><label for="qLine">Escriu una sèrie</label><input type="text" id="qLine" placeholder="Ex.: 8x100 AEL crol r20" autocomplete="off"><button type="button" id="qGo" style="width:100%;margin-top:10px">Calcula els ritmes</button></section>`;
   $$('[data-ses]').forEach(b=>b.onclick=()=>{serie.session=all.find(x=>x.id===b.dataset.ses);drawSerie()});
+  $('#libOpen').onclick=()=>{serie.lib=true;drawSerie()};
   $('#wText').oninput=e=>{S.ui.wText=e.target.value;save()};$('#wGo').onclick=()=>{const blocks=parseWorkout($('#wText').value);if(!blocks.some(b=>b.items.some(i=>i.dist))){toast('Escriu almenys una sèrie, per exemple 8x100 AEL r20.');return}planWorkout({name:'Entrenament escrit',group:S.ui.group,blocks})};
   $('#qGo').onclick=()=>{const it=parseLine($('#qLine').value);if(!it||!it.dist){toast('Escriu-la com 8x100 AEL r20".');return}serie.item=it;serie.stroke=strokeOf(it.desc)||'Lliure';drawSerie()};return}
  const x=serie.session;
- $('#main').innerHTML=`<button type="button" class="ghost" id="sBack" style="margin-bottom:12px">← Sessions</button><section class="card"><h2>${esc(x.name)}</h2><p class="muted">${esc(x.group)} · ${x.metres} m · toca una sèrie per veure’n els ritmes.</p><button type="button" class="big" id="wSes" style="margin:6px 0 10px">Rellotge d’entrenament</button>
+ $('#main').innerHTML=`<button type="button" class="ghost" id="sBack" style="margin-bottom:12px">← ${x.lib?'Biblioteca':'Sessions'}</button><section class="card"><h2>${esc(x.name)}</h2><p class="muted">${x.lib?esc([x.typeLabel,x.style].filter(Boolean).join(' · ')):esc(x.group)} · ${x.metres} m · toca una sèrie per veure’n els ritmes.</p><button type="button" class="big" id="wSes" style="margin:6px 0 10px">Rellotge d’entrenament</button>
  ${x.blocks.map((b,bi)=>`<div class="blk">${esc(b.name)}</div>${b.items.map((i,ii)=>`<button type="button" class="item" data-it="${bi}-${ii}"><strong>${esc(itemLabel(i))}</strong>${i.note?`<small>${esc(i.note)}</small>`:''}</button>`).join('')}`).join('')}</section>`;
  $('#sBack').onclick=()=>{serie.session=null;drawSerie()};
  $('#wSes').onclick=()=>planWorkout(x);
+ if(x.lib){const e=document.createElement('button');e.type='button';e.className='ghost';e.id='libEdit';e.style.cssText='width:100%;margin:0 0 10px';e.textContent='Copia’l per editar-lo';$('#wSes').after(e);e.onclick=()=>{S.ui.wText=x.text;save();serie.session=null;serie.lib=false;drawSerie();toast('Copiat a «Escriu l’entrenament». Canvia’l i toca el rellotge.');setTimeout(()=>{$('#wText')?.focus()},50)}}
  $$('[data-it]').forEach(b=>b.onclick=()=>{const [bi,ii]=b.dataset.it.split('-').map(Number);serie.item=x.blocks[bi].items[ii];serie.stroke=strokeOf(serie.item.desc+' '+x.name)||'Lliure';drawSerie()});
 }
 function drawItem(){
@@ -226,6 +230,28 @@ async function sendResults(){
  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Resultats del mode piscina'})}else{const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800)}
   S.exported=Date.now();save();drawEnvia();toast('Fitxer preparat. Quan l’hagis importat al PC, ja pots començar un dia nou.')}
  catch(e){if(e&&e.name!=='AbortError')toast('No s’ha pogut compartir el fitxer.')}
+}
+// ——— Biblioteca d'entrenaments (ve del PC dins del paquet) ———
+const LIB_TYPES=[['','Tots'],['AEL','AEL'],['AEM','AEM'],['AEI','AEI'],['VO2','VO₂max'],['RP','RP']];
+const libFold=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+function libForGroup(l,g){if(!g)return true;if(l.group)return l.group===g;if(Array.isArray(l.cats)&&l.cats.length)return l.cats.includes(g);return true}
+function drawLibrary(){
+ const lib=S.pkg.library||[];S.ui.libQ??='';S.ui.libT??='';S.ui.libAll??=false;
+ $('#main').innerHTML=`<button type="button" class="ghost" id="lBack" style="margin-bottom:12px">← Sèrie del dia</button>
+ <section class="card"><h2>Biblioteca d’entrenaments</h2>
+ ${lib.length?`<label for="lQ">Busca</label><input type="search" id="lQ" value="${esc(S.ui.libQ)}" placeholder="Ex.: crol, 5×400, tècnica" autocomplete="off">
+ <div class="chips" role="group" aria-label="Tipus" style="margin:10px 0">${LIB_TYPES.map(([v,n])=>`<button type="button" class="chip" data-lt="${v}" aria-pressed="${S.ui.libT===v}">${n}</button>`).join('')}</div>
+ <label class="check"><input type="checkbox" id="lAll" ${S.ui.libAll?'checked':''}> Mostra els de tots els grups</label>
+ <p class="muted" id="lCount" role="status"></p><div id="lList"></div>`:'<p class="muted">La biblioteca encara no és al mòbil. Al PC, ves a Resum, toca «Prepara el fitxer per al mòbil» i torna a carregar el fitxer aquí.</p>'}</section>`;
+ $('#lBack').onclick=()=>{serie.lib=false;drawSerie()};if(!lib.length)return;
+ const list=()=>{const q=libFold(S.ui.libQ).replace(/×/g,'x'),g=S.ui.libAll?'':S.ui.group;
+  const res=lib.filter(l=>libForGroup(l,g)&&(!S.ui.libT||l.type===S.ui.libT)&&(!q||libFold(l.name+' '+l.style+' '+l.text).replace(/×/g,'x').includes(q)));
+  $('#lCount').textContent=res.length?`${res.length} entrenament${res.length===1?'':'s'}${g?` per a ${g}`:''}`:'Cap entrenament amb aquests filtres.';
+  $('#lList').innerHTML=res.map(l=>`<button type="button" class="item" data-lib="${esc(l.id)}"><strong>${esc(l.name)}</strong><small>${esc([LIB_TYPES.find(t=>t[0]===l.type)?.[1]||l.type,l.style,l.metres+' m',l.source==='Club'?'del club':''].filter(Boolean).join(' · '))}</small></button>`).join('');
+  $$('[data-lib]').forEach(b=>b.onclick=()=>{const l=lib.find(x=>x.id===b.dataset.lib);serie.session={...l,lib:true,typeLabel:LIB_TYPES.find(t=>t[0]===l.type)?.[1]||l.type,group:S.ui.group||l.group||''};drawSerie()})};
+ $('#lQ').oninput=e=>{S.ui.libQ=e.target.value;save();list()};
+ $$('[data-lt]').forEach(b=>b.onclick=()=>{S.ui.libT=b.dataset.lt;save();$$('[data-lt]').forEach(c=>c.setAttribute('aria-pressed',String(c===b)));list()});
+ $('#lAll').onchange=e=>{S.ui.libAll=e.target.checked;save();list()};list();
 }
 // ——— Rellotge d'entrenament ———
 // Segueix tot l'entrenament: cada repetició té una hora de sortida. El crono corre des de l'última sortida.
