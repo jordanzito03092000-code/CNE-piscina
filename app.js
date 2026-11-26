@@ -118,22 +118,25 @@ const serie={session:null,item:null,stroke:null,run:null};
 const strokeOf=txt=>{const t=(txt||'').toLowerCase();return /esquena/.test(t)?'Esquena':/braça|braza/.test(t)?'Braça':/papallona|dofí/.test(t)?'Papallona':/estils/.test(t)?'Estils':/crol|lliure/.test(t)?'Lliure':null};
 const restSec=r=>{if(!r)return 0;const s=String(r).replace(/["”]/g,'').trim();if(s.includes(':')){const [m,x]=s.split(':');return Number(m)*60+Number(x)}if(s.includes("'"))return Number(s.replace("'",''))*60;return Number(s.replace(',','.'))||0};
 function itemLabel(i){if(!i.dist)return i.text||'';return `${i.reps>1?i.reps+'×':''}${i.dist}${i.zone?' '+(i.zone==='VO2'?'VO₂max':i.zone):''}${i.desc?' '+i.desc:''}${i.rest?' · r'+i.rest:''}`}
-function parseLine(line){const [body,...np]=line.split('|');const m=body.trim().match(/^(?:(\d+)\s*[x×]\s*)?(\d+)\s*(?:m\b)?\s*(.*)$/i);if(!m)return null;let words=m[3],rest='';const r=words.match(/\br\s*([\d'":,.]+)/i);if(r){rest=r[1];words=words.replace(r[0],'')}
+function parseLine(line){const [body,...np]=line.split('|');const m=body.trim().match(/^(?:(\d+)\s*[x×]\s*)?(\d+)\s*(?:m\b)?\s*(.*)$/i);if(!m)return null;let words=m[3],rest='',send=null;const sm=words.match(/(?:@|\bc\/|\bsortida\s*)\s*(\d{1,2}:\d{2}|\d{2,3})"?/i);if(sm){send=restSec(sm[1]);words=words.replace(sm[0],'')}const r=words.match(/\br\s*([\d'":,.]+)/i);if(r){rest=r[1];words=words.replace(r[0],'')}
  const zm=words.match(/\b(REC|AEL|AEM|AEI|VO2(?:MAX)?|RP|TEC|VEL)\b/i);let zone=null;if(zm){zone=zm[1].toUpperCase().replace('MAX','');words=words.replace(zm[0],'')}
- const low=words.toLowerCase();return {reps:Number(m[1]||1),dist:Number(m[2]),zone,rest,kind:/peus|kick/.test(low)?'peus':/pull/.test(low)?'pull':/tècnica|exercici/.test(low)?'tècnica':/suau|calma/.test(low)?'suau':'nedar',desc:words.replace(/\s+/g,' ').trim(),note:np.join('|').trim()}}
+ const low=words.toLowerCase();return {reps:Number(m[1]||1),dist:Number(m[2]),zone,rest,send,kind:/peus|kick/.test(low)?'peus':/pull/.test(low)?'pull':/tècnica|exercici/.test(low)?'tècnica':/suau|calma/.test(low)?'suau':'nedar',desc:words.replace(/\s+/g,' ').trim(),note:np.join('|').trim()}}
 function targetFor(id,i,stroke){const f=factor(i.zone);if(!f||!i.dist||['peus','pull','tècnica'].includes(i.kind))return null;const ref=S.pkg.refs?.[id]?.[S.ui.pool]?.[stroke];return ref?ref.t*(i.dist/ref.d)/f:null}
 function drawSerie(){
  if(serie.item)return drawItem();
  const all=(S.pkg.sessions||[]).filter(x=>!S.ui.group||x.group===S.ui.group);
  if(!serie.session){const t=today();
   $('#main').innerHTML=`<section class="card"><h2>Sèrie del dia</h2>${all.length?all.map(x=>`<button type="button" class="item" data-ses="${esc(x.id)}"><strong>${esc(x.name)}</strong><small>${x.date===t?'Avui':esc(x.date.split('-').reverse().join('/'))} · ${esc(x.group)} · ${x.metres} m</small></button>`).join(''):'<p class="muted">No hi ha sessions dels propers dies per a aquest grup. Desa-les al PC (Entrenaments) i torna a preparar el fitxer.</p>'}</section>
+  <section class="card"><h2>Escriu l’entrenament</h2><label for="wText">Una sèrie per línia. Pots posar blocs amb #</label><textarea id="wText" rows="6" placeholder="# Escalfament&#10;300 suau&#10;# Principal&#10;8x100 AEL crol r20&#10;6x50 VEL @1:00&#10;# Calma&#10;200 suau">${esc(S.ui.wText||'')}</textarea><button type="button" id="wGo" class="big" style="margin-top:10px">Rellotge d’entrenament</button></section>
   <section class="card"><h2>Sèrie ràpida</h2><label for="qLine">Escriu una sèrie</label><input type="text" id="qLine" placeholder="Ex.: 8x100 AEL crol r20" autocomplete="off"><button type="button" id="qGo" style="width:100%;margin-top:10px">Calcula els ritmes</button></section>`;
   $$('[data-ses]').forEach(b=>b.onclick=()=>{serie.session=all.find(x=>x.id===b.dataset.ses);drawSerie()});
+  $('#wText').oninput=e=>{S.ui.wText=e.target.value;save()};$('#wGo').onclick=()=>{const blocks=parseWorkout($('#wText').value);if(!blocks.some(b=>b.items.some(i=>i.dist))){toast('Escriu almenys una sèrie, per exemple 8x100 AEL r20.');return}planWorkout({name:'Entrenament escrit',group:S.ui.group,blocks})};
   $('#qGo').onclick=()=>{const it=parseLine($('#qLine').value);if(!it||!it.dist){toast('Escriu-la com 8x100 AEL r20".');return}serie.item=it;serie.stroke=strokeOf(it.desc)||'Lliure';drawSerie()};return}
  const x=serie.session;
- $('#main').innerHTML=`<button type="button" class="ghost" id="sBack" style="margin-bottom:12px">← Sessions</button><section class="card"><h2>${esc(x.name)}</h2><p class="muted">${esc(x.group)} · ${x.metres} m · toca una sèrie per veure els ritmes i el rellotge de sortides.</p>
+ $('#main').innerHTML=`<button type="button" class="ghost" id="sBack" style="margin-bottom:12px">← Sessions</button><section class="card"><h2>${esc(x.name)}</h2><p class="muted">${esc(x.group)} · ${x.metres} m · toca una sèrie per veure’n els ritmes.</p><button type="button" class="big" id="wSes" style="margin:6px 0 10px">Rellotge d’entrenament</button>
  ${x.blocks.map((b,bi)=>`<div class="blk">${esc(b.name)}</div>${b.items.map((i,ii)=>`<button type="button" class="item" data-it="${bi}-${ii}"><strong>${esc(itemLabel(i))}</strong>${i.note?`<small>${esc(i.note)}</small>`:''}</button>`).join('')}`).join('')}</section>`;
  $('#sBack').onclick=()=>{serie.session=null;drawSerie()};
+ $('#wSes').onclick=()=>planWorkout(x);
  $$('[data-it]').forEach(b=>b.onclick=()=>{const [bi,ii]=b.dataset.it.split('-').map(Number);serie.item=x.blocks[bi].items[ii];serie.stroke=strokeOf(serie.item.desc+' '+x.name)||'Lliure';drawSerie()});
 }
 function drawItem(){
@@ -224,6 +227,90 @@ async function sendResults(){
   S.exported=Date.now();save();drawEnvia();toast('Fitxer preparat. Quan l’hagis importat al PC, ja pots començar un dia nou.')}
  catch(e){if(e&&e.name!=='AbortError')toast('No s’ha pogut compartir el fitxer.')}
 }
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&(crono.running||serie.run))keepAwake(true)});
+// ——— Rellotge d'entrenament ———
+// Segueix tot l'entrenament: cada repetició té una hora de sortida. El crono corre des de l'última sortida.
+// 5 s abans de sortir el fons es posa groc amb un avís cada segon; en sortir es posa verd amb un avís llarg.
+const W={on:false,plan:null,steps:[],dep:[],end:0,paused:null,raf:0,lastC:-2,lastBeep:null,gap:30,lead:10};
+function parseWorkout(text){const blocks=[];let cur=null;String(text||'').split(/\r?\n/).forEach(raw=>{const line=raw.trim();if(!line)return;if(line.startsWith('#')){cur={name:line.replace(/^#+\s*/,'')||'Bloc',items:[]};blocks.push(cur);return}if(!cur){cur={name:'Entrenament',items:[]};blocks.push(cur)}const it=parseLine(line);cur.items.push(it&&it.dist?it:{reps:0,dist:0,text:line})});return blocks}
+const mmss=s=>{s=Math.max(0,Math.floor(s));return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
+const roundUp5=s=>Math.ceil(s/5)*5;
+// Temps estimat d'una repetició (sense descans) per al grup.
+function estimateSwim(i,group){
+ const stroke=strokeOf(i.desc)||'Lliure',list=(S.pkg?.swimmers||[]).filter(s=>!group||s.group===group);
+ const ts=list.map(s=>targetFor(s.id,i,stroke)).filter(Number.isFinite);if(ts.length)return Math.max(...ts);
+ const per100=list.map(s=>{const r=S.pkg.refs?.[s.id]?.[S.ui.pool]?.[stroke]||S.pkg.refs?.[s.id]?.[S.ui.pool]?.Lliure;return r?r.t/r.d*100:null}).filter(Number.isFinite).sort((a,b)=>a-b);
+ const kids=list.some(s=>['Prebenjamí','Benjamí'].includes(s.group));
+ let p100=per100.length?per100[Math.floor(per100.length/2)]:(kids?115:95);
+ const f=factor(i.zone)||(i.zone==='VEL'?1:.75);p100=p100/f;
+ const mult={peus:1.35,pull:1.05,'tècnica':1.25,suau:1}[i.kind]||1;
+ return i.dist/100*p100*mult;
+}
+function defaultSend(i,group){if(i.send)return i.send;const r=restSec(i.rest);return roundUp5(estimateSwim(i,group)+(r||(i.reps>1?15:20)))}
+function planWorkout(session){
+ const items=[];session.blocks.forEach(b=>b.items.forEach(i=>{if(i.dist&&i.reps)items.push({block:b.name,item:i,send:defaultSend(i,session.group||S.ui.group)})}));
+ W.plan={name:session.name,items};drawPlan();
+}
+function planTotal(){return W.plan.items.reduce((n,p,k)=>n+p.send*p.item.reps+(k?W.gap:0),0)+W.lead}
+function drawPlan(){
+ const P=W.plan;
+ $('#main').innerHTML=`<button type="button" class="ghost" id="pBack" style="margin-bottom:12px">← Torna</button>
+ <section class="card"><h2>${esc(P.name)}</h2><p class="muted">Revisa la sortida de cada sèrie. L’he calculat amb el ritme del nedador més lent del grup més el descans, arrodonit a 5 s. La pots canviar.</p>
+ ${P.items.map((p,k)=>`${k===0||P.items[k-1].block!==p.block?`<div class="blk">${esc(p.block)}</div>`:''}<div class="plan-row"><div><strong>${esc(itemLabel(p.item))}</strong>${p.item.note?`<small>${esc(p.item.note)}</small>`:''}</div><div><label for="ps-${k}" class="sr-only">Sortida de ${esc(itemLabel(p.item))}</label><input type="text" inputmode="numeric" id="ps-${k}" data-ps="${k}" value="${mmss(p.send)}"></div></div>`).join('')}
+ <div class="grid2" style="margin-top:12px"><div><label for="pGap">Pausa entre sèries</label><select id="pGap">${[0,15,30,45,60,90,120].map(v=>`<option value="${v}" ${v===W.gap?'selected':''}>${v?mmss(v):'Sense pausa'}</option>`).join('')}</select></div><div><label for="pLead">Compte enrere inicial</label><select id="pLead">${[5,10,20,30].map(v=>`<option value="${v}" ${v===W.lead?'selected':''}>${v} s</option>`).join('')}</select></div></div>
+ <p class="muted" id="pTot" style="margin-top:10px"></p></section>
+ <button type="button" class="big" id="pGo">Comença</button>
+ <p class="muted" style="margin-top:10px">Per sentir els avisos, treu el mode silenci de l’iPhone i puja el volum. La pantalla no s’apagarà mentre el rellotge funcioni.</p>`;
+ const tot=()=>{$('#pTot').textContent=`Durada aproximada: ${mmss(planTotal())} · ${W.plan.items.reduce((n,p)=>n+p.item.reps*p.item.dist,0)} m`};tot();
+ $('#pBack').onclick=()=>{W.plan=null;drawSerie()};
+ $$('[data-ps]').forEach(inp=>inp.onchange=()=>{const v=restSec(inp.value);const p=P.items[Number(inp.dataset.ps)];if(v>=5&&v<=3600){p.send=v;inp.value=mmss(v)}else{toast('Escriu la sortida com 1:40.');inp.value=mmss(p.send)}tot()});
+ $('#pGap').onchange=e=>{W.gap=Number(e.target.value);tot()};$('#pLead').onchange=e=>{W.lead=Number(e.target.value);tot()};
+ $('#pGo').onclick=startWorkout;
+}
+function startWorkout(){
+ try{audio??=new (window.AudioContext||window.webkitAudioContext)();audio.resume()}catch{}
+ const steps=[];W.plan.items.forEach((p,pi)=>{for(let r=1;r<=p.item.reps;r++)steps.push({pi,r})});
+ const t0=performance.now()+W.lead*1000,dep=[];steps.forEach((st,k)=>{if(!k){dep.push(t0);return}const prev=steps[k-1];dep.push(dep[k-1]+W.plan.items[prev.pi].send*1000+(st.pi!==prev.pi?W.gap*1000:0))});
+ const last=steps.at(-1);W.steps=steps;W.dep=dep;W.end=dep.at(-1)+W.plan.items[last.pi].send*1000;W.paused=null;W.lastC=-2;W.lastBeep=null;W.on=true;
+ keepAwake(true);beep(660,120);
+ const el=document.createElement('div');el.id='wclock';el.className='wclock';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Rellotge d’entrenament');
+ el.innerHTML=`<div class="w-top"><span id="wBlock"></span><span id="wProg"></span></div>
+ <div class="w-mid"><div class="w-item" id="wItem"></div><div class="w-big" id="wBig" aria-hidden="true">0:00</div><div class="w-sub" id="wSub"></div><div class="w-next" id="wNext"></div></div>
+ <div class="w-ctl"><button type="button" id="wPrev" aria-label="Torna a començar aquesta repetició">⟲</button><button type="button" id="wPause">Pausa</button><button type="button" id="wSkip" aria-label="Avança a la sortida següent">⏭</button><button type="button" id="wExit">Surt</button></div>
+ <p class="sr-only" id="wLive" aria-live="assertive"></p>`;
+ document.body.append(el);document.body.classList.add('w-open');
+ $('#wPause').onclick=togglePause;$('#wPrev').onclick=()=>shiftFrom(currentIndex(),performance.now());$('#wSkip').onclick=()=>{const n=currentIndex()+1;if(n<W.dep.length)shiftFrom(n,performance.now()+5000)};
+ $('#wExit').onclick=async()=>{if(await ask('Vols sortir del rellotge d’entrenament?'))stopWorkout()};
+ $('#wPause').focus();cancelAnimationFrame(W.raf);const tick=()=>{if(!W.on)return;paintWorkout();W.raf=requestAnimationFrame(tick)};tick();
+}
+const nowW=()=>W.paused??performance.now();
+function currentIndex(){const n=nowW();let c=-1;for(let k=0;k<W.dep.length;k++){if(W.dep[k]<=n)c=k;else break}return c}
+// Mou la sortida k (i totes les següents) perquè k surti a l'hora t.
+function shiftFrom(k,t){if(k<0)k=0;const d=t-W.dep[k];for(let j=k;j<W.dep.length;j++)W.dep[j]+=d;W.end+=d;W.lastC=Math.min(W.lastC,k-1);W.lastBeep=null}
+function togglePause(){if(W.paused===null){W.paused=performance.now();$('#wPause').textContent='Continua'}else{const d=performance.now()-W.paused;W.dep=W.dep.map(x=>x+d);W.end+=d;W.paused=null;$('#wPause').textContent='Pausa'}}
+function paintWorkout(){
+ const n=nowW(),c=currentIndex(),el=$('#wclock');if(!el)return;
+ if(c>=0&&n>=W.end){finishWorkout();return}
+ const next=c+1,hasNext=next<W.dep.length,rem=(hasNext?W.dep[next]:W.end)-n;
+ const st=W.steps[Math.max(c,0)],p=W.plan.items[st.pi];
+ const phase=W.paused!==null?'pause':c>=0&&n-W.dep[c]<2000?'go':hasNext&&rem<=5000?'ready':'run';
+ if(el.dataset.phase!==phase)el.dataset.phase=phase;
+ $('#wBlock').textContent=c<0?W.plan.name:p.block;
+ $('#wProg').textContent=c<0?'':`${c+1}/${W.steps.length}`;
+ $('#wItem').textContent=c<0?'Prepara’t':itemLabel(p.item);
+ $('#wBig').textContent=c<0?mmss(Math.ceil(rem/1000)):mmss((n-W.dep[c])/1000);
+ $('#wSub').textContent=c<0?`Primera sortida: ${itemLabel(W.plan.items[0].item)}`:`Repetició ${st.r} de ${p.item.reps} · sortida cada ${mmss(p.send)}`;
+ const nst=hasNext?W.steps[next]:null;
+ $('#wNext').textContent=W.paused!==null?'En pausa':hasNext?(nst.pi!==st.pi||c<0?`Següent: ${itemLabel(W.plan.items[nst.pi].item)} · surt en ${mmss(Math.ceil(rem/1000))}`:`Surt en ${mmss(Math.ceil(rem/1000))}`):`Última repetició · acaba en ${mmss(Math.ceil(rem/1000))}`;
+ if(W.paused!==null)return;
+ if(c!==W.lastC){if(c>=0&&W.lastC!==-2||c>=0&&n-W.dep[c]<1500){beep(1320,650);if(navigator.vibrate)navigator.vibrate([200,80,200]);$('#wLive').textContent=`Sortida. ${itemLabel(p.item)}, repetició ${st.r} de ${p.item.reps}.`}W.lastC=c;W.lastBeep=null}
+ if(hasNext&&rem<=5000){const sec=Math.ceil(rem/1000);if(sec>=1&&sec!==W.lastBeep){W.lastBeep=sec;beep(880,110)}}
+}
+function finishWorkout(){const el=$('#wclock');el.dataset.phase='end';const total=(W.end-W.dep[0])/1000;
+ el.querySelector('.w-mid').innerHTML=`<div class="w-item">Entrenament acabat</div><div class="w-big">${mmss(total)}</div><div class="w-sub">${W.steps.length} sortides · ${W.plan.items.reduce((n,p)=>n+p.item.reps*p.item.dist,0)} m</div>`;
+ $('#wPause').disabled=true;$('#wPrev').disabled=true;$('#wSkip').disabled=true;$('#wExit').onclick=stopWorkout;$('#wExit').textContent='Tanca';
+ W.on=false;cancelAnimationFrame(W.raf);keepAwake(false);beep(523,300);setTimeout(()=>beep(784,500),320)}
+function stopWorkout(){W.on=false;cancelAnimationFrame(W.raf);keepAwake(false);$('#wclock')?.remove();document.body.classList.remove('w-open');drawPlan()}
+
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&(crono.running||serie.run||W.on))keepAwake(true)});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 render();
