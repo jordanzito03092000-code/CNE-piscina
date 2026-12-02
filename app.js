@@ -26,6 +26,10 @@ function parseTime(v){v=String(v||'').trim().replace(/\s/g,'').replace(/[’'′
  const s=p.length===2?Number(p[0])*60+Number(p[1]):Number(p[0]);return s>=5&&s<=7200&&(p.length<2||Number(p[1])<60)?s:NaN}
 function fmt(s){if(!Number.isFinite(s))return '—';if(s>=600){const r=Math.round(s);return `${Math.floor(r/60)}:${String(r%60).padStart(2,'0')}`}
  const t=Math.round(s*10),m=Math.floor(t/600),sec=Math.floor(t%600/10),d=t%10;return m?`${m}:${String(sec).padStart(2,'0')},${d}`:`${sec},${d}`}
+// Al mòbil només cal escriure números: els dos punts i la coma es posen sols (10530 → 1:05,30; 3850 → 38,50).
+const TIME_HINT='Escriu només els números: 10530 = 1:05,30 · 3850 = 38,50';
+function digitsToTime(v){const d=String(v||'').replace(/\D/g,'').replace(/^0+(?=\d{3})/,'').slice(0,6);if(d.length<3)return d;
+ const cc=d.slice(-2),rest=d.slice(0,-2);if(rest.length<=2)return `${rest},${cc}`;return `${rest.slice(0,-2)}:${rest.slice(-2)},${cc}`}
 const mmss=s=>{s=Math.round(s);return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
 const roundUp5=s=>Math.ceil(s/5)*5;
 const paceAt=(ref,dist,z)=>ref&&zoneF(z)?ref.t*(dist/ref.d)/zoneF(z):NaN;
@@ -72,8 +76,8 @@ function drawRitmes(){
   <div class="field"><span class="lbl">Piscina</span>${segHTML('pool',[['25 m','25 m'],['50 m','50 m']],S.pool)}</div>
   <div class="field"><span class="lbl">Estil</span><div class="chips" id="strokes">${STROKES.map(([v,l])=>`<button class="chip" data-v="${v}" aria-pressed="${v===S.stroke}">${l}</button>`).join('')}</div></div>
   <div class="row field"><div style="flex:0 0 38%"><label for="dist">Prova</label><select id="dist">${eventDists(S.stroke,S.pool).map(d=>`<option value="${d}"${d==S.dist?' selected':''}>${d} m</option>`).join('')}</select></div>
-   <div><label for="time">${S.mode==='taula'?'Temps objectiu':'Marca o objectiu'}</label><input id="time" class="time-in" inputmode="decimal" autocomplete="off" placeholder="1:05,30" value="${esc(S.time)}"></div></div>
-  <div class="hint" id="timeHint">Minuts:segons,centèsimes. Ex.: 1:05,30 o 38,5</div>
+   <div><label for="time">${S.mode==='taula'?'Temps objectiu':'Marca o objectiu'}</label><input id="time" class="time-in" inputmode="numeric" pattern="[0-9]*" autocomplete="off" enterkeyhint="done" placeholder="1:05,30" value="${esc(S.time)}"></div></div>
+  <div class="hint" id="timeHint">${TIME_HINT}</div>
   <div id="saveRef"></div>
  </section>
  ${S.mode==='serie'?`<section class="card" aria-label="Sèrie">
@@ -89,7 +93,7 @@ function drawRitmes(){
  $('#swSel').onchange=e=>{S.swimmer=e.target.value;fillFromSwimmer(true);save();drawRitmes()};
  $('#swManage').onclick=swimmersSheet;
  $('#dist').onchange=e=>{S.dist=Number(e.target.value);save();paintOut()};
- $('#time').oninput=e=>{S.time=e.target.value;save();paintOut()};
+ $('#time').oninput=e=>{const el=e.target;el.value=digitsToTime(el.value);try{el.setSelectionRange(el.value.length,el.value.length)}catch{}S.time=el.value;save();paintOut()};
  $('#time').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
  if(S.mode==='serie'){
   $('#zones').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.zone=b.dataset.v;$$('#zones button').forEach(x=>x.setAttribute('aria-pressed',x===b));save();paintOut()};
@@ -105,7 +109,7 @@ function fillFromSwimmer(force){const r=refOf(swimmerById(S.swimmer),S.pool,S.st
 const fmtInput=t=>{const c=Math.round(t*100),m=Math.floor(c/6000),s=Math.floor(c%6000/100),cc=String(c%100).padStart(2,'0');return m?`${m}:${String(s).padStart(2,'0')},${cc}`:`${s},${cc}`};
 function paintOut(){
  const ref=currentRef(),out=$('#out'),sw=swimmerById(S.swimmer);
- $('#timeHint').className=S.time&&!ref?'err':'hint';$('#timeHint').textContent=S.time&&!ref?'Temps no vàlid. Escriu-lo com 1:05,30 o 38,5.':'Minuts:segons,centèsimes. Ex.: 1:05,30 o 38,5';
+ $('#timeHint').className=S.time&&!ref?'err':'hint';$('#timeHint').textContent=S.time&&!ref?'Temps no vàlid: els segons han de ser menys de 60. Ex.: 10530 = 1:05,30':TIME_HINT;
  const saved=refOf(sw,S.pool,S.stroke);
  $('#saveRef').innerHTML=sw&&ref&&!(saved&&saved.d===ref.d&&Math.abs(saved.t-ref.t)<.005)?`<button class="link" id="saveRefBtn">Desa ${fmt(ref.t)} com a referència de ${esc(sw.name)}</button>`:'';
  if($('#saveRefBtn'))$('#saveRefBtn').onclick=()=>{sw.refs=sw.refs||{};sw.refs[S.pool]={...(sw.refs[S.pool]||{}),[S.stroke]:{t:ref.t,d:ref.d}};save();paintOut();toast('Referència desada.')};
