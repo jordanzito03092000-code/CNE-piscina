@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>CNE Piscina</title>
-<meta name="description" content="Mode piscina del Club Natació Escaldes: cronòmetre, sèries, llista i tècnica.">
+<title>CNE Natació</title>
+<meta name="description" content="Club Natació Escaldes: ritmes, competicions de la FAN i biblioteca d'entrenaments.">
 <meta name="theme-color" content="#0b2a5b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="CNE Piscina">
+<meta name="apple-mobile-web-app-title" content="CNE">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -17,13 +17,21 @@
 </head>
 <body>
 <header class="top">
-  <div class="brand"><img src="icon-192.png" alt="" width="32" height="32"><div><strong>CNE Piscina</strong><small id="dayLabel"></small></div></div>
-  <div class="group-pick" id="groupPick"></div>
+  <img src="icon-192.png" alt="" width="30" height="30">
+  <h1 id="title">Ritmes</h1>
+  <button class="icon-btn" id="settingsBtn" aria-label="Ajustos"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </header>
 <main id="main" tabindex="-1"></main>
-<nav class="tabs" id="tabs" aria-label="Seccions"></nav>
+<nav class="tabs" id="tabs" aria-label="Seccions">
+  <a href="#ritmes" data-tab="ritmes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6M12 2v3"/></svg><span>Ritmes</span></a>
+  <a href="#competicions" data-tab="competicions"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Competicions</span></a>
+  <a href="#entrenaments" data-tab="entrenaments"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M8 7h7M8 11h7"/></svg><span>Entrenaments</span></a>
+</nav>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<dialog id="confirm"><form method="dialog"><p id="confirmText"></p><div class="row"><button value="no" class="ghost">Cancel·la</button><button value="yes" id="confirmYes">D’acord</button></div></form></dialog>
+<dialog id="sheet"><div id="sheetBody"></div></dialog>
+<script src="library-data.js"></script>
+<script src="fan-data.js"></script>
+<script src="fan.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

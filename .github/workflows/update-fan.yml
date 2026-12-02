@@ -1,0 +1,29 @@
+name: Actualitza calendari i inscripcions FAN
+on:
+  schedule:
+    - cron: '15 5 * * *'   # cada dia cap a les 6-7 h (hora d'Andorra)
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Instal·la pdftotext
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+      - name: Llegeix el calendari i les normatives de la FAN
+        run: node scripts/update-fan.js .
+      - name: Desa els canvis
+        run: |
+          if git diff --quiet -- fan-data.js inscripcions.ics; then echo "Sense canvis"; exit 0; fi
+          git config user.name "cne-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add fan-data.js inscripcions.ics
+          git commit -m "Actualitza calendari i inscripcions de la FAN"
+          git push
+          curl -sS -X POST -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/${{ github.repository }}/pages/builds" || true
