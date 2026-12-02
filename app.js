@@ -210,7 +210,7 @@ function drawComps(){
 // ——— Pestanya Entrenaments ———
 const LIB_TYPES=[['','Tots'],['AEL','AEL'],['AEM','AEM'],['AEI','AEI'],['VO2','VO₂'],['RP','RP'],['TEC','Tècnica'],['VEL','Velocitat']];
 const CATS=['Prebenjamí','Benjamí','Aleví','Infantil','Júnior','Absolut','Màster'];
-const library=()=>[...S.own.map(l=>({...l,source:'own'})),...S.club.map(l=>({...l,source:'club'})),...BASE_LIBRARY.map(l=>({...l,source:'base'}))];
+const library=()=>[...S.own.map(l=>({...l,source:'own'})),...(typeof CLUB_LIBRARY!=='undefined'?CLUB_LIBRARY:[]).map(l=>({...l,source:'club'})),...S.club.map(l=>({...l,source:'club'})),...BASE_LIBRARY.map(l=>({...l,source:'base'}))];
 function parseTraining(text){const blocks=[];let cur=null;
  for(const raw of String(text||'').split(/\r?\n/)){const line=raw.trim();if(!line)continue;
   if(line.startsWith('#')){cur={name:line.replace(/^#+\s*/,'')||'Bloc',items:[]};blocks.push(cur);continue}
@@ -245,7 +245,7 @@ function drawWorkout(id){
  const blocks=parseTraining(l.text),hasZones=blocks.some(b=>b.items.some(i=>zoneF(i.zone)));
  const ref=currentRef();const opts=[['','Sense ritmes'],...(ref?[['ref',`Ritmes: ${ref.d} ${strokeName(S.stroke).toLowerCase()} ${fmt(ref.t)}`]]:[]),...S.swimmers.filter(s=>Object.keys(s.refs||{}).length).map(s=>[s.id,s.name])];
  const want=S.wkRef??(ref?'ref':''),pick=opts.some(o=>o[0]===want)?want:'';
- const paceFor=i=>{if(!pick||!zoneF(i.zone)||!i.dist||['peus','pull','tècnica'].includes(i.kind))return null;const st=strokeOf(i.desc,l.style==='Estils'?'Estils':l.style)||'Lliure';
+ const paceFor=i=>{if(/\bep\b|estil propi/i.test(i.desc||''))return null;if(!pick||!zoneF(i.zone)||!i.dist||['peus','pull','tècnica'].includes(i.kind))return null;const st=strokeOf(i.desc,l.style==='Estils'?'Estils':l.style)||'Lliure';
   let r;if(pick==='ref'){if(st!==S.stroke&&!(st===l.style&&S.stroke===l.style))return null;r={...ref,pool:S.pool}}else{const sw=swimmerById(pick);r=refOf(sw,S.pool,st)||refOf(sw,S.pool,'Lliure');}
   return r?paceAt(r,i.dist,i.zone):null};
  $('#main').innerHTML=`<button class="link back" id="back">‹ Biblioteca</button>
