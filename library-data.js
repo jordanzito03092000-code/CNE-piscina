@@ -31,3 +31,38 @@ const BASE_LIBRARY=[{"id":"base-0","name":"AEL continu 5×400","type":"AEL","sty
 {"id":"base-29","name":"Lliga Base · esquena i subaquàtic dorsal","type":"TEC","style":"Esquena","text":"# Escalfament\n200 suau esquena i crol\n4x50 esquena tècnica r15\" | 25 exercici + 25 nedar\n4x25 lliscament en posició de fletxa r20\" | Impuls a la paret, braços estirats i cap entre els braços\n# Principal\n8x25 TEC sortida de dins l'aigua + 10 m ondulació dorsal r40\" | Braços estesos a banda i banda del cap\n8x25 VEL esquena ràpid r40\" | Últims 5 m sense respirar\n6x50 AEL esquena r20\" | Comptar cicles\n4x25 peus esquena sense planxa, braços estirats r20\" | Com al relleu de peus de la Lliga Base\n4x25 relleus esquena r30\"\n# Calma\n200 suau","cats":["Prebenjamí","Benjamí"]},
 {"id":"base-30","name":"Lliga Base · braça i viratge amb lliscament","type":"TEC","style":"Braça","text":"# Escalfament\n200 suau braça i crol\n4x50 braça tècnica r15\" | 2 batudes + 1 braçada\n4x25 lliscament en posició de fletxa r20\" | Impuls a la paret, braços estirats i cap entre els braços\n# Principal\n8x25 TEC 5 m crol + viratge + 7,5 m lliscament dorsal r40\" | No respirar l'última braçada abans del viratge\n8x25 VEL braça ràpid r40\" | Últims 5 m sense respirar\n6x50 AEL braça r20\" | Comptar cicles\n4x25 peus braça amb planxa r20\" | Com al relleu de peus de la Lliga Base\n4x25 relleus braça r30\"\n# Calma\n200 suau","cats":["Prebenjamí","Benjamí"]},
 {"id":"base-31","name":"Lliga Base · papallona i sortida","type":"TEC","style":"Papallona","text":"# Escalfament\n200 suau papallona i crol\n4x50 papallona tècnica r15\" | Un braç + ondulació\n4x25 lliscament en posició de fletxa r20\" | Impuls a la paret, braços estirats i cap entre els braços\n# Principal\n8x25 TEC sortida + lliscament + 15 m subaquàtic + 1 cicle de papallona sense respirar r45\"\n8x25 VEL papallona ràpid r40\" | Últims 5 m sense respirar\n6x50 AEL papallona r20\" | Comptar cicles\n4x25 peus papallona amb planxa r20\" | Com al relleu de peus de la Lliga Base\n4x25 relleus papallona r30\"\n# Calma\n200 suau","cats":["Prebenjamí","Benjamí"]}];
+
+// Entrenaments reals del club (enviats per Jordan). Es mostren primer, marcats com a «Club».
+const CLUB_LIBRARY=[
+{id:'club-2026-12-02-aem-vel',date:'2026-12-02',name:'AEM + velocitat',type:'AEM',style:'Lliure',cats:['Infantil','Júnior','Absolut'],text:`# Objectiu
+Resistència aeròbica mitjana, manteniment del ritme i velocitat. Piscina de 25 m.
+# Escalfament (800 m)
+200 crol
+100 estils
+100 peus
+4x50 tècnica EP + progressiu | 25 tècnica EP + 25 N progressiu · sortida 1'05"
+8x25 imparells ràpids | Sortida 40" · Imparells: 15 m MAX + 10 m suaus · Parells: N suau
+# Principal · Bloc 1 (800 m)
+4x100 AEM crol | Mantenir ritme constant · Sortida 1'25" / 1'40" / 1'55"
+2x200 AEM pull + mnps | Sortida 2'50" / 3'20" / 3'50"
+# Principal · Bloc 2 (800 m)
+4x100 AEM EP | Control del ritme i del nombre de braçades · Sortida 1'40" / 1'50" / 2'10"
+2x200 AEM crol | Segon 100 igual o més ràpid que el primer · Sortida 2'50" / 3'20" / 3'50"
+# Principal · Bloc 3 (800 m)
+4x100 AEM crol | Igualar o millorar els temps del primer bloc · Sortida 1'25" / 1'40" / 1'55"
+2x200 AEM crol | Últims 25 m de cada repetició forts · Sortida 2'50" / 3'20" / 3'50"
+# Velocitat (400 m) · 2 vegades
+4x25 VEL | Sortida 1'00" · 1r crol MAX · 2n EP MAX · 3r 12,5 MAX + 12,5 suau · 4t crol MAX
+100 suau | Recuperació
+4x25 VEL | Sortida 1'00" · 1r crol MAX · 2n EP MAX · 3r 12,5 MAX + 12,5 suau · 4t crol MAX
+100 suau | Recuperació
+# Tornada a la calma (200 m)
+100 lliure suau
+100 suau | 50 esquena + 50 crol
+# Consignes
+Màxim 2" de diferència entre els 100 d'una mateixa sèrie.
+Mantenir el ritme i l'eficiència tècnica durant tot el bloc AEM.
+Evitar sortides excessivament ràpides.
+Cronometrar els 25 MAX.
+Prioritzar la qualitat en el treball de velocitat.`},
+];
