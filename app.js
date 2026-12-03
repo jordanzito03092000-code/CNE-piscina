@@ -8,9 +8,29 @@ const uid=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Mat
 const todayISO=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const fold=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
 
-// ——— Ritmes: temps de sèrie = temps de referència × (distància ÷ distància de referència)^1,06 ÷ factor ———
-// L'exponent 1,06 (Riegel) fa que el ritme sigui més lent com més llarga és la distància (1:00 al 100 → 2:05 al 200, no 2:00).
-const FATIGUE=1.06;
+// ——— Ritmes ———
+// Temps de sèrie = temps de referència × R(distància de sèrie ÷ distància de referència) ÷ factor de zona.
+// R no és proporcional: surt de la corba de temps base de World Aquatics (rècords del món, 2026) de cada estil i piscina.
+// Entre dues distàncies oficials s'interpola en escala logarítmica (un exponent de Riegel propi de cada tram);
+// fora del rang de l'estil es continua amb la corba del crol; per sota de 50 m, proporcional. Així funciona per a qualsevol distància (25, 75, 150, 300...).
+const WA_BASE={
+ '25 m':{Home:{'50 Lliure':19.90,'100 Lliure':44.84,'200 Lliure':98.61,'400 Lliure':212.25,'800 Lliure':440.46,'1500 Lliure':846.88,'50 Esquena':22.11,'100 Esquena':48.16,'200 Esquena':105.12,'50 Braça':24.95,'100 Braça':55.28,'200 Braça':119.52,'50 Papallona':21.32,'100 Papallona':47.68,'200 Papallona':106.85,'100 Estils':49.28,'200 Estils':108.88,'400 Estils':234.81},
+  Dona:{'50 Lliure':22.83,'100 Lliure':49.93,'200 Lliure':109.36,'400 Lliure':230.25,'800 Lliure':474.00,'1500 Lliure':908.24,'50 Esquena':25.23,'100 Esquena':54.02,'200 Esquena':117.33,'50 Braça':28.37,'100 Braça':62.36,'200 Braça':132.50,'50 Papallona':23.72,'100 Papallona':52.71,'200 Papallona':119.32,'100 Estils':55.11,'200 Estils':121.63,'400 Estils':255.48}},
+ '50 m':{Home:{'50 Lliure':20.91,'100 Lliure':46.40,'200 Lliure':102.00,'400 Lliure':219.96,'800 Lliure':452.12,'1500 Lliure':870.67,'50 Esquena':23.55,'100 Esquena':51.60,'200 Esquena':111.92,'50 Braça':25.95,'100 Braça':56.88,'200 Braça':125.48,'50 Papallona':22.27,'100 Papallona':49.45,'200 Papallona':110.34,'200 Estils':112.69,'400 Estils':242.50},
+  Dona:{'50 Lliure':23.61,'100 Lliure':51.71,'200 Lliure':112.23,'400 Lliure':234.18,'800 Lliure':484.12,'1500 Lliure':920.48,'50 Esquena':26.86,'100 Esquena':57.13,'200 Esquena':123.14,'50 Braça':29.16,'100 Braça':64.13,'200 Braça':137.55,'50 Papallona':24.43,'100 Papallona':54.60,'200 Papallona':121.81,'200 Estils':125.70,'400 Estils':263.65}}
+};
+const WA_CURVES={};
+function waCurve(pool,stroke){const k=pool+'|'+stroke;if(WA_CURVES[k])return WA_CURVES[k];const B=WA_BASE[pool]||WA_BASE['25 m'];
+ const pts=Object.keys(B.Home).filter(e=>e.endsWith(' '+stroke)&&B.Dona[e]).map(e=>{const d=Number(e.split(' ')[0]);return [Math.log(d),(Math.log(B.Home[e])+Math.log(B.Dona[e]))/2]}).sort((a,b)=>a[0]-b[0]);
+ // Per sota de 50 m el rècord porta l'avantatge de la sortida de blocs: hi fem servir proporció directa (25 = 50 ÷ 2).
+ if(stroke==='Lliure'&&pts.length)pts.unshift([Math.log(10),pts[0][1]-Math.log(5)]);
+ return WA_CURVES[k]=pts}
+function interp(pts,x){const n=pts.length;let i=0;if(x<=pts[0][0])i=0;else if(x>=pts[n-1][0])i=n-2;else while(pts[i+1][0]<x)i++;const [x0,y0]=pts[i],[x1,y1]=pts[i+1];return y0+(y1-y0)*(x-x0)/(x1-x0)}
+function logTime(pool,stroke,d){const x=Math.log(d),free=waCurve(pool,'Lliure'),pts=waCurve(pool,stroke);if(stroke==='Lliure'||pts.length<2)return interp(free,x);
+ const lo=pts[0][0],hi=pts[pts.length-1][0];if(x>=lo&&x<=hi)return interp(pts,x);const e=x<lo?lo:hi;return interp(pts,e)+interp(free,x)-interp(free,e)}
+const distRatio=(pool,stroke,d,dref)=>Math.exp(logTime(pool,stroke,d)-logTime(pool,stroke,dref));
+// Exponent equivalent (per explicar-ho): T2 = T1 × (D2/D1)^k
+const localExp=(pool,stroke,d1,d2)=>(logTime(pool,stroke,d2)-logTime(pool,stroke,d1))/Math.log(d2/d1);
 const ZONES=[['AEL','AEL',.75,'Aeròbic lleuger'],['AEM','AEM',.825,'Aeròbic mitjà'],['AEI','AEI',.85,'Aeròbic intens'],['VO2','VO₂',.95,'VO₂max'],['RP','RP',1,'Ritme de prova']];
 const zoneF=z=>(ZONES.find(x=>x[0]===z)||[])[2]||0;
 const zoneName=z=>z==='VO2'?'VO₂max':z==='TEC'?'Tècnica':z==='VEL'?'Velocitat':z==='REC'?'Recuperació':z;
@@ -34,7 +54,7 @@ function digitsToTime(v){const d=String(v||'').replace(/\D/g,'').replace(/^0+(?=
  const cc=d.slice(-2),rest=d.slice(0,-2);if(rest.length<=2)return `${rest},${cc}`;return `${rest.slice(0,-2)}:${rest.slice(-2)},${cc}`}
 const mmss=s=>{s=Math.round(s);return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
 const roundUp5=s=>Math.ceil(s/5)*5;
-const paceAt=(ref,dist,z)=>ref&&zoneF(z)?ref.t*Math.pow(dist/ref.d,FATIGUE)/zoneF(z):NaN;
+const paceAt=(ref,dist,z,pool=S.pool,stroke=S.stroke)=>ref&&zoneF(z)?ref.t*distRatio(pool,stroke,dist,ref.d)/zoneF(z):NaN;
 const restLabel=r=>r?(r<60?r+'"':r%60?`${Math.floor(r/60)}'${r%60}"`:`${r/60}'`):'sense descans';
 
 // ——— Estat ———
@@ -123,7 +143,7 @@ function paintOut(){
   out.innerHTML=`<h2>${esc(who)}</h2><p class="muted" style="margin-top:-6px">${esc(refTxt)}</p>
   <table class="ptable"><thead><tr><th scope="col">Dist.</th>${ZONES.map(([z,l,f])=>`<th scope="col" class="zc-${z}">${l}<small>${pct(f)}</small></th>`).join('')}</tr></thead>
   <tbody>${rows.map(d=>`<tr${d===ref.d?' class="ref"':''}><td>${d}</td>${ZONES.map(([z])=>`<td>${fmt(paceAt(ref,d,z))}</td>`).join('')}</tr>`).join('')}</tbody></table>
-  <p class="muted small">Temps de nedar sense descans. Com més llarga la distància, més lent el ritme (fórmula de Riegel): temps × (distància ÷ ${ref.d})<sup>1,06</sup> ÷ percentatge.</p>
+  <p class="muted small">Temps de nedar sense descans. Les distàncies no són proporcionals: es fa servir la corba dels temps base de World Aquatics de l’estil (com més llarga, més lent el ritme). Després es divideix pel percentatge de la zona.</p>
   <div class="actions"><button class="ghost" id="share">Comparteix la taula</button></div>`;
   $('#share').onclick=()=>share(`Ritmes ${who} · ${refTxt}\n`+rows.map(d=>`${d} m: `+ZONES.map(([z,l])=>`${l} ${fmt(paceAt(ref,d,z))}`).join(' · ')).join('\n'));
   return;
@@ -249,7 +269,7 @@ function drawWorkout(id){
  const want=S.wkRef??(ref?'ref':''),pick=opts.some(o=>o[0]===want)?want:'';
  const paceFor=i=>{if(/\bep\b|estil propi/i.test(i.desc||''))return null;if(!pick||!zoneF(i.zone)||!i.dist||['peus','pull','tècnica'].includes(i.kind))return null;const st=strokeOf(i.desc,l.style==='Estils'?'Estils':l.style)||'Lliure';
   let r;if(pick==='ref'){if(st!==S.stroke&&!(st===l.style&&S.stroke===l.style))return null;r={...ref,pool:S.pool}}else{const sw=swimmerById(pick);r=refOf(sw,S.pool,st)||refOf(sw,S.pool,'Lliure');}
-  return r?paceAt(r,i.dist,i.zone):null};
+  return r?paceAt(r,i.dist,i.zone,S.pool,st):null};
  $('#main').innerHTML=`<button class="link back" id="back">‹ Biblioteca</button>
  <section class="card"><span class="badge zc-${esc(l.type)}">${esc(zoneName(l.type))}</span><h2>${esc(l.name)}</h2><p class="muted" style="margin:0">${metres(blocks)} m · ${esc(strokeName(l.style)||'')}${l.cats?' · '+esc(l.cats.join(', ')):''}</p>
  ${hasZones&&opts.length>1?`<div class="field" style="margin-top:12px"><label for="wkRef">Mostra els ritmes de</label><select id="wkRef">${opts.map(([v,t])=>`<option value="${esc(v)}"${v===pick?' selected':''}>${esc(t)}</option>`).join('')}</select><div class="hint">Piscina de ${S.pool} (es canvia a Ritmes).</div></div>`:hasZones?`<p class="hint">Per veure els ritmes de cada sèrie, escriu un temps a la pestanya Ritmes o afegeix nedadors.</p>`:''}
@@ -277,7 +297,7 @@ function editWorkout(l={}){
 $('#settingsBtn').onclick=()=>sheet(`${sheetHead('Ajustos')}
  <h3>Importa del PC</h3><p class="muted small">Fitxer «cne-piscina-paquet» de CNE Manager (Resum → Mode piscina). Afegeix els nedadors amb les seves marques i la biblioteca del club.</p>
  <label class="btn ghost" for="pkgFile" style="text-transform:none;letter-spacing:0;font-size:16px">Tria el fitxer…</label><input type="file" id="pkgFile" accept=".json,application/json" class="sr">
- <h3 style="margin-top:20px">Factors de ritme del club</h3><p class="muted small">${ZONES.map(([z,l,f,n])=>`${l} ${pct(f)} (${n})`).join(' · ')}.<br>Temps de sèrie = temps de referència × (distància ÷ distància de referència)<sup>1,06</sup> ÷ factor. L’exponent 1,06 (Riegel) té en compte que el ritme baixa en distàncies més llargues.</p>
+ <h3 style="margin-top:20px">Factors de ritme del club</h3><p class="muted small">${ZONES.map(([z,l,f,n])=>`${l} ${pct(f)} (${n})`).join(' · ')}.<br>Temps de sèrie = temps de referència convertit a la distància de la sèrie ÷ factor. La conversió segueix la corba dels temps base de World Aquatics 2026 de cada estil i piscina (no és proporcional), interpolada per a qualsevol distància.</p>
  <h3 style="margin-top:20px">Dades</h3><p class="muted small">Tot es desa només en aquest mòbil. ${S.swimmers.length} nedadors · ${S.own.length} entrenaments propis · ${S.club.length} del club.</p>`,()=>{
  $('#pkgFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{importPackage(JSON.parse(rd.result))}catch{toast('Aquest fitxer no es pot llegir.')}$('#sheet').close()};rd.readAsText(f)}});
 
