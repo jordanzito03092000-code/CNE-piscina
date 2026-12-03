@@ -30,10 +30,10 @@ function logTime(pool,stroke,d){const x=Math.log(d),free=waCurve(pool,'Lliure'),
  const lo=pts[0][0],hi=pts[pts.length-1][0];if(x>=lo&&x<=hi)return interp(pts,x);const e=x<lo?lo:hi;return interp(pts,e)+interp(free,x)-interp(free,e)}
 // Ajust per categoria: com més joves, més ritme perden en allargar la distància.
 // Δk = mediana de (exponent individual − exponent World Aquatics) en parelles 50-100, 100-200, 200-400... del mateix nedador i estil
-// a 23 resultats de la FAN (temporades 2025-26 i 2026-27): Benjamí n=130, Aleví n=328, Infantil-Júnior n=463.
-const PACE_CATS=[['Benjamí','Benjamí',.05],['Aleví','Aleví',.02],['InfJun','Infantil/Júnior',.015],['Absolut','Absolut',0]];
+// a 23 resultats de la FAN (temporades 2025-26 i 2026-27): Benjamí n=130, Aleví n=328, Infantil n=234, Júnior n=229 (Absolut n=38, massa poc: es manté la corba World Aquatics).
+const PACE_CATS=[['Benjamí','Benjamí',.05],['Aleví','Aleví',.02],['Infantil','Infantil',.005],['Júnior','Júnior',.02],['Absolut','Absolut',0]];
 const catDk=c=>(PACE_CATS.find(x=>x[0]===c)||[0,0,0])[2];
-const catOfGroup=g=>/prebenj|benj/i.test(g||'')?'Benjamí':/alev/i.test(g||'')?'Aleví':/infan|j[uú]nior/i.test(g||'')?'InfJun':/absol|m[aà]ster/i.test(g||'')?'Absolut':'';
+const catOfGroup=g=>/prebenj|benj/i.test(g||'')?'Benjamí':/alev/i.test(g||'')?'Aleví':/infan/i.test(g||'')?'Infantil':/j[uú]nior/i.test(g||'')?'Júnior':/absol|m[aà]ster/i.test(g||'')?'Absolut':'';
 const distRatio=(pool,stroke,d,dref,cat='Absolut')=>Math.exp(logTime(pool,stroke,d)-logTime(pool,stroke,dref)+catDk(cat)*Math.log(d/dref));
 // Exponent equivalent (per explicar-ho): T2 = T1 × (D2/D1)^k
 const localExp=(pool,stroke,d1,d2)=>(logTime(pool,stroke,d2)-logTime(pool,stroke,d1))/Math.log(d2/d1);
@@ -66,7 +66,7 @@ const restLabel=r=>r?(r<60?r+'"':r%60?`${Math.floor(r/60)}'${r%60}"`:`${r/60}'`)
 // ——— Estat ———
 let S;try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch{S={}}
 S={paceCat:'Absolut',pool:'25 m',stroke:'Lliure',dist:100,time:'',mode:'taula',zone:'AEI',reps:8,sdist:100,rest:20,swimmer:'',swimmers:[],own:[],club:[],libType:'',libCat:'',past:false,fan:null,...S};
-migrateOld();
+migrateOld();if(S.paceCat==='InfJun')S.paceCat='Infantil';
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch{toast('No s’ha pogut desar al mòbil.')}}
 function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),2600)}
 // L'app anterior (mode piscina) guardava nedadors i biblioteca del PC: es recuperen una sola vegada.
@@ -101,7 +101,7 @@ function drawRitmes(){
  ${segHTML('mode',[['taula','Temps objectiu'],['serie','Tipus d’entrenament']],S.mode).replace('class="seg"','class="seg big"')}
  <section class="card" aria-label="Referència">
   <div class="field"><label for="swSel">Nedador</label><div class="row" style="align-items:center"><select id="swSel"><option value="">Cap nedador</option>${S.swimmers.map(s=>`<option value="${esc(s.id)}"${s.id===S.swimmer?' selected':''}>${esc(s.name)}${s.group?' · '+esc(s.group):''}</option>`).join('')}</select><button class="ghost" id="swManage" style="flex:0 0 auto">Nedadors</button></div></div>
-  <div class="field"><span class="lbl">Categoria</span>${segHTML('pcat',PACE_CATS.map(([v,l])=>[v,l==='Infantil/Júnior'?'Inf./Jún.':l]),S.paceCat)}</div>
+  <div class="field"><span class="lbl">Categoria</span>${segHTML('pcat',PACE_CATS.map(([v,l])=>[v,{Benjamí:'Benj.',Aleví:'Alev.',Infantil:'Inf.',Júnior:'Jún.',Absolut:'Abs.'}[l]||l]),S.paceCat)}</div>
   <div class="field"><span class="lbl">Piscina</span>${segHTML('pool',[['25 m','25 m'],['50 m','50 m']],S.pool)}</div>
   <div class="field"><span class="lbl">Estil</span><div class="chips" id="strokes">${STROKES.map(([v,l])=>`<button class="chip" data-v="${v}" aria-pressed="${v===S.stroke}">${l}</button>`).join('')}</div></div>
   <div class="row field"><div style="flex:0 0 38%"><label for="dist">Prova</label><select id="dist">${eventDists(S.stroke,S.pool).map(d=>`<option value="${d}"${d==S.dist?' selected':''}>${d} m</option>`).join('')}</select></div>
