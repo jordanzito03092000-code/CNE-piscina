@@ -28,13 +28,20 @@ function waCurve(pool,stroke){const k=pool+'|'+stroke;if(WA_CURVES[k])return WA_
 function interp(pts,x){const n=pts.length;let i=0;if(x<=pts[0][0])i=0;else if(x>=pts[n-1][0])i=n-2;else while(pts[i+1][0]<x)i++;const [x0,y0]=pts[i],[x1,y1]=pts[i+1];return y0+(y1-y0)*(x-x0)/(x1-x0)}
 function logTime(pool,stroke,d){const x=Math.log(d),free=waCurve(pool,'Lliure'),pts=waCurve(pool,stroke);if(stroke==='Lliure'||pts.length<2)return interp(free,x);
  const lo=pts[0][0],hi=pts[pts.length-1][0];if(x>=lo&&x<=hi)return interp(pts,x);const e=x<lo?lo:hi;return interp(pts,e)+interp(free,x)-interp(free,e)}
-// Ajust per categoria: com més joves, més ritme perden en allargar la distància.
-// Δk = mediana de (exponent individual − exponent World Aquatics) en parelles 50-100, 100-200, 200-400... del mateix nedador i estil
-// a 23 resultats de la FAN (temporades 2025-26 i 2026-27): Benjamí n=130, Aleví n=328, Infantil n=234, Júnior n=229; el Júnior es fixa entre Infantil i Absolut per decisió de l'entrenador (les dades donaven +0,021) (Absolut n=38, massa poc: es manté la corba World Aquatics).
-const PACE_CATS=[['Benjamí','Benjamí',.05],['Aleví','Aleví',.02],['Infantil','Infantil',.005],['Júnior','Júnior',.0025],['Absolut','Absolut',0]];
-const catDk=c=>(PACE_CATS.find(x=>x[0]===c)||[0,0,0])[2];
+// Exponent k de cada tram per categoria i estil (T2 = T1 × (D2/D1)^k), calculat amb el rànquing per edats de la
+// Federació Catalana de Natació, piscina de 25 m, temporada 2022/23 (competicions.natacio.cat): mediana del k individual de cada
+// nedador que té marca a les dues distàncies del tram. Clau = distància curta del tram (50 = 50-100, 100 = 100-200... 800 = 800-1500).
+// Només hi ha trams amb 30 nedadors o més. Si falta un tram: k del crol de la mateixa categoria; si tampoc n'hi ha, el de World Aquatics.
+const FCN_K={"Absolut":{"Braça":{"50":1.1084,"100":1.1186},"Esquena":{"50":1.0774,"100":1.1132},"Estils":{"100":1.1139,"200":1.0916},"Lliure":{"50":1.1142,"100":1.1178,"200":1.081,"400":1.0511,"800":1.0238},"Papallona":{"50":1.1521,"100":1.1528}},"Aleví":{"Braça":{"50":1.1023,"100":1.0744},"Esquena":{"50":1.0759,"100":1.0678},"Estils":{"100":1.1026,"200":1.0744},"Lliure":{"50":1.1352,"100":1.1136,"200":1.0771,"400":1.0451,"800":1.0118},"Papallona":{"50":1.1925,"100":1.1307}},"Benjamí":{"Braça":{"50":1.1004,"100":1.0638},"Esquena":{"50":1.0813,"100":1.1166},"Estils":{"100":1.1046,"200":1.058},"Lliure":{"50":1.1879,"100":1.0891,"200":1.0853,"400":1.0262},"Papallona":{"50":1.1752,"100":1.1195}},"Infantil":{"Braça":{"50":1.114,"100":1.1027},"Esquena":{"50":1.0812,"100":1.1013},"Estils":{"100":1.1048,"200":1.0983},"Lliure":{"50":1.1311,"100":1.1327,"200":1.0908,"400":1.0609,"800":1.0159},"Papallona":{"50":1.1868,"100":1.1773}},"Júnior":{"Braça":{"50":1.1123,"100":1.1226},"Esquena":{"50":1.0824,"100":1.115},"Estils":{"100":1.113,"200":1.1064},"Lliure":{"50":1.1214,"100":1.1312,"200":1.0878,"400":1.0549,"800":1.019},"Papallona":{"50":1.1628,"100":1.1731}}};
+const PACE_CATS=[['Benjamí','Benjamí'],['Aleví','Aleví'],['Infantil','Infantil'],['Júnior','Júnior'],['Absolut','Absolut']];
 const catOfGroup=g=>/prebenj|benj/i.test(g||'')?'Benjamí':/alev/i.test(g||'')?'Aleví':/infan/i.test(g||'')?'Infantil':/j[uú]nior/i.test(g||'')?'Júnior':/absol|m[aà]ster/i.test(g||'')?'Absolut':'';
-const distRatio=(pool,stroke,d,dref,cat='Absolut')=>Math.exp(logTime(pool,stroke,d)-logTime(pool,stroke,dref)+catDk(cat)*Math.log(d/dref));
+const SEG=[50,100,200,400,800,1500];
+const waK=(pool,stroke,a,b)=>(logTime(pool,stroke,b)-logTime(pool,stroke,a))/Math.log(b/a);
+function segK(pool,stroke,cat,i){const a=SEG[i],t=FCN_K[cat]||{};return t[stroke]?.[a]??t.Lliure?.[a]??waK(pool,stroke,a,SEG[i+1])}
+// Logaritme del temps relatiu al 50: per sota de 50 m, proporcional (k = 1); per sobre de 1500, es continua amb el k de 800-1500.
+function catLogT(pool,stroke,cat,d){const x=Math.log(d),L=SEG.map(Math.log);if(x<=L[0])return x-L[0];let y=0;
+ for(let i=0;i<SEG.length-1;i++){const lo=L[i],hi=i===SEG.length-2?Infinity:L[i+1];if(x<=lo)break;y+=segK(pool,stroke,cat,i)*(Math.min(x,hi)-lo)}return y}
+const distRatio=(pool,stroke,d,dref,cat='Absolut')=>Math.exp(catLogT(pool,stroke,cat,d)-catLogT(pool,stroke,cat,dref));
 // Exponent equivalent (per explicar-ho): T2 = T1 × (D2/D1)^k
 const localExp=(pool,stroke,d1,d2)=>(logTime(pool,stroke,d2)-logTime(pool,stroke,d1))/Math.log(d2/d1);
 const ZONES=[['AEL','AEL',.75,'Aeròbic lleuger'],['AEM','AEM',.825,'Aeròbic mitjà'],['AEI','AEI',.85,'Aeròbic intens'],['VO2','VO₂',.95,'VO₂max'],['RP','RP',1,'Ritme de prova']];
@@ -151,7 +158,7 @@ function paintOut(){
   out.innerHTML=`<h2>${esc(who)}</h2><p class="muted" style="margin-top:-6px">${esc(refTxt)}</p>
   <table class="ptable"><thead><tr><th scope="col">Dist.</th>${ZONES.map(([z,l,f])=>`<th scope="col" class="zc-${z}">${l}<small>${pct(f)}</small></th>`).join('')}</tr></thead>
   <tbody>${rows.map(d=>`<tr${d===ref.d?' class="ref"':''}><td>${d}</td>${ZONES.map(([z])=>`<td>${fmt(paceAt(ref,d,z))}</td>`).join('')}</tr>`).join('')}</tbody></table>
-  <p class="muted small">Temps de nedar sense descans. Les distàncies no són proporcionals: corba dels temps base de World Aquatics de l’estil, amb l’ajust de la categoria triada (els més joves perden més ritme en distàncies llargues). Després es divideix pel percentatge de la zona.</p>
+  <p class="muted small">Temps de nedar sense descans. Les distàncies no són proporcionals: exponents de cada categoria i estil calculats amb el rànquing per edats de la Federació Catalana de Natació (com més llarga, més lent el ritme). Després es divideix pel percentatge de la zona.</p>
   <div class="actions"><button class="ghost" id="share">Comparteix la taula</button></div>`;
   $('#share').onclick=()=>share(`Ritmes ${who} · ${refTxt}\n`+rows.map(d=>`${d} m: `+ZONES.map(([z,l])=>`${l} ${fmt(paceAt(ref,d,z))}`).join(' · ')).join('\n'));
   return;
@@ -305,7 +312,7 @@ function editWorkout(l={}){
 $('#settingsBtn').onclick=()=>sheet(`${sheetHead('Ajustos')}
  <h3>Importa del PC</h3><p class="muted small">Fitxer «cne-piscina-paquet» de CNE Manager (Resum → Mode piscina). Afegeix els nedadors amb les seves marques i la biblioteca del club.</p>
  <label class="btn ghost" for="pkgFile" style="text-transform:none;letter-spacing:0;font-size:16px">Tria el fitxer…</label><input type="file" id="pkgFile" accept=".json,application/json" class="sr">
- <h3 style="margin-top:20px">Factors de ritme del club</h3><p class="muted small">${ZONES.map(([z,l,f,n])=>`${l} ${pct(f)} (${n})`).join(' · ')}.<br>Temps de sèrie = temps de referència convertit a la distància de la sèrie ÷ factor. La conversió segueix la corba dels temps base de World Aquatics 2026 de cada estil i piscina (no és proporcional), interpolada per a qualsevol distància.</p>
+ <h3 style="margin-top:20px">Factors de ritme del club</h3><p class="muted small">${ZONES.map(([z,l,f,n])=>`${l} ${pct(f)} (${n})`).join(' · ')}.<br>Temps de sèrie = temps de referència convertit a la distància de la sèrie ÷ factor. La conversió fa servir un exponent per tram (Riegel) de cada categoria i estil, calculat amb el rànquing per edats de la FCN; World Aquatics només omple els trams sense dades.</p>
  <h3 style="margin-top:20px">Dades</h3><p class="muted small">Tot es desa només en aquest mòbil. ${S.swimmers.length} nedadors · ${S.own.length} entrenaments propis · ${S.club.length} del club.</p>`,()=>{
  $('#pkgFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{importPackage(JSON.parse(rd.result))}catch{toast('Aquest fitxer no es pot llegir.')}$('#sheet').close()};rd.readAsText(f)}});
 
