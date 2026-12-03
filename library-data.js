@@ -34,6 +34,30 @@ const BASE_LIBRARY=[{"id":"base-0","name":"AEL continu 5×400","type":"AEL","sty
 
 // Entrenaments reals del club (enviats per Jordan). Es mostren primer, marcats com a «Club».
 const CLUB_LIBRARY=[
+{id:'club-2026-12-03-subaquatics-benj',date:'2026-12-03',name:'Subaquàtics + transició al nedar',type:'TEC',style:'Lliure',cats:['Benjamí'],text:`# Objectiu
+Posició hidrodinàmica, ondulació subaquàtica i sortida a la superfície sense perdre velocitat. Piscina de 25 m · 50'.
+# Escalfament (300 m · ~8')
+150 crol + esquena | Alternant cada 50
+4x25 lliscaments | Impuls a la paret en fletxa + nedar suau
+2x25 peus de dofí | Amb taula
+# Tècnica (400 m · ~14')
+8x25 TEC subaquàtic + transició | Sortida 50" · 1-2: fletxa + 3 ondulacions panxa avall, sortir nedant crol · 3-4: fletxa + 3 ondulacions panxa amunt, sortir nedant esquena · 5-8: ondulacions curtes fins als 5 m + transició, primera braçada sota l'aigua
+4x50 TEC transició + suau | Sortida 1'15" · 25 transició + 25 N suau
+# Part principal (400 m · ~13') · 2 vegades
+4x25 subaquàtic + nedar fort crol | Sortida 45" · Subaquàtic fins als 5 m + transició + nedar fort
+100 crol suau | Sortida 2'15" · 3 ondulacions a cada viratge
+4x25 subaquàtic + nedar fort esquena | Sortida 45" · Subaquàtic fins als 5 m + transició + nedar fort
+100 crol suau | Sortida 2'15" · 3 ondulacions a cada viratge
+# Joc (100 m · ~6')
+2x50 per parelles | El company mira on surt la gorra i si la transició és bona
+# Tornada a la calma (100 m · ~4')
+100 suau
+# Consignes
+Posició de fletxa: braços estirats, cap entre els braços.
+Ondulacions curtes i ràpides des del pit.
+La primera braçada comença sota l'aigua.
+Màxim 5 m de subaquàtic.
+Res d'apnees llargues: respiració lliure entre repeticions.`},
 {id:'club-2026-12-02-aem-vel',date:'2026-12-02',name:'AEM + velocitat',type:'AEM',style:'Lliure',cats:['Infantil','Júnior','Absolut'],text:`# Objectiu
 Resistència aeròbica mitjana, manteniment del ritme i velocitat. Piscina de 25 m.
 # Escalfament (800 m)
