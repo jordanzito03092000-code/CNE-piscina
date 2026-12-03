@@ -8,7 +8,9 @@ const uid=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Mat
 const todayISO=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const fold=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
 
-// ——— Ritmes: temps de sèrie = temps de referència × (distància ÷ distància de referència) ÷ factor ———
+// ——— Ritmes: temps de sèrie = temps de referència × (distància ÷ distància de referència)^1,06 ÷ factor ———
+// L'exponent 1,06 (Riegel) fa que el ritme sigui més lent com més llarga és la distància (1:00 al 100 → 2:05 al 200, no 2:00).
+const FATIGUE=1.06;
 const ZONES=[['AEL','AEL',.75,'Aeròbic lleuger'],['AEM','AEM',.825,'Aeròbic mitjà'],['AEI','AEI',.85,'Aeròbic intens'],['VO2','VO₂',.95,'VO₂max'],['RP','RP',1,'Ritme de prova']];
 const zoneF=z=>(ZONES.find(x=>x[0]===z)||[])[2]||0;
 const zoneName=z=>z==='VO2'?'VO₂max':z==='TEC'?'Tècnica':z==='VEL'?'Velocitat':z==='REC'?'Recuperació':z;
@@ -32,7 +34,7 @@ function digitsToTime(v){const d=String(v||'').replace(/\D/g,'').replace(/^0+(?=
  const cc=d.slice(-2),rest=d.slice(0,-2);if(rest.length<=2)return `${rest},${cc}`;return `${rest.slice(0,-2)}:${rest.slice(-2)},${cc}`}
 const mmss=s=>{s=Math.round(s);return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
 const roundUp5=s=>Math.ceil(s/5)*5;
-const paceAt=(ref,dist,z)=>ref&&zoneF(z)?ref.t*(dist/ref.d)/zoneF(z):NaN;
+const paceAt=(ref,dist,z)=>ref&&zoneF(z)?ref.t*Math.pow(dist/ref.d,FATIGUE)/zoneF(z):NaN;
 const restLabel=r=>r?(r<60?r+'"':r%60?`${Math.floor(r/60)}'${r%60}"`:`${r/60}'`):'sense descans';
 
 // ——— Estat ———
@@ -121,7 +123,7 @@ function paintOut(){
   out.innerHTML=`<h2>${esc(who)}</h2><p class="muted" style="margin-top:-6px">${esc(refTxt)}</p>
   <table class="ptable"><thead><tr><th scope="col">Dist.</th>${ZONES.map(([z,l,f])=>`<th scope="col" class="zc-${z}">${l}<small>${pct(f)}</small></th>`).join('')}</tr></thead>
   <tbody>${rows.map(d=>`<tr${d===ref.d?' class="ref"':''}><td>${d}</td>${ZONES.map(([z])=>`<td>${fmt(paceAt(ref,d,z))}</td>`).join('')}</tr>`).join('')}</tbody></table>
-  <p class="muted small">Temps de nedar sense descans. Fórmula del club: temps × (distància ÷ ${ref.d}) ÷ percentatge.</p>
+  <p class="muted small">Temps de nedar sense descans. Com més llarga la distància, més lent el ritme (fórmula de Riegel): temps × (distància ÷ ${ref.d})<sup>1,06</sup> ÷ percentatge.</p>
   <div class="actions"><button class="ghost" id="share">Comparteix la taula</button></div>`;
   $('#share').onclick=()=>share(`Ritmes ${who} · ${refTxt}\n`+rows.map(d=>`${d} m: `+ZONES.map(([z,l])=>`${l} ${fmt(paceAt(ref,d,z))}`).join(' · ')).join('\n'));
   return;
@@ -275,7 +277,7 @@ function editWorkout(l={}){
 $('#settingsBtn').onclick=()=>sheet(`${sheetHead('Ajustos')}
  <h3>Importa del PC</h3><p class="muted small">Fitxer «cne-piscina-paquet» de CNE Manager (Resum → Mode piscina). Afegeix els nedadors amb les seves marques i la biblioteca del club.</p>
  <label class="btn ghost" for="pkgFile" style="text-transform:none;letter-spacing:0;font-size:16px">Tria el fitxer…</label><input type="file" id="pkgFile" accept=".json,application/json" class="sr">
- <h3 style="margin-top:20px">Factors de ritme del club</h3><p class="muted small">${ZONES.map(([z,l,f,n])=>`${l} ${pct(f)} (${n})`).join(' · ')}.<br>Temps de sèrie = temps de referència × (distància ÷ distància de referència) ÷ factor.</p>
+ <h3 style="margin-top:20px">Factors de ritme del club</h3><p class="muted small">${ZONES.map(([z,l,f,n])=>`${l} ${pct(f)} (${n})`).join(' · ')}.<br>Temps de sèrie = temps de referència × (distància ÷ distància de referència)<sup>1,06</sup> ÷ factor. L’exponent 1,06 (Riegel) té en compte que el ritme baixa en distàncies més llargues.</p>
  <h3 style="margin-top:20px">Dades</h3><p class="muted small">Tot es desa només en aquest mòbil. ${S.swimmers.length} nedadors · ${S.own.length} entrenaments propis · ${S.club.length} del club.</p>`,()=>{
  $('#pkgFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{importPackage(JSON.parse(rd.result))}catch{toast('Aquest fitxer no es pot llegir.')}$('#sheet').close()};rd.readAsText(f)}});
 
