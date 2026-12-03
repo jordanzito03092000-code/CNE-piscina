@@ -30,8 +30,8 @@ function logTime(pool,stroke,d){const x=Math.log(d),free=waCurve(pool,'Lliure'),
  const lo=pts[0][0],hi=pts[pts.length-1][0];if(x>=lo&&x<=hi)return interp(pts,x);const e=x<lo?lo:hi;return interp(pts,e)+interp(free,x)-interp(free,e)}
 // Ajust per categoria: com més joves, més ritme perden en allargar la distància.
 // Δk = mediana de (exponent individual − exponent World Aquatics) en parelles 50-100, 100-200, 200-400... del mateix nedador i estil
-// a 23 resultats de la FAN (temporades 2025-26 i 2026-27): Benjamí n=130, Aleví n=328, Infantil n=234, Júnior n=229 (Absolut n=38, massa poc: es manté la corba World Aquatics).
-const PACE_CATS=[['Benjamí','Benjamí',.05],['Aleví','Aleví',.02],['Infantil','Infantil',.005],['Júnior','Júnior',.02],['Absolut','Absolut',0]];
+// a 23 resultats de la FAN (temporades 2025-26 i 2026-27): Benjamí n=130, Aleví n=328, Infantil n=234, Júnior n=229; el Júnior es fixa entre Infantil i Absolut per decisió de l'entrenador (les dades donaven +0,021) (Absolut n=38, massa poc: es manté la corba World Aquatics).
+const PACE_CATS=[['Benjamí','Benjamí',.05],['Aleví','Aleví',.02],['Infantil','Infantil',.005],['Júnior','Júnior',.0025],['Absolut','Absolut',0]];
 const catDk=c=>(PACE_CATS.find(x=>x[0]===c)||[0,0,0])[2];
 const catOfGroup=g=>/prebenj|benj/i.test(g||'')?'Benjamí':/alev/i.test(g||'')?'Aleví':/infan/i.test(g||'')?'Infantil':/j[uú]nior/i.test(g||'')?'Júnior':/absol|m[aà]ster/i.test(g||'')?'Absolut':'';
 const distRatio=(pool,stroke,d,dref,cat='Absolut')=>Math.exp(logTime(pool,stroke,d)-logTime(pool,stroke,dref)+catDk(cat)*Math.log(d/dref));
