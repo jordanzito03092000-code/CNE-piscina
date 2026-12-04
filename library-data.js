@@ -34,6 +34,20 @@ const BASE_LIBRARY=[{"id":"base-0","name":"AEL continu 5×400","type":"AEL","sty
 
 // Entrenaments reals del club (enviats per Jordan). Es mostren primer, marcats com a «Club».
 const CLUB_LIBRARY=[
+{id:'club-2026-12-04-ael-tranquil',date:'2026-12-04',name:'AEL tranquil · sèries llargues amb material',type:'AEL',style:'Lliure',cats:null,text:`# Objectiu
+Aeròbic lleuger amb material: sèries llargues i tècnica. Intensitat RPE 3-4, FC aprox. 120-140. Piscina de 25 m.
+# Escalfament (600 m)
+300 crol + esquena | Alternant cada 50
+4x50 tècnica amb aletes r15"
+100 peus amb taula suau | Batuda
+# Principal (2.000 m)
+3x300 AEL pull crol r20" | Pull buoy · respiració 3/5/3 per cada 100
+2x250 AEL pull paletes r20" | Paletes + pull · llargada de braçada
+400 AEL estils lliures | Continu · aletes i tub frontal
+2x100 peus batuda lateral r15" | Amb aletes
+# Tornada a la calma (400 m)
+200 suau esquena + braça
+200 crol molt suau | Sense material`},
 {id:'club-2026-12-03-subaquatics-benj',date:'2026-12-03',name:'Subaquàtics + transició al nedar',type:'TEC',style:'Lliure',cats:['Benjamí'],text:`# Objectiu
 Posició hidrodinàmica, ondulació subaquàtica i sortida a la superfície sense perdre velocitat. Piscina de 25 m · 50'.
 # Escalfament (300 m · ~8')
