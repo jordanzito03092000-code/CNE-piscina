@@ -80,12 +80,13 @@ function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show')
 function migrateOld(){if(S.migrated)return;S.migrated=true;try{const old=JSON.parse(localStorage.getItem('cne-piscina-v1')||'null');if(old&&old.pkg&&!old.pkg.demo)importPackage(old.pkg,true)}catch{}}
 function importPackage(p,silent){
  if(!p||p.type!=='cne-piscina-paquet'||!Array.isArray(p.swimmers)){if(!silent)toast('No és un fitxer del PC (CNE Manager).');return}
- let n=0;p.swimmers.forEach(s=>{const refs=p.refs?.[s.id]||{};const ex=S.swimmers.find(x=>x.id===s.id||x.name===s.name);if(ex){ex.refs={...ex.refs,...refs};ex.group=s.group||ex.group}else{S.swimmers.push({id:s.id||uid(),name:s.name,group:s.group||'',refs});n++}});
+ let n=0;p.swimmers.forEach(s=>{const refs=p.refs?.[s.id]||{};const ex=S.swimmers.find(x=>x.id===s.id||x.name===s.name);const yr=Number(s.year)||null,sx=sexCode(s.sex);if(ex){ex.refs={...ex.refs,...refs};ex.group=s.group||ex.group;if(yr)ex.year=yr;if(sx)ex.sex=sx}else{S.swimmers.push({id:s.id||uid(),name:s.name,group:s.group||'',year:yr,sex:sx,refs});n++}});
  if(Array.isArray(p.library))S.club=p.library.filter(l=>l&&l.text&&!String(l.id||'').startsWith('base-')).map(l=>({id:'club-'+(l.id||uid()),name:l.name,type:l.type,style:l.style,text:l.text,cats:l.cats||(l.group?[l.group]:null)}));
  save();if(!silent){toast(`Importat: ${n} nedadors nous${S.club.length?`, ${S.club.length} entrenaments del club`:''}.`);render()}
 }
 const refOf=(sw,pool,stroke)=>sw?.refs?.[pool]?.[stroke]||null;
 const swimmerById=id=>S.swimmers.find(s=>s.id===id);
+const sexCode=v=>{const f=String(v||'').trim().toLowerCase();return /^(f|dona|fem|noia)/.test(f)?'F':/^(m|h|home|masc|noi)/.test(f)?'M':''};
 function currentRef(){const t=parseTime(S.time);return Number.isFinite(t)?{t,d:Number(S.dist)}:null}
 
 // ——— Navegació ———
@@ -186,11 +187,15 @@ async function share(text){try{if(navigator.share){await navigator.share({text})
 function sheet(html,bind){const d=$('#sheet');$('#sheetBody').innerHTML=html;d.showModal();bind&&bind(d);d.onclick=e=>{if(e.target===d)d.close()};$$('#sheet [data-close]').forEach(b=>b.onclick=()=>d.close())}
 const sheetHead=t=>`<div class="sheet-head"><h2>${t}</h2><button class="link" data-close>Fet</button></div>`;
 function swimmersSheet(){
- const draw=()=>{$('#swList').innerHTML=S.swimmers.length?S.swimmers.map(s=>{const refs=Object.entries(s.refs||{}).flatMap(([p,o])=>Object.entries(o||{}).map(([st,r])=>`${r.d} ${strokeName(st).toLowerCase()} ${fmt(r.t)} (${p})`));return `<div class="list-row"><div class="grow"><strong>${esc(s.name)}</strong><div class="muted small">${refs.length?esc(refs.join(' · ')):'Sense referències'}</div></div><button class="ghost" data-del="${esc(s.id)}" aria-label="Esborra ${esc(s.name)}">Esborra</button></div>`}).join(''):'<p class="muted">Encara no hi ha nedadors. Afegeix-ne un o importa’ls del PC a Ajustos.</p>';
-  $$('#swList [data-del]').forEach(b=>b.onclick=()=>{const s=swimmerById(b.dataset.del);if(!confirm(`Vols esborrar ${s.name}?`))return;S.swimmers=S.swimmers.filter(x=>x!==s);if(S.swimmer===s.id)S.swimmer='';save();draw()})};
- sheet(`${sheetHead('Nedadors')}<form id="swAdd" class="row" style="margin-bottom:8px"><div><label for="swName">Nom</label><input id="swName" autocomplete="off" required></div><button style="flex:0 0 auto">Afegeix</button></form><div id="swList"></div><p class="muted small" style="margin-top:12px">Les referències es desen des de la pestanya Ritmes: tria el nedador, escriu el temps i toca «Desa».</p>`,d=>{
-  draw();$('#swAdd').onsubmit=e=>{e.preventDefault();const n=$('#swName').value.trim();if(!n)return;const s={id:uid(),name:n,refs:{}};S.swimmers.push(s);S.swimmer=s.id;S.time='';save();$('#swName').value='';draw();toast(`${n} afegit.`)};
-  d.onclose=()=>{if(route().tab==='ritmes')drawRitmes()};
+ const yearOpts=v=>{const y=new Date().getFullYear();let o='<option value="">Any</option>';for(let k=y-4;k>=y-80;k--)o+=`<option${k===v?' selected':''}>${k}</option>`;return o};
+ const sexOpts=v=>[['','Sexe'],['F','Noia'],['M','Noi']].map(([k,l])=>`<option value="${k}"${k===(v||'')?' selected':''}>${l}</option>`).join('');
+ const draw=()=>{$('#swList').innerHTML=S.swimmers.length?S.swimmers.map(s=>{const refs=Object.entries(s.refs||{}).flatMap(([p,o])=>Object.entries(o||{}).map(([st,r])=>`${r.d} ${strokeName(st).toLowerCase()} ${fmt(r.t)} (${p})`));return `<div class="list-row sw-row"><div class="grow"><strong>${esc(s.name)}</strong><div class="muted small">${refs.length?esc(refs.join(' · ')):'Sense referències'}</div><div class="row sw-data"><select data-year="${esc(s.id)}" aria-label="Any de naixement de ${esc(s.name)}">${yearOpts(s.year)}</select><select data-sex="${esc(s.id)}" aria-label="Sexe de ${esc(s.name)}">${sexOpts(s.sex)}</select></div></div><button class="ghost" data-del="${esc(s.id)}" aria-label="Esborra ${esc(s.name)}">Esborra</button></div>`}).join(''):'<p class="muted">Encara no hi ha nedadors. Afegeix-ne un o importa’ls del PC a Ajustos.</p>';
+  $$('#swList [data-del]').forEach(b=>b.onclick=()=>{const s=swimmerById(b.dataset.del);if(!confirm(`Vols esborrar ${s.name}?`))return;S.swimmers=S.swimmers.filter(x=>x!==s);if(S.swimmer===s.id)S.swimmer='';save();draw()});
+  $$('#swList [data-year]').forEach(el=>el.onchange=()=>{swimmerById(el.dataset.year).year=Number(el.value)||null;save()});
+  $$('#swList [data-sex]').forEach(el=>el.onchange=()=>{swimmerById(el.dataset.sex).sex=el.value;save()})};
+ sheet(`${sheetHead('Nedadors')}<form id="swAdd" style="margin-bottom:8px"><div class="row"><div><label for="swName">Nom</label><input id="swName" autocomplete="off" required></div><button style="flex:0 0 auto">Afegeix</button></div><div class="row sw-data"><select id="swYear" aria-label="Any de naixement">${yearOpts(null)}</select><select id="swSex" aria-label="Sexe">${sexOpts('')}</select></div></form><div id="swList"></div><p class="muted small" style="margin-top:12px">L’any de naixement i el sexe serveixen per saber quines proves pot nedar cada nedador a les competicions. Les referències es desen des de la pestanya Ritmes: tria el nedador, escriu el temps i toca «Desa».</p>`,d=>{
+  draw();$('#swAdd').onsubmit=e=>{e.preventDefault();const n=$('#swName').value.trim();if(!n)return;const s={id:uid(),name:n,year:Number($('#swYear').value)||null,sex:$('#swSex').value,refs:{}};S.swimmers.push(s);S.swimmer=s.id;S.time='';save();$('#swName').value='';$('#swYear').value='';$('#swSex').value='';draw();toast(`${n} afegit.`)};
+  d.onclose=()=>{const r=route().tab;if(r==='ritmes')drawRitmes();else if(r==='competicions')drawComps()};
  });
 }
 
@@ -206,7 +211,7 @@ function fanEvents(){
  const snap=FAN_SNAPSHOT.events||[],base=S.fan&&S.fan.events?.length?S.fan.events:snap;
  // Els terminis d'inscripció i la normativa vigent vénen de la còpia diària (normatives llegides cada dia).
  const byId=new Map(snap.map(e=>[e.id,e]));
- return base.map(e=>{const s=byId.get(e.id);if(!s||!s.deadline)return e;const links=e.links.filter(l=>l.kind!=='normativa'||l.url===s.deadline.sourceUrl);if(!links.some(l=>l.url===s.deadline.sourceUrl))links.unshift({label:s.deadline.source,url:s.deadline.sourceUrl,kind:'normativa',kindName:'Normativa'});return {...e,deadline:s.deadline,links}});
+ return base.map(e=>{const s=byId.get(e.id);if(!s||!s.deadline)return s&&s.program?{...e,program:s.program}:e;const links=e.links.filter(l=>l.kind!=='normativa'||l.url===s.deadline.sourceUrl);if(!links.some(l=>l.url===s.deadline.sourceUrl))links.unshift({label:s.deadline.source,url:s.deadline.sourceUrl,kind:'normativa',kindName:'Normativa'});return {...e,deadline:s.deadline,program:s.program,links}});
 }
 const upcomingDeadlines=()=>fanEvents().filter(e=>e.deadline&&daysTo(e.deadline.close)>=0&&daysTo(e.deadline.close)<=7).sort((a,b)=>a.deadline.close.localeCompare(b.deadline.close));
 function paintTabBadge(){const urgent=fanEvents().some(e=>e.deadline&&daysTo(e.deadline.close)>=0&&daysTo(e.deadline.close)<=3);const a=$('#tabs a[data-tab="competicions"] span');a.innerHTML=urgent?'Competicions <i class="dot" aria-label="(inscripcions a punt de tancar)"></i>':'Competicions'}
@@ -223,11 +228,25 @@ function deadlineLine(e){const d=e.deadline;if(!d)return '';const n=daysTo(d.clo
  if(n<0)return `<p class="muted small" style="margin:6px 0 0">Inscripcions ${plat} tancades el ${dmy(d.close)}</p>`;
  const open=d.open&&daysTo(d.open)>0;
  return `<p class="dl${n<=3?' urgent':''}">${open?`Inscripcions ${plat}: del ${dmy(d.open)} al ${dmy(d.close)}`:`Inscripcions ${plat}: tanquen ${n===0?'<b>avui</b>':n===1?'<b>demà</b>':`el ${dmy(d.close)} (<b>${n} dies</b>)`}`}</p>`}
+// Proves que pot nedar cada nedador segons el programa de la normativa (any de naixement i sexe).
+const canSwim=(ev,sw)=>(ev.sex==='X'||!sw.sex||ev.sex===sw.sex)&&ev.years.some(([a,b])=>(a==null||sw.year>=a)&&sw.year<=b);
+const evLabel=ev=>`${ev.relay?ev.legs+'x'+ev.dist:ev.dist} ${ev.stroke?strokeName(ev.stroke).toLowerCase():ev.name.replace(/^\d+\s*m\s*/,'')}`;
+function programHTML(e){const p=e.program;if(!p||!p.events?.length)return '';
+ const withYear=S.swimmers.filter(s=>s.year),missing=S.swimmers.filter(s=>!s.year);
+ let rows='';
+ for(const sw of withYear){const ind=p.events.filter(ev=>!ev.relay&&canSwim(ev,sw)),rel=p.events.filter(ev=>ev.relay&&canSwim(ev,sw));
+  rows+=`<div class="list-row"><div class="grow"><strong>${esc(sw.name)}</strong> <span class="muted small">${sw.year}${sw.sex?' · '+(sw.sex==='F'?'noia':'noi'):''}</span><div class="small">${ind.length?ind.map(ev=>`<span class="tag">${esc(evLabel(ev))}</span>`).join(' '):'<span class="muted">Cap prova individual</span>'}</div>${rel.length?`<div class="muted small">Relleus: ${esc(rel.map(evLabel).join(', '))}</div>`:''}</div></div>`}
+ const lim=(p.limits||[]).map(l=>`<li>${esc(l)}</li>`).join('');
+ const note=!S.swimmers.length?'Afegeix els nedadors (amb any de naixement i sexe) per veure quines proves pot nedar cadascú.':missing.length?`Falta l’any de naixement de: ${esc(missing.map(s=>s.name).join(', '))}.`:'';
+ const sexless=withYear.filter(s=>!s.sex).length;
+ return `<details class="prog"><summary>Proves que pot nedar${withYear.length?` <span class="muted small">(${withYear.length} nedadors)</span>`:''}</summary>
+ ${lim?`<ul class="limits">${lim}</ul>`:''}${rows}${note?`<p class="muted small">${note} <button class="link" data-swimmers>Nedadors</button></p>`:''}${sexless?`<p class="muted small">Als que no tenen sexe hi surten les proves de noies i de nois.</p>`:''}
+ <p class="muted small">Segons el programa de proves de la ${esc(p.source.replace(/^NORMATIVA/i,'normativa'))}. Comprova-ho a la normativa abans d’inscriure.</p></details>`}
 function evCard(e,next){const d=D(e.start),multi=e.end&&e.end!==e.start,n=daysTo(e.start),ongoing=n<=0&&daysTo(e.end||e.start)>=0;
  const when=ongoing?'<span class="badge gold">Avui</span>':next&&n>0?`<span class="badge gold">D’aquí a ${n===1?'1 dia':n+' dies'}</span>`:'';
  return `<article class="card ev${next?' next':''}"><div class="date"><b>${d.getDate()}</b><span>${MON3[d.getMonth()]}</span>${multi?`<small>al ${D(e.end).getDate()} ${MON3[D(e.end).getMonth()]}</small>`:''}</div>
  <div class="ev-body">${when}<h3>${esc(e.title)}</h3><div class="place">${esc([e.place,e.city].filter(Boolean).join(' · ')||'Lloc pendent')}</div>
- ${e.info.length?`<ul>${e.info.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>`:''}${deadlineLine(e)}
+ ${e.info.length?`<ul>${e.info.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>`:''}${deadlineLine(e)}${programHTML(e)}
  <div class="links">${e.links.map(l=>`<a class="k-${l.kind}" href="${esc(l.url)}" target="_blank" rel="noopener" title="${esc(l.label)}">${esc(l.kindName)}</a>`).join('')}<a class="fan" href="${esc(e.url)}" target="_blank" rel="noopener">Fitxa FAN ›</a></div></div></article>`}
 function drawComps(){
  const all=fanEvents(),t=todayISO();
@@ -242,6 +261,7 @@ function drawComps(){
  $('#main').innerHTML=h;paintStatus();
  bindSeg('when',v=>{S.past=v==='1';save();drawComps()});
  $('#fanRefresh').onclick=()=>refreshFan(true);
+ $$('#main [data-swimmers]').forEach(b=>b.onclick=swimmersSheet);
 }
 
 // ——— Pestanya Entrenaments ———
