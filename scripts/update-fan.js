@@ -2,7 +2,8 @@
 // Actualitza fan-data.js i inscripcions.ics a partir de la web de la FAN.
 // 1) Calendari de natació (API pública del calendari de fan.ad).
 // 2) Normatives de natació (fan.ad/normatives-i-circulars): llegeix els PDF amb pdftotext
-//    i en treu les dates d'obertura i tancament d'inscripcions (Clupik / Leverade).
+//    i en treu les dates d'obertura i tancament d'inscripcions (Clupik / Leverade)
+//    i el programa de proves (quines proves pot nedar cada any de naixement i sexe, i els límits).
 // Ús: node scripts/update-fan.js [carpeta-sortida]
 const fs=require('fs'),path=require('path'),os=require('os'),{execFileSync}=require('child_process');
 const OUT=path.resolve(process.argv[2]||path.join(__dirname,'..'));
@@ -52,20 +53,79 @@ function extractDeadlines(txt){
   const seen=new Map();out.forEach(d=>{if(!seen.has(d.comp))seen.set(d.comp,d)});return [...seen.values()];
 }
 
+// Programa de proves de la normativa: quines proves pot nedar cada any de naixement i sexe.
+// Anys de naixement de cada categoria per a una temporada que comença l'any Y.
+function catYears(cat,Y){const c=fold(cat);
+  if(/^preb/.test(c))return [Y-8,Y-7];if(/^benj/.test(c))return [Y-10,Y-9];if(/^alev/.test(c))return [Y-12,Y-11];
+  if(/^inf/.test(c))return [Y-14,Y-13];if(/^jun/.test(c))return [Y-17,Y-15];if(/^abs/.test(c))return [null,Y-18];if(/^master/.test(c))return [null,Y-25];return null}
+const STROKES=[[/lliure|crol/,'Lliure'],[/esquena/,'Esquena'],[/braca/,'Braça'],[/papallona|dofi/,'Papallona'],[/estils/,'Estils']];
+const strokeOf=s=>{const f=fold(s);for(const [re,v] of STROKES)if(re.test(f))return v;return ''};
+const sexOf=s=>{const f=fold(s);return /^(f|fem)/.test(f)?'F':/^(m$|masc)/.test(f)?'M':'X'};
+function parseEvent(name){const m=name.match(/^(?:(\d+)\s*x\s*)?(\d+)\s*m\.?\s*(.*)$/i);if(!m)return null;
+  return {relay:!!m[1],legs:m[1]?Number(m[1]):1,dist:Number(m[2]),stroke:strokeOf(m[3]),name:name.replace(/\s+/g,' ').replace(/(\d)m\.\s*/,'$1 m ').trim()}}
+// «2016/2017 + 2012-2013 i anteriors + Benjamina» → rangs [min,max] (min null = i anteriors)
+function yearRanges(spec,Y){const out=[];
+  for(let part of spec.split('+').map(s=>s.trim()).filter(Boolean)){
+    const ant=/anteriors|ant\b/i.test(part),ys=(part.match(/\b(19|20)\d{2}\b/g)||[]).map(Number);
+    if(ys.length){out.push([ant?null:Math.min(...ys),Math.max(...ys)]);continue}
+    const r=catYears(part,Y);if(r)out.push(r)}
+  return out}
+const seasonY=dateIso=>{const [y,m]=dateIso.split('-').map(Number);return m>=8?y:y-1};
+function lastJornadaDate(lines,i){for(let k=i;k>=0;k--){if(/jornada/i.test(lines[k])){const d=datesIn(lines[k]);if(d.length)return d[0]}}return ''}
+function extractProgram(txt){
+  const lines=txt.split(/\r?\n/),byComp=new Map();
+  const dataLine=lines.find(l=>/^\s*data\s*:/i.test(l)&&datesIn(l).length);const single=dataLine?datesIn(dataLine)[0]:'';
+  const add=(comp,ev)=>{if(!comp)return;if(!byComp.has(comp))byComp.set(comp,[]);const a=byComp.get(comp);if(!a.some(x=>x.n===ev.n&&x.name===ev.name&&x.sex===ev.sex))a.push(ev)};
+  let cols=null;// capçalera de columnes amb X
+  lines.forEach((l,i)=>{
+    // a) Format llista: nº  Prova  Sexe  Categoria  Any naixement  Tipus
+    let m=l.match(/^\s*(\d{1,2})\s+((?:\d+\s*x\s*)?\d+\s*m\.?\s*[A-Za-zÀ-ÿ]+)\s+(Femen\S*|Mascul\S*|Conjunt\S*|Mixt\S*|MIX)\s+(.+?)\s{2,}(.+?)\s{2,}(\S.*)$/i);
+    if(m){const comp=lastJornadaDate(lines,i)||single;const ev=parseEvent(m[2]);if(!ev||!comp)return;
+      const Y=seasonY(comp);add(comp,{n:Number(m[1]),...ev,sex:sexOf(m[3]),cats:m[4].trim(),years:yearRanges(m[5],Y),kind:m[6].trim()});return}
+    // b) Format taula amb X per categoria o per any
+    const toks=[...l.matchAll(/\S+/g)];
+    const isHead=toks.length>=3&&toks.filter(t=>/^(abs|jun|inf|alev|benj|preb|m[aà]ster|(19|20)\d{2})$/i.test(t[0])).length>=3;
+    if(isHead){const hs=toks.filter(t=>/^(abs|jun|inf|alev|benj|preb|m[aà]ster|(19|20)\d{2})$/i.test(t[0]));cols=hs.map(t=>({label:t[0],c:t.index+t[0].length/2}));return}
+    if(!cols)return;
+    m=l.match(/^\s*(\d{1,2})\s+(.+?)\s{2,}(Fem\S*|Masc\S*|F|M|MIX|Mixt\S*|Conjunt\S*)\s+(X.*)$/i);
+    if(!m)return;const ev=parseEvent(m[2]);if(!ev)return;
+    const comp=lastJornadaDate(lines,i)||single;if(!comp)return;const Y=seasonY(comp);
+    const xs=[...l.matchAll(/X/g)].map(x=>x.index).filter(p=>p>l.indexOf(m[4])-1);
+    const picked=[...new Set(xs.map(p=>cols.reduce((b,c)=>Math.abs(c.c-p)<Math.abs(b.c-p)?c:b).label))];
+    const years=picked.map(lb=>/^\d{4}$/.test(lb)?[Number(lb),Number(lb)]:catYears(lb,Y)).filter(Boolean);
+    add(comp,{n:Number(m[1]),...ev,sex:sexOf(m[3]),cats:picked.join(', '),years,kind:ev.relay?'Relleu':''});
+  });
+  return byComp;
+}
+// Límits de proves per nedador (frases de la normativa).
+function extractLimits(txt){
+  const lines=txt.split(/\r?\n/),out=[];let cat='';
+  lines.forEach((l,i)=>{let t=l.trim();if(/^(PREBENJAMINA|BENJAMINA|ALEVINA|INFANTIL|J[UÚ]NIOR|ABSOLUTA|M[AÀ]STER)$/i.test(t)){cat=t[0]+t.slice(1).toLowerCase();return}
+    if(/^[0-9.]+\s+[A-ZÀ-Ú ]{4,}$/.test(t)||/^[A-ZÀ-Ú ]{6,}$/.test(t))cat='';
+    if(/(m[aà]xim|l[ií]mit)\s+de\s+(\d+\s+)?proves|l[ií]mit de proves|no hi ha l[ií]mit de participaci/i.test(t)){if(!/[.:]$/.test(t)&&lines[i+1]&&lines[i+1].trim())t+=' '+lines[i+1].trim();const s=(cat?cat+': ':'')+t.replace(/\s+/g,' ');if(!out.includes(s))out.push(s)}});
+  return out}
+
 function pdfText(buf){
   const f=path.join(fs.mkdtempSync(path.join(os.tmpdir(),'fan-')),'n.pdf');fs.writeFileSync(f,buf);
   return execFileSync('pdftotext',['-layout',f,'-'],{encoding:'utf8',maxBuffer:32*1024*1024});
 }
 
-// Assigna cada termini a l'esdeveniment de natació d'aquell dia (si n'hi ha més d'un, el que comparteix més paraules amb la normativa).
-function attach(events,deadlines){
-  for(const d of deadlines){
-    const cands=events.filter(e=>e.start<=d.comp&&d.comp<=(e.end||e.start));if(!cands.length)continue;
-    const words=fold(d.source.label).split(/[^a-z0-9]+/).filter(w=>w.length>3&&!['normativa','2026','2027'].includes(w));
-    const score=e=>words.filter(w=>fold(e.title).includes(w)).length;
-    const e=cands.sort((a,b)=>score(b)-score(a))[0];
-    e.deadline={open:d.open,close:d.close,platform:d.platform,source:d.source.label,sourceUrl:d.source.url};
-    if(!e.links.some(l=>l.url===d.source.url)){e.links=e.links.filter(l=>l.kind!=='normativa');e.links.unshift({label:d.source.label,url:d.source.url,kind:'normativa',kindName:'Normativa'})}
+// Tria l'esdeveniment de natació d'una data (si n'hi ha més d'un, el que comparteix més paraules amb la normativa).
+// Primer les dates exactes; després, amb un dia de marge, només els esdeveniments encara lliures.
+function pickEvent(events,comp,label,near){
+  const close=(a,b)=>Math.abs((new Date(a)-new Date(b))/864e5)<=1;
+  const cands=events.filter(e=>near?close(e.start,comp):e.start<=comp&&comp<=(e.end||e.start));if(!cands.length)return null;
+  const words=fold(label).split(/[^a-z0-9]+/).filter(w=>w.length>3&&!['normativa','2026','2027'].includes(w));
+  const score=e=>words.filter(w=>fold(e.title).includes(w)).length;
+  return cands.sort((a,b)=>score(b)-score(a))[0];
+}
+function addNormLink(e,src){if(!e.links.some(l=>l.url===src.url)){e.links=e.links.filter(l=>l.kind!=='normativa');e.links.unshift({label:src.label,url:src.url,kind:'normativa',kindName:'Normativa'})}}
+function attach(events,deadlines,programs){
+  for(const near of [false,true]){
+    for(const d of deadlines){if(d.done)continue;const e=pickEvent(events,d.comp,d.source.label,near);if(!e||(near&&e.deadline))continue;d.done=1;
+      e.deadline={open:d.open,close:d.close,platform:d.platform,source:d.source.label,sourceUrl:d.source.url};addNormLink(e,d.source)}
+    for(const p of programs){if(p.done)continue;const e=pickEvent(events,p.comp,p.source.label,near);if(!e||e.program)continue;p.done=1;
+      e.program={events:p.events,limits:p.limits,source:p.source.label,sourceUrl:p.source.url};addNormLink(e,p.source)}
   }
 }
 
@@ -87,16 +147,18 @@ function buildIcs(events,stamp){
 (async()=>{
   const events=await fanFetchAll((u,o)=>fetch(u,{...o,...UA}),fanSeasonStart());
   const html=await (await fetch(NORM_PAGE,UA)).text();
-  const norms=normativeLinks(html);const deadlines=[];
+  const norms=normativeLinks(html);const deadlines=[],programs=[];
   for(const n of norms){
-    try{const r=await fetch(n.url,UA);if(!r.ok)throw new Error(r.status);const t=pdfText(Buffer.from(await r.arrayBuffer()));
-      const ds=extractDeadlines(t);ds.forEach(d=>deadlines.push({...d,source:n}));console.log(`${n.label}: ${ds.length} terminis`);}
+    try{let buf;for(let k=0;k<3&&!buf;k++){const r=await fetch(n.url,UA);const b=r.ok?Buffer.from(await r.arrayBuffer()):null;if(b&&b.slice(0,5).toString()==='%PDF-')buf=b;else if(k<2)await new Promise(ok=>setTimeout(ok,3000));else throw new Error(r.ok?'no és un PDF':r.status)}const t=pdfText(buf);
+      const ds=extractDeadlines(t);ds.forEach(d=>deadlines.push({...d,source:n}));
+      const pr=extractProgram(t),lim=extractLimits(t);for(const [comp,evs] of pr)programs.push({comp,events:evs,limits:lim,source:n});
+      console.log(`${n.label}: ${ds.length} terminis, ${pr.size} programes de proves`);}
     catch(err){console.warn(`No s'ha pogut llegir ${n.label}: ${err.message}`)}
   }
-  attach(events,deadlines);
+  attach(events,deadlines,programs);
   const today=new Date().toISOString().slice(0,10);
   fs.writeFileSync(path.join(OUT,'fan-data.js'),`// Còpia del calendari de natació de la FAN, amb els terminis d'inscripció de les normatives.\n// Generat per scripts/update-fan.js el ${today}. No l'editis a mà.\nconst FAN_SNAPSHOT=${JSON.stringify({checked:today,events})};\n`);
   const stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
   fs.writeFileSync(path.join(OUT,'inscripcions.ics'),buildIcs(events,stamp));
-  console.log(`${events.length} competicions, ${events.filter(e=>e.deadline).length} amb termini d'inscripció.`);
+  console.log(`${events.length} competicions, ${events.filter(e=>e.deadline).length} amb termini d'inscripció, ${events.filter(e=>e.program).length} amb programa de proves.`);
 })().catch(e=>{console.error(e);process.exit(1)});
