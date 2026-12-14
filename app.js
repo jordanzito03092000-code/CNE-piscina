@@ -1,5 +1,5 @@
 'use strict';
-// CNE Natació · app mòbil: Ritmes, Competicions (FAN) i Entrenaments.
+// CNE Natació · app mòbil: Ritmes, Competicions (FAN), Resultats i Entrenaments.
 const KEY='cne-app-v2';
 const ICS_URL='webcal://jordanzito03092000-code.github.io/CNE-piscina/inscripcions.ics';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -72,7 +72,7 @@ const restLabel=r=>r?(r<60?r+'"':r%60?`${Math.floor(r/60)}'${r%60}"`:`${r/60}'`)
 
 // ——— Estat ———
 let S;try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch{S={}}
-S={paceCat:'Absolut',pool:'25 m',stroke:'Lliure',dist:100,time:'',mode:'taula',zone:'AEI',reps:8,sdist:100,rest:20,swimmer:'',swimmers:[],own:[],club:[],libType:'',libCat:'',past:false,fan:null,...S};
+S={paceCat:'Absolut',pool:'25 m',stroke:'Lliure',dist:100,time:'',mode:'taula',zone:'AEI',reps:8,sdist:100,rest:20,swimmer:'',swimmers:[],own:[],club:[],manual:[],libType:'',libCat:'',past:false,fan:null,...S};
 migrateOld();if(S.paceCat==='InfJun')S.paceCat='Infantil';
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch{toast('No s’ha pogut desar al mòbil.')}}
 function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),2600)}
@@ -90,12 +90,12 @@ const sexCode=v=>{const f=String(v||'').trim().toLowerCase();return /^(f|dona|fe
 function currentRef(){const t=parseTime(S.time);return Number.isFinite(t)?{t,d:Number(S.dist)}:null}
 
 // ——— Navegació ———
-const TITLES={ritmes:'Ritmes',competicions:'Competicions',entrenaments:'Entrenaments'};
+const TITLES={ritmes:'Ritmes',competicions:'Competicions',resultats:'Resultats',entrenaments:'Entrenaments'};
 function route(){const h=location.hash.replace(/^#/,'')||'ritmes';const [tab,arg]=h.split('/');return {tab:TITLES[tab]?tab:'ritmes',arg:arg?decodeURIComponent(arg):''}}
 function render(){const r=route();$('#title').textContent=r.arg&&r.tab==='entrenaments'?'Entrenament':TITLES[r.tab];
  $$('#tabs a').forEach(a=>{if(a.dataset.tab===r.tab)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  paintTabBadge();
- if(r.tab==='ritmes')drawRitmes();else if(r.tab==='competicions')drawComps();else if(r.arg)drawWorkout(r.arg);else drawLibrary();
+ if(r.tab==='ritmes')drawRitmes();else if(r.tab==='competicions')drawComps();else if(r.tab==='resultats')drawResults();else if(r.arg)drawWorkout(r.arg);else drawLibrary();
 }
 window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
 $('#tabs').addEventListener('click',e=>{const a=e.target.closest('a');if(a&&location.hash==='#'+a.dataset.tab){render();window.scrollTo({top:0,behavior:'smooth'})}});
