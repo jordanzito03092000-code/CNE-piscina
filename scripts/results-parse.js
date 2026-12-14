@@ -23,7 +23,10 @@ function parseEventHeader(line){
   const dist=Number(sm[3]),relay=!!sm[2];
   // Proves d'habilitats de la Lliga Base (immersió, viratge, sortida...) no són marques oficials comparables.
   const valid=!!stroke&&!relay&&!/immersi|kick|viratge|lliscar|sortida|subaqu|superf|nedar\s*\+/i.test(desc)&&(EVENT_DIST[stroke]||[]).includes(dist);
-  return {num:Number(m[1]),sex,dist,stroke,relay,valid};
+  // Anys de naixement admesos a la prova (per confirmar l'any de cada nedador).
+  let years=null;const y1=rest.match(/YOB\s*(\d{4})(?:\s*-\s*(\d{4}))?/i),y2=rest.match(/(\d{4})\s+(?:i\s+majors|and\s+older|y\s+mayores|i\s+anteriors)/i),y3=rest.match(/(\d{4})\s+(?:i\s+menors|and\s+younger)/i);
+  if(y1){const a=Number(y1[1]),b=Number(y1[2]||y1[1]);years=[Math.min(a,b),Math.max(a,b)]}else if(y2)years=[null,Number(y2[1])];else if(y3)years=[Number(y3[1]),null];
+  return {num:Number(m[1]),sex,dist,stroke,relay,valid,years};
 }
 
 // Fila d'un nedador del club. Exemples (amb noms tallats i l'any enganxat):
@@ -60,7 +63,7 @@ function parseDoc(txt,{series=false}={}){
   for(const line of lines){
     const h=parseEventHeader(line);
     if(h){ev=h;prev='';continue}
-    if(ev&&ev.valid){const r=parseRow(line,prev,series);if(r)rows.push({...r,sex:ev.sex,dist:ev.dist,stroke:ev.stroke,ev:ev.num})}
+    if(ev&&ev.valid){const r=parseRow(line,prev,series);if(r)rows.push({...r,sex:ev.sex,dist:ev.dist,stroke:ev.stroke,ev:ev.num,years:ev.years})}
     if(line.trim())prev=line;
   }
   return {date,city,rows};

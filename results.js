@@ -10,6 +10,34 @@ const fmtDiff=d=>(d<0?'−':'+')+fmtC(Math.abs(d));
 const evName=(d,st)=>`${d} ${({Lliure:'lliures',Esquena:'esquena','Braça':'braça',Papallona:'papallona',Estils:'estils'})[st]||st}`;
 const dmyY=s=>{const d=D(s);return `${d.getDate()} ${MON3[d.getMonth()]} ${d.getFullYear()}`};
 const R_STROKES=[['','Tots'],['Lliure','Crol'],['Esquena','Esquena'],['Braça','Braça'],['Papallona','Papallona'],['Estils','Estils']];
+// Categories oficials per any de naixement (normativa Lligues Catalanes FCN / Lliga Andorrana FAN 2026-27, iguals per a noies i nois).
+// Edat = any en què acaba la temporada (setembre-agost) − any de naixement. 2026-27: Prebenjamí 2018-2019, Benjamí 2016-2017,
+// Aleví 2014-2015, Infantil 2012-2013, Júnior 2009-2011, Absolut 2008 i anteriors. Màster (FAN): 25 anys o més l'any en què comença la temporada.
+const OFFICIAL_AGES=[['Prebenjamí',0,9],['Benjamí',10,11],['Aleví',12,13],['Infantil',14,15],['Júnior',16,18],['Absolut',19,200]];
+const seasonEnd=(iso=todayISO())=>{const [y,m]=iso.split('-').map(Number);return m>=9?y+1:y};
+function officialCat(year,iso){if(!year)return '';const a=seasonEnd(iso)-Number(year);return (OFFICIAL_AGES.find(([,lo,hi])=>a>=lo&&a<=hi)||[''])[0]}
+const isMasterAge=(year,iso)=>!!year&&seasonEnd(iso)-1-Number(year)>=25;
+const catLabel=(year)=>{const c=officialCat(year);return c?c+(isMasterAge(year)?' · edat màster':''):''};
+// Confirmació de l'any: documents de la FAN on surt amb aquest any i proves per anys on encaixa.
+function yearProof(s){if(!s.docs)return '';const n=s.docs.length,ok=(s.okDocs||[]).length,bad=(s.badDocs||[]).length;
+ return bad?`Any a revisar: surt a ${n} documents, però ${bad} proves no hi quadren`:`Any confirmat a ${n} documents de la FAN${ok?` (${ok} amb proves per anys)`:''}`}
+// Les fitxes de nedadors (pestanya Ritmes) s'omplen soles amb les dades dels resultats: nom, any, sexe, categoria i,
+// si no en té, una referència de ritme per estil (la millor marca de 100 m, o la distància més propera).
+function syncFanSwimmers(){
+ if(!RD.swimmers.length)return 0;S.fanSeen=S.fanSeen||[];const best=analyse(allMarks());let added=0;
+ for(const f of RD.swimmers){
+  let s=S.swimmers.find(x=>x.fanId===f.id)||S.swimmers.find(x=>!x.fanId&&fold(x.name).replace(/[^a-z ]/g,'')===fold(f.name).replace(/[^a-z ]/g,''));
+  if(!s){if(S.fanSeen.includes(f.id))continue;s={id:'fan-'+f.id,name:f.name,refs:{}};S.swimmers.push(s);added++}
+  if(!S.fanSeen.includes(f.id))S.fanSeen.push(f.id);
+  s.fanId=f.id;if(!s.year&&f.year)s.year=f.year;if(!s.sex&&f.sex)s.sex=f.sex;
+  const cat=officialCat(s.year);if(cat&&(!s.group||OFFICIAL_AGES.some(o=>o[0]===s.group)))s.group=cat;
+  s.refs=s.refs||{};
+  for(const [st] of STROKES){if(s.refs['25 m']?.[st])continue;
+   const opts=[...best.values()].filter(b=>b.sw.id===f.id&&b.st===st&&b.pool==='25 m'&&b.mark).sort((a,b)=>Math.abs(Math.log(a.d/100))-Math.abs(Math.log(b.d/100)));
+   if(opts[0]&&opts[0].d>=50){(s.refs['25 m']=s.refs['25 m']||{})[st]={t:opts[0].mark.t,d:opts[0].d,src:'FAN'}}}
+ }
+ save();return added;
+}
 const R_DIST={Lliure:[25,50,100,200,400,800,1500],Esquena:[25,50,100,200],'Braça':[25,50,100,200],Papallona:[25,50,100,200],Estils:[100,200,400]};
 
 // Totes les marques juntes (oficials + manuals), amb nedador i competició.
@@ -56,6 +84,9 @@ function drawResults(){
  <div class="chips" id="rStroke" style="margin-bottom:10px">${R_STROKES.map(([v,l])=>`<button class="chip" data-v="${v}" aria-pressed="${v===(S.rStroke||'')}">${l}</button>`).join('')}</div>
  <div class="row field">
   <div><select id="rSw" aria-label="Nedador"><option value="">Tots els nedadors</option>${sws.map(s=>`<option value="${esc(s.id)}"${s.id===S.rSw?' selected':''}>${esc(s.name)}</option>`).join('')}</select></div>
+  <div><select id="rCat" aria-label="Categoria"><option value="">Totes les categories</option>${OFFICIAL_AGES.map(([c])=>`<option${c===S.rCat?' selected':''}>${c}</option>`).join('')}</select></div>
+ </div>
+ <div class="row field">
   <div><select id="rDist" aria-label="Distància"><option value="">Totes les distàncies</option>${[25,50,100,200,400,800,1500].map(d=>`<option value="${d}"${String(d)===String(S.rDist||'')?' selected':''}>${d} m</option>`).join('')}</select></div>
  </div>
  <div class="field" id="rCompWrap"${S.rView==='millors'?' hidden':''}><select id="rComp" aria-label="Competició"><option value="">Totes les competicions</option>${comps.map(c=>`<option value="${esc(c.id)}"${c.id===S.rComp?' selected':''}>${esc(c.title)} · ${dmyY(c.date)}</option>`).join('')}</select></div>
@@ -66,6 +97,7 @@ function drawResults(){
  $('#rQ').oninput=e=>{S.rQ=e.target.value;save();paintResults()};
  $('#rStroke').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.rStroke=b.dataset.v;$$('#rStroke button').forEach(x=>x.setAttribute('aria-pressed',x===b));save();paintResults()};
  $('#rSw').onchange=e=>{S.rSw=e.target.value;save();paintResults()};
+ $('#rCat').onchange=e=>{S.rCat=e.target.value;save();paintResults()};
  $('#rDist').onchange=e=>{S.rDist=e.target.value;save();paintResults()};
  $('#rComp').onchange=e=>{S.rComp=e.target.value;save();paintResults()};
  $('#rNew').onclick=()=>editMark();
@@ -75,7 +107,7 @@ function drawResults(){
 function filtered(){
  const all=allMarks();const best=analyse(all);
  const q=fold(S.rQ||'').split(/\s+/).filter(Boolean);
- const match=(m)=>(!S.rSw||m.sw.id===S.rSw)&&(!S.rStroke||m.st===S.rStroke)&&(!S.rDist||String(m.d)===String(S.rDist))&&
+ const match=(m)=>(!S.rSw||m.sw.id===S.rSw)&&(!S.rCat||officialCat(m.sw.year)===S.rCat)&&(!S.rStroke||m.st===S.rStroke)&&(!S.rDist||String(m.d)===String(S.rDist))&&
   (!q.length||q.every(w=>fold(`${m.sw.name} ${m.comp?.title||''} ${m.comp?.city||''} ${evName(m.d,m.st)} ${m.d}m ${strokeName(m.st)} ${m.sw.year||''}`).includes(w)));
  return {all,best,match};
 }
@@ -99,7 +131,7 @@ function paintResults(){
   const order=[...STROKES.map(s=>s[0])];
   el.innerHTML=[...by.values()].sort((a,b)=>a[0].sw.name.localeCompare(b[0].sw.name,'ca')).map(list=>{const s=list[0].sw;
    list.sort((a,b)=>order.indexOf(a.st)-order.indexOf(b.st)||a.d-b.d);
-   return `<section class="card"><div class="rhead"><button class="link rname big" data-sw="${esc(s.id)}">${esc(s.name)}</button><span class="muted small">${s.year||''}${s.sex?' · '+(s.sex==='F'?'F':'M'):''}</span></div>
+   return `<section class="card"><div class="rhead"><button class="link rname big" data-sw="${esc(s.id)}">${esc(s.name)}</button><span class="muted small">${esc(officialCat(s.year))}${s.year?' · '+s.year:''}${s.sex?' · '+(s.sex==='F'?'F':'M'):''}</span></div>
     ${list.map(b=>`<div class="rrow"><div class="grow"><b>${esc(evName(b.d,b.st))}</b>${b.pool!=='25 m'?' <span class="rb">P50</span>':''}
      <div class="rmeta">${b.entry?`Temps d’inscripció · ${esc(b.entryComp.title)}`:`${esc(b.mark.comp.title)} · ${dmyY(b.mark.comp.date)}`}${b.n>1?` · ${b.n} marques`:''}</div></div>
      <div class="rtime">${fmtC(b.entry||b.mark.t)}${b.entry?'<small>inscripció</small>':b.mark.pts?`<small>${b.mark.pts} pts</small>`:''}</div></div>`).join('')}</section>`}).join('');
@@ -125,7 +157,8 @@ function swimmerSheet(id){
  const all=allMarks();const best=analyse(all);const s=allSwimmers().find(x=>x.id===id);if(!s)return;
  const mine=[...best.values()].filter(b=>b.sw.id===id).sort((a,b)=>STROKES.findIndex(x=>x[0]===a.st)-STROKES.findIndex(x=>x[0]===b.st)||a.d-b.d);
  const hist=k=>all.filter(m=>`${m.sw.id}|${m.pool}|${m.d}|${m.st}`===k&&m.t).sort((a,b)=>b.comp.date.localeCompare(a.comp.date));
- sheet(`${sheetHead(esc(s.name))}<p class="muted small" style="margin-top:-6px">${s.year?'Any '+s.year:''}${s.sex?' · '+(s.sex==='F'?'Femení':'Masculí'):''} · ${all.filter(m=>m.sw.id===id&&m.t).length} marques</p>
+ sheet(`${sheetHead(esc(s.name))}<p style="margin:-6px 0 4px"><span class="badge gold">${esc(catLabel(s.year)||'Sense categoria')}</span></p>
+  <p class="muted small" style="margin:0 0 10px">${s.year?'Nascut/da el '+s.year:''}${s.sex?' · '+(s.sex==='F'?'Femení':'Masculí'):''} · ${all.filter(m=>m.sw.id===id&&m.t).length} marques${s.docs?'<br>'+esc(yearProof(s)):''}</p>
   ${mine.map(b=>`<details class="prog"><summary><span class="sumrow"><span>${esc(evName(b.d,b.st))}${b.pool!=='25 m'?' (P50)':''}</span><b>${fmtC(b.entry||b.mark.t)}</b></span></summary>
    ${b.entry?`<div class="rmeta" style="margin-bottom:6px">Millor marca = temps d’inscripció a ${esc(b.entryComp.title)}.</div>`:''}
    ${hist(b.key).map(m=>markRow(m,false,true)).join('')}</details>`).join('')||'<p class="empty">Encara no té marques.</p>'}
@@ -156,4 +189,4 @@ function editMark(m={}){
   if(m.id)$('#mkDel').onclick=()=>{if(!confirm('Esborrar aquesta marca?'))return;S.manual=(S.manual||[]).filter(x=>x.id!==m.id);save();d.close();drawResults()};
  });
 }
-if(typeof module!=='undefined')module.exports={analyse,fmtC};
+if(typeof module!=='undefined')module.exports={analyse,fmtC,officialCat};
