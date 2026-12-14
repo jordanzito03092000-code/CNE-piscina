@@ -48,11 +48,11 @@ async function main(){
   const links=resultLinks(html);
   if(!links.length)throw new Error('No s’ha trobat cap PDF de resultats a '+PAGE);
   let events=[];try{events=await fanFetchAll((u,o)=>fetch(u,{...o,...UA}),HISTORY_FROM)}catch(e){console.warn('Calendari FAN:',e.message)}
-  const comps=[],raw=[];
+  const comps=[],raw=[],seen=[];
   for(const l of links){
     const old=prev?.comps?.find(c=>c.url===l.url);
     // Reaprofita els resultats antics (ja definitius) i torna a llegir els recents (poden ser provisionals).
-    if(old&&daysBetween(old.date,today)>30){comps.push(old);prev.marks.filter(m=>m.c===old.id).forEach(m=>raw.push({...m,_old:true}));continue}
+    if(old&&daysBetween(old.date,today)>30){comps.push(old);(prev.swimmers||[]).forEach(x=>(x.docs||[]).filter(d=>d.slice(2)===old.id).forEach(d=>seen.push({key:x.key,doc:d,yb:String(x.year).slice(2),ok:(x.okDocs||[]).includes(d),bad:(x.badDocs||[]).includes(d),date:old.date})));prev.marks.filter(m=>m.c===old.id).forEach(m=>raw.push({...m,_old:true}));continue}
     let doc;try{doc=P.parseDoc(await getPdfText(l.url))}catch(e){console.warn('No s’ha pogut llegir',l.url,e.message);if(old){comps.push(old);prev.marks.filter(m=>m.c===old.id).forEach(m=>raw.push({...m,_old:true}))}continue}
     const date=doc.date||labelDate(l.label);if(!date)continue;
     const near=events.filter(e=>e.start<=date&&(e.end||e.start)>=date&&!/internacional|campeonato de espa|world|european/i.test(e.title+' '+e.cats.join(' ')));
@@ -63,9 +63,10 @@ async function main(){
     // Temps d'inscripció: PDF de sèries o llistat de sortida de la mateixa competició.
     const entries=new Map();
     for(const e of near)for(const k of e.links.filter(k=>k.kind==='series'||k.kind==='sortida')){
-      try{for(const r of P.parseDoc(await getPdfText(k.url),{series:true}).rows)if(r.sec)entries.set(`${P.swimmerKey(r.name,r.yb)}|${r.dist}|${r.stroke}`,r.sec)}catch(err){console.warn('Sèries',k.url,err.message)}
+      try{for(const r of P.parseDoc(await getPdfText(k.url),{series:true}).rows){seen.push({key:P.swimmerKey(r.name,r.yb),doc:'S:'+id,yb:r.yb,years:r.years,date});if(r.sec)entries.set(`${P.swimmerKey(r.name,r.yb)}|${r.dist}|${r.stroke}`,r.sec)}}catch(err){console.warn('Sèries',k.url,err.message)}
     }
     comps.push(comp);
+    for(const r of doc.rows)seen.push({key:P.swimmerKey(r.name,r.yb),doc:'R:'+id,yb:r.yb,years:r.years,date});
     for(const r of doc.rows){if(!r.time&&r.status!=='DSQ')continue;
       raw.push({c:id,name:r.name,yb:r.yb,sex:r.sex,d:r.dist,st:r.stroke,t:r.sec,pts:r.pts,rank:r.rank,status:r.time?'':r.status,
         entry:entries.get(`${P.swimmerKey(r.name,r.yb)}|${r.dist}|${r.stroke}`)??null})}
@@ -88,8 +89,16 @@ async function main(){
     const [sa,ia,ya]=a.key.split('|'),[sb,ib,yb]=b.key.split('|');
     if(ya===yb&&ia===ib&&Math.abs(sa.length-sb.length)<=2&&lev(sa,sb)<=2){alias.set(b.key,a.key);a.n+=b.n;Object.entries(b.sexes).forEach(([k,v])=>a.sexes[k]=(a.sexes[k]||0)+v);sw.delete(b.key)}}
   raw.forEach(r=>{if(alias.has(r._key))r._key=alias.get(r._key)});
-  const swimmers=[...sw.values()].map(s=>{const sex=Object.entries(s.sexes).sort((a,b)=>b[1]-a[1])[0]?.[0]||s.sex||'';
-    return {id:P.fold(s.key).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''),key:s.key,raw:s.raw,name:P.displayName(s.raw),year:s.year,sex:sex==='X'?'':sex}})
+  // Any de naixement confirmat: documents (resultats i sèries) on surt amb aquest any, i proves amb anys admesos que hi encaixen.
+  const ev=new Map();
+  for(const x of seen){const k=alias.get(x.key)||x.key;if(!sw.has(k))continue;const e=ev.get(k)||{docs:new Set(),ok:new Set(),bad:new Set()};e.docs.add(x.doc);
+    const y=P.fullYear(x.yb,Number(String(x.date).slice(0,4)));
+    if(x.ok)e.ok.add(x.doc);else if(x.bad)e.bad.add(x.doc);
+    else if(x.years){const [a,b]=x.years;if((a==null||y>=a)&&(b==null||y<=b))e.ok.add(x.doc);else e.bad.add(x.doc)}
+    ev.set(k,e)}
+  const swimmers=[...sw.values()].map(s=>{const sex=Object.entries(s.sexes).sort((a,b)=>b[1]-a[1])[0]?.[0]||s.sex||'';const e=ev.get(s.key)||{docs:new Set(),ok:new Set(),bad:new Set()};
+    return {id:P.fold(s.key).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''),key:s.key,raw:s.raw,name:P.displayName(s.raw),year:s.year,sex:sex==='X'?'':sex,
+      docs:[...e.docs].sort(),okDocs:[...e.ok].sort(),badDocs:[...e.bad].filter(d=>!e.ok.has(d)).sort()}})
     .sort((a,b)=>a.name.localeCompare(b.name,'ca'));
   const idOf=new Map(swimmers.map(s=>[s.key,s.id]));
   // Una marca per nedador, competició i prova (la millor, si hi ha eliminatòria i final).
@@ -101,6 +110,8 @@ async function main(){
   const outComps=comps.filter(c=>used.has(c.id)).sort((a,b)=>a.date.localeCompare(b.date));
   const data={checked:today,club:'C.N. Escaldes',pool:'25 m',source:PAGE,comps:outComps,swimmers,marks};
   fs.writeFileSync(FILE,`// Marques oficials dels nedadors del C.N. Escaldes a les competicions de la FAN (PDF de resultats i de sèries).\n// Generat per scripts/update-results.js el ${today}. No l'editis a mà.\nconst RESULTS_DATA=${JSON.stringify(data)};\nif(typeof module!=='undefined')module.exports=RESULTS_DATA;\n`);
+  // Mateixes dades en JSON per a CNE Manager (PC): «Actualitza les fitxes amb la FAN».
+  fs.writeFileSync(path.join(OUT,'resultats-data.json'),JSON.stringify(data));
   console.log(`Resultats: ${outComps.length} competicions, ${swimmers.length} nedadors, ${marks.length} marques.`);
 }
 main().catch(e=>{console.error(e);process.exit(1)});
