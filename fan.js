@@ -29,7 +29,8 @@ async function fanFetchAll(fetchFn=fetch,start=fanSeasonStart()){
   const ctl=typeof AbortController!=='undefined'?new AbortController():null;const tm=ctl?setTimeout(()=>ctl.abort(),10000):0;
   let r;try{r=await fetchFn(`${FAN_API}?start_date=${start}&per_page=50&page=${page}&categories=natacio`,ctl?{signal:ctl.signal}:{})}finally{clearTimeout(tm)}
   if(r.status===404&&page>1)break;if(!r.ok)throw new Error('FAN '+r.status);
-  const j=await r.json();(j.events||[]).filter(fanIsSwimming).forEach(e=>out.push(fanNormalize(e)));
+  // A vegades la web retorna una pàgina HTML (protecció o manteniment) en lloc de JSON: error clar per poder reintentar.
+  const body=await r.text();let j;try{j=JSON.parse(body)}catch{throw new Error('FAN: resposta no JSON ('+String(body).replace(/\s+/g,' ').slice(0,160)+')')}(j.events||[]).filter(fanIsSwimming).forEach(e=>out.push(fanNormalize(e)));
   if(!j.total_pages||page>=j.total_pages)break;
  }
  return out.sort((a,b)=>a.start.localeCompare(b.start));
