@@ -8,6 +8,8 @@
 const fs=require('fs'),path=require('path'),os=require('os'),crypto=require('crypto'),{execFileSync}=require('child_process');
 const OUT=path.resolve(process.argv[2]||path.join(__dirname,'..'));
 const {parseSeries}=require('./series-parse.js');
+const {highlightPdf}=require('./highlight-pdf.js');
+const HL=1; // versió del marcat en groc de les files del club (si canvia, es tornen a generar les còpies)
 const P=require('./results-parse.js');
 const DIR=path.join(OUT,'series'),FILE=path.join(OUT,'series-data.js');
 const UA={headers:{'User-Agent':'CNE-app-series/1.0'}};
@@ -45,10 +47,14 @@ async function main(){
       try{
         const buf=await download(l.url);const hash=crypto.createHash('sha1').update(buf).digest('hex').slice(0,12);
         const file='series/'+safeName(l.url);fs.mkdirSync(DIR,{recursive:true});
-        if(!fs.existsSync(path.join(OUT,file))||old?.hash!==hash)fs.writeFileSync(path.join(OUT,file),buf);
+        // Còpia per a l'app amb les files del club marcades en groc (el PDF original queda a la FAN).
+        let kb=old?.kb,hlRows=old?.hlRows||0;
+        if(!fs.existsSync(path.join(OUT,file))||old?.hash!==hash||old?.hl!==HL){
+          let out=buf;try{const r=await highlightPdf(buf);out=r.buf;hlRows=r.rows}catch(err){console.warn('No s’ha pogut marcar',l.url,err.message);hlRows=0}
+          fs.writeFileSync(path.join(OUT,file),out);kb=Math.round(out.length/1024)}
         const p=parseSeries(pdfText(buf));
         const club=p.club.map(r=>({...r,nm:r.relay?r.name:P.displayName(r.name),sid:r.relay?null:sid(r.name,r.yb)}));
-        docs.push({ev:e.id,title:e.title,date:e.start,kind:l.kind,label:l.label,url:l.url,file,hash,kb:Math.round(buf.length/1024),
+        docs.push({ev:e.id,title:e.title,date:e.start,kind:l.kind,label:l.label,url:l.url,file,hash,hl:HL,hlRows,kb,
           first:old?.first||today,changed:old&&old.hash===hash?old.changed:today,meet:p.meet,city:p.city,events:p.events,club});
         console.log(`${e.title} · ${l.label}: ${p.events.length} proves, ${p.events.reduce((a,x)=>a+x.entries,0)} inscripcions, ${club.length} del club`);
       }catch(err){console.warn('No s’ha pogut llegir',l.url,err.message);if(old)docs.push(old)}
