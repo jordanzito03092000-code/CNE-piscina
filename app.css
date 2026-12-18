@@ -165,3 +165,24 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .tabs a span{white-space:nowrap}
 [hidden]{display:none!important}
 #rList{padding-bottom:64px}
+/* Sèries de les competicions */
+.ser{margin-top:8px;border-radius:10px;background:var(--surface-2);padding:2px 10px}
+.ser summary{cursor:pointer;font-weight:650;font-size:14px;padding:8px 0}
+.ser[open]{padding-bottom:8px}
+.ser .badge{margin:0 0 0 4px;vertical-align:1px}.ser .pill{font-size:12px;padding:3px 9px;margin-left:4px;white-space:nowrap}
+.ser-actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn.sm{min-height:40px;font-size:14px;padding:0 12px;flex:1;text-transform:none;letter-spacing:0}
+.ser-seg{margin:10px 0 4px}.ser-seg button{min-height:36px;font-size:14px}
+.ser-ev{padding:8px 0;border-bottom:1px solid var(--border)}.ser-ev:last-child{border-bottom:0}
+.ser-h{font-size:14px;margin-bottom:2px}
+.ser-r{display:flex;gap:10px;align-items:baseline;font-size:14px;padding:3px 0}
+.ser-r .ln{flex:0 0 74px;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.ser-r .tm{font-variant-numeric:tabular-nums;font-weight:650}
+.ser-box{margin-top:8px;border-radius:10px;background:var(--surface-2);padding:8px 10px;font-size:14px}
+.chk{margin:6px 0;border-radius:10px;padding:8px 10px;font-size:14px;background:var(--surface);border-left:4px solid var(--muted)}
+.chk.bad{border-left-color:#d92d20}.chk.ok{border-left-color:var(--ok)}.chk.info{border-left-color:#2f80ed}
+.chk b{display:block;margin-bottom:2px}.chk summary{cursor:pointer;list-style:none}
+.warn{color:#d92d20;font-weight:650}
+button.tag.plan{cursor:pointer;color:var(--text);min-height:30px;font-weight:500}
+button.tag.plan[aria-pressed="true"]{background:var(--ok);border-color:var(--ok);color:#fff}
+button.tag.plan[aria-pressed="true"]::before{content:"✓ "}
