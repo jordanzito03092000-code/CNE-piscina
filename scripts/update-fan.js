@@ -145,7 +145,18 @@ function buildIcs(events,stamp){
 }
 
 (async()=>{
-  const events=await fanFetchAll((u,o)=>fetch(u,{...o,...UA}),fanSeasonStart());
+  // L'API del calendari de vegades falla des dels servidors de GitHub: es reintenta i, si continua fallant,
+  // es fa servir la darrera còpia (fan-data.js) perquè la resta (normatives, resultats, sèries) s'actualitzi igualment.
+  let events=null;
+  for(let k=0;k<4&&!events;k++){
+    try{events=await fanFetchAll((u,o)=>fetch(u,{...o,...UA}),fanSeasonStart())}
+    catch(err){console.warn(`Calendari FAN, intent ${k+1}: ${err.message}`);if(k<3)await new Promise(ok=>setTimeout(ok,[10,30,60][k]*1000))}
+  }
+  if(!events){
+    try{const s=fs.readFileSync(path.join(OUT,'fan-data.js'),'utf8');events=JSON.parse(s.slice(s.indexOf('{'),s.lastIndexOf('}')+1)).events.map(e=>{const {deadline,program,...rest}=e;return rest})}
+    catch{throw new Error('No s’ha pogut llegir el calendari de la FAN ni la còpia anterior')}
+    console.warn(`Es fa servir la còpia anterior del calendari (${events.length} competicions).`);
+  }
   const html=await (await fetch(NORM_PAGE,UA)).text();
   const norms=normativeLinks(html);const deadlines=[],programs=[];
   for(const n of norms){
