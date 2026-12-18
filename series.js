@@ -78,8 +78,8 @@ function seriesHTML(e){
  const kindTxt=doc.kind==='sortida'?'Llistat de sortida':'Sèries';
  const name=doc.file.split('/').pop();
  return `<details class="ser" data-k="ser-${esc(e.id)}"${soon?' open':''}><summary>${kindTxt} del club <span class="muted small">· ${a.people.size} nedadors, ${a.ind.length} proves${a.rel.length?`, ${a.rel.length} relleus`:''}</span>${fresh?` <span class="badge gold">${doc.first===doc.changed?'Noves':'Actualitzades'}</span>`:''}${bad?` <span class="pill urgent">${bad} a revisar</span>`:''}</summary>
- <div class="ser-actions"><a class="btn ghost sm" href="${esc(doc.file)}" target="_blank" rel="noopener">Obre el PDF</a><button class="btn ghost sm" data-pdf="${esc(doc.file)}" data-name="${esc(name)}">Desa o comparteix</button></div>
- <p class="muted small" style="margin:6px 0">${doc.events.length} proves · ${total} inscripcions en total · ${doc.kb} kB · llegit el ${dmy(doc.changed)}</p>
+ <div class="ser-actions"><button class="btn ghost sm" data-view="${esc(doc.file)}" data-name="${esc(name)}" data-title="${esc(e.title)}">Obre el PDF</button><button class="btn ghost sm" data-pdf="${esc(doc.file)}" data-name="${esc(name)}">Desa o comparteix</button></div>
+ <p class="muted small" style="margin:6px 0">${doc.events.length} proves · ${total} inscripcions en total · ${doc.kb} kB · llegit el ${dmy(doc.changed)}${doc.hlRows?` · <span class="hl-note">files del club marcades en groc al PDF</span>`:''}</p>
  ${checksHTML(e,a)}
  ${segHTML('serv-'+e.id,[['p','Per prova'],['n','Per nedador']],S.serView||'p').replace('class="seg"','class="seg ser-seg"')}
  <div class="ser-list">${(S.serView||'p')==='n'?serRowsBySwimmer(a):serRowsByEvent(a)}</div>
@@ -88,12 +88,12 @@ function seriesHTML(e){
 // Avís a dalt de Competicions quan hi ha sèries noves o coses a revisar.
 function seriesAlertHTML(events){const t=todayISO();const L=[];
  for(const e of events){if((e.end||e.start)<t)continue;const doc=startDoc(e.id);if(!doc)continue;const a=serAnalyse(e,doc);const bad=a.missingPlan.length+a.missingIns.length+a.over.length;
-  if(daysTo(e.start)<=7||bad)L.push(`<div class="list-row"><div class="grow"><strong>${esc(e.title)}</strong><div class="muted small">${dmy(e.start)} · ${a.people.size} nedadors, ${a.ind.length} proves</div></div>${bad?`<span class="pill urgent">${bad} a revisar</span>`:`<a class="pill" href="${esc(doc.file)}" target="_blank" rel="noopener">PDF</a>`}</div>`)}
+  if(daysTo(e.start)<=7||bad)L.push(`<div class="list-row"><div class="grow"><strong>${esc(e.title)}</strong><div class="muted small">${dmy(e.start)} · ${a.people.size} nedadors, ${a.ind.length} proves</div></div>${bad?`<span class="pill urgent">${bad} a revisar</span>`:`<button class="pill" data-view="${esc(doc.file)}" data-name="${esc(doc.file.split('/').pop())}" data-title="${esc(e.title)}">PDF</button>`}</div>`)}
  return L.length?`<section class="card" aria-label="Sèries"><h3>Sèries publicades</h3>${L.join('')}</section>`:''}
 
 // Desa o comparteix el PDF (WhatsApp, Fitxers...). El fitxer es carrega abans perquè l'iPhone obri el menú al moment.
 const pdfBlobs=new Map();
-function preloadPdfs(){for(const b of $$('#main [data-pdf]')){const f=b.dataset.pdf;if(!pdfBlobs.has(f))pdfBlobs.set(f,fetch(f).then(r=>r.ok?r.blob():null).catch(()=>null))}}
+function preloadPdfs(){for(const b of $$('#main [data-pdf],#main [data-view]')){const f=b.dataset.pdf||b.dataset.view;if(!pdfBlobs.has(f))pdfBlobs.set(f,fetch(f).then(r=>r.ok?r.blob():null).catch(()=>null))}}
 async function sharePdf(file,name){
  let blob=pdfBlobs.get(file);blob=blob&&typeof blob.then==='function'?await blob:blob;
  if(!blob){try{const r=await fetch(file);blob=r.ok?await r.blob():null}catch{}}
@@ -101,7 +101,31 @@ async function sharePdf(file,name){
  const f=new File([blob],name,{type:'application/pdf'});
  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return}}catch(err){if(err.name==='AbortError')return}
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
+// Visor de PDF dins l'app (pdf.js). A l'iPhone, una app d'inici que obre un PDF propi el mostra a pantalla
+// completa sense botó per tornar; així el PDF s'obre en una finestra amb «Tanca» i funciona també sense cobertura.
+let pdfLib=null;
+const loadPdfLib=()=>pdfLib||(pdfLib=import('./lib/pdfjs/pdf.min.mjs').then(m=>{m.GlobalWorkerOptions.workerSrc=new URL('lib/pdfjs/pdf.worker.min.mjs',location.href).href;return m}));
+async function viewPdf(file,name,title){
+ let dlg=$('#pdfView');
+ if(!dlg){dlg=document.createElement('dialog');dlg.id='pdfView';document.body.appendChild(dlg)}
+ dlg.innerHTML=`<div class="pv-top"><button class="pv-close" data-pv-close>‹ Tanca</button><div class="pv-title">${esc(title||name)}</div><button class="pv-btn" data-pv-zoom="-1" aria-label="Allunya">−</button><button class="pv-btn" data-pv-zoom="1" aria-label="Apropa">+</button><button class="pv-btn" data-pv-share aria-label="Desa o comparteix"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button></div><div class="pv-pages"><p class="muted pv-msg">Carregant el PDF…</p></div>`;
+ dlg.showModal();document.body.classList.add('pv-on');
+ const close=()=>{dlg.close()};dlg.onclose=()=>{document.body.classList.remove('pv-on');dlg.innerHTML=''};
+ dlg.querySelector('[data-pv-close]').onclick=close;
+ dlg.querySelector('[data-pv-share]').onclick=()=>sharePdf(file,name);
+ const box=dlg.querySelector('.pv-pages');let zoom=1,pdf=null,gen=0;
+ const draw=async()=>{const my=++gen;const w=box.clientWidth-16,dpr=Math.min(window.devicePixelRatio||1,3);box.innerHTML='';
+  for(let i=1;i<=pdf.numPages;i++){if(my!==gen)return;const pg=await pdf.getPage(i);const v0=pg.getViewport({scale:1});const css=w*zoom/v0.width;const v=pg.getViewport({scale:css*dpr});
+   const c=document.createElement('canvas');c.width=Math.floor(v.width);c.height=Math.floor(v.height);c.style.width=Math.floor(v.width/dpr)+'px';c.style.height=Math.floor(v.height/dpr)+'px';box.appendChild(c);
+   await pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise}};
+ $$('#pdfView [data-pv-zoom]').forEach(b=>b.onclick=()=>{const z=Math.min(3,Math.max(1,zoom+Number(b.dataset.pvZoom)*0.5));if(z!==zoom&&pdf){zoom=z;draw()}});
+ try{const lib=await loadPdfLib();let blob=pdfBlobs.get(file);blob=blob&&typeof blob.then==='function'?await blob:blob;
+  const data=blob?new Uint8Array(await blob.arrayBuffer()):null;
+  pdf=await lib.getDocument(data?{data}:{url:file}).promise;await draw()}
+ catch(err){console.warn(err);box.innerHTML=`<p class="pv-msg">No s’ha pogut obrir el PDF${navigator.onLine?'':' (sense connexió)'}. <button class="link" data-pv-share2>Desa o comparteix</button></p>`;const b=box.querySelector('[data-pv-share2]');if(b)b.onclick=()=>sharePdf(file,name)}
+}
 function bindSeries(redraw){
+ $$('#main [data-view]').forEach(b=>b.onclick=()=>viewPdf(b.dataset.view,b.dataset.name,b.dataset.title));
  $$('#main [data-pdf]').forEach(b=>b.onclick=()=>sharePdf(b.dataset.pdf,b.dataset.name));
  $$('#main .ser-seg').forEach(g=>g.onclick=ev=>{const b=ev.target.closest('button');if(!b)return;S.serView=b.dataset.v;save();redraw()});
  $$('#main [data-plan]').forEach(b=>b.onclick=()=>{const [ev,sw,n]=b.dataset.plan.split('|');togglePlan(ev,sw,Number(n));redraw()});
