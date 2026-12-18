@@ -231,34 +231,38 @@ function deadlineLine(e){const d=e.deadline;if(!d)return '';const n=daysTo(d.clo
 // Proves que pot nedar cada nedador segons el programa de la normativa (any de naixement i sexe).
 const canSwim=(ev,sw)=>(ev.sex==='X'||!sw.sex||ev.sex===sw.sex)&&ev.years.some(([a,b])=>(a==null||sw.year>=a)&&sw.year<=b);
 const evLabel=ev=>`${ev.relay?ev.legs+'x'+ev.dist:ev.dist} ${ev.stroke?strokeName(ev.stroke).toLowerCase():ev.name.replace(/^\d+\s*m\s*/,'')}`;
-function programHTML(e){const p=e.program;if(!p||!p.events?.length)return '';
+function programHTML(e){const p=e.program;if(!p||!p.events?.length)return '';const planN=Object.values(S.plan?.[e.id]||{}).reduce((a,l)=>a+l.length,0);
  const withYear=S.swimmers.filter(s=>s.year),missing=S.swimmers.filter(s=>!s.year);
  let rows='';
  for(const sw of withYear){const ind=p.events.filter(ev=>!ev.relay&&canSwim(ev,sw)),rel=p.events.filter(ev=>ev.relay&&canSwim(ev,sw));
-  rows+=`<div class="list-row"><div class="grow"><strong>${esc(sw.name)}</strong> <span class="muted small">${sw.year}${sw.sex?' · '+(sw.sex==='F'?'noia':'noi'):''}</span><div class="small">${ind.length?ind.map(ev=>`<span class="tag">${esc(evLabel(ev))}</span>`).join(' '):'<span class="muted">Cap prova individual</span>'}</div>${rel.length?`<div class="muted small">Relleus: ${esc(rel.map(evLabel).join(', '))}</div>`:''}</div></div>`}
+  rows+=`<div class="list-row"><div class="grow"><strong>${esc(sw.name)}</strong> <span class="muted small">${sw.year}${sw.sex?' · '+(sw.sex==='F'?'noia':'noi'):''}</span><div class="small">${ind.length?ind.map(ev=>`<button type="button" class="tag plan ghost" data-plan="${esc(e.id)}|${esc(sw.id)}|${ev.n}" aria-pressed="${isPlanned(e.id,sw.id,ev.n)}">${esc(evLabel(ev))}</button>`).join(' '):'<span class="muted">Cap prova individual</span>'}</div>${rel.length?`<div class="muted small">Relleus: ${esc(rel.map(evLabel).join(', '))}</div>`:''}</div></div>`}
  const lim=(p.limits||[]).map(l=>`<li>${esc(l)}</li>`).join('');
  const note=!S.swimmers.length?'Afegeix els nedadors (amb any de naixement i sexe) per veure quines proves pot nedar cadascú.':missing.length?`Falta l’any de naixement de: ${esc(missing.map(s=>s.name).join(', '))}.`:'';
  const sexless=withYear.filter(s=>!s.sex).length;
- return `<details class="prog"><summary>Proves que pot nedar${withYear.length?` <span class="muted small">(${withYear.length} nedadors)</span>`:''}</summary>
+ return `<details class="prog" data-k="prog-${esc(e.id)}"><summary>Proves que pot nedar${withYear.length?` <span class="muted small">(${withYear.length} nedadors${planN?` · ${planN} previstes`:''})</span>`:''}</summary>${withYear.length?`<p class="muted small" style="margin:0 0 4px">Toca les proves on l’has inscrit (queden marcades) i l’app comprovarà que surten a les sèries.</p>`:''}
  ${lim?`<ul class="limits">${lim}</ul>`:''}${rows}${note?`<p class="muted small">${note} <button class="link" data-swimmers>Nedadors</button></p>`:''}${sexless?`<p class="muted small">Als que no tenen sexe hi surten les proves de noies i de nois.</p>`:''}
  <p class="muted small">Segons el programa de proves de la ${esc(p.source.replace(/^NORMATIVA/i,'normativa'))}. Comprova-ho a la normativa abans d’inscriure.</p></details>`}
 function evCard(e,next){const d=D(e.start),multi=e.end&&e.end!==e.start,n=daysTo(e.start),ongoing=n<=0&&daysTo(e.end||e.start)>=0;
  const when=ongoing?'<span class="badge gold">Avui</span>':next&&n>0?`<span class="badge gold">D’aquí a ${n===1?'1 dia':n+' dies'}</span>`:'';
  return `<article class="card ev${next?' next':''}"><div class="date"><b>${d.getDate()}</b><span>${MON3[d.getMonth()]}</span>${multi?`<small>al ${D(e.end).getDate()} ${MON3[D(e.end).getMonth()]}</small>`:''}</div>
  <div class="ev-body">${when}<h3>${esc(e.title)}</h3><div class="place">${esc([e.place,e.city].filter(Boolean).join(' · ')||'Lloc pendent')}</div>
- ${e.info.length?`<ul>${e.info.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>`:''}${deadlineLine(e)}${programHTML(e)}
+ ${e.info.length?`<ul>${e.info.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>`:''}${deadlineLine(e)}${programHTML(e)}${typeof seriesHTML==='function'?seriesHTML(e):''}
  <div class="links">${e.links.map(l=>`<a class="k-${l.kind}" href="${esc(l.url)}" target="_blank" rel="noopener" title="${esc(l.label)}">${esc(l.kindName)}</a>`).join('')}<a class="fan" href="${esc(e.url)}" target="_blank" rel="noopener">Fitxa FAN ›</a></div></div></article>`}
 function drawComps(){
+ // Manté obertes les seccions desplegades quan es torna a pintar (p. ex. en marcar una prova prevista).
+ const wasOpen=new Map($$('#main details[data-k]').map(d=>[d.dataset.k,d.open]));
  const all=fanEvents(),t=todayISO();
  const list=S.past?all.filter(e=>(e.end||e.start)<t).reverse():all.filter(e=>(e.end||e.start)>=t);
  const dls=upcomingDeadlines();
  let h=`${segHTML('when',[['0','Properes'],['1','Passades']],S.past?'1':'0').replace('class="seg"','class="seg big"')}
- ${!S.past&&dls.length?`<section class="card alert" aria-label="Inscripcions"><h3>Inscripcions a punt de tancar</h3>${dls.map(e=>{const n=daysTo(e.deadline.close);return `<div class="list-row"><div class="grow"><strong>${esc(e.title)}</strong><div class="muted small">${esc(e.deadline.platform.split(' ')[0])} · tanca ${dmy(e.deadline.close)}</div></div><span class="pill${n<=3?' urgent':''}">${n===0?'Avui':n===1?'Demà':n+' dies'}</span></div>`}).join('')}</section>`:''}`;
+ ${!S.past&&dls.length?`<section class="card alert" aria-label="Inscripcions"><h3>Inscripcions a punt de tancar</h3>${dls.map(e=>{const n=daysTo(e.deadline.close);return `<div class="list-row"><div class="grow"><strong>${esc(e.title)}</strong><div class="muted small">${esc(e.deadline.platform.split(' ')[0])} · tanca ${dmy(e.deadline.close)}</div></div><span class="pill${n<=3?' urgent':''}">${n===0?'Avui':n===1?'Demà':n+' dies'}</span></div>`}).join('')}</section>`:''}${!S.past&&typeof seriesAlertHTML==='function'?seriesAlertHTML(all):''}`;
  if(!list.length)h+=`<p class="empty">${S.past?'Encara no hi ha competicions passades aquesta temporada.':'No hi ha competicions properes publicades.'}</p>`;
  let month='';list.forEach((e,i)=>{const m=D(e.start);const key=MONTHS[m.getMonth()]+' '+m.getFullYear();if(key!==month){month=key;h+=`<div class="month">${key}</div>`}h+=evCard(e,!S.past&&i===0)});
  h+=`<div class="status"><span class="muted small" id="fanStatus"></span><button class="link" id="fanRefresh">Actualitza</button></div>
  <section class="card"><h3>Avisos d’inscripció a l’iPhone</h3><p class="muted small" style="margin:0 0 10px">Subscriu-te una vegada al calendari d’inscripcions i l’iPhone t’avisarà 3 dies abans que tanqui cada inscripció. Les dates surten de les normatives de la FAN i s’actualitzen soles cada dia.</p><a class="btn" href="${ICS_URL}">Activa els avisos al Calendari</a><p class="muted small" style="margin:10px 0 0">En subscriure’t, desactiva l’opció «Eliminar alertes» perquè sonin els avisos.</p></section>`;
  $('#main').innerHTML=h;paintStatus();
+ $$('#main details[data-k]').forEach(d=>{if(wasOpen.has(d.dataset.k))d.open=wasOpen.get(d.dataset.k)});
+ if(typeof bindSeries==='function')bindSeries(drawComps);
  bindSeg('when',v=>{S.past=v==='1';save();drawComps()});
  $('#fanRefresh').onclick=()=>refreshFan(true);
  $$('#main [data-swimmers]').forEach(b=>b.onclick=swimmersSheet);
