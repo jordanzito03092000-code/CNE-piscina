@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>CNE Nedadors</title>
+<meta name="theme-color" content="#0b2a5b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CNE Nedadors">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<!-- ACCÉS -->
+<div id="authView" class="auth" hidden>
+  <div style="text-align:center"><div class="crest" style="margin:0 auto;width:64px;height:64px;font-size:20px">CNE</div>
+  <h1 style="margin-top:12px;font-size:28px">CNE Nedadors</h1><p class="sub">L'app dels nedadors del Club Natació Escaldes</p></div>
+  <div class="card" id="notConfigured" hidden><h2>Encara no està connectada</h2><p class="sub">Falta posar l'adreça i la clau de Supabase a config.js.</p></div>
+  <form class="card" id="loginForm">
+    <h2>Entra</h2>
+    <label for="lEmail">Correu</label><input type="email" id="lEmail" autocomplete="email" required>
+    <label for="lPass">Contrasenya</label><input type="password" id="lPass" autocomplete="current-password" required>
+    <div class="row" style="margin-top:14px"><button class="btn main" type="submit">Entra</button></div>
+    <p class="err" id="lErr" hidden></p>
+    <p class="sub" style="margin-top:14px">Primera vegada? <button type="button" class="linkb" id="toSignup">Tinc un codi del club</button></p>
+    <p class="sub">Si has oblidat la contrasenya, demana-la al teu entrenador.</p>
+  </form>
+  <form class="card" id="signupForm" hidden>
+    <h2>Crea el compte</h2>
+    <p class="sub">El codi te'l dona l'entrenador. Si el nedador és menor d'edat, el compte l'ha de crear el pare, la mare o el tutor legal.</p>
+    <label for="sCode">Codi del club</label>
+    <div class="goal"><input type="text" id="sCode" autocomplete="off" autocapitalize="characters" required><button type="button" class="btn" id="sCheck">Comprova</button></div>
+    <div id="sRest" hidden>
+      <p id="sWho" style="margin:12px 0 0"></p>
+      <label for="sEmail">Correu (del pare, mare o tutor si és menor)</label><input type="email" id="sEmail" autocomplete="email">
+      <label for="sPass">Contrasenya (mínim 8 caràcters)</label><input type="password" id="sPass" autocomplete="new-password" minlength="8">
+      <label for="sTutor">Nom de qui dona el consentiment</label><input type="text" id="sTutor" autocomplete="name">
+      <label class="check"><input type="checkbox" id="sConsent"><span>Soc el pare, la mare o el tutor legal del nedador (o el nedador major d'edat) i accepto que el club guardi les dades que s'expliquen a <button type="button" class="linkb" data-priv style="min-height:0">Privacitat</button>.</span></label>
+      <div class="row" style="margin-top:14px"><button class="btn main" type="submit">Crea el compte</button></div>
+    </div>
+    <p class="err" id="sErr" hidden></p>
+    <p class="sub" style="margin-top:12px"><button type="button" class="linkb" id="toLogin">Ja tinc compte</button></p>
+  </form>
+</div>
+
+<!-- APP -->
+<div class="app" id="appView" hidden>
+<header>
+  <div class="top">
+    <div class="crest">CNE</div>
+    <div class="who"><strong>Club Natació Escaldes</strong><small id="cat"></small></div>
+    <button class="out" id="logout">Surt</button>
+  </div>
+  <div class="hello"><h1 id="hi"></h1><p id="hiSub"></p></div>
+</header>
+<main>
+
+<!-- NEDADOR: INICI -->
+<section class="view" id="v-inici">
+  <div class="card" id="todayCard"></div>
+  <div class="card"><h2>La teva última competició</h2><div id="lastComp"></div></div>
+  <div class="card"><h2>Objectiu més a prop</h2><div id="nearGoal"></div></div>
+</section>
+
+<!-- NEDADOR: MARQUES -->
+<section class="view" id="v-marques">
+  <div class="card" id="noMarks" hidden><h2>Encara no hi ha marques</h2><p class="sub">Quan neden una competició de la FAN, les marques surten aquí soles.</p></div>
+  <div id="marksBox">
+  <div class="card">
+    <div class="chips" id="evChips" role="group" aria-label="Prova"></div>
+    <div class="big"><b id="bestT">—</b><span class="pill gold">★ Millor marca</span><span class="pill ok" id="gain"></span></div>
+    <p class="sub" id="bestWhere"></p>
+    <div class="seg" role="group" aria-label="Període">
+      <button id="rAll" aria-pressed="true">Tot</button><button id="rSeason" aria-pressed="false">Temporada</button>
+    </div>
+    <div class="chart"><svg id="chart" role="img" aria-label="Evolució de la marca"></svg><div class="tip" id="tip"></div></div>
+    <div class="legend"><span><i style="background:var(--s1)"></i>Les teves marques</span><span><i style="background:var(--gold)"></i>Objectiu</span></div>
+    <div class="row" style="margin-top:10px"><button class="btn" id="play">▶ Reprodueix l'evolució</button></div>
+  </div>
+  <div class="card" id="goalCard">
+    <h2>El teu objectiu</h2>
+    <p class="sub">Escriu només números: 3250 = 32,50 · 11530 = 1:15,30</p>
+    <div class="goal"><input type="text" inputmode="numeric" id="goalIn" aria-label="Temps objectiu"><button class="btn goldb" id="goalSave">Desa</button></div>
+    <div id="goalProg"></div>
+  </div>
+  <div class="card"><h2>Totes les millors marques</h2><ul class="list" id="bestList"></ul></div>
+  <div class="card"><details><summary>Taula de marques d'aquesta prova</summary><div id="markTable"></div></details></div>
+  </div>
+</section>
+
+<!-- NEDADOR: RESULTATS -->
+<section class="view" id="v-resultats">
+  <div class="card"><h2>Resultats</h2><p class="sub">Competicions de la FAN. MMP = millor marca personal en aquell moment.</p></div>
+  <div id="compList"></div>
+</section>
+
+<!-- NEDADOR: COM ESTÀS -->
+<section class="view" id="v-feedback">
+  <div class="card">
+    <h2>Com estàs?</h2>
+    <p class="sub">Només ho veuen els teus entrenadors.</p>
+    <div class="seg" role="group" aria-label="Tipus"><button id="fDay" aria-pressed="true">Avui</button><button id="fWeek" aria-pressed="false">Aquesta setmana</button></div>
+    <form id="dayForm">
+      <label class="q">Energia</label><div class="scale" data-k="energia"></div>
+      <label class="q">Com has dormit?</label><div class="scale" data-k="son"></div>
+      <label class="q">Ànim</label><div class="scale" data-k="anim"></div>
+      <label class="q" for="rpe">Duresa de l'entrenament: <span id="rpeV">5</span>/10</label>
+      <input type="range" id="rpe" min="1" max="10" value="5" style="width:100%;min-height:44px">
+      <label class="q" for="pain">Tens alguna molèstia?</label>
+      <select class="f" id="pain"><option value="">No</option><option>Espatlla</option><option>Genoll</option><option>Esquena</option><option>Turmell</option><option>Una altra</option></select>
+      <label class="q" for="dayTxt">Vols dir-nos alguna cosa? (opcional)</label>
+      <textarea id="dayTxt" maxlength="2000" placeholder="Per exemple: avui m'ha costat la sèrie de papallona"></textarea>
+      <div class="row" style="margin-top:12px"><button class="btn main" type="submit">Envia</button></div>
+    </form>
+    <form id="weekForm" hidden>
+      <label class="q">Com ha anat la setmana?</label><div class="scale" data-k="setmana"></div>
+      <label class="q" for="wGood">Què ha anat bé?</label><textarea id="wGood" maxlength="2000"></textarea>
+      <label class="q" for="wBetter">Què milloraries o què t'ha costat?</label><textarea id="wBetter" maxlength="2000"></textarea>
+      <label class="q" for="wHelp">Vols treballar alguna cosa amb l'entrenador?</label><textarea id="wHelp" maxlength="2000"></textarea>
+      <div class="row" style="margin-top:12px"><button class="btn main" type="submit">Envia</button></div>
+    </form>
+  </div>
+  <div class="card">
+    <h2>Les teves últimes 3 setmanes</h2>
+    <div class="chart"><svg id="fbChart" role="img" aria-label="Energia i ànim dels últims dies" style="height:180px"></svg><div class="tip" id="fbTip"></div></div>
+    <div class="legend"><span><i style="background:var(--s1)"></i>Energia</span><span><i style="background:var(--s2)"></i>Ànim</span></div>
+  </div>
+  <div class="card anon">
+    <h2>Nota anònima</h2>
+    <p class="sub">Si vols explicar-nos alguna cosa sense dir qui ets. La nota es guarda sense el teu nom ni el teu compte, i per això no et podrem respondre directament.</p>
+    <form id="anonForm">
+      <label class="q" for="anonCat">Sobre què?</label>
+      <select class="f" id="anonCat"><option>Entrenaments</option><option>Competicions</option><option>Ambient al grup</option><option>Entrenadors</option><option>Una altra cosa</option></select>
+      <label class="q" for="anonTxt">La teva nota</label>
+      <textarea id="anonTxt" maxlength="2000" required></textarea>
+      <div class="row" style="margin-top:12px"><button class="btn goldb" type="submit">Envia de forma anònima</button></div>
+    </form>
+    <p class="sub" style="margin-top:12px">Si et passa alguna cosa greu o no et sents segur, parla-ho amb un adult de confiança. En una urgència, truca al 112.</p>
+  </div>
+</section>
+
+<!-- NEDADOR: VÍDEOS -->
+<section class="view" id="v-videos">
+  <div class="card"><h2>Vídeos</h2><p class="sub">Properament: vídeos curts triats pels entrenadors.</p>
+    <div class="vid"><div>Tècnica<small>Viratges</small></div><div>Exercicis<small>Batuda de dofí</small></div><div>Curses<small>Fragments de finals</small></div><div>Món<small>Resultats destacats</small></div></div>
+  </div>
+</section>
+
+<!-- ENTRENADOR: AVUI -->
+<section class="view" id="v-cAvui">
+  <div class="card"><h2>Avui al grup</h2><div class="stat" id="teamStat"></div></div>
+  <div class="card"><h2>Per revisar</h2><p class="sub">Últims 7 dies.</p><div id="alerts"></div></div>
+</section>
+
+<!-- ENTRENADOR: NEDADORS -->
+<section class="view" id="v-cNed">
+  <div id="swDetail" hidden></div>
+  <div class="card" id="swListCard"><h2>Nedadors amb compte</h2><ul class="list swl" id="swList"></ul></div>
+</section>
+
+<!-- ENTRENADOR: NOTES -->
+<section class="view" id="v-cNotes">
+  <div class="card"><h2>Notes anònimes</h2><p class="sub">Sense nom ni compte. Només les veuen els entrenadors.</p><div id="anonList"></div></div>
+</section>
+
+<!-- ENTRENADOR: CODIS -->
+<section class="view" id="v-cCodis">
+  <div class="card">
+    <h2>Nou codi</h2>
+    <p class="sub">Dona el codi a la família perquè creï el compte. Cada codi serveix una sola vegada.</p>
+    <label class="q" for="iSw">Nedador (llista de la FAN)</label>
+    <select class="f" id="iSw"></select>
+    <label class="q" for="iName">Nom a l'app</label>
+    <input type="text" id="iName" maxlength="60">
+    <label class="q" for="iRole">Tipus de compte</label>
+    <select class="f" id="iRole"><option value="nedador">Nedador</option><option value="entrenador">Entrenador</option></select>
+    <div class="row" style="margin-top:12px"><button class="btn main" id="iMake">Crea el codi</button></div>
+  </div>
+  <div class="card"><h2>Codis pendents</h2><ul class="list" id="iList"></ul></div>
+</section>
+
+<!-- PRIVACITAT -->
+<section class="view" id="v-priv">
+  <div class="card">
+    <h2>Privacitat</h2>
+    <p>Aquesta app és del Club Natació Escaldes. Guarda només:</p>
+    <ul>
+      <li>El nom del nedador, el correu del compte i qui ha donat el consentiment.</li>
+      <li>El que el nedador envia a «Com estàs» (energia, son, ànim, duresa, molèsties i comentaris) i els seus objectius.</li>
+      <li>Les notes anònimes, sense cap dada de qui les envia.</li>
+    </ul>
+    <p>Les marques i resultats surten de les classificacions públiques de la Federació Andorrana de Natació.</p>
+    <p>Només els entrenadors del club poden veure el feedback. Els nedadors no es poden veure entre ells ni enviar-se missatges. Les dades es guarden a Supabase, en un servidor de la Unió Europea.</p>
+    <p>Per veure, corregir o esborrar les dades, o retirar el consentiment, parla amb els entrenadors: esborren el compte i totes les dades.</p>
+    <p class="sub">Text provisional: el club l'ha de revisar abans de fer servir l'app.</p>
+    <button class="btn" id="privBack">Tanca</button>
+  </div>
+</section>
+
+<p class="sub" style="text-align:center;margin-top:18px"><button class="linkb" data-priv>Privacitat</button></p>
+</main>
+
+<nav id="navSw" hidden><div>
+  <button data-v="inici"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Inici</button>
+  <button data-v="marques"><svg viewBox="0 0 24 24"><path d="M3 20h18M6 16l4-5 4 3 5-7"/></svg>Marques</button>
+  <button data-v="resultats"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg>Resultats</button>
+  <button data-v="feedback"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Com estàs</button>
+  <button data-v="videos"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M10 9l5 3-5 3z"/></svg>Vídeos</button>
+</div></nav>
+<nav id="navCo" hidden><div class="c4">
+  <button data-v="cAvui"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Avui</button>
+  <button data-v="cNed"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20a7 7 0 0 1 14 0M16 4a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 4 6"/></svg>Nedadors</button>
+  <button data-v="cNotes"><svg viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5zM9 12h6M9 16h6"/></svg><span>Notes <span class="badge" id="unread" hidden></span></span></button>
+  <button data-v="cCodis"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/></svg>Codis</button>
+</div></nav>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script src="config.js"></script>
+<script src="lib/supabase.js"></script>
+<script src="../resultats-data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
