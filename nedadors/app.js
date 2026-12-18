@@ -1,0 +1,267 @@
+// App dels nedadors del C.N. Escaldes.
+// Comptes i dades a Supabase (vegeu supabase.sql); marques de resultats-data.js (FAN, públic).
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=t=>{if(t==null)return'—';t=+t;const m=Math.floor(t/60),s=t-m*60;const ss=s.toFixed(2).replace('.',',');return m?m+':'+(s<10?'0':'')+ss:ss};
+const parseT=v=>{v=String(v).replace(/\D/g,'');if(v.length<3)return null;const c=+v.slice(-2),s=+v.slice(-4,-2),m=+(v.slice(0,-4)||0);if(s>59)return null;return m*60+s+c/100};
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const daysAgo=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
+const dLabel=d=>new Date(d+'T12:00').toLocaleDateString('ca',{day:'numeric',month:'short',year:'2-digit'});
+const dShort=d=>new Date(d+'T12:00').toLocaleDateString('ca',{day:'numeric',month:'short'});
+const evName=(d,st)=>`${d} ${({Lliure:'lliures',Esquena:'esquena','Braça':'braça',Papallona:'papallona',Estils:'estils'})[st]||st}`;
+const SEASON_START=(()=>{const d=new Date();const y=d.getMonth()>=8?d.getFullYear():d.getFullYear()-1;return y+'-09-01'})();
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2600)}
+
+const R=typeof RESULTS_DATA!=='undefined'?RESULTS_DATA:{comps:[],swimmers:[],marks:[]};
+const COMP=Object.fromEntries(R.comps.map(c=>[c.id,c]));
+const SWIM=Object.fromEntries(R.swimmers.map(s=>[s.id,s]));
+const CATS=[['Prebenjamí',8,9],['Benjamí',10,11],['Aleví',12,13],['Infantil',14,15],['Júnior',16,18]];
+function category(year){if(!year)return'';const end=+SEASON_START.slice(0,4)+1,age=end-year;const c=CATS.find(([,a,b])=>age>=a&&age<=b);return c?c[0]:age>18?'Absolut':''}
+function marksOf(sid){return R.marks.filter(m=>m.s===sid&&m.t!=null&&!m.status).map(m=>{const c=COMP[m.c]||{};return{d:c.date||'',comp:c.title||'',city:c.city||'',ev:evName(m.d,m.st),dist:m.d,t:m.t,rank:m.rank,pts:m.pts}}).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0)}
+
+// ── Supabase ──
+const CFG=window.CNE_SB||{};
+const sb=CFG.url&&CFG.key&&window.supabase?window.supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:true,autoRefreshToken:true}}):null;
+const S={me:null,view:null,marks:[],ev:null,range:'all',fb:[],goals:{},coach:{}};
+
+function show(id){$('authView').hidden=id!=='auth';$('appView').hidden=id!=='app'}
+function errMsg(e){const m=(e&&(e.message||e.error_description))||String(e);
+ if(/Invalid login/i.test(m))return'Correu o contrasenya incorrectes.';
+ if(/already registered|already exists/i.test(m))return'Aquest correu ja té un compte. Entra amb ell o fes servir un altre correu.';
+ if(/Database error saving new user|CODI_NO_VALID/i.test(m))return'El codi no és vàlid o ja s\'ha fet servir.';
+ if(/Password should|at least/i.test(m))return'La contrasenya ha de tenir com a mínim 8 caràcters.';
+ if(/Email not confirmed/i.test(m))return'Cal confirmar el correu (l\'entrenador ha de desactivar «Confirm email» a Supabase).';
+ if(/Failed to fetch|NetworkError/i.test(m))return'No hi ha connexió. Torna-ho a provar.';
+ return m}
+
+// ── Accés ──
+$('toSignup').onclick=()=>{$('loginForm').hidden=true;$('signupForm').hidden=false};
+$('toLogin').onclick=()=>{$('loginForm').hidden=false;$('signupForm').hidden=true};
+$('loginForm').onsubmit=async e=>{e.preventDefault();$('lErr').hidden=true;if(!sb)return;
+ const{error}=await sb.auth.signInWithPassword({email:$('lEmail').value.trim(),password:$('lPass').value});
+ if(error){$('lErr').textContent=errMsg(error);$('lErr').hidden=false;return}
+ $('lPass').value='';start()};
+let invite=null;
+$('sCheck').onclick=async()=>{$('sErr').hidden=true;if(!sb)return;const code=$('sCode').value.trim().toUpperCase();
+ const{data,error}=await sb.rpc('check_invite',{p_code:code});
+ if(error||!data||!data.length){invite=null;$('sRest').hidden=true;$('sErr').textContent=error?errMsg(error):'El codi no és vàlid o ja s\'ha fet servir.';$('sErr').hidden=false;return}
+ invite={code,...data[0]};$('sWho').innerHTML=`Compte de <strong>${esc(invite.name)}</strong>${invite.role==='entrenador'?' (entrenador)':''}.`;$('sRest').hidden=false;$('sEmail').focus()};
+$('signupForm').onsubmit=async e=>{e.preventDefault();$('sErr').hidden=true;if(!invite){$('sCheck').click();return}
+ const fail=m=>{$('sErr').textContent=m;$('sErr').hidden=false};
+ if(!$('sConsent').checked)return fail('Cal acceptar el consentiment.');
+ if(!$('sTutor').value.trim())return fail('Escriu el nom de qui dona el consentiment.');
+ if($('sPass').value.length<8)return fail('La contrasenya ha de tenir com a mínim 8 caràcters.');
+ const{data,error}=await sb.auth.signUp({email:$('sEmail').value.trim(),password:$('sPass').value,options:{data:{code:invite.code,consent_by:$('sTutor').value.trim()}}});
+ if(error)return fail(errMsg(error));
+ if(!data.session)return fail('Compte creat, però cal confirmar el correu abans d\'entrar.');
+ $('sPass').value='';toast('Compte creat. Benvingut!');start()};
+$('logout').onclick=async()=>{await sb.auth.signOut();S.me=null;show('auth')};
+
+// ── Navegació ──
+function go(v){S.view=v;document.querySelectorAll('section.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
+ document.querySelectorAll('nav button').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+ scrollTo(0,0);if(v==='marques')drawChart(true);if(v==='feedback')drawFb($('fbChart'),S.fb,$('fbTip'));
+ if(v==='cNotes')markNotesSeen()}
+document.querySelectorAll('nav').forEach(n=>n.addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)}));
+let back='inici';
+document.addEventListener('click',e=>{if(e.target.closest('[data-priv]')){if($('authView').hidden){back=S.view;go('priv')}else{show('app');go('priv');$('privBack').dataset.auth=1}}
+ const g=e.target.closest('[data-go]');if(g)go(g.dataset.go);
+ const ev=e.target.closest('[data-ev]');if(ev){S.ev=ev.dataset.ev;hideTip();renderMarques();if(ev.classList.contains('li'))scrollTo({top:0,behavior:'smooth'})}});
+$('privBack').onclick=()=>{if($('privBack').dataset.auth){delete $('privBack').dataset.auth;show('auth')}else go(back)};
+
+// ── Inici de sessió ──
+async function start(){
+ if(!sb){show('auth');$('notConfigured').hidden=false;$('loginForm').hidden=true;return}
+ const{data:{session}}=await sb.auth.getSession();if(!session){show('auth');return}
+ const{data:p,error}=await sb.from('profiles').select('*').eq('id',session.user.id).maybeSingle();
+ if(error||!p){toast(error?errMsg(error):'Aquest compte no té perfil.');await sb.auth.signOut();show('auth');return}
+ S.me=p;show('app');
+ if(p.role==='entrenador'){$('navSw').hidden=true;$('navCo').hidden=false;$('cat').textContent='Entrenador';$('hi').textContent='Hola, '+p.name+'!';await loadCoach();go('cAvui')}
+ else{$('navSw').hidden=false;$('navCo').hidden=true;await loadSwimmer();go('inici')}
+}
+
+// ══ NEDADOR ══
+async function loadSwimmer(){const p=S.me,sw=SWIM[p.swimmer_id];
+ S.marks=p.swimmer_id?marksOf(p.swimmer_id):[];S.ev=evs()[0]||null;
+ $('cat').textContent=sw?[category(sw.year),sw.year].filter(Boolean).join(' · '):'';
+ $('hi').textContent='Hola, '+p.name.split(' ')[0]+'!';
+ $('hiSub').textContent=S.marks.length?`${S.marks.length} curses a la FAN · ${S.marks.filter(isPB).length} millors marques personals`:'';
+ const[f,g]=await Promise.all([sb.from('feedback').select('*').eq('user_id',p.id).gte('day',daysAgo(60)).order('day'),sb.from('goals').select('*').eq('user_id',p.id)]);
+ S.fb=f.data||[];S.goals=Object.fromEntries((g.data||[]).map(x=>[x.event,+x.time]));
+ renderSwimmer()}
+function renderSwimmer(){renderInici();renderMarques();renderResultats();drawFb($('fbChart'),S.fb,$('fbTip'))}
+const isPB=m=>!S.marks.some(o=>o.ev===m.ev&&o.d<m.d&&o.t<=m.t);
+const bestOf=ev=>S.marks.reduce((b,m)=>m.ev===ev&&(!b||m.t<b.t)?m:b,null);
+function evs(){const seen=new Map();S.marks.forEach(m=>seen.set(m.ev,(seen.get(m.ev)||0)+1));return[...seen.entries()].sort((a,b)=>b[1]-a[1]).map(x=>x[0])}
+
+function renderInici(){const done=S.fb.some(f=>f.day===iso(new Date())&&f.kind==='dia');
+ $('todayCard').innerHTML=done?`<h2>Gràcies per avui ✓</h2><p class="sub">Els entrenadors ja tenen el teu feedback.</p>`:`<h2>Com estàs avui?</h2><p class="sub">Trigues 20 segons i ens ajuda a ajustar els entrenaments.</p><div class="row" style="margin-top:10px"><button class="btn main" data-go="feedback">Respon ara</button></div>`;
+ const lastD=S.marks.reduce((a,m)=>m.d>a?m.d:a,'');const last=S.marks.filter(m=>m.d===lastD);
+ $('lastComp').innerHTML=last.length?`<p class="sub">${esc(last[0].comp)} · ${dLabel(lastD)}</p>`+last.map(m=>`<div class="res"><span>${esc(m.ev)}${m.rank?` <span class="sub">· ${m.rank}a</span>`:''}</span>${isPB(m)?'<span class="pill gold">MMP</span>':'<span></span>'}<span class="t">${fmt(m.t)}</span></div>`).join(''):'<p class="empty">Encara no hi ha resultats.</p>';
+ let near=null;for(const ev of evs()){const g=S.goals[ev];if(!g)continue;const gap=bestOf(ev).t-g;if(gap>0&&(!near||gap/g<near.gap/near.g))near={ev,g,gap}}
+ $('nearGoal').innerHTML=near?`<p><strong>${esc(near.ev)}</strong>: et falten <strong>${fmt(near.gap)} s</strong> per arribar a ${fmt(near.g)}.</p>${progBar(near.ev)}`:S.marks.length?`<p class="sub">Encara no t'has marcat cap objectiu.</p><div class="row" style="margin-top:10px"><button class="btn goldb" data-go="marques">Marca't un objectiu</button></div>`:'<p class="empty">Quan tinguis marques podràs marcar-te objectius.</p>'}
+
+function progBar(ev){const g=S.goals[ev];if(!g)return'';const ms=S.marks.filter(m=>m.ev===ev);const first=ms[0].t,b=bestOf(ev).t;
+ if(b<=g)return`<p class="ok">Objectiu aconseguit! Ja pots marcar-te'n un de nou.</p>`;
+ const p=first>g?Math.max(0,Math.min(1,(first-b)/(first-g))):0;return`<div class="bar"><i style="width:${(p*100).toFixed(0)}%"></i></div><p class="sub">${Math.round(p*100)}% del camí des de la teva primera marca (${fmt(first)})</p>`}
+
+function renderMarques(){const E=evs();$('noMarks').hidden=!!E.length;$('marksBox').hidden=!E.length;if(!E.length)return;
+ if(!E.includes(S.ev))S.ev=E[0];
+ $('evChips').innerHTML=E.map(e=>`<button class="chip" data-ev="${esc(e)}" aria-pressed="${e===S.ev}">${esc(e)}</button>`).join('');
+ const ms=S.marks.filter(m=>m.ev===S.ev);const b=bestOf(S.ev);
+ $('bestT').textContent=fmt(b.t);$('bestWhere').textContent=b.comp+' · '+dLabel(b.d);
+ const gain=ms[0].t-b.t;$('gain').textContent=gain>0?'−'+fmt(gain)+' s des de la primera':'';$('gain').hidden=!(gain>0);
+ const g=S.goals[S.ev];$('goalIn').value=g?fmt(g).replace(/\D/g,''):'';$('goalIn').placeholder='Suggeriment: '+fmt(Math.round(b.t*0.98*100)/100);
+ $('goalProg').innerHTML=g?`<p style="margin:10px 0 0">Objectiu <strong>${fmt(g)}</strong> · ${b.t>g?`et falten <strong>${fmt(b.t-g)} s</strong>`:'aconseguit'}</p>`+progBar(S.ev):'';
+ $('bestList').innerHTML=E.map(e=>{const bb=bestOf(e);return`<li><button class="li" data-ev="${esc(e)}"><span><strong>${esc(e)}</strong><br><span class="sub">${dLabel(bb.d)}${S.goals[e]?' · objectiu '+fmt(S.goals[e]):''}</span></span><span>${spark(e)}<span class="t">${fmt(bb.t)}</span></span></button></li>`}).join('');
+ $('markTable').innerHTML=`<table><thead><tr><th>Data</th><th>Competició</th><th class="n">Temps</th></tr></thead><tbody>${ms.map(m=>`<tr><td>${dLabel(m.d)}</td><td>${esc(m.comp)}</td><td class="n">${fmt(m.t)}${isPB(m)?' ★':''}</td></tr>`).join('')}</tbody></table>`;
+ if(S.view==='marques')drawChart(false)}
+
+function spark(ev){const ms=S.marks.filter(m=>m.ev===ev);if(ms.length<2)return'';const lo=Math.min(...ms.map(m=>m.t)),hi=Math.max(...ms.map(m=>m.t));
+ const pts=ms.map((m,i)=>(i/(ms.length-1)*80+2).toFixed(1)+','+(2+(m.t-lo)/((hi-lo)||1)*22).toFixed(1)).join(' ');return`<svg class="spark" viewBox="0 0 84 26" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="var(--s1)" stroke-width="2" stroke-linejoin="round"/></svg>`}
+
+// gràfic de la prova (més ràpid a dalt)
+const CH={pts:[]};
+function drawChart(animate){const svg=$('chart');if(!S.ev||!svg.clientWidth)return;const W=svg.clientWidth,H=260,P={l:52,r:14,t:28,b:30};
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ let ms=S.marks.filter(m=>m.ev===S.ev);if(S.range==='season')ms=ms.filter(m=>m.d>=SEASON_START);
+ if(!ms.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle">Encara no hi ha marques aquesta temporada</text>`;CH.pts=[];return}
+ const g=S.goals[S.ev];const ts=ms.map(m=>m.t).concat(g?[g]:[]);let lo=Math.min(...ts),hi=Math.max(...ts);const pad=(hi-lo)*.12||1;lo-=pad;hi+=pad;
+ const x0=new Date(ms[0].d).getTime(),x1=new Date(ms.at(-1).d).getTime();
+ const X=d=>ms.length===1||x1===x0?(P.l+W-P.r)/2:P.l+(new Date(d).getTime()-x0)/(x1-x0)*(W-P.l-P.r);
+ const Y=t=>P.t+(t-lo)/(hi-lo)*(H-P.t-P.b);
+ let o='';for(let i=0;i<=4;i++){const t=lo+(hi-lo)*i/4,y=Y(t);o+=`<line x1="${P.l}" x2="${W-P.r}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${P.l-8}" y="${y+4}" text-anchor="end">${fmt(t)}</text>`}
+ const months=[],seen=new Set();ms.forEach(m=>{const k=m.d.slice(0,7);if(!seen.has(k)){seen.add(k);months.push(m.d)}});
+ const step=Math.ceil(months.length/Math.max(2,Math.floor((W-P.l)/70)));months.filter((_,i)=>i%step===0).forEach(d=>{o+=`<text x="${X(d)}" y="${H-8}" text-anchor="middle">${new Date(d+'T12:00').toLocaleDateString('ca',{month:'short',year:'2-digit'})}</text>`});
+ o+=`<text x="6" y="12" style="font-size:11px">↑ més ràpid</text>`;
+ if(g){const y=Y(g);o+=`<line x1="${P.l}" x2="${W-P.r}" y1="${y}" y2="${y}" stroke="var(--gold)" stroke-width="2" stroke-dasharray="6 5"/><text x="${W-P.r}" y="${y-6}" text-anchor="end" style="fill:var(--gold-ink);font-weight:600">Objectiu ${fmt(g)}</text>`}
+ let best=Infinity,sp='';ms.forEach(m=>{best=Math.min(best,m.t);sp+=(sp?'L':'M')+X(m.d)+','+Y(best)});
+ o+=`<path id="bestLine" d="${sp}" fill="none" stroke="var(--s1)" stroke-opacity=".25" stroke-width="6" stroke-linejoin="round"/>`;
+ o+=`<path id="mainLine" d="${ms.map((m,i)=>(i?'L':'M')+X(m.d)+','+Y(m.t)).join('')}" fill="none" stroke="var(--s1)" stroke-width="2" stroke-linejoin="round"/>`;
+ CH.pts=ms.map(m=>({m,x:X(m.d),y:Y(m.t),pb:isPB(m)}));
+ o+=CH.pts.map(p=>p.pb?`<g class="pt"><circle cx="${p.x}" cy="${p.y}" r="7" fill="var(--gold)" stroke="var(--card)" stroke-width="2"/></g>`:`<g class="pt"><circle cx="${p.x}" cy="${p.y}" r="4.5" fill="var(--card)" stroke="var(--s1)" stroke-width="2"/></g>`).join('');
+ const lb=CH.pts.reduce((a,p)=>p.m.t<a.m.t?p:a);o+=`<text x="${Math.max(P.l+30,Math.min(lb.x,W-60))}" y="${lb.y-12}" text-anchor="middle" style="fill:var(--ink);font-weight:700">★ ${fmt(lb.m.t)}</text>`;
+ o+=`<line id="cross" y1="${P.t}" y2="${H-P.b}" stroke="var(--muted)" stroke-dasharray="3 3" opacity="0"/>`;
+ svg.innerHTML=o;if(animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)animateIn(svg,false)}
+function animateIn(svg,slow){const lines=[svg.querySelector('#mainLine'),svg.querySelector('#bestLine')];if(!lines[0])return;const dur=slow?CH.pts.length*450:900;
+ for(const e of lines){const l=e.getTotalLength();e.style.transition='none';e.style.strokeDasharray=l;e.style.strokeDashoffset=l;e.getBoundingClientRect();e.style.transition=`stroke-dashoffset ${dur}ms ${slow?'linear':'ease-out'}`;e.style.strokeDashoffset=0}
+ const span=(CH.pts.at(-1).x-CH.pts[0].x)||1;
+ svg.querySelectorAll('.pt').forEach((g,i)=>{g.style.opacity=0;g.style.transition='opacity .3s';setTimeout(()=>{g.style.opacity=1;if(slow){showTip(i);const p=CH.pts[i];if(p.pb&&i)toast(p.m.comp+': millor marca '+fmt(p.m.t))}},dur*(CH.pts[i].x-CH.pts[0].x)/span)})}
+function showTip(i){const p=CH.pts[i],tip=$('tip'),svg=$('chart');if(!p)return;const sc=svg.clientWidth/svg.viewBox.baseVal.width;
+ const prev=CH.pts.slice(0,i);const pb=prev.length?Math.min(...prev.map(q=>q.m.t)):null;
+ tip.innerHTML=`<b>${fmt(p.m.t)}</b>${p.pb?' ★ MMP':''}<br>${esc(p.m.comp)}<br>${dLabel(p.m.d)}${pb!=null?` · ${p.m.t<pb?'−'+fmt(pb-p.m.t):'+'+fmt(p.m.t-pb)} vs millor`:''}`;
+ tip.style.left=Math.max(90,Math.min(svg.clientWidth-90,p.x*sc))+'px';tip.style.top=(p.y*sc)+'px';tip.style.opacity=1;
+ const c=svg.querySelector('#cross');if(c){c.setAttribute('x1',p.x);c.setAttribute('x2',p.x);c.setAttribute('opacity',1)}}
+function hideTip(){$('tip').style.opacity=0;const c=$('chart').querySelector('#cross');if(c)c.setAttribute('opacity',0)}
+function nearest(e){const svg=$('chart'),r=svg.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*svg.viewBox.baseVal.width;let bi=0,bd=1e9;CH.pts.forEach((p,i)=>{const d=Math.abs(p.x-x);if(d<bd){bd=d;bi=i}});return bi}
+$('chart').addEventListener('pointermove',e=>{if(CH.pts.length)showTip(nearest(e))});
+$('chart').addEventListener('pointerdown',e=>{if(CH.pts.length)showTip(nearest(e))});
+$('chart').addEventListener('pointerleave',hideTip);
+$('play').onclick=()=>{hideTip();drawChart(false);animateIn($('chart'),true)};
+const chartRO=new ResizeObserver(()=>{if(S.view==='marques')drawChart(false)});chartRO.observe($('chart'));
+function setRange(r){S.range=r;$('rAll').setAttribute('aria-pressed',r==='all');$('rSeason').setAttribute('aria-pressed',r==='season');hideTip();drawChart(true)}
+$('rAll').onclick=()=>setRange('all');$('rSeason').onclick=()=>setRange('season');
+$('goalSave').onclick=async()=>{const t=parseT($('goalIn').value);if(!t){toast('Escriu el temps amb números, per exemple 3250');return}
+ const{error}=await sb.from('goals').upsert({user_id:S.me.id,event:S.ev,time:t,updated_at:new Date().toISOString()});
+ if(error){toast(errMsg(error));return}S.goals[S.ev]=t;renderSwimmer();toast('Objectiu desat: '+fmt(t))};
+
+function renderResultats(){const by={};S.marks.forEach(m=>(by[m.d+'|'+m.comp]??=[]).push(m));const ks=Object.keys(by).sort().reverse();
+ $('compList').innerHTML=ks.length?ks.map(k=>{const ms=by[k];const pb=ms.filter(isPB).length;return`<div class="card comp"><h3>${esc(ms[0].comp)}</h3><p class="meta">${dLabel(ms[0].d)} · ${esc(ms[0].city)}${pb?` · <strong>${pb} MMP</strong>`:''}</p>${ms.map(m=>`<div class="res"><span>${esc(m.ev)}${m.rank?` <span class="sub">· ${m.rank}a</span>`:''}</span>${isPB(m)?'<span class="pill gold">MMP</span>':'<span></span>'}<span class="t">${fmt(m.t)}</span></div>`).join('')}</div>`}).join(''):'<div class="card"><p class="empty">Encara no hi ha resultats.</p></div>'}
+
+// feedback
+const FACES={energia:['Molt baixa','Baixa','Normal','Bona','A tope'],son:['Molt malament','Malament','Normal','Bé','Molt bé'],anim:['Molt baix','Baix','Normal','Bo','Molt bo'],setmana:['Molt dura','Dura','Normal','Bé','Genial']};
+const pick={};document.querySelectorAll('.scale').forEach(s=>{const k=s.dataset.k;s.innerHTML=FACES[k].map((l,i)=>`<button type="button" data-n="${i+1}" aria-pressed="false"><span>${i+1}</span>${l}</button>`).join('');
+ s.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pick[k]=+b.dataset.n;s.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))})});
+$('rpe').oninput=e=>$('rpeV').textContent=e.target.value;
+function seg(day){$('fDay').setAttribute('aria-pressed',day);$('fWeek').setAttribute('aria-pressed',!day);$('dayForm').hidden=!day;$('weekForm').hidden=day}
+$('fDay').onclick=()=>seg(true);$('fWeek').onclick=()=>seg(false);
+function resetForm(f){f.reset();f.querySelectorAll('.scale button').forEach(b=>b.setAttribute('aria-pressed',false));f.querySelectorAll('.scale').forEach(s=>delete pick[s.dataset.k]);$('rpeV').textContent=5}
+async function sendFb(rec,form,msg){const btn=form.querySelector('[type=submit]');btn.disabled=true;
+ const{data,error}=await sb.from('feedback').upsert({user_id:S.me.id,day:iso(new Date()),...rec},{onConflict:'user_id,day,kind'}).select().single();btn.disabled=false;
+ if(error){toast(errMsg(error));return}S.fb=S.fb.filter(f=>!(f.day===data.day&&f.kind===data.kind)).concat(data).sort((a,b)=>a.day<b.day?-1:1);resetForm(form);renderSwimmer();toast(msg)}
+$('dayForm').onsubmit=e=>{e.preventDefault();if(!pick.energia||!pick.son||!pick.anim){toast('Tria energia, son i ànim');return}
+ sendFb({kind:'dia',energia:pick.energia,son:pick.son,anim:pick.anim,rpe:+$('rpe').value,pain:$('pain').value||null,txt:$('dayTxt').value.trim()||null},e.target,'Enviat als entrenadors. Gràcies!')};
+$('weekForm').onsubmit=e=>{e.preventDefault();if(!pick.setmana){toast('Digues com ha anat la setmana');return}
+ sendFb({kind:'setmana',setmana:pick.setmana,good:$('wGood').value.trim()||null,better:$('wBetter').value.trim()||null,help:$('wHelp').value.trim()||null},e.target,'Resum setmanal enviat. Gràcies!')};
+$('anonForm').onsubmit=async e=>{e.preventDefault();const txt=$('anonTxt').value.trim();if(!txt)return;
+ const{error}=await sb.from('anon_notes').insert({cat:$('anonCat').value,txt});
+ if(error){toast(errMsg(error));return}e.target.reset();toast('Nota enviada sense el teu nom')};
+
+function drawFb(svg,fbAll,tip){if(!svg.clientWidth)return;const W=svg.clientWidth,H=180,P={l:30,r:12,t:12,b:26};svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ const days=[];for(let i=20;i>=0;i--)days.push(daysAgo(i));const fb=fbAll.filter(f=>f.kind==='dia');
+ const X=i=>P.l+i/(days.length-1)*(W-P.l-P.r),Y=v=>P.t+(5-v)/4*(H-P.t-P.b);
+ let o='';for(let v=1;v<=5;v++)o+=`<line x1="${P.l}" x2="${W-P.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${P.l-8}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
+ [0,7,14,20].forEach(i=>o+=`<text x="${X(i)}" y="${H-6}" text-anchor="${i===20?'end':i===0?'start':'middle'}">${dShort(days[i])}</text>`);
+ const pts=[];[['energia','var(--s1)'],['anim','var(--s2)']].forEach(([k,c])=>{let path='',prev=false;days.forEach((d,i)=>{const f=fb.find(x=>x.day===d);if(f&&f[k]){path+=(prev?'L':'M')+X(i)+','+Y(f[k]);prev=true}else prev=false});
+  o+=`<path d="${path}" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round"/>`;days.forEach((d,i)=>{const f=fb.find(x=>x.day===d);if(f&&f[k])o+=`<circle cx="${X(i)}" cy="${Y(f[k])}" r="3.5" fill="${c}" stroke="var(--card)" stroke-width="1.5"/>`})});
+ days.forEach((d,i)=>{const f=fb.find(x=>x.day===d);if(f)pts.push({x:X(i),f})});
+ if(!fb.length)o+=`<text x="${W/2}" y="${H/2}" text-anchor="middle">Encara no hi ha respostes</text>`;
+ svg.innerHTML=o;
+ svg.onpointermove=e=>{const r=svg.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W;let b=null;pts.forEach(p=>{if(!b||Math.abs(p.x-x)<Math.abs(b.x-x))b=p});if(!b)return;
+  const sc=svg.clientWidth/W;tip.innerHTML=`<b>${dLabel(b.f.day)}</b><br>Energia ${b.f.energia} · Ànim ${b.f.anim} · Son ${b.f.son}<br>Duresa ${b.f.rpe}/10${b.f.pain?' · '+esc(b.f.pain):''}`;tip.style.left=Math.max(100,Math.min(svg.clientWidth-100,b.x*sc))+'px';tip.style.top='40px';tip.style.opacity=1};
+ svg.onpointerdown=svg.onpointermove;svg.onpointerleave=()=>tip.style.opacity=0}
+const fbRO=new ResizeObserver(()=>{if(S.view==='feedback')drawFb($('fbChart'),S.fb,$('fbTip'))});fbRO.observe($('fbChart'));
+
+// ══ ENTRENADOR ══
+async function loadCoach(){const since=daysAgo(30);
+ const[p,f,g,n,i]=await Promise.all([sb.from('profiles').select('*').order('name'),sb.from('feedback').select('*').gte('day',since).order('day'),sb.from('goals').select('*'),sb.from('anon_notes').select('*').order('id',{ascending:false}).limit(200),sb.from('invites').select('*').is('used_by',null).order('created_at',{ascending:false})]);
+ const err=[p,f,g,n,i].find(x=>x.error);if(err)toast(errMsg(err.error));
+ S.coach={profiles:p.data||[],fb:f.data||[],goals:g.data||[],notes:n.data||[],invites:i.data||[]};
+ renderCoach()}
+const swimmersC=()=>S.coach.profiles.filter(p=>p.role==='nedador');
+function renderCoach(){const C=S.coach,td=iso(new Date()),sws=swimmersC();const today=C.fb.filter(f=>f.day===td&&f.kind==='dia');
+ const avg=k=>today.length?(today.reduce((a,f)=>a+(f[k]||0),0)/today.length).toFixed(1).replace('.',','):'—';
+ $('hiSub').textContent=sws.length===1?'1 nedador amb compte':`${sws.length} nedadors amb compte`;
+ $('teamStat').innerHTML=`<div><b>${today.length}/${sws.length}</b><span>han respost</span></div><div><b>${avg('energia')}</b><span>energia mitjana</span></div><div><b>${avg('rpe')}</b><span>duresa mitjana</span></div>`;
+ const name=id=>esc((C.profiles.find(p=>p.id===id)||{}).name||'?');const wk=daysAgo(7);const al=[];
+ sws.forEach(p=>{const mine=C.fb.filter(f=>f.user_id===p.id&&f.day>=wk);const days=mine.filter(f=>f.kind==='dia');const last3=days.slice(-3);
+  days.filter(f=>f.pain).slice(-1).forEach(f=>al.push([f.day,'var(--bad)',`<strong>${name(p.id)}</strong> té molèsties a: ${esc(f.pain)}`]));
+  if(last3.length>=2&&last3.every(f=>f.energia<=2))al.push([last3.at(-1).day,'var(--warn)',`<strong>${name(p.id)}</strong> porta ${last3.length} respostes seguides amb energia baixa`]);
+  days.filter(f=>f.txt).forEach(f=>al.push([f.day,'var(--s1)',`<strong>${name(p.id)}</strong>: «${esc(f.txt)}»`]));
+  mine.filter(f=>f.kind==='setmana').forEach(f=>al.push([f.day,'var(--s1)',`<strong>${name(p.id)}</strong> · setmana ${f.setmana}/5${f.good?`<br>Bé: «${esc(f.good)}»`:''}${f.better?`<br>Costa: «${esc(f.better)}»`:''}${f.help?`<br>Vol treballar: «${esc(f.help)}»`:''}`]))});
+ al.sort((a,b)=>a[0]<b[0]?1:-1);
+ $('alerts').innerHTML=al.length?al.map(([d,c,t])=>`<div class="alert"><span class="dot" style="background:${c}"></span><span><span class="sub">${dShort(d)}</span><br>${t}</span></div>`).join(''):'<p class="empty">Res a revisar aquesta setmana.</p>';
+ // nedadors
+ $('swList').innerHTML=sws.length?sws.map(p=>{const last=C.fb.filter(f=>f.user_id===p.id&&f.kind==='dia').at(-1);return`<li data-sw="${p.id}"><span><strong>${esc(p.name)}</strong><br><span class="sub">${last?'Última resposta: '+dShort(last.day)+` · energia ${last.energia}/5`:'Sense respostes'}</span></span><span class="sub">›</span></li>`}).join(''):'<li class="empty">Encara no hi ha cap nedador amb compte. Crea un codi a «Codis».</li>';
+ // notes
+ const un=C.notes.filter(n=>!n.seen).length;$('unread').textContent=un;$('unread').hidden=!un;
+ $('anonList').innerHTML=C.notes.length?C.notes.map(n=>`<div class="alert"><span class="dot" style="background:${n.seen?'var(--line)':'var(--gold)'}"></span><span style="flex:1"><span class="sub">${dLabel(n.day)} · ${esc(n.cat)}</span><br>${esc(n.txt)}</span><button class="linkb" data-delnote="${n.id}">Esborra</button></div>`).join(''):'<p class="empty">No hi ha notes.</p>';
+ // codis
+ const linked=new Set(S.coach.profiles.map(p=>p.swimmer_id).concat(C.invites.map(i=>i.swimmer_id)).filter(Boolean));
+ $('iSw').innerHTML='<option value="">Cap (no surt a la FAN)</option>'+R.swimmers.filter(s=>!linked.has(s.id)).sort((a,b)=>a.name.localeCompare(b.name,'ca')).map(s=>`<option value="${esc(s.id)}">${esc(s.name)} · ${s.year}</option>`).join('');
+ $('iList').innerHTML=C.invites.length?C.invites.map(i=>`<li style="display:block"><span style="display:block"><span class="code">${esc(i.code)}</span><br><span class="sub">${esc(i.name)}${i.role==='entrenador'?' · entrenador':''}</span></span><span class="row" style="margin-top:8px"><button class="btn" data-copy="${esc(i.code)}">Copia el missatge</button><button class="linkb" data-delinv="${esc(i.code)}">Esborra</button></span></li>`).join(''):'<li class="empty">No hi ha codis pendents.</li>'}
+
+$('iSw').onchange=()=>{const s=SWIM[$('iSw').value];if(s)$('iName').value=s.name};
+$('iMake').onclick=async()=>{const name=$('iName').value.trim();if(!name){toast('Escriu el nom');return}
+ const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',r=crypto.getRandomValues(new Uint8Array(8));const code=[...r].map(x=>A[x%A.length]).join('');
+ const{error}=await sb.from('invites').insert({code,name,role:$('iRole').value,swimmer_id:$('iSw').value||null});
+ if(error){toast(errMsg(error));return}$('iName').value='';$('iSw').value='';await loadCoach();toast('Codi creat: '+code)};
+async function markNotesSeen(){const ids=S.coach.notes?.filter(n=>!n.seen).map(n=>n.id);if(!ids?.length)return;
+ await sb.from('anon_notes').update({seen:true}).in('id',ids);setTimeout(()=>{S.coach.notes.forEach(n=>n.seen=true);renderCoach()},4000)}
+document.addEventListener('click',async e=>{
+ const cp=e.target.closest('[data-copy]');if(cp){const url=new URL('./',location.href).href;const txt=`Hola! Aquest és el codi per crear el compte a l'app dels nedadors del Club Natació Escaldes: ${cp.dataset.copy}\nObre ${url} → «Tinc un codi del club». Si el nedador és menor, el compte l'ha de crear el pare, la mare o el tutor.`;
+  try{if(navigator.share)await navigator.share({text:txt});else{await navigator.clipboard.writeText(txt);toast('Missatge copiat')}}catch(err){}return}
+ const di=e.target.closest('[data-delinv]');if(di){if(!confirm('Esborrar el codi '+di.dataset.delinv+'?'))return;const{error}=await sb.from('invites').delete().eq('code',di.dataset.delinv);if(error)toast(errMsg(error));await loadCoach();return}
+ const dn=e.target.closest('[data-delnote]');if(dn){if(!confirm('Esborrar aquesta nota?'))return;const{error}=await sb.from('anon_notes').delete().eq('id',+dn.dataset.delnote);if(error)toast(errMsg(error));await loadCoach();return}
+ const sw=e.target.closest('[data-sw]');if(sw){openSwimmer(sw.dataset.sw);return}
+ if(e.target.closest('[data-swback]')){$('swDetail').hidden=true;$('swListCard').hidden=false;return}
+ const rp=e.target.closest('[data-reset]');if(rp){const pw=prompt('Nova contrasenya per a aquest compte (mínim 8 caràcters):');if(!pw)return;const{error}=await sb.rpc('coach_reset_password',{p_user:rp.dataset.reset,p_password:pw});toast(error?errMsg(error):'Contrasenya canviada. Dona-la a la família.');return}
+ const dl=e.target.closest('[data-deluser]');if(dl){if(!confirm('Esborrar el compte i TOTES les seves dades? No es pot desfer.'))return;const{error}=await sb.rpc('coach_delete_user',{p_user:dl.dataset.deluser});if(error){toast(errMsg(error));return}toast('Compte esborrat');$('swDetail').hidden=true;$('swListCard').hidden=false;await loadCoach()}});
+
+function openSwimmer(id){const C=S.coach,p=C.profiles.find(x=>x.id===id);if(!p)return;const fb=C.fb.filter(f=>f.user_id===id);const sw=SWIM[p.swimmer_id];
+ const marks=p.swimmer_id?marksOf(p.swimmer_id):[];const best={};marks.forEach(m=>{if(!best[m.ev]||m.t<best[m.ev].t)best[m.ev]=m});
+ const goals=C.goals.filter(g=>g.user_id===id);
+ const notes=fb.filter(f=>f.txt||f.pain||f.kind==='setmana').slice(-10).reverse();
+ $('swDetail').innerHTML=`<div class="card"><button class="linkb" data-swback>‹ Tots els nedadors</button><h2>${esc(p.name)}</h2><p class="sub">${sw?esc(category(sw.year)+' · '+sw.year):'Sense fitxa FAN'} · consentiment: ${esc(p.consent_by||'—')}${p.consent_at?' ('+dLabel(p.consent_at.slice(0,10))+')':''}</p>
+  <div class="chart"><svg id="cFb" style="height:180px" role="img" aria-label="Energia i ànim"></svg><div class="tip" id="cFbTip"></div></div>
+  <div class="legend"><span><i style="background:var(--s1)"></i>Energia</span><span><i style="background:var(--s2)"></i>Ànim</span></div></div>
+  <div class="card"><h2>Comentaris</h2>${notes.length?notes.map(f=>`<div class="alert"><span class="dot" style="background:${f.pain?'var(--bad)':'var(--s1)'}"></span><span><span class="sub">${dShort(f.day)}${f.kind==='setmana'?' · setmana '+f.setmana+'/5':''}</span><br>${f.pain?'Molèstia: '+esc(f.pain)+'<br>':''}${esc(f.txt||'')}${f.good?'Bé: «'+esc(f.good)+'» ':''}${f.better?'Costa: «'+esc(f.better)+'» ':''}${f.help?'Vol treballar: «'+esc(f.help)+'»':''}</span></div>`).join(''):'<p class="empty">Cap comentari.</p>'}</div>
+  <div class="card"><h2>Millors marques i objectius</h2>${Object.keys(best).length?`<table><thead><tr><th>Prova</th><th class="n">Millor</th><th class="n">Objectiu</th></tr></thead><tbody>${Object.values(best).map(m=>{const g=goals.find(x=>x.event===m.ev);return`<tr><td>${esc(m.ev)}</td><td class="n">${fmt(m.t)}</td><td class="n">${g?fmt(g.time):'—'}</td></tr>`}).join('')}</tbody></table>`:'<p class="empty">Sense marques.</p>'}</div>
+  <div class="card"><h2>Compte</h2><div class="row"><button class="btn" data-reset="${p.id}">Canvia la contrasenya</button><button class="btn" data-deluser="${p.id}" style="color:var(--bad)">Esborra el compte</button></div></div>`;
+ $('swDetail').hidden=false;$('swListCard').hidden=true;scrollTo(0,0);requestAnimationFrame(()=>drawFb($('cFb'),fb,$('cFbTip')))}
+
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(sb)sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'){S.me=null;show('auth')}});
+start();
+}

@@ -23,6 +23,10 @@ jobs:
         run: node scripts/update-results.js . || echo "No s'han pogut actualitzar els resultats"
       - name: Llegeix les sèries i els inscrits de les competicions
         run: node scripts/update-series.js . || echo "No s'han pogut actualitzar les sèries"
+      - name: Manté actiu el Supabase de l'app dels nedadors (el pla gratuït s'atura si passa una setmana sense ús)
+        run: |
+          URL=$(grep -oP "url:'\K[^']+" nedadors/config.js || true); KEY=$(grep -oP "key:'\K[^']+" nedadors/config.js || true)
+          if [ -n "$URL" ] && [ -n "$KEY" ]; then curl -sS -X POST "$URL/rest/v1/rpc/ping" -H "apikey: $KEY" -H "Content-Type: application/json" -d '{}' || true; else echo "Supabase encara no configurat"; fi
       - name: Desa els canvis
         run: |
           if git add -N series series-data.js 2>/dev/null; git diff --quiet -- fan-data.js inscripcions.ics resultats-data.js resultats-data.json series-data.js series; then echo "Sense canvis"; exit 0; fi
