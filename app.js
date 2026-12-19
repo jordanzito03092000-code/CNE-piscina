@@ -343,5 +343,6 @@ $('#settingsBtn').onclick=()=>sheet(`${sheetHead('Ajustos')}
 try{if(typeof syncFanSwimmers==='function')syncFanSwimmers()}catch(e){console.warn(e)}
 render();
 refreshFan(false);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){refreshFan(false);paintTabBadge()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){refreshFan(false);paintTabBadge();if(typeof refreshResults==='function')refreshResults(false)}});
+if(typeof refreshResults==='function')refreshResults(false);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
