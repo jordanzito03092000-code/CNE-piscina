@@ -199,28 +199,23 @@ body.pv-on{overflow:hidden}
 .pv-msg{color:#fff;text-align:center;padding:40px 16px}
 button.pill{border:0;min-height:0;color:var(--text);font-weight:750}
 .hl-note{background:rgba(255,220,51,.55);color:var(--text);padding:0 3px;border-radius:3px}
-/* Gràfics d'evolució (fitxa del nedador) */
-.evo{margin:6px 0 14px}
-.evo h3{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:10px 2px 8px}
-.chart{position:relative;margin-top:10px;background:var(--surface-2);border-radius:12px;padding:6px 4px 0;touch-action:pan-y}
-.chart svg{display:block;width:100%;height:auto;overflow:visible}
-.chart .cg{stroke:var(--border);stroke-width:1}
-.chart .ca{stroke:var(--border-strong);stroke-width:1}
-.chart .cs{stroke:var(--border-strong);stroke-width:1;stroke-dasharray:3 3}
-.chart .ct{fill:var(--muted);font-size:10px;font-variant-numeric:tabular-nums}
-.chart .cl{fill:var(--text);font-size:11px;font-weight:750;font-variant-numeric:tabular-nums}
-.chart .cline{fill:none;stroke:var(--brand-ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
-.chart .cd{fill:var(--brand-ink);stroke:var(--surface-2);stroke-width:2}
-.chart .cb{fill:var(--accent);stroke:var(--surface-2);stroke-width:2}
-.chart .cx{stroke:var(--muted);stroke-width:1}
-.chart .cr{fill:none;stroke:var(--brand-ink);stroke-width:2}
-.chart .chit{fill:transparent;cursor:crosshair}
-.ctip{background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:10px;margin:4px 2px 8px;padding:8px 10px;font-size:13px;line-height:1.4;min-height:62px}
-.tscroll{overflow-x:auto;margin:0 -2px}
-table.stats{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
-table.stats th,table.stats td{padding:7px 3px;border-bottom:1px solid var(--border);text-align:right;white-space:nowrap}
-table.stats thead th{font-size:11px;color:var(--muted);font-weight:750;text-transform:uppercase;letter-spacing:.02em}
-table.stats th[scope=row],table.stats thead th:first-child{text-align:left}
-table.stats th[scope=row]{font-weight:650;white-space:normal;min-width:96px}
-table.stats th small{display:block;font-weight:400;color:var(--muted);font-size:12px}
-table.stats tr.sub td{text-align:left;font-size:12px;color:var(--muted);white-space:normal;padding-top:0}
+/* Evolució (fitxa del nedador) */
+.evo{margin:4px 0 16px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tiles div{background:var(--surface-2);border-radius:12px;padding:10px 6px;text-align:center}
+.tiles b{display:block;font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}
+.tiles span{font-size:12px;color:var(--muted);font-weight:600}
+.tiles-note{font-size:12px;color:var(--muted);margin:6px 2px 12px;text-align:center}
+.evo .chips{margin-bottom:10px}
+.evo-head{display:flex;justify-content:space-between;align-items:flex-end;padding:0 4px}
+.evo-head span{display:block;font-size:12px;color:var(--muted);font-weight:600}
+.evo-head b{font-size:28px;line-height:1.1;font-variant-numeric:tabular-nums}
+.evo-head .gain{text-align:right}.evo-head .gain b{font-size:20px;color:var(--ok)}
+.evo-svg{display:block;width:100%;height:auto;margin-top:4px;overflow:visible}
+.evo-svg .cline{fill:none;stroke:var(--brand-ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.evo-svg .cd{fill:var(--brand-ink);stroke:var(--surface);stroke-width:2}
+.evo-svg .cb{fill:var(--accent);stroke:var(--surface);stroke-width:2}
+.evo-svg .cl{fill:var(--text);font-size:12px;font-weight:650;font-variant-numeric:tabular-nums}
+.evo-svg .cl.best{font-weight:800;font-size:13px}
+.evo-svg .ct{fill:var(--muted);font-size:11px}
+.sec{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:4px 2px 8px}
