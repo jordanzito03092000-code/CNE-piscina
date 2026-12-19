@@ -171,9 +171,9 @@ function swimmerSheet(id){
  const mine=[...best.values()].filter(b=>b.sw.id===id).sort((a,b)=>STROKES.findIndex(x=>x[0]===a.st)-STROKES.findIndex(x=>x[0]===b.st)||a.d-b.d);
  const hist=k=>all.filter(m=>`${m.sw.id}|${m.pool}|${m.d}|${m.st}`===k&&m.t).sort((a,b)=>b.comp.date.localeCompare(a.comp.date));
  sheet(`${sheetHead(esc(s.name))}<p style="margin:-6px 0 4px"><span class="badge gold">${esc(catLabel(s.year)||'Sense categoria')}</span></p>
-  <p class="muted small" style="margin:0 0 10px">${s.year?'Nascut/da el '+s.year:''}${s.sex?' · '+(s.sex==='F'?'Femení':'Masculí'):''} · ${all.filter(m=>m.sw.id===id&&m.t).length} marques${s.docs?'<br>'+esc(yearProof(s)):''}</p>
+  <p class="muted small" style="margin:0 0 12px" title="${esc(yearProof(s))}">${s.year||''}${s.sex?' · '+(s.sex==='F'?'Femení':'Masculí'):''}${s.docs&&!(s.badDocs||[]).length?' · any confirmat ✓':''}</p>
   ${typeof evolutionHTML==='function'?evolutionHTML(id):''}
-  <h3 style="margin-top:6px">Millors marques</h3>
+  <h3 class="sec">Millors marques</h3>
   ${mine.map(b=>`<details class="prog"><summary><span class="sumrow"><span>${esc(evName(b.d,b.st))}${b.pool!=='25 m'?' (P50)':''}</span><b>${fmtC(b.entry||b.mark.t)}</b></span></summary>
    ${b.entry?`<div class="rmeta" style="margin-bottom:6px">Millor marca = temps d’inscripció a ${esc(b.entryComp.title)}.</div>`:''}
    ${hist(b.key).map(m=>markRow(m,false,true)).join('')}</details>`).join('')||'<p class="empty">Encara no té marques.</p>'}
