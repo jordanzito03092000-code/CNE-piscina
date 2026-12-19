@@ -3,7 +3,19 @@
 // Marques oficials dels nedadors del club a les competicions de la FAN (resultats-data.js, s'actualitza sol cada dia)
 // i marques afegides a mà en aquest mòbil (S.manual). La millor marca de cada prova té en compte també els temps
 // d'inscripció de les sèries: si el temps d'inscripció és millor que cap resultat, es mostra com a millor marca.
-const RD=typeof RESULTS_DATA!=='undefined'?RESULTS_DATA:{comps:[],swimmers:[],marks:[],checked:''};
+let RD=typeof RESULTS_DATA!=='undefined'?RESULTS_DATA:{comps:[],swimmers:[],marks:[],checked:''};
+// L'iPhone manté l'app oberta en segon pla i no torna a carregar resultats-data.js: en obrir-la o tornar-hi,
+// es baixa la versió més nova del servidor (sense memòria cau) i, si ha canviat, es repinta.
+let rdFetchedAt=0;
+async function refreshResults(force){
+ if(!force&&Date.now()-rdFetchedAt<5*60e3)return false;
+ try{const r=await fetch('resultats-data.json',{cache:'no-store'});if(!r.ok)throw Error(r.status);const d=await r.json();rdFetchedAt=Date.now();
+  if(!d||!Array.isArray(d.marks))return false;
+  const changed=d.marks.length!==RD.marks.length||d.comps.length!==RD.comps.length||d.checked!==RD.checked;
+  if(changed){RD=d;try{syncFanSwimmers()}catch{}if(route().tab==='resultats')drawResults()}
+  if(force)toast(changed?'Resultats actualitzats.':'Ja tens els resultats més nous.');
+  return changed}
+ catch{if(force)toast('Sense connexió: es mostren els últims resultats desats.');return false}}
 // Temps amb centèsimes: 2:23,40 · 39,29
 const fmtC=s=>{if(!Number.isFinite(s))return '—';const c=Math.round(s*100),m=Math.floor(c/6000),sec=Math.floor(c%6000/100),cc=String(c%100).padStart(2,'0');return m?`${m}:${String(sec).padStart(2,'0')},${cc}`:`${sec},${cc}`};
 const fmtDiff=d=>(d<0?'−':'+')+fmtC(Math.abs(d));
@@ -91,7 +103,7 @@ function drawResults(){
  </div>
  <div class="field" id="rCompWrap"${S.rView==='millors'?' hidden':''}><select id="rComp" aria-label="Competició"><option value="">Totes les competicions</option>${comps.map(c=>`<option value="${esc(c.id)}"${c.id===S.rComp?' selected':''}>${esc(c.title)} · ${dmyY(c.date)}</option>`).join('')}</select></div>
  <div id="rList"></div>
- <p class="muted small" style="margin:14px 4px">Resultats oficials de la FAN (fan.ad), llegits dels PDF de resultats i de sèries. Última revisió: ${RD.checked?dmyY(RD.checked):'—'}. <b>MMP</b> = millora la seva millor marca o el temps d’inscripció. Piscina de 25 m.</p>
+ <p class="muted small" style="margin:14px 4px">Resultats oficials de la FAN (fan.ad), llegits dels PDF de resultats i de sèries. Última revisió: ${RD.checked?dmyY(RD.checked):'—'} (es revisa cada hora). <button class="link" id="rRefresh" style="min-height:32px">Actualitza ara</button> <b>MMP</b> = millora la seva millor marca o el temps d’inscripció. Piscina de 25 m.</p>
  <button class="fab" id="rNew">＋ Marca</button>`;
  bindSeg('rView',v=>{S.rView=v;save();drawResults()});
  $('#rQ').oninput=e=>{S.rQ=e.target.value;save();paintResults()};
@@ -101,6 +113,7 @@ function drawResults(){
  $('#rDist').onchange=e=>{S.rDist=e.target.value;save();paintResults()};
  $('#rComp').onchange=e=>{S.rComp=e.target.value;save();paintResults()};
  $('#rNew').onclick=()=>editMark();
+ $('#rRefresh').onclick=()=>refreshResults(true);
  paintResults();
 }
 

@@ -3,10 +3,14 @@ on:
   schedule:
     - cron: '15 5 * * *'   # cada dia cap a les 6-7 h (hora d'Andorra)
     - cron: '15 16 * * *'  # i a la tarda (17-18 h), per tenir les sèries publicades durant el dia
+    - cron: '40 7-21 * * *' # i cada hora de 8 a 22 h (hora d'Andorra): resultats el mateix dia de la competició
   workflow_dispatch:
 permissions:
   contents: write
   pages: write
+concurrency:
+  group: update-fan
+  cancel-in-progress: false
 jobs:
   update:
     runs-on: ubuntu-latest
