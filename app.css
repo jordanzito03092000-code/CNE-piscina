@@ -257,3 +257,16 @@ button.pill{border:0;min-height:0;color:var(--text);font-weight:750}
 
 /* 5 pestanyes: Inici, Ritmes, Competicions, Resultats, Entrenaments */
 .tabs a{font-size:10.5px;letter-spacing:-.2px;min-width:0}.tabs a span{overflow:hidden;text-overflow:ellipsis;max-width:100%}
+/* Mínimes (FCN / RFEN) */
+.mmrow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:8px 0;border-bottom:1px solid var(--border)}
+.mmrow:last-of-type{border-bottom:0}
+.mmrow .rname{min-height:36px}
+.mmchips{display:flex;flex-wrap:wrap;gap:6px}
+.mm{font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--surface-2);color:var(--muted);white-space:nowrap}
+.mm.ok{background:var(--ok);color:#fff}
+.mm.near{background:rgba(224,171,0,.18);color:var(--text)}
+.mpast{opacity:.6}
+.mtable{width:100%;border-collapse:collapse;margin-top:8px;font-variant-numeric:tabular-nums}
+.mtable th,.mtable td{padding:7px 4px;border-bottom:1px solid var(--border);font-size:14px;text-align:right;white-space:nowrap}
+.mtable th:first-child,.mtable td:first-child{text-align:left}
+.mtable th small{display:block;font-weight:500;color:var(--muted);font-size:11px}

@@ -89,9 +89,10 @@ function analyse(marks){
 
 function drawResults(){
  S.rView=S.rView||'marques';
+ if(S.rView==='minimes'&&typeof drawMinimes==='function'){drawMinimes();return}
  const sws=allSwimmers(),comps=[...RD.comps].reverse();
  $('#main').innerHTML=`
- ${segHTML('rView',[['marques','Marques'],['millors','Millors marques']],S.rView).replace('class="seg"','class="seg big"')}
+ ${segHTML('rView',[['marques','Marques'],['millors','Millors marques'],...(typeof drawMinimes==='function'?[['minimes','Mínimes']]:[])],S.rView).replace('class="seg"','class="seg big"')}
  <input type="search" class="search" id="rQ" placeholder="Cerca: nedador, competició, 200 lliures…" value="${esc(S.rQ||'')}" aria-label="Cerca resultats">
  <div class="chips" id="rStroke" style="margin-bottom:10px">${R_STROKES.map(([v,l])=>`<button class="chip" data-v="${v}" aria-pressed="${v===(S.rStroke||'')}">${l}</button>`).join('')}</div>
  <div class="row field">
