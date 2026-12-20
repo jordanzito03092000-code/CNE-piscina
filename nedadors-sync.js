@@ -51,3 +51,4 @@ function nsPaint(note,bad){const box=document.getElementById('nsBox');if(!box)re
   nsSetState({on:true,name:p.name});nsPaint();nsSync(true)}catch(err){toast(/Invalid login/i.test(err.message||'')?'Correu o contrasenya incorrectes.':'No s’ha pogut connectar.')}}}
 function nsMount(){nsPaint()}
 if(nsState().on)setTimeout(()=>nsSync(false),3000);
+if(typeof route==='function'&&route().tab==='inici')render();
