@@ -246,7 +246,7 @@ function evCard(e,next){const d=D(e.start),multi=e.end&&e.end!==e.start,n=daysTo
  const when=ongoing?'<span class="badge gold">Avui</span>':next&&n>0?`<span class="badge gold">D’aquí a ${n===1?'1 dia':n+' dies'}</span>`:'';
  return `<article class="card ev${next?' next':''}"><div class="date"><b>${d.getDate()}</b><span>${MON3[d.getMonth()]}</span>${multi?`<small>al ${D(e.end).getDate()} ${MON3[D(e.end).getMonth()]}</small>`:''}</div>
  <div class="ev-body">${when}<h3>${esc(e.title)}</h3><div class="place">${esc([e.place,e.city].filter(Boolean).join(' · ')||'Lloc pendent')}</div>
- ${e.info.length?`<ul>${e.info.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>`:''}${deadlineLine(e)}${programHTML(e)}${typeof seriesHTML==='function'?seriesHTML(e):''}
+ ${e.info.length?`<ul>${e.info.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>`:''}${deadlineLine(e)}${programHTML(e)}${typeof relaysHTML==='function'?relaysHTML(e):''}${typeof seriesHTML==='function'?seriesHTML(e):''}
  <div class="links">${e.links.map(l=>`<a class="k-${l.kind}" href="${esc(l.url)}" target="_blank" rel="noopener" title="${esc(l.label)}">${esc(l.kindName)}</a>`).join('')}<a class="fan" href="${esc(e.url)}" target="_blank" rel="noopener">Fitxa FAN ›</a></div></div></article>`}
 function drawComps(){
  // Manté obertes les seccions desplegades quan es torna a pintar (p. ex. en marcar una prova prevista).
@@ -263,6 +263,7 @@ function drawComps(){
  $('#main').innerHTML=h;paintStatus();
  $$('#main details[data-k]').forEach(d=>{if(wasOpen.has(d.dataset.k))d.open=wasOpen.get(d.dataset.k)});
  if(typeof bindSeries==='function')bindSeries(drawComps);
+ if(typeof bindRelays==='function')bindRelays(drawComps);
  bindSeg('when',v=>{S.past=v==='1';save();drawComps()});
  $('#fanRefresh').onclick=()=>refreshFan(true);
  $$('#main [data-swimmers]').forEach(b=>b.onclick=swimmersSheet);
