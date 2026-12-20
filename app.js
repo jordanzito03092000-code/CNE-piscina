@@ -337,8 +337,9 @@ $('#settingsBtn').onclick=()=>sheet(`${sheetHead('Ajustos')}
  <h3>Importa del PC</h3><p class="muted small">Fitxer «cne-piscina-paquet» de CNE Manager (Resum → Mode piscina). Afegeix els nedadors amb les seves marques i la biblioteca del club.</p>
  <label class="btn ghost" for="pkgFile" style="text-transform:none;letter-spacing:0;font-size:16px">Tria el fitxer…</label><input type="file" id="pkgFile" accept=".json,application/json" class="sr">
  <h3 style="margin-top:20px">Factors de ritme del club</h3><p class="muted small">${ZONES.map(([z,l,f,n])=>`${l} ${pct(f)} (${n})`).join(' · ')}.<br>Temps de sèrie = temps de referència convertit a la distància de la sèrie ÷ factor. La conversió fa servir un exponent per tram (Riegel) de cada categoria i estil, calculat amb el rànquing per edats de la FCN; World Aquatics només omple els trams sense dades.</p>
+ <div id="nsBox"></div>
  <h3 style="margin-top:20px">Dades</h3><p class="muted small">Tot es desa només en aquest mòbil. ${S.swimmers.length} nedadors · ${S.own.length} entrenaments propis · ${S.club.length} del club.</p>`,()=>{
- $('#pkgFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{importPackage(JSON.parse(rd.result))}catch{toast('Aquest fitxer no es pot llegir.')}$('#sheet').close()};rd.readAsText(f)}});
+ $('#pkgFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{importPackage(JSON.parse(rd.result))}catch{toast('Aquest fitxer no es pot llegir.')}$('#sheet').close()};rd.readAsText(f)};if(typeof nsMount==='function')nsMount()});
 
 try{if(typeof syncFanSwimmers==='function')syncFanSwimmers()}catch(e){console.warn(e)}
 render();

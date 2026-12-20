@@ -66,6 +66,7 @@
 <!-- NEDADOR: INICI -->
 <section class="view" id="v-inici">
   <div class="card" id="todayCard"></div>
+  <div class="card" id="nextCard" hidden><h2>Properes competicions</h2><div id="nextComp"></div></div>
   <div class="card"><h2>La teva última competició</h2><div id="lastComp"></div></div>
   <div class="card"><h2>Objectiu més a prop</h2><div id="nearGoal"></div></div>
 </section>
@@ -176,7 +177,7 @@
   <div class="card">
     <h2>Nou codi</h2>
     <p class="sub">Dona el codi a la família perquè creï el compte. Cada codi serveix una sola vegada.</p>
-    <label class="q" for="iSw">Nedador (llista de la FAN)</label>
+    <label class="q" for="iSw">Nedador (FAN i app d'entrenadors)</label>
     <select class="f" id="iSw"></select>
     <label class="q" for="iName">Nom a l'app</label>
     <input type="text" id="iName" maxlength="60">
@@ -227,6 +228,7 @@
 <script src="config.js"></script>
 <script src="lib/supabase.js"></script>
 <script src="../resultats-data.js"></script>
+<script src="../series-data.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

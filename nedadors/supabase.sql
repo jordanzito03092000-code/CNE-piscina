@@ -181,3 +181,28 @@ where not exists (select 1 from public.profiles where role = 'entrenador')
   and not exists (select 1 from public.invites where role = 'entrenador' and used_by is null);
 
 select code as "El teu codi d'entrenador", name from public.invites where role = 'entrenador' and used_by is null;
+
+-- ── Fitxes de l'app d'entrenadors (2026-12-20) ─────────────────────────
+-- L'app d'entrenadors hi puja, per a cada nedador, el nom, l'any, les marques afegides a mà i les proves previstes.
+-- Cada nedador només llegeix la seva fila; només els entrenadors escriuen.
+create table if not exists public.coach_sync (
+  swimmer_key text primary key check (char_length(swimmer_key) <= 80),
+  name text not null check (char_length(name) <= 80),
+  year int,
+  manual jsonb not null default '[]'::jsonb,
+  plan jsonb not null default '[]'::jsonb,
+  updated_at timestamptz not null default now()
+);
+alter table public.coach_sync enable row level security;
+create or replace function public.my_swimmer_id() returns text
+language sql stable security definer set search_path = public as $$
+  select swimmer_id from public.profiles where id = auth.uid();
+$$;
+drop policy if exists "fitxa: el nedador veu la seva" on public.coach_sync;
+create policy "fitxa: el nedador veu la seva" on public.coach_sync for select to authenticated
+  using (public.is_coach() or swimmer_key = public.my_swimmer_id());
+drop policy if exists "fitxa: entrenadors creen" on public.coach_sync;
+create policy "fitxa: entrenadors creen" on public.coach_sync for insert to authenticated with check (public.is_coach());
+drop policy if exists "fitxa: entrenadors actualitzen" on public.coach_sync;
+create policy "fitxa: entrenadors actualitzen" on public.coach_sync for update to authenticated
+  using (public.is_coach()) with check (public.is_coach());
