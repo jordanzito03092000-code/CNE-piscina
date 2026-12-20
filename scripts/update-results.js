@@ -14,6 +14,10 @@ const UA={headers:{'User-Agent':'CNE-app-resultats/1.0'}};
 const FILE=path.join(OUT,'resultats-data.js');
 const HISTORY_FROM='2025-08-01';
 const today=new Date().toISOString().slice(0,10);
+// Temporada (setembre-agost) i categoria oficial per any de naixement (normativa Lligues FCN / Lliga Andorrana).
+const seasonEnd=iso=>{const [y,m]=iso.split('-').map(Number);return m>=9?y+1:y};
+const SEASON_START=`${seasonEnd(today)-1}-09-01`;
+const catOf=(year,iso)=>{const a=seasonEnd(iso)-year;return a<=9?'Prebenjamí':a<=11?'Benjamí':a<=13?'Aleví':a<=15?'Infantil':a<=18?'Júnior':'Absolut'};
 const daysBetween=(a,b)=>Math.round((new Date(b)-new Date(a))/864e5);
 const text=h=>fanDecode(String(h||'').replace(/<[^>]+>/g,'')).replace(/\s+/g,' ').trim();
 
@@ -48,11 +52,11 @@ async function main(){
   const links=resultLinks(html);
   if(!links.length)throw new Error('No s’ha trobat cap PDF de resultats a '+PAGE);
   let events=[];try{events=await fanFetchAll((u,o)=>fetch(u,{...o,...UA}),HISTORY_FROM)}catch(e){console.warn('Calendari FAN:',e.message)}
-  const comps=[],raw=[],seen=[];
+  const comps=[],raw=[],seen=[],field=[];
   for(const l of links){
     const old=prev?.comps?.find(c=>c.url===l.url);
     // Reaprofita els resultats antics (ja definitius) i torna a llegir els recents (poden ser provisionals).
-    if(old&&daysBetween(old.date,today)>30){comps.push(old);(prev.swimmers||[]).forEach(x=>(x.docs||[]).filter(d=>d.slice(2)===old.id).forEach(d=>seen.push({key:x.key,doc:d,yb:String(x.year).slice(2),ok:(x.okDocs||[]).includes(d),bad:(x.badDocs||[]).includes(d),date:old.date})));prev.marks.filter(m=>m.c===old.id).forEach(m=>raw.push({...m,_old:true}));continue}
+    if(old&&daysBetween(old.date,today)>30&&old.date<SEASON_START){comps.push(old);(prev.swimmers||[]).forEach(x=>(x.docs||[]).filter(d=>d.slice(2)===old.id).forEach(d=>seen.push({key:x.key,doc:d,yb:String(x.year).slice(2),ok:(x.okDocs||[]).includes(d),bad:(x.badDocs||[]).includes(d),date:old.date})));prev.marks.filter(m=>m.c===old.id).forEach(m=>raw.push({...m,_old:true}));continue}
     let doc;try{doc=P.parseDoc(await getPdfText(l.url))}catch(e){console.warn('No s’ha pogut llegir',l.url,e.message);if(old){comps.push(old);prev.marks.filter(m=>m.c===old.id).forEach(m=>raw.push({...m,_old:true}))}continue}
     const date=doc.date||labelDate(l.label);if(!date)continue;
     const near=events.filter(e=>e.start<=date&&(e.end||e.start)>=date&&!/internacional|campeonato de espa|world|european/i.test(e.title+' '+e.cats.join(' ')));
@@ -66,9 +70,10 @@ async function main(){
       try{for(const r of P.parseDoc(await getPdfText(k.url),{series:true}).rows){seen.push({key:P.swimmerKey(r.name,r.yb),doc:'S:'+id,yb:r.yb,years:r.years,date});if(r.sec)entries.set(`${P.swimmerKey(r.name,r.yb)}|${r.dist}|${r.stroke}`,r.sec)}}catch(err){console.warn('Sèries',k.url,err.message)}
     }
     comps.push(comp);
+    if(date>=SEASON_START)for(const o of doc.others||[])if(o.sex)field.push({...o,date});
     for(const r of doc.rows)seen.push({key:P.swimmerKey(r.name,r.yb),doc:'R:'+id,yb:r.yb,years:r.years,date});
     for(const r of doc.rows){if(!r.time&&r.status!=='DSQ')continue;
-      raw.push({c:id,name:r.name,yb:r.yb,sex:r.sex,d:r.dist,st:r.stroke,t:r.sec,pts:r.pts,rank:r.rank,status:r.time?'':r.status,
+      raw.push({c:id,name:r.name,yb:r.yb,sex:r.sex,d:r.dist,st:r.stroke,t:r.sec,pts:r.pts,rank:r.rank,status:r.time?'':r.status,sp:r.splits||null,
         entry:entries.get(`${P.swimmerKey(r.name,r.yb)}|${r.dist}|${r.stroke}`)??null})}
   }
   // Nedadors: un per identitat (cognoms + inicial + any); el nom més complet guanya.
@@ -103,12 +108,22 @@ async function main(){
   const idOf=new Map(swimmers.map(s=>[s.key,s.id]));
   // Una marca per nedador, competició i prova (la millor, si hi ha eliminatòria i final).
   const best=new Map();
-  for(const r of raw){const s=idOf.get(r._key);if(!s)continue;const k=`${s}|${r.c}|${r.d}|${r.st}`;const m={c:r.c,s,d:r.d,st:r.st,t:r.t,pts:r.pts??null,rank:r.rank??null,status:r.status||'',entry:r.entry??null};
+  for(const r of raw){const s=idOf.get(r._key);if(!s)continue;const k=`${s}|${r.c}|${r.d}|${r.st}`;const m={c:r.c,s,d:r.d,st:r.st,t:r.t,pts:r.pts??null,rank:r.rank??null,status:r.status||'',entry:r.entry??null};if(r.sp)m.sp=r.sp;
     const o=best.get(k);if(!o||(m.t&&(!o.t||m.t<o.t)))best.set(k,m)}
   const marks=[...best.values()].sort((a,b)=>a.c.localeCompare(b.c));
   const used=new Set(marks.map(m=>m.c));
   const outComps=comps.filter(c=>used.has(c.id)).sort((a,b)=>a.date.localeCompare(b.date));
-  const data={checked:today,club:'C.N. Escaldes',pool:'25 m',source:PAGE,comps:outComps,swimmers,marks};
+  // Rànquing de la temporada a les competicions de la FAN: millor temps de cada nedador per prova i sexe,
+  // comparat amb els de la mateixa categoria (per any de naixement). Només la temporada en curs.
+  const fbest=new Map();
+  for(const o of field){const k0=P.swimmerKey(o.name,o.yb);const key=alias.get(k0)||k0;const y=P.fullYear(o.yb,Number(o.date.slice(0,4)));
+    const ek=`${o.sex}|${o.dist}|${o.stroke}`;const pk=ek+'#'+key;const cur=fbest.get(pk);if(!cur||o.sec<cur.t)fbest.set(pk,{ek,key,t:o.sec,cat:catOf(y,today)})}
+  const groups=new Map();for(const b of fbest.values()){const g=b.ek+'|'+b.cat;(groups.get(g)||groups.set(g,[]).get(g)).push(b)}
+  const ranks=[];
+  for(const sw of swimmers){for(const b of fbest.values()){if(b.key!==sw.key)continue;const [sx,d,st]=b.ek.split('|');const g=groups.get(b.ek+'|'+b.cat);
+    ranks.push({s:sw.id,d:Number(d),st,cat:b.cat,pos:1+g.filter(x=>x.t<b.t).length,n:g.length})}}
+  const season=`${seasonEnd(today)-1}-${String(seasonEnd(today)).slice(2)}`;
+  const data={checked:today,club:'C.N. Escaldes',pool:'25 m',source:PAGE,comps:outComps,swimmers,marks,ranks:{season,list:ranks}};
   fs.writeFileSync(FILE,`// Marques oficials dels nedadors del C.N. Escaldes a les competicions de la FAN (PDF de resultats i de sèries).\n// Generat per scripts/update-results.js el ${today}. No l'editis a mà.\nconst RESULTS_DATA=${JSON.stringify(data)};\nif(typeof module!=='undefined')module.exports=RESULTS_DATA;\n`);
   // Mateixes dades en JSON per a CNE Manager (PC): «Actualitza les fitxes amb la FAN».
   fs.writeFileSync(path.join(OUT,'resultats-data.json'),JSON.stringify(data));

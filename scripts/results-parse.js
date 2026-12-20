@@ -52,21 +52,28 @@ function parseRow(line,prevLine,series){
   const tok=post.trim().split(/\s+/);
   const t=tok[0]&&TIME_RE.test(tok[0])?tok[0]:'';
   const pts=t&&/^\d{1,4}$/.test(tok[1]||'')?Number(tok[1]):null;
-  return {name,yb,rank,status:status||(t?'':(tok[0]==='NT'?'NT':'')),time:t,sec:t?timeSec(t):null,pts};
+  // Parcials acumulats (Splash: «50m 100m ...» a la mateixa fila); només si n'hi ha tants com trams i l'últim és el temps final.
+  let splits=null;if(t){const rest=tok.slice(pts!=null?2:1).filter(x=>TIME_RE.test(x)).map(timeSec);if(rest.length>=2&&Math.abs(rest[rest.length-1]-timeSec(t))<.005)splits=rest}
+  return {name,yb,rank,status:status||(t?'':(tok[0]==='NT'?'NT':'')),time:t,sec:t?timeSec(t):null,pts,splits};
 }
+// Fila de qualsevol nedador (per al rànquing de la FAN): «  3. COGNOMS, Nom   14   Club   1:02.33 ...»
+const ANY_RE=/^\s*(?:\d+\.\s*)?([A-ZÀ-ÖØ-Þ][^,\d]*,[^\d]*?)\s*(\d)\s?(\d)(?:\s+[A-Z]{3})?\s+(\S.*?)\s{2,}((?:\d{1,2}:)?\d{1,2}[.,]\d{2})(?:\s|$)/;
+function parseAnyRow(line){const m=line.match(ANY_RE);if(!m)return null;const club=m[4].trim();if(/^\d/.test(club))return null;
+  return {name:m[1].trim(),yb:m[2]+m[3],club,sec:timeSec(m[5]),mine:CLUB_RE.test(club)}}
 
 // Text complet d'un PDF → {date, city, rows:[{event, name, yb, time, sec, pts, rank}]}
 function parseDoc(txt,{series=false}={}){
-  const lines=txt.split(/\r?\n/);let ev=null,prev='';const rows=[];let date='',city='';
+  const lines=txt.split(/\r?\n/);let ev=null,prev='';const rows=[],others=[];let date='',city='';
   const hd=txt.slice(0,600).match(/^\s*([^\n,]{2,40}),\s*(\d{1,2})\/(\d{1,2})\/(\d{4})/m);
   if(hd){city=hd[1].trim();date=`${hd[4]}-${hd[3].padStart(2,'0')}-${hd[2].padStart(2,'0')}`}
   for(const line of lines){
     const h=parseEventHeader(line);
     if(h){ev=h;prev='';continue}
     if(ev&&ev.valid){const r=parseRow(line,prev,series);if(r)rows.push({...r,sex:ev.sex,dist:ev.dist,stroke:ev.stroke,ev:ev.num,years:ev.years})}
+    if(ev&&ev.valid&&!series){const a=parseAnyRow(line);if(a)others.push({...a,sex:ev.sex,dist:ev.dist,stroke:ev.stroke})}
     if(line.trim())prev=line;
   }
-  return {date,city,rows};
+  return {date,city,rows,others};
 }
 
 // Identitat d'un nedador: cognoms + inicial del nom + any (els noms poden sortir tallats: «PRIMER EL SEGONA, Y.»).
@@ -75,4 +82,4 @@ const cap=w=>w.toLowerCase().replace(/(^|[\s'-])(\p{L})/gu,(a,b,c)=>b+c.toUpperC
 function displayName(name){const [sur,first='']=String(name).split(',');return `${cap(first.trim())} ${cap(sur.trim())}`.trim()}
 function fullYear(yb,refYear){const y=Number(yb);const c=refYear%100;return y<=c?2000+y:1900+y}
 
-module.exports={parseDoc,parseRow,parseEventHeader,swimmerKey,displayName,fullYear,timeSec,fold,CLUB_RE};
+module.exports={parseDoc,parseRow,parseAnyRow,parseEventHeader,swimmerKey,displayName,fullYear,timeSec,fold,CLUB_RE};
