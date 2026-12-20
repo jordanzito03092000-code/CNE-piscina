@@ -1,0 +1,692 @@
+[
+ {
+  "id": "fcn-inf-h",
+  "org": "FCN",
+  "kind": "fcn",
+  "name": "Campionat de Catalunya Infantil d'Hivern",
+  "cat": "Infantil",
+  "date": "2026-12-04",
+  "place": "Sabadell",
+  "pool": "50",
+  "url": "https://www.natacio.cat/wp-json/files/ow-getFile?file=22519",
+  "cols": [
+   {
+    "sex": "M",
+    "label": "15 anys",
+    "ranges": [
+     [
+      2012,
+      2012
+     ]
+    ]
+   },
+   {
+    "sex": "M",
+    "label": "14 anys",
+    "ranges": [
+     [
+      2013,
+      2013
+     ]
+    ]
+   },
+   {
+    "sex": "F",
+    "label": "15 anys",
+    "ranges": [
+     [
+      2012,
+      2012
+     ]
+    ]
+   },
+   {
+    "sex": "F",
+    "label": "14 anys",
+    "ranges": [
+     [
+      2013,
+      2013
+     ]
+    ]
+   }
+  ],
+  "short": "Cat. Infantil hivern"
+ },
+ {
+  "id": "fcn-jun-h",
+  "org": "FCN",
+  "kind": "fcn",
+  "name": "Campionat de Catalunya Júnior d'Hivern",
+  "cat": "Júnior",
+  "date": "2026-12-10",
+  "place": "Barcelona",
+  "pool": "50",
+  "url": "https://www.natacio.cat/wp-json/files/ow-getFile?file=22520",
+  "cols": [
+   {
+    "sex": "M",
+    "label": "18 anys",
+    "ranges": [
+     [
+      2009,
+      2009
+     ]
+    ]
+   },
+   {
+    "sex": "M",
+    "label": "17 anys",
+    "ranges": [
+     [
+      2010,
+      2010
+     ]
+    ]
+   },
+   {
+    "sex": "M",
+    "label": "16 anys",
+    "ranges": [
+     [
+      2011,
+      2011
+     ]
+    ]
+   },
+   {
+    "sex": "F",
+    "label": "18 anys",
+    "ranges": [
+     [
+      2009,
+      2009
+     ]
+    ]
+   },
+   {
+    "sex": "F",
+    "label": "17 anys",
+    "ranges": [
+     [
+      2010,
+      2010
+     ]
+    ]
+   },
+   {
+    "sex": "F",
+    "label": "16 anys",
+    "ranges": [
+     [
+      2011,
+      2011
+     ]
+    ]
+   }
+  ],
+  "short": "Cat. Júnior hivern"
+ },
+ {
+  "id": "fcn-abs",
+  "org": "FCN",
+  "kind": "fcn",
+  "name": "Campionat de Catalunya Open Absolut",
+  "cat": "Absolut",
+  "pool": "50",
+  "url": "https://www.natacio.cat/wp-json/files/ow-getFile?file=22534",
+  "cols": [
+   {
+    "sex": "M",
+    "label": "Absolut",
+    "ranges": [
+     [
+      0,
+      2006
+     ]
+    ]
+   },
+   {
+    "sex": "M",
+    "label": "Menors",
+    "ranges": [
+     [
+      2007,
+      2013
+     ]
+    ]
+   },
+   {
+    "sex": "F",
+    "label": "Absolut",
+    "ranges": [
+     [
+      0,
+      2006
+     ]
+    ]
+   },
+   {
+    "sex": "F",
+    "label": "Menors",
+    "ranges": [
+     [
+      2007,
+      2013
+     ]
+    ]
+   }
+  ],
+  "date": "2027-03-19",
+  "place": "Terrassa",
+  "short": "Cat. Open Absolut"
+ },
+ {
+  "id": "fcn-inf-e",
+  "org": "FCN",
+  "kind": "fcn",
+  "name": "Campionat de Catalunya Infantil d'Estiu",
+  "cat": "Infantil",
+  "date": "2027-06-25",
+  "place": "Tarragona",
+  "pool": "50",
+  "url": "https://www.natacio.cat/wp-json/files/ow-getFile?file=22531",
+  "cols": [
+   {
+    "sex": "M",
+    "label": "15 anys",
+    "ranges": [
+     [
+      2012,
+      2012
+     ]
+    ]
+   },
+   {
+    "sex": "M",
+    "label": "14 anys",
+    "ranges": [
+     [
+      2013,
+      2013
+     ]
+    ]
+   },
+   {
+    "sex": "F",
+    "label": "15 anys",
+    "ranges": [
+     [
+      2012,
+      2012
+     ]
+    ]
+   },
+   {
+    "sex": "F",
+    "label": "14 anys",
+    "ranges": [
+     [
+      2013,
+      2013
+     ]
+    ]
+   }
+  ],
+  "short": "Cat. Infantil estiu"
+ },
+ {
+  "id": "fcn-jun-e",
+  "org": "FCN",
+  "kind": "fcn",
+  "name": "Campionat de Catalunya Júnior d'Estiu",
+  "cat": "Júnior",
+  "date": "2027-07-01",
+  "place": "Mataró",
+  "pool": "50",
+  "url": "https://www.natacio.cat/wp-json/files/ow-getFile?file=22532",
+  "cols": [
+   {
+    "sex": "M",
+    "label": "18 anys",
+    "ranges": [
+     [
+      2009,
+      2009
+     ]
+    ]
+   },
+   {
+    "sex": "M",
+    "label": "17 anys",
+    "ranges": [
+     [
+      2010,
+      2010
+     ]
+    ]
+   },
+   {
+    "sex": "M",
+    "label": "16 anys",
+    "ranges": [
+     [
+      2011,
+      2011
+     ]
+    ]
+   },
+   {
+    "sex": "F",
+    "label": "18 anys",
+    "ranges": [
+     [
+      2009,
+      2009
+     ]
+    ]
+   },
+   {
+    "sex": "F",
+    "label": "17 anys",
+    "ranges": [
+     [
+      2010,
+      2010
+     ]
+    ]
+   },
+   {
+    "sex": "F",
+    "label": "16 anys",
+    "ranges": [
+     [
+      2011,
+      2011
+     ]
+    ]
+   }
+  ],
+  "short": "Cat. Júnior estiu"
+ },
+ {
+  "id": "rfen-ale",
+  "org": "RFEN",
+  "kind": "rfen",
+  "name": "Campionat d'Espanya Aleví",
+  "cat": "Aleví",
+  "date": "2027-07-08",
+  "pool": "50",
+  "url": "https://cdn.rfen.es/sectionFiles/1794901079_5229.pdf",
+  "cols": [
+   {
+    "sex": "M",
+    "label": "13 anys",
+    "ranges": [
+     [
+      2014,
+      2014
+     ]
+    ]
+   },
+   {
+    "sex": "M",
+    "label": "12 anys",
+    "ranges": [
+     [
+      2015,
+      2015
+     ]
+    ]
+   },
+   {
+    "sex": "F",
+    "label": "13 anys",
+    "ranges": [
+     [
+      2014,
+      2014
+     ]
+    ]
+   },
+   {
+    "sex": "F",
+    "label": "12 anys",
+    "ranges": [
+     [
+      2015,
+      2015
+     ]
+    ]
+   }
+  ],
+  "place": "",
+  "short": "Esp. Aleví"
+ },
+ {
+  "id": "rfen-inf-h",
+  "org": "RFEN",
+  "kind": "rfen",
+  "name": "Campionat d'Espanya Infantil d'Hivern",
+  "cat": "Infantil",
+  "date": "2027-03-12",
+  "pool": "50",
+  "url": "https://cdn.rfen.es/sectionFiles/1794312221_8153.pdf",
+  "cols": [
+   {
+    "sex": "M",
+    "label": "15 anys",
+    "ranges": [
+     [
+      2012,
+      2012
+     ]
+    ]
+   },
+   {
+    "sex": "M",
+    "label": "14 anys",
+    "ranges": [
+     [
+      2013,
+      2013
+     ]
+    ]
+   },
+   {
+    "sex": "F",
+    "label": "15 anys",
+    "ranges": [
+     [
+      2012,
+      2012
+     ]
+    ]
+   },
+   {
+    "sex": "F",
+    "label": "14 anys",
+    "ranges": [
+     [
+      2013,
+      2013
+     ]
+    ]
+   }
+  ],
+  "place": "Cadis",
+  "short": "Esp. Infantil hivern"
+ },
+ {
+  "id": "rfen-inf-e",
+  "org": "RFEN",
+  "kind": "rfen",
+  "name": "Campionat d'Espanya Infantil d'Estiu",
+  "cat": "Infantil",
+  "pool": "50",
+  "url": "https://cdn.rfen.es/sectionFiles/1793875335_6862.pdf",
+  "cols": [
+   {
+    "sex": "M",
+    "label": "15 anys",
+    "ranges": [
+     [
+      2012,
+      2012
+     ]
+    ]
+   },
+   {
+    "sex": "M",
+    "label": "14 anys",
+    "ranges": [
+     [
+      2013,
+      2013
+     ]
+    ]
+   },
+   {
+    "sex": "F",
+    "label": "15 anys",
+    "ranges": [
+     [
+      2012,
+      2012
+     ]
+    ]
+   },
+   {
+    "sex": "F",
+    "label": "14 anys",
+    "ranges": [
+     [
+      2013,
+      2013
+     ]
+    ]
+   }
+  ],
+  "date": "2027-07-15",
+  "place": "Sabadell",
+  "short": "Esp. Infantil estiu"
+ },
+ {
+  "id": "rfen-jun",
+  "org": "RFEN",
+  "kind": "rfen",
+  "tables": [
+   2,
+   3
+  ],
+  "name": "Campionat d'Espanya Júnior (hivern)",
+  "cat": "Júnior",
+  "date": "2027-03-05",
+  "place": "Sabadell",
+  "pool": "50",
+  "url": "https://cdn.rfen.es/sectionFiles/1795172021_9019.pdf",
+  "cols": [
+   {
+    "sex": "M",
+    "label": "18 anys",
+    "ranges": [
+     [
+      2009,
+      2009
+     ]
+    ]
+   },
+   {
+    "sex": "M",
+    "label": "17 anys",
+    "ranges": [
+     [
+      2010,
+      2010
+     ]
+    ]
+   },
+   {
+    "sex": "M",
+    "label": "16 anys",
+    "ranges": [
+     [
+      2011,
+      2011
+     ]
+    ]
+   },
+   {
+    "sex": "F",
+    "label": "18 anys",
+    "ranges": [
+     [
+      2009,
+      2009
+     ]
+    ]
+   },
+   {
+    "sex": "F",
+    "label": "17 anys",
+    "ranges": [
+     [
+      2010,
+      2010
+     ]
+    ]
+   },
+   {
+    "sex": "F",
+    "label": "16 anys",
+    "ranges": [
+     [
+      2011,
+      2011
+     ]
+    ]
+   }
+  ],
+  "short": "Esp. Júnior hivern"
+ },
+ {
+  "id": "rfen-jun-e",
+  "org": "RFEN",
+  "kind": "rfen",
+  "name": "Campionat d'Espanya Júnior d'Estiu",
+  "cat": "Júnior",
+  "pool": "50",
+  "url": "https://cdn.rfen.es/sectionFiles/1793875405_5016.pdf",
+  "cols": [
+   {
+    "sex": "M",
+    "label": "18 anys",
+    "ranges": [
+     [
+      2009,
+      2009
+     ]
+    ]
+   },
+   {
+    "sex": "M",
+    "label": "17 anys",
+    "ranges": [
+     [
+      2010,
+      2010
+     ]
+    ]
+   },
+   {
+    "sex": "M",
+    "label": "16 anys",
+    "ranges": [
+     [
+      2011,
+      2011
+     ]
+    ]
+   },
+   {
+    "sex": "F",
+    "label": "18 anys",
+    "ranges": [
+     [
+      2009,
+      2009
+     ]
+    ]
+   },
+   {
+    "sex": "F",
+    "label": "17 anys",
+    "ranges": [
+     [
+      2010,
+      2010
+     ]
+    ]
+   },
+   {
+    "sex": "F",
+    "label": "16 anys",
+    "ranges": [
+     [
+      2011,
+      2011
+     ]
+    ]
+   }
+  ],
+  "date": "2027-07-22",
+  "place": "Sabadell",
+  "short": "Esp. Júnior estiu"
+ },
+ {
+  "id": "rfen-abs",
+  "org": "RFEN",
+  "kind": "rfen",
+  "tables": [
+   0,
+   1
+  ],
+  "name": "Campionat d'Espanya Absolut Open P50",
+  "cat": "Absolut",
+  "date": "2027-03-05",
+  "place": "Sabadell",
+  "pool": "50",
+  "url": "https://cdn.rfen.es/sectionFiles/1795172021_9019.pdf",
+  "cols": [
+   {
+    "sex": "M",
+    "label": "Absolut",
+    "ranges": [
+     [
+      0,
+      9999
+     ]
+    ]
+   },
+   {
+    "sex": "M",
+    "label": "Sub-20 i menors",
+    "ranges": [
+     [
+      2007,
+      2008
+     ],
+     [
+      2012,
+      9999
+     ]
+    ]
+   },
+   {
+    "sex": "F",
+    "label": "Absolut",
+    "ranges": [
+     [
+      0,
+      9999
+     ]
+    ]
+   },
+   {
+    "sex": "F",
+    "label": "Sub-20 i menors",
+    "ranges": [
+     [
+      2007,
+      2008
+     ],
+     [
+      2012,
+      9999
+     ]
+    ]
+   }
+  ],
+  "short": "Esp. Absolut Open"
+ }
+]
