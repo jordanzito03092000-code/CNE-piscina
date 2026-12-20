@@ -117,3 +117,16 @@ td.n,th.n{text-align:right}
 .empty{color:var(--muted);font-size:14px;padding:8px 0}
 .badge{display:inline-block;min-width:20px;padding:0 6px;border-radius:99px;background:var(--bad);color:#fff;font-size:11px;line-height:18px;text-align:center}
 nav div.c4{grid-template-columns:repeat(4,minmax(0,1fr))}
+
+#intro{border:0;border-radius:22px;padding:22px 20px 14px;width:min(92vw,420px);background:var(--card);color:var(--ink);box-shadow:0 20px 60px #0006}
+#intro::backdrop{background:#0b2a5bcc}
+#intro h2{font-size:24px;margin:10px 0 8px}
+#intro p{margin:0 0 10px}
+#intro ol{margin:0 0 10px;padding-left:20px}#intro li{margin:4px 0}
+.in-art{height:120px;border-radius:16px;background:linear-gradient(160deg,var(--navy),#163f80);display:grid;place-items:center;color:#fff;margin-bottom:6px}
+.in-art svg{width:64px;height:64px;stroke:#fff;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.in-art svg .g{stroke:var(--gold)}
+.in-dots{display:flex;gap:6px;justify-content:center}
+.in-dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}.in-dots i.on{background:var(--gold);width:22px;border-radius:99px}
+.in-nav{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.in-skip{display:block;margin:6px auto 0;font-size:14px}

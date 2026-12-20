@@ -206,7 +206,7 @@
   </div>
 </section>
 
-<p class="sub" style="text-align:center;margin-top:18px"><button class="linkb" data-priv>Privacitat</button></p>
+<p class="sub" style="text-align:center;margin-top:18px"><button class="linkb" id="introAgain" hidden>Com funciona l'app</button> <button class="linkb" data-priv>Privacitat</button></p>
 </main>
 
 <nav id="navSw" hidden><div>
@@ -222,6 +222,14 @@
   <button data-v="cNotes"><svg viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5zM9 12h6M9 16h6"/></svg><span>Notes <span class="badge" id="unread" hidden></span></span></button>
   <button data-v="cCodis"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/></svg>Codis</button>
 </div></nav>
+
+<!-- GUIA DE BENVINGUDA -->
+<dialog id="intro" aria-labelledby="inTitle">
+  <div class="in-dots" id="inDots" aria-hidden="true"></div>
+  <div id="inBody"></div>
+  <div class="in-nav"><button class="btn" id="inPrev">Enrere</button><button class="btn main" id="inNext">Següent</button></div>
+  <button class="linkb in-skip" id="inSkip">Salta la guia</button>
+</dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </div>
 
