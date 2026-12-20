@@ -18,7 +18,12 @@ const COMP=Object.fromEntries(R.comps.map(c=>[c.id,c]));
 const SWIM=Object.fromEntries(R.swimmers.map(s=>[s.id,s]));
 const CATS=[['Prebenjamí',8,9],['Benjamí',10,11],['Aleví',12,13],['Infantil',14,15],['Júnior',16,18]];
 function category(year){if(!year)return'';const end=+SEASON_START.slice(0,4)+1,age=end-year;const c=CATS.find(([,a,b])=>age>=a&&age<=b);return c?c[0]:age>18?'Absolut':''}
-function marksOf(sid){return R.marks.filter(m=>m.s===sid&&m.t!=null&&!m.status).map(m=>{const c=COMP[m.c]||{};return{d:c.date||'',comp:c.title||'',city:c.city||'',ev:evName(m.d,m.st),dist:m.d,t:m.t,rank:m.rank,pts:m.pts}}).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0)}
+// Marques de la FAN + marques afegides a mà a l'app d'entrenadors (FCN, piscina de 50 m...). Les de 50 m són proves a part.
+function marksOf(sid,sync){const fan=R.marks.filter(m=>m.s===sid&&m.t!=null&&!m.status).map(m=>{const c=COMP[m.c]||{};return{d:c.date||'',comp:c.title||'',city:c.city||'',ev:evName(m.d,m.st),dist:m.d,t:m.t,rank:m.rank,pts:m.pts}});
+ const man=(sync?.manual||[]).filter(m=>m.t&&m.date&&m.d&&m.st).map(m=>({d:m.date,comp:m.comp||'Competició',city:m.pool==='50 m'?'Piscina de 50 m':'',ev:evName(m.d,m.st)+(m.pool==='50 m'?' (P50)':''),dist:m.d,t:+m.t,rank:null,pts:null,manual:true}))
+  .filter(m=>!fan.some(f=>f.d===m.d&&f.ev===m.ev&&Math.abs(f.t-m.t)<.005));
+ return fan.concat(man).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0)}
+const SER=typeof SERIES_DATA!=='undefined'?SERIES_DATA:{docs:[]};
 
 // ── Supabase ──
 const CFG=window.CNE_SB||{};
@@ -82,19 +87,28 @@ async function start(){
 }
 
 // ══ NEDADOR ══
-async function loadSwimmer(){const p=S.me,sw=SWIM[p.swimmer_id];
- S.marks=p.swimmer_id?marksOf(p.swimmer_id):[];S.ev=evs()[0]||null;
- $('cat').textContent=sw?[category(sw.year),sw.year].filter(Boolean).join(' · '):'';
+async function loadSwimmer(){const p=S.me;
+ const{data:sync}=p.swimmer_id?await sb.from('coach_sync').select('name,year,manual,plan').eq('swimmer_key',p.swimmer_id).maybeSingle():{data:null};S.sync=sync||null;
+ const year=SWIM[p.swimmer_id]?.year||sync?.year||null;
+ S.marks=p.swimmer_id?marksOf(p.swimmer_id,sync):[];S.ev=evs()[0]||null;
+ $('cat').textContent=[category(year),year].filter(Boolean).join(' · ');
  $('hi').textContent='Hola, '+p.name.split(' ')[0]+'!';
- $('hiSub').textContent=S.marks.length?`${S.marks.length} curses a la FAN · ${S.marks.filter(isPB).length} millors marques personals`:'';
+ $('hiSub').textContent=S.marks.length?`${S.marks.length} curses · ${S.marks.filter(isPB).length} millors marques personals`:'';
  const[f,g]=await Promise.all([sb.from('feedback').select('*').eq('user_id',p.id).gte('day',daysAgo(60)).order('day'),sb.from('goals').select('*').eq('user_id',p.id)]);
  S.fb=f.data||[];S.goals=Object.fromEntries((g.data||[]).map(x=>[x.event,+x.time]));
  renderSwimmer()}
-function renderSwimmer(){renderInici();renderMarques();renderResultats();drawFb($('fbChart'),S.fb,$('fbTip'))}
+function renderSwimmer(){renderNext();renderInici();renderMarques();renderResultats();drawFb($('fbChart'),S.fb,$('fbTip'))}
 const isPB=m=>!S.marks.some(o=>o.ev===m.ev&&o.d<m.d&&o.t<=m.t);
 const bestOf=ev=>S.marks.reduce((b,m)=>m.ev===ev&&(!b||m.t<b.t)?m:b,null);
 function evs(){const seen=new Map();S.marks.forEach(m=>seen.set(m.ev,(seen.get(m.ev)||0)+1));return[...seen.entries()].sort((a,b)=>b[1]-a[1]).map(x=>x[0])}
 
+// Properes competicions: proves previstes per l'entrenador + sèrie i carril quan la FAN publica les sèries.
+function renderNext(){const td=iso(new Date()),sid=S.me.swimmer_id,comps=new Map();
+ for(const pl of S.sync?.plan||[])if(pl.date>=td)comps.set(pl.ev,{title:pl.title,date:pl.date,city:pl.city,planned:pl.events.map(e=>e.name),rows:[]});
+ for(const doc of SER.docs||[]){if(doc.date<td||!sid)continue;const rows=(doc.club||[]).filter(r=>r.sid===sid&&!r.relay);if(!rows.length)continue;
+  const c=comps.get(doc.ev)||{title:doc.title,date:doc.date,city:doc.city||'',planned:[],rows:[]};c.rows=rows.map(r=>({name:(doc.events.find(e=>e.n===r.n)||{}).name||'Prova '+r.n,heat:r.heat,lane:r.lane,entry:r.entry}));comps.set(doc.ev,c)}
+ const list=[...comps.values()].sort((a,b)=>a.date<b.date?-1:1);$('nextCard').hidden=!list.length;
+ $('nextComp').innerHTML=list.map(c=>`<div class="comp" style="padding:8px 0;border-top:1px solid var(--line)"><h3>${esc(c.title)}</h3><p class="meta">${dLabel(c.date)}${c.city?' · '+esc(c.city):''}</p>${c.rows.length?c.rows.map(r=>`<div class="res"><span>${esc(r.name)}</span><span class="pill">Sèrie ${esc(r.heat)} · Carril ${esc(r.lane)}</span><span class="t">${esc(r.entry||'')}</span></div>`).join(''):c.planned.map(n=>`<div class="res"><span>${esc(n)}</span><span></span><span class="sub">Sèries pendents</span></div>`).join('')}</div>`).join('')}
 function renderInici(){const done=S.fb.some(f=>f.day===iso(new Date())&&f.kind==='dia');
  $('todayCard').innerHTML=done?`<h2>Gràcies per avui ✓</h2><p class="sub">Els entrenadors ja tenen el teu feedback.</p>`:`<h2>Com estàs avui?</h2><p class="sub">Trigues 20 segons i ens ajuda a ajustar els entrenaments.</p><div class="row" style="margin-top:10px"><button class="btn main" data-go="feedback">Respon ara</button></div>`;
  const lastD=S.marks.reduce((a,m)=>m.d>a?m.d:a,'');const last=S.marks.filter(m=>m.d===lastD);
@@ -205,9 +219,9 @@ const fbRO=new ResizeObserver(()=>{if(S.view==='feedback')drawFb($('fbChart'),S.
 
 // ══ ENTRENADOR ══
 async function loadCoach(){const since=daysAgo(30);
- const[p,f,g,n,i]=await Promise.all([sb.from('profiles').select('*').order('name'),sb.from('feedback').select('*').gte('day',since).order('day'),sb.from('goals').select('*'),sb.from('anon_notes').select('*').order('id',{ascending:false}).limit(200),sb.from('invites').select('*').is('used_by',null).order('created_at',{ascending:false})]);
+ const[p,f,g,n,i,y]=await Promise.all([sb.from('profiles').select('*').order('name'),sb.from('feedback').select('*').gte('day',since).order('day'),sb.from('goals').select('*'),sb.from('anon_notes').select('*').order('id',{ascending:false}).limit(200),sb.from('invites').select('*').is('used_by',null).order('created_at',{ascending:false}),sb.from('coach_sync').select('swimmer_key,name,year,manual')]);
  const err=[p,f,g,n,i].find(x=>x.error);if(err)toast(errMsg(err.error));
- S.coach={profiles:p.data||[],fb:f.data||[],goals:g.data||[],notes:n.data||[],invites:i.data||[]};
+ S.coach={profiles:p.data||[],fb:f.data||[],goals:g.data||[],notes:n.data||[],invites:i.data||[],sync:y.data||[]};
  renderCoach()}
 const swimmersC=()=>S.coach.profiles.filter(p=>p.role==='nedador');
 function renderCoach(){const C=S.coach,td=iso(new Date()),sws=swimmersC();const today=C.fb.filter(f=>f.day===td&&f.kind==='dia');
@@ -229,10 +243,10 @@ function renderCoach(){const C=S.coach,td=iso(new Date()),sws=swimmersC();const 
  $('anonList').innerHTML=C.notes.length?C.notes.map(n=>`<div class="alert"><span class="dot" style="background:${n.seen?'var(--line)':'var(--gold)'}"></span><span style="flex:1"><span class="sub">${dLabel(n.day)} · ${esc(n.cat)}</span><br>${esc(n.txt)}</span><button class="linkb" data-delnote="${n.id}">Esborra</button></div>`).join(''):'<p class="empty">No hi ha notes.</p>';
  // codis
  const linked=new Set(S.coach.profiles.map(p=>p.swimmer_id).concat(C.invites.map(i=>i.swimmer_id)).filter(Boolean));
- $('iSw').innerHTML='<option value="">Cap (no surt a la FAN)</option>'+R.swimmers.filter(s=>!linked.has(s.id)).sort((a,b)=>a.name.localeCompare(b.name,'ca')).map(s=>`<option value="${esc(s.id)}">${esc(s.name)} · ${s.year}</option>`).join('');
+ $('iSw').innerHTML='<option value="">Cap (no surt a la FAN)</option>'+R.swimmers.map(s=>({id:s.id,name:s.name,year:s.year})).concat((C.sync||[]).filter(x=>!SWIM[x.swimmer_key]).map(x=>({id:x.swimmer_key,name:x.name,year:x.year}))).filter(s=>!linked.has(s.id)).sort((a,b)=>a.name.localeCompare(b.name,'ca')).map(s=>`<option value="${esc(s.id)}">${esc(s.name)}${s.year?' · '+s.year:''}</option>`).join('');
  $('iList').innerHTML=C.invites.length?C.invites.map(i=>`<li style="display:block"><span style="display:block"><span class="code">${esc(i.code)}</span><br><span class="sub">${esc(i.name)}${i.role==='entrenador'?' · entrenador':''}</span></span><span class="row" style="margin-top:8px"><button class="btn" data-copy="${esc(i.code)}">Copia el missatge</button><button class="linkb" data-delinv="${esc(i.code)}">Esborra</button></span></li>`).join(''):'<li class="empty">No hi ha codis pendents.</li>'}
 
-$('iSw').onchange=()=>{const s=SWIM[$('iSw').value];if(s)$('iName').value=s.name};
+$('iSw').onchange=()=>{const v=$('iSw').value,s=SWIM[v]||(S.coach.sync||[]).find(x=>x.swimmer_key===v);if(s)$('iName').value=s.name};
 $('iMake').onclick=async()=>{const name=$('iName').value.trim();if(!name){toast('Escriu el nom');return}
  const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',r=crypto.getRandomValues(new Uint8Array(8));const code=[...r].map(x=>A[x%A.length]).join('');
  const{error}=await sb.from('invites').insert({code,name,role:$('iRole').value,swimmer_id:$('iSw').value||null});
@@ -249,11 +263,11 @@ document.addEventListener('click',async e=>{
  const rp=e.target.closest('[data-reset]');if(rp){const pw=prompt('Nova contrasenya per a aquest compte (mínim 8 caràcters):');if(!pw)return;const{error}=await sb.rpc('coach_reset_password',{p_user:rp.dataset.reset,p_password:pw});toast(error?errMsg(error):'Contrasenya canviada. Dona-la a la família.');return}
  const dl=e.target.closest('[data-deluser]');if(dl){if(!confirm('Esborrar el compte i TOTES les seves dades? No es pot desfer.'))return;const{error}=await sb.rpc('coach_delete_user',{p_user:dl.dataset.deluser});if(error){toast(errMsg(error));return}toast('Compte esborrat');$('swDetail').hidden=true;$('swListCard').hidden=false;await loadCoach()}});
 
-function openSwimmer(id){const C=S.coach,p=C.profiles.find(x=>x.id===id);if(!p)return;const fb=C.fb.filter(f=>f.user_id===id);const sw=SWIM[p.swimmer_id];
- const marks=p.swimmer_id?marksOf(p.swimmer_id):[];const best={};marks.forEach(m=>{if(!best[m.ev]||m.t<best[m.ev].t)best[m.ev]=m});
+function openSwimmer(id){const C=S.coach,p=C.profiles.find(x=>x.id===id);if(!p)return;const fb=C.fb.filter(f=>f.user_id===id);const sy=(C.sync||[]).find(x=>x.swimmer_key===p.swimmer_id);const sw=SWIM[p.swimmer_id]||(sy&&{year:sy.year});
+ const marks=p.swimmer_id?marksOf(p.swimmer_id,sy):[];const best={};marks.forEach(m=>{if(!best[m.ev]||m.t<best[m.ev].t)best[m.ev]=m});
  const goals=C.goals.filter(g=>g.user_id===id);
  const notes=fb.filter(f=>f.txt||f.pain||f.kind==='setmana').slice(-10).reverse();
- $('swDetail').innerHTML=`<div class="card"><button class="linkb" data-swback>‹ Tots els nedadors</button><h2>${esc(p.name)}</h2><p class="sub">${sw?esc(category(sw.year)+' · '+sw.year):'Sense fitxa FAN'} · consentiment: ${esc(p.consent_by||'—')}${p.consent_at?' ('+dLabel(p.consent_at.slice(0,10))+')':''}</p>
+ $('swDetail').innerHTML=`<div class="card"><button class="linkb" data-swback>‹ Tots els nedadors</button><h2>${esc(p.name)}</h2><p class="sub">${sw&&sw.year?esc(category(sw.year)+' · '+sw.year):'Sense any de naixement'} · consentiment: ${esc(p.consent_by||'—')}${p.consent_at?' ('+dLabel(p.consent_at.slice(0,10))+')':''}</p>
   <div class="chart"><svg id="cFb" style="height:180px" role="img" aria-label="Energia i ànim"></svg><div class="tip" id="cFbTip"></div></div>
   <div class="legend"><span><i style="background:var(--s1)"></i>Energia</span><span><i style="background:var(--s2)"></i>Ànim</span></div></div>
   <div class="card"><h2>Comentaris</h2>${notes.length?notes.map(f=>`<div class="alert"><span class="dot" style="background:${f.pain?'var(--bad)':'var(--s1)'}"></span><span><span class="sub">${dShort(f.day)}${f.kind==='setmana'?' · setmana '+f.setmana+'/5':''}</span><br>${f.pain?'Molèstia: '+esc(f.pain)+'<br>':''}${esc(f.txt||'')}${f.good?'Bé: «'+esc(f.good)+'» ':''}${f.better?'Costa: «'+esc(f.better)+'» ':''}${f.help?'Vol treballar: «'+esc(f.help)+'»':''}</span></div>`).join(''):'<p class="empty">Cap comentari.</p>'}</div>
