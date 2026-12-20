@@ -206,3 +206,11 @@ create policy "fitxa: entrenadors creen" on public.coach_sync for insert to auth
 drop policy if exists "fitxa: entrenadors actualitzen" on public.coach_sync;
 create policy "fitxa: entrenadors actualitzen" on public.coach_sync for update to authenticated
   using (public.is_coach()) with check (public.is_coach());
+
+-- ── Mode per als més petits i respostes de la família (2026-12-20) ─────
+alter table public.feedback
+  add column if not exists fam_energia smallint check (fam_energia between 1 and 5),
+  add column if not exists fam_son smallint check (fam_son between 1 and 5),
+  add column if not exists fam_anim smallint check (fam_anim between 1 and 5),
+  add column if not exists fam_txt text check (char_length(fam_txt) <= 2000),
+  add column if not exists kids boolean not null default false;

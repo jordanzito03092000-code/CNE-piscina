@@ -130,3 +130,7 @@ nav div.c4{grid-template-columns:repeat(4,minmax(0,1fr))}
 .in-dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}.in-dots i.on{background:var(--gold);width:22px;border-radius:99px}
 .in-nav{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
 .in-skip{display:block;margin:6px auto 0;font-size:14px}
+
+.scale button.emo span{font:400 26px/1.1 system-ui,"Apple Color Emoji","Segoe UI Emoji",sans-serif}
+details.fam{margin-top:14px;padding:10px 12px;border-radius:14px;background:var(--card2)}
+details.fam summary{font-weight:600}

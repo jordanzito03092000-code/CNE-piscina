@@ -121,11 +121,28 @@
       <textarea id="dayTxt" maxlength="2000" placeholder="Per exemple: avui m'ha costat la sèrie de papallona"></textarea>
       <div class="row" style="margin-top:12px"><button class="btn main" type="submit">Envia</button></div>
     </form>
+    <form id="kidForm" hidden>
+      <label class="q">Tenies ganes de venir a entrenar avui?</label><div class="scale" data-k="k_ganes"></div>
+      <label class="q">Com tenies el cos?</label><div class="scale" data-k="k_cos"></div>
+      <label class="q">Ahir a la nit vas dormir bé?</label><div class="scale" data-k="k_son"></div>
+      <label class="q">Com de difícil ha estat l'entrenament?</label><div class="scale" data-k="k_dur"></div>
+      <label class="q" for="kPain">Et fa mal alguna part del cos?</label>
+      <select class="f" id="kPain"><option value="">No</option><option>Espatlla</option><option>Genoll</option><option>Esquena</option><option>Turmell</option><option>Una altra</option></select>
+      <label class="q" for="kLike">Què t'ha agradat més avui?</label><textarea id="kLike" maxlength="900"></textarea>
+      <label class="q" for="kHard">Hi ha hagut algun moment difícil?</label><textarea id="kHard" maxlength="900"></textarea>
+      <details class="fam"><summary>Per a la família: com l'heu vist vosaltres? (opcional)</summary>
+        <label class="q">Energia</label><div class="scale" data-k="f_energia"></div>
+        <label class="q">Com ha dormit?</label><div class="scale" data-k="f_son"></div>
+        <label class="q">Ànim</label><div class="scale" data-k="f_anim"></div>
+        <label class="q" for="fTxt">Alguna cosa que ens vulgueu dir?</label><textarea id="fTxt" maxlength="2000"></textarea>
+      </details>
+      <div class="row" style="margin-top:12px"><button class="btn main" type="submit">Envia</button></div>
+    </form>
     <form id="weekForm" hidden>
       <label class="q">Com ha anat la setmana?</label><div class="scale" data-k="setmana"></div>
-      <label class="q" for="wGood">Què ha anat bé?</label><textarea id="wGood" maxlength="2000"></textarea>
-      <label class="q" for="wBetter">Què milloraries o què t'ha costat?</label><textarea id="wBetter" maxlength="2000"></textarea>
-      <label class="q" for="wHelp">Vols treballar alguna cosa amb l'entrenador?</label><textarea id="wHelp" maxlength="2000"></textarea>
+      <label class="q" for="wGood" id="wGoodL">Què ha anat bé?</label><textarea id="wGood" maxlength="2000"></textarea>
+      <label class="q" for="wBetter" id="wBetterL">Què milloraries o què t'ha costat?</label><textarea id="wBetter" maxlength="2000"></textarea>
+      <label class="q" for="wHelp" id="wHelpL">Vols treballar alguna cosa amb l'entrenador?</label><textarea id="wHelp" maxlength="2000"></textarea>
       <div class="row" style="margin-top:12px"><button class="btn main" type="submit">Envia</button></div>
     </form>
   </div>
