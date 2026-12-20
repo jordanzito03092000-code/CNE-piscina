@@ -35,7 +35,19 @@ function yearProof(s){if(!s.docs)return '';const n=s.docs.length,ok=(s.okDocs||[
  return bad?`Any a revisar: surt a ${n} documents, però ${bad} proves no hi quadren`:`Any confirmat a ${n} documents de la FAN${ok?` (${ok} amb proves per anys)`:''}`}
 // Les fitxes de nedadors (pestanya Ritmes) s'omplen soles amb les dades dels resultats: nom, any, sexe, categoria i,
 // si no en té, una referència de ritme per estil (la millor marca de 100 m, o la distància més propera).
+// Baixes del club (RD.gone): s'esborren del mòbil la fitxa, les marques a mà, les proves previstes i els relleus.
+// Es queden a S.fanSeen perquè no tornin a aparèixer.
+function removeGone(){const gone=new Set(RD.gone||[]);if(!gone.size||!S.swimmers)return;
+ const isG=s=>gone.has(s.fanId)||gone.has(String(s.id).replace(/^fan-/,''));
+ const out=S.swimmers.filter(isG);const ids=new Set(out.map(s=>s.id));
+ const nMan=(S.manual||[]).filter(m=>gone.has(m.s)||ids.has(m.s)).length;
+ if(!out.length&&!nMan)return;
+ S.swimmers=S.swimmers.filter(s=>!isG(s));S.manual=(S.manual||[]).filter(m=>!gone.has(m.s)&&!ids.has(m.s));
+ for(const ev of Object.values(S.plan||{}))for(const id of ids)delete ev[id];
+ for(const k of Object.keys(S.relayOut||{}))S.relayOut[k]=S.relayOut[k].filter(id=>!ids.has(id));
+ S.fanSeen=[...new Set([...(S.fanSeen||[]),...gone])];save()}
 function syncFanSwimmers(){
+ removeGone();
  if(!RD.swimmers.length)return 0;S.fanSeen=S.fanSeen||[];const best=analyse(allMarks());let added=0;
  for(const f of RD.swimmers){
   let s=S.swimmers.find(x=>x.fanId===f.id)||S.swimmers.find(x=>!x.fanId&&fold(x.name).replace(/[^a-z ]/g,'')===fold(f.name).replace(/[^a-z ]/g,''));

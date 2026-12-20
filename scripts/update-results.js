@@ -9,6 +9,7 @@ const fs=require('fs'),path=require('path'),os=require('os'),{execFileSync}=requ
 const OUT=path.resolve(process.argv[2]||path.join(__dirname,'..'));
 const {fanFetchAll,fanDecode}=require(path.join(OUT,'fan.js'));
 const P=require('./results-parse.js');
+const BAIXES=require('./baixes.js');
 const PAGE='https://fan.ad/resultats-i-records/';
 const UA={headers:{'User-Agent':'CNE-app-resultats/1.0'}};
 const FILE=path.join(OUT,'resultats-data.js');
@@ -104,6 +105,7 @@ async function main(){
   const swimmers=[...sw.values()].map(s=>{const sex=Object.entries(s.sexes).sort((a,b)=>b[1]-a[1])[0]?.[0]||s.sex||'';const e=ev.get(s.key)||{docs:new Set(),ok:new Set(),bad:new Set()};
     return {id:P.fold(s.key).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''),key:s.key,raw:s.raw,name:P.displayName(s.raw),year:s.year,sex:sex==='X'?'':sex,
       docs:[...e.docs].sort(),okDocs:[...e.ok].sort(),badDocs:[...e.bad].filter(d=>!e.ok.has(d)).sort()}})
+    .filter(s=>!BAIXES.includes(s.id)) // baixes del club: fora de l'app
     .sort((a,b)=>a.name.localeCompare(b.name,'ca'));
   const idOf=new Map(swimmers.map(s=>[s.key,s.id]));
   // Una marca per nedador, competició i prova (la millor, si hi ha eliminatòria i final).
@@ -123,7 +125,7 @@ async function main(){
   for(const sw of swimmers){for(const b of fbest.values()){if(b.key!==sw.key)continue;const [sx,d,st]=b.ek.split('|');const g=groups.get(b.ek+'|'+b.cat);
     ranks.push({s:sw.id,d:Number(d),st,cat:b.cat,pos:1+g.filter(x=>x.t<b.t).length,n:g.length})}}
   const season=`${seasonEnd(today)-1}-${String(seasonEnd(today)).slice(2)}`;
-  const data={checked:today,club:'C.N. Escaldes',pool:'25 m',source:PAGE,comps:outComps,swimmers,marks,ranks:{season,list:ranks}};
+  const data={checked:today,club:'C.N. Escaldes',pool:'25 m',source:PAGE,comps:outComps,swimmers,marks,ranks:{season,list:ranks},gone:BAIXES};
   fs.writeFileSync(FILE,`// Marques oficials dels nedadors del C.N. Escaldes a les competicions de la FAN (PDF de resultats i de sèries).\n// Generat per scripts/update-results.js el ${today}. No l'editis a mà.\nconst RESULTS_DATA=${JSON.stringify(data)};\nif(typeof module!=='undefined')module.exports=RESULTS_DATA;\n`);
   // Mateixes dades en JSON per a CNE Manager (PC): «Actualitza les fitxes amb la FAN».
   fs.writeFileSync(path.join(OUT,'resultats-data.json'),JSON.stringify(data));

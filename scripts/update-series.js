@@ -25,6 +25,9 @@ function lev(a,b){const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1
 function matcher(rd){const list=(rd?.swimmers||[]);
   return (name,yb)=>{const k=P.swimmerKey(name,yb);const ex=list.find(s=>s.key===k);if(ex)return ex.id;
     const [sa,ia,ya]=k.split('|');const near=list.find(s=>{const [sb,ib,yb2]=s.key.split('|');return ya===yb2&&ia===ib&&Math.abs(sa.length-sb.length)<=2&&lev(sa,sb)<=2});return near?near.id:null}}
+// Baixes del club: no surten a les files del club ni al resum (mateix id que update-results.js).
+const BAIXES=require('./baixes.js');
+const isGone=(name,yb)=>BAIXES.includes(P.fold(P.swimmerKey(name,yb)).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''));
 const safeName=url=>decodeURIComponent(url.split('/').pop().split('?')[0]).replace(/[^\w.-]+/g,'_').replace(/^_+/,'');
 
 async function download(url){
@@ -49,7 +52,7 @@ async function main(){
         const file='series/'+safeName(l.url);fs.mkdirSync(DIR,{recursive:true});
         // Còpia per a l'app amb les files del club marcades en groc (el PDF original queda a la FAN).
         const p=parseSeries(pdfText(buf));
-        const club=p.club.map(r=>({...r,nm:r.relay?r.name:P.displayName(r.name),sid:r.relay?null:sid(r.name,r.yb)}));
+        const club=p.club.filter(r=>r.relay||!isGone(r.name,r.yb)).map(r=>({...r,nm:r.relay?r.name:P.displayName(r.name),sid:r.relay?null:sid(r.name,r.yb)}));
         let kb=old?.kb,hlRows=old?.hlRows||0,summaryPages=old?.summaryPages||0;
         if(!fs.existsSync(path.join(OUT,file))||old?.hash!==hash||old?.hl!==HL){
           // Les sèries i els llistats de sortida porten al principi una pàgina de resum dels nedadors del club.
