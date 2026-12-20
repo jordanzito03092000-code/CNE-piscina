@@ -35,7 +35,7 @@ function moreHTML(id,ms,cur){
  if(pts.length)out.push(['Punts World Aquatics',`<p class="mnote">La seva millor prova és <b>${esc(name(pts[0].m))}</b>.</p>`+pts.map(x=>row(esc(name(x.m)),x.p+' pts',fmtC(x.m.t))).join('')]);
  // Mínimes (fil de mínimes: minimes-data.js, si hi és).
  if(typeof minimaFor==='function'){try{const sw=allSwimmers().find(x=>x.id===id);const rows=[];byEv(ms).forEach(a=>{const b=a.reduce((x,m)=>m.t<x.t?m:x,a[0]);(minimaFor(sw,b.d,b.st,b.pool)||[]).forEach(mi=>rows.push({b,mi}))});
-  if(rows.length)out.push(['Mínimes',rows.sort((x,y)=>x.mi.diff-y.mi.diff).map(({b,mi})=>row(esc(name(b)),mi.diff<=0?'<span class="up">Feta ✓</span>':`a ${fmtC(mi.diff)} s`,`${esc(mi.name)} · ${fmtC(mi.t)}`)).join('')])}catch(e){console.warn(e)}}
+  if(rows.length)out.push(['Mínimes',rows.sort((x,y)=>x.mi.diff-y.mi.diff).slice(0,5).map(({b,mi})=>row(esc(name(b)),mi.diff<=0?'<span class="up">Feta ✓</span>':`a ${fmtC(mi.diff)}${mi.diff<60?' s':''}`,`${esc(mi.name)} · ${fmtC(mi.t)}`)).join('')])}catch(e){console.warn(e)}}
  // Rànquing: a la FAN (temporada) i dins del club, a la seva categoria.
  const rk=(RD.ranks?.list||[]).filter(r=>r.s===id);
  if(rk.length){const club=r=>{const sw=allSwimmers();const cat=r.cat;const bestOf=new Map();allMarks().forEach(m=>{if(m.t&&m.d===r.d&&m.st===r.st&&m.pool==='25 m'&&seasonEnd(m.comp.date)===seasonEnd()&&officialCat(m.sw.year)===cat&&m.sw.sex===(sw.find(x=>x.id===id)||{}).sex){const v=bestOf.get(m.sw.id);if(v==null||m.t<v)bestOf.set(m.sw.id,m.t)}});const me=bestOf.get(id);return me==null?'':`${1+[...bestOf.values()].filter(v=>v<me).length}/${bestOf.size} club`};
