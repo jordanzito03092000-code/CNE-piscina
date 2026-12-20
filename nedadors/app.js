@@ -91,6 +91,8 @@ async function loadSwimmer(){const p=S.me;
  const{data:sync}=p.swimmer_id?await sb.from('coach_sync').select('name,year,manual,plan').eq('swimmer_key',p.swimmer_id).maybeSingle():{data:null};S.sync=sync||null;
  const year=SWIM[p.swimmer_id]?.year||sync?.year||null;
  S.marks=p.swimmer_id?marksOf(p.swimmer_id,sync):[];S.ev=evs()[0]||null;
+ S.kids=['Prebenjamí','Benjamí'].includes(category(year));buildScales();seg(true);
+ if(S.kids){$('wGoodL').textContent='Què has après aquesta setmana?';$('wBetterL').textContent='Què t\'ha costat més?';$('wHelpL').textContent='Què t\'agradaria aprendre?'}
  $('cat').textContent=[category(year),year].filter(Boolean).join(' · ');
  $('hi').textContent='Hola, '+p.name.split(' ')[0]+'!';
  $('hiSub').textContent=S.marks.length?`${S.marks.length} curses · ${S.marks.filter(isPB).length} millors marques personals`:'';
@@ -184,18 +186,34 @@ function renderResultats(){const by={};S.marks.forEach(m=>(by[m.d+'|'+m.comp]??=
  $('compList').innerHTML=ks.length?ks.map(k=>{const ms=by[k];const pb=ms.filter(isPB).length;return`<div class="card comp"><h3>${esc(ms[0].comp)}</h3><p class="meta">${dLabel(ms[0].d)} · ${esc(ms[0].city)}${pb?` · <strong>${pb} MMP</strong>`:''}</p>${ms.map(m=>`<div class="res"><span>${esc(m.ev)}${m.rank?` <span class="sub">· ${m.rank}a</span>`:''}</span>${isPB(m)?'<span class="pill gold">MMP</span>':'<span></span>'}<span class="t">${fmt(m.t)}</span></div>`).join('')}</div>`}).join(''):'<div class="card"><p class="empty">Encara no hi ha resultats.</p></div>'}
 
 // feedback
-const FACES={energia:['Molt baixa','Baixa','Normal','Bona','A tope'],son:['Molt malament','Malament','Normal','Bé','Molt bé'],anim:['Molt baix','Baix','Normal','Bo','Molt bo'],setmana:['Molt dura','Dura','Normal','Bé','Genial']};
-const pick={};document.querySelectorAll('.scale').forEach(s=>{const k=s.dataset.k;s.innerHTML=FACES[k].map((l,i)=>`<button type="button" data-n="${i+1}" aria-pressed="false"><span>${i+1}</span>${l}</button>`).join('');
- s.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pick[k]=+b.dataset.n;s.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))})});
+// Escales: [text] numerades 1-5, o [emoji, text, valor] per al mode dels petits.
+const F5=(a)=>a.map((l,i)=>[null,l,i+1]);
+const FACES={energia:F5(['Molt baixa','Baixa','Normal','Bona','A tope']),son:F5(['Molt malament','Malament','Normal','Bé','Molt bé']),anim:F5(['Molt baix','Baix','Normal','Bo','Molt bo']),setmana:F5(['Molt dura','Dura','Normal','Bé','Genial']),
+ k_ganes:[['😞','Gens',1],['😕','Poques',2],['😐','Normal',3],['🙂','Moltes',4],['😄','Un munt',5]],
+ k_cos:[['😴','Molt cansat',1],['🥱','Cansat',2],['🙂','Bé',4],['⚡','Ple d\'energia',5]],
+ k_son:[['😣','Malament',1],['😐','Regular',3],['😊','Molt bé',5]],
+ k_dur:[['🙂','Fàcil',3],['😐','Normal',5],['😅','Difícil',7],['🥵','Molt difícil',9]],
+ k_setmana:[['😞','Malament',1],['😕','No gaire',2],['😐','Normal',3],['🙂','Bé',4],['😄','Genial',5]],
+ f_energia:F5(['Molt baixa','Baixa','Normal','Bona','Molt bona']),f_son:F5(['Molt malament','Malament','Normal','Bé','Molt bé']),f_anim:F5(['Molt baix','Baix','Normal','Bo','Molt bo'])};
+const pick={};
+function buildScales(){document.querySelectorAll('.scale').forEach(s=>{const k=s.dataset.k==='setmana'&&S.kids?'k_setmana':s.dataset.k;const items=FACES[k];
+ s.style.gridTemplateColumns=`repeat(${items.length},minmax(0,1fr))`;
+ s.innerHTML=items.map(([ic,l,v])=>`<button type="button" class="${ic?'emo':''}" data-n="${v}" aria-pressed="false"><span>${ic||v}</span>${l}</button>`).join('');
+ s.onclick=e=>{const b=e.target.closest('button');if(!b)return;pick[s.dataset.k]=+b.dataset.n;s.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))}})}
+buildScales();
 $('rpe').oninput=e=>$('rpeV').textContent=e.target.value;
-function seg(day){$('fDay').setAttribute('aria-pressed',day);$('fWeek').setAttribute('aria-pressed',!day);$('dayForm').hidden=!day;$('weekForm').hidden=day}
+function seg(day){$('fDay').setAttribute('aria-pressed',day);$('fWeek').setAttribute('aria-pressed',!day);$('dayForm').hidden=!day||!!S.kids;$('kidForm').hidden=!day||!S.kids;$('weekForm').hidden=day}
 $('fDay').onclick=()=>seg(true);$('fWeek').onclick=()=>seg(false);
-function resetForm(f){f.reset();f.querySelectorAll('.scale button').forEach(b=>b.setAttribute('aria-pressed',false));f.querySelectorAll('.scale').forEach(s=>delete pick[s.dataset.k]);$('rpeV').textContent=5}
+function resetForm(f){f.reset();f.querySelectorAll('.scale button').forEach(b=>b.setAttribute('aria-pressed',false));f.querySelectorAll('.scale').forEach(s=>delete pick[s.dataset.k]);$('rpeV').textContent=5;f.querySelectorAll('details').forEach(d=>d.open=false)}
 async function sendFb(rec,form,msg){const btn=form.querySelector('[type=submit]');btn.disabled=true;
  const{data,error}=await sb.from('feedback').upsert({user_id:S.me.id,day:iso(new Date()),...rec},{onConflict:'user_id,day,kind'}).select().single();btn.disabled=false;
  if(error){toast(errMsg(error));return}S.fb=S.fb.filter(f=>!(f.day===data.day&&f.kind===data.kind)).concat(data).sort((a,b)=>a.day<b.day?-1:1);resetForm(form);renderSwimmer();toast(msg)}
 $('dayForm').onsubmit=e=>{e.preventDefault();if(!pick.energia||!pick.son||!pick.anim){toast('Tria energia, son i ànim');return}
  sendFb({kind:'dia',energia:pick.energia,son:pick.son,anim:pick.anim,rpe:+$('rpe').value,pain:$('pain').value||null,txt:$('dayTxt').value.trim()||null},e.target,'Enviat als entrenadors. Gràcies!')};
+$('kidForm').onsubmit=e=>{e.preventDefault();if(!pick.k_ganes||!pick.k_cos||!pick.k_son||!pick.k_dur){toast('Respon les 4 preguntes de les cares');return}
+ const like=$('kLike').value.trim(),hard=$('kHard').value.trim();const txt=[like&&'M\'ha agradat: '+like,hard&&'Moment difícil: '+hard].filter(Boolean).join('\n')||null;
+ sendFb({kind:'dia',kids:true,anim:pick.k_ganes,energia:pick.k_cos,son:pick.k_son,rpe:pick.k_dur,pain:$('kPain').value||null,txt,
+  fam_energia:pick.f_energia||null,fam_son:pick.f_son||null,fam_anim:pick.f_anim||null,fam_txt:$('fTxt').value.trim()||null},e.target,'Enviat! Moltes gràcies 😊')};
 $('weekForm').onsubmit=e=>{e.preventDefault();if(!pick.setmana){toast('Digues com ha anat la setmana');return}
  sendFb({kind:'setmana',setmana:pick.setmana,good:$('wGood').value.trim()||null,better:$('wBetter').value.trim()||null,help:$('wHelp').value.trim()||null},e.target,'Resum setmanal enviat. Gràcies!')};
 $('anonForm').onsubmit=async e=>{e.preventDefault();const txt=$('anonTxt').value.trim();if(!txt)return;
@@ -233,6 +251,7 @@ function renderCoach(){const C=S.coach,td=iso(new Date()),sws=swimmersC();const 
   days.filter(f=>f.pain).slice(-1).forEach(f=>al.push([f.day,'var(--bad)',`<strong>${name(p.id)}</strong> té molèsties a: ${esc(f.pain)}`]));
   if(last3.length>=2&&last3.every(f=>f.energia<=2))al.push([last3.at(-1).day,'var(--warn)',`<strong>${name(p.id)}</strong> porta ${last3.length} respostes seguides amb energia baixa`]);
   days.filter(f=>f.txt).forEach(f=>al.push([f.day,'var(--s1)',`<strong>${name(p.id)}</strong>: «${esc(f.txt)}»`]));
+  days.filter(f=>f.fam_txt).forEach(f=>al.push([f.day,'var(--s1)',`<strong>${name(p.id)}</strong> · família: «${esc(f.fam_txt)}»`]));
   mine.filter(f=>f.kind==='setmana').forEach(f=>al.push([f.day,'var(--s1)',`<strong>${name(p.id)}</strong> · setmana ${f.setmana}/5${f.good?`<br>Bé: «${esc(f.good)}»`:''}${f.better?`<br>Costa: «${esc(f.better)}»`:''}${f.help?`<br>Vol treballar: «${esc(f.help)}»`:''}`]))});
  al.sort((a,b)=>a[0]<b[0]?1:-1);
  $('alerts').innerHTML=al.length?al.map(([d,c,t])=>`<div class="alert"><span class="dot" style="background:${c}"></span><span><span class="sub">${dShort(d)}</span><br>${t}</span></div>`).join(''):'<p class="empty">Res a revisar aquesta setmana.</p>';
@@ -266,11 +285,11 @@ document.addEventListener('click',async e=>{
 function openSwimmer(id){const C=S.coach,p=C.profiles.find(x=>x.id===id);if(!p)return;const fb=C.fb.filter(f=>f.user_id===id);const sy=(C.sync||[]).find(x=>x.swimmer_key===p.swimmer_id);const sw=SWIM[p.swimmer_id]||(sy&&{year:sy.year});
  const marks=p.swimmer_id?marksOf(p.swimmer_id,sy):[];const best={};marks.forEach(m=>{if(!best[m.ev]||m.t<best[m.ev].t)best[m.ev]=m});
  const goals=C.goals.filter(g=>g.user_id===id);
- const notes=fb.filter(f=>f.txt||f.pain||f.kind==='setmana').slice(-10).reverse();
+ const notes=fb.filter(f=>f.txt||f.pain||f.kind==='setmana'||f.fam_txt||f.fam_energia).slice(-10).reverse();
  $('swDetail').innerHTML=`<div class="card"><button class="linkb" data-swback>‹ Tots els nedadors</button><h2>${esc(p.name)}</h2><p class="sub">${sw&&sw.year?esc(category(sw.year)+' · '+sw.year):'Sense any de naixement'} · consentiment: ${esc(p.consent_by||'—')}${p.consent_at?' ('+dLabel(p.consent_at.slice(0,10))+')':''}</p>
   <div class="chart"><svg id="cFb" style="height:180px" role="img" aria-label="Energia i ànim"></svg><div class="tip" id="cFbTip"></div></div>
   <div class="legend"><span><i style="background:var(--s1)"></i>Energia</span><span><i style="background:var(--s2)"></i>Ànim</span></div></div>
-  <div class="card"><h2>Comentaris</h2>${notes.length?notes.map(f=>`<div class="alert"><span class="dot" style="background:${f.pain?'var(--bad)':'var(--s1)'}"></span><span><span class="sub">${dShort(f.day)}${f.kind==='setmana'?' · setmana '+f.setmana+'/5':''}</span><br>${f.pain?'Molèstia: '+esc(f.pain)+'<br>':''}${esc(f.txt||'')}${f.good?'Bé: «'+esc(f.good)+'» ':''}${f.better?'Costa: «'+esc(f.better)+'» ':''}${f.help?'Vol treballar: «'+esc(f.help)+'»':''}</span></div>`).join(''):'<p class="empty">Cap comentari.</p>'}</div>
+  <div class="card"><h2>Comentaris</h2>${notes.length?notes.map(f=>`<div class="alert"><span class="dot" style="background:${f.pain?'var(--bad)':'var(--s1)'}"></span><span><span class="sub">${dShort(f.day)}${f.kind==='setmana'?' · setmana '+f.setmana+'/5':''}</span><br>${f.pain?'Molèstia: '+esc(f.pain)+'<br>':''}${f.fam_energia||f.fam_son||f.fam_anim||f.fam_txt?`<span class="sub">Família: energia ${f.fam_energia||'—'} · son ${f.fam_son||'—'} · ànim ${f.fam_anim||'—'}</span>${f.fam_txt?' «'+esc(f.fam_txt)+'»':''}<br>`:''}${esc(f.txt||'')}${f.good?'Bé: «'+esc(f.good)+'» ':''}${f.better?'Costa: «'+esc(f.better)+'» ':''}${f.help?'Vol treballar: «'+esc(f.help)+'»':''}</span></div>`).join(''):'<p class="empty">Cap comentari.</p>'}</div>
   <div class="card"><h2>Millors marques i objectius</h2>${Object.keys(best).length?`<table><thead><tr><th>Prova</th><th class="n">Millor</th><th class="n">Objectiu</th></tr></thead><tbody>${Object.values(best).map(m=>{const g=goals.find(x=>x.event===m.ev);return`<tr><td>${esc(m.ev)}</td><td class="n">${fmt(m.t)}</td><td class="n">${g?fmt(g.time):'—'}</td></tr>`}).join('')}</tbody></table>`:'<p class="empty">Sense marques.</p>'}</div>
   <div class="card"><h2>Compte</h2><div class="row"><button class="btn" data-reset="${p.id}">Canvia la contrasenya</button><button class="btn" data-deluser="${p.id}" style="color:var(--bad)">Esborra el compte</button></div></div>`;
  $('swDetail').hidden=false;$('swListCard').hidden=true;scrollTo(0,0);requestAnimationFrame(()=>drawFb($('cFb'),fb,$('cFbTip')))}
@@ -289,7 +308,7 @@ function introSteps(){const n=(S.me?.name||'').split(' ')[0];const st=[
  ['hi',`Benvingut/da, ${esc(n)}!`,`<p>Aquesta és l'app dels nedadors del Club Natació Escaldes. En un minut et fem un tomb ràpid.</p><p class="sub">Aquí només veus les teves dades. Ningú més del grup les pot veure.</p>`]];
  if(!standalone())st.push(['inst','Posa-la a la pantalla d\'inici',isIOS()?`<ol><li>Obre aquesta pàgina amb <strong>Safari</strong>.</li><li>Toca el botó <strong>Comparteix</strong> (el quadrat amb la fletxa cap amunt).</li><li>Tria <strong>«Afegeix a la pantalla d'inici»</strong> i després <strong>Afegeix</strong>.</li></ol><p class="sub">Així l'obriràs com una app, amb la icona del club.</p>`:`<ol><li>Obre aquesta pàgina amb <strong>Chrome</strong>.</li><li>Toca el menú <strong>⋮</strong> de dalt a la dreta.</li><li>Tria <strong>«Instal·la l'aplicació»</strong> o <strong>«Afegeix a la pantalla d'inici»</strong>.</li></ol>`]);
  st.push(['mark','Les teves marques',`<p>Després de cada competició, les teves marques surten soles a <strong>Marques</strong>.</p><ol><li>Tria una prova a dalt.</li><li>Toca el gràfic per veure cada cursa, o <strong>«Reprodueix l'evolució»</strong>.</li><li>Escriu un <strong>objectiu</strong> i mira quant et falta.</li></ol>`],
- ['fb','Com estàs?',`<p>Cada dia, després d'entrenar, respon <strong>Com estàs</strong>: energia, son, ànim i com de dur ha estat. Són 20 segons.</p><p>Un cop per setmana pots explicar com ha anat la setmana.</p><p class="sub">Només ho llegeixen els teus entrenadors i ens ajuda a ajustar els entrenaments.</p>`],
+ ['fb','Com estàs?',S.kids?`<p>Després d'entrenar, a <strong>Com estàs</strong> hi ha 4 preguntes amb cares: si tenies ganes de venir, com tenies el cos, com has dormit i com de difícil ha estat.</p><p>A baix, la família pot afegir com l'ha vist (és opcional).</p><p class="sub">Només ho llegeixen els entrenadors i ens ajuda a ajustar els entrenaments.</p>`:`<p>Cada dia, després d'entrenar, respon <strong>Com estàs</strong>: energia, son, ànim i com de dur ha estat. Són 20 segons.</p><p>Un cop per setmana pots explicar com ha anat la setmana.</p><p class="sub">Només ho llegeixen els teus entrenadors i ens ajuda a ajustar els entrenaments.</p>`],
  ['anon','Nota anònima',`<p>A <strong>Com estàs</strong>, a baix de tot, hi ha la <strong>nota anònima</strong>: si vols dir-nos alguna cosa sense dir qui ets.</p><p class="sub">No es guarda el teu nom. Si et passa alguna cosa greu, parla-ho també amb un adult de confiança.</p>`],
  ['comp','Competicions i resultats',`<p>A <strong>Inici</strong> veuràs les teves properes competicions amb les proves que nedaràs i, quan surtin, la <strong>sèrie i el carril</strong>.</p><p>A <strong>Resultats</strong> tens totes les teves curses.</p><p><strong>Som-hi!</strong></p>`]);
  return st}
