@@ -25,19 +25,19 @@ function nsPayload(){const today=todayISO();const rows=new Map();
    const names=ns.map(n=>(e.program?.events||[]).find(p=>p.n===n)).filter(Boolean).map(p=>({n:p.n,name:p.name}));
    if(names.length)row(nsKey(s),s.name,s.year).plan.push({ev:e.id,title:e.title,date:e.start,city:e.city||'',events:names})}}
  return[...rows.values()].filter(r=>r.name)}
-async function nsSync(force){const st=nsState();if(!st.on)return;
+async function nsSync(force){const st=nsState();if(!st.on)return;const btn=document.getElementById('nsNow'),msg=document.getElementById('nsMsg');if(force&&btn){btn.disabled=true;btn.textContent='Enviant…'}
  const rows=nsPayload();const sig=JSON.stringify(rows);if(!force&&sig===nsLast)return;
  try{const sb=await nsGet();const{data:{session}}=await sb.auth.getSession();if(!session){nsSetState({on:false});nsPaint();return}
   for(let i=0;i<rows.length;i+=200){const{error}=await sb.from('coach_sync').upsert(rows.slice(i,i+200).map(r=>({...r,updated_at:new Date().toISOString()})));if(error)throw error}
-  nsLast=sig;nsSetState({at:Date.now(),n:rows.length});nsPaint();if(force)toast(`Fitxes enviades a l'app dels nedadors (${rows.length}).`)}
- catch(e){console.warn(e);if(force)toast('No s’ha pogut sincronitzar. Revisa la connexió.')}}
+  nsLast=sig;nsSetState({at:Date.now(),n:rows.length});nsPaint(force?`✓ Enviades ${rows.length} fitxes ara mateix.`:'');if(force)toast(`Fitxes enviades a l'app dels nedadors (${rows.length}).`)}
+ catch(e){console.warn(e);nsPaint(force?'No s’ha pogut enviar. Revisa la connexió i torna-ho a provar.':'',true)}}
 function nsSoon(){clearTimeout(nsTimer);nsTimer=setTimeout(()=>nsSync(false),4000)}
 // Cada vegada que l'app desa, es programa una sincronització.
 if(typeof save==='function'){const _save=save;save=function(){const r=_save.apply(this,arguments);nsSoon();return r}}
 
-function nsPaint(){const box=document.getElementById('nsBox');if(!box)return;const st=nsState();
+function nsPaint(note,bad){const box=document.getElementById('nsBox');if(!box)return;const st=nsState();
  if(st.on){box.innerHTML=`<h3 style="margin-top:20px">App dels nedadors</h3><p class="muted small">Connectat com <strong>${esc(st.name||'entrenador')}</strong>. Les fitxes es pugen soles quan canvien${st.at?` · última: ${new Date(st.at).toLocaleString('ca',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} (${st.n} nedadors)`:''}. Cada nedador només veu el seu nom, les seves marques i les proves que nedarà.</p>
-  <div class="row"><button class="ghost" id="nsNow">Sincronitza ara</button><button class="ghost" id="nsOut">Desconnecta</button></div>`;
+  ${note?`<p id="nsMsg" class="small" role="status" style="font-weight:600;color:${bad?'#b42318':'var(--ok)'}">${esc(note)}</p>`:''}<div class="row"><button class="ghost" id="nsNow">Sincronitza ara</button><button class="ghost" id="nsOut">Desconnecta</button></div>`;
   $('#nsNow').onclick=()=>nsSync(true);
   $('#nsOut').onclick=async()=>{try{await(await nsGet()).auth.signOut()}catch{}nsSetState({on:false,at:null});nsPaint()};return}
  box.innerHTML=`<h3 style="margin-top:20px">App dels nedadors</h3><p class="muted small">Entra amb el teu compte d'entrenador de l'app dels nedadors per enviar-hi les fitxes (marques a mà i proves previstes).</p>
