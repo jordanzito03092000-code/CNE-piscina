@@ -24,7 +24,8 @@ function nsPayload(){const today=todayISO();const rows=new Map();
   for(const[swId,ns]of Object.entries(bySw||{})){const s=(S.swimmers||[]).find(x=>x.id===swId);if(!s||!ns?.length)continue;
    const names=ns.map(n=>(e.program?.events||[]).find(p=>p.n===n)).filter(Boolean).map(p=>({n:p.n,name:p.name}));
    if(names.length)row(nsKey(s),s.name,s.year).plan.push({ev:e.id,title:e.title,date:e.start,city:e.city||'',events:names})}}
- return[...rows.values()].filter(r=>r.name)}
+ const gone=new Set((typeof RD!=='undefined'&&RD.gone)||[]);
+ return[...rows.values()].filter(r=>r.name&&!gone.has(r.swimmer_key))}
 async function nsSync(force){const st=nsState();if(!st.on)return;const btn=document.getElementById('nsNow'),msg=document.getElementById('nsMsg');if(force&&btn){btn.disabled=true;btn.textContent='Enviant…'}
  const rows=nsPayload();const sig=JSON.stringify(rows);if(!force&&sig===nsLast)return;
  try{const sb=await nsGet();const{data:{session}}=await sb.auth.getSession();if(!session){nsSetState({on:false});nsPaint();return}
