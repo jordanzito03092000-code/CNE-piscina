@@ -82,8 +82,8 @@ async function start(){
  const{data:p,error}=await sb.from('profiles').select('*').eq('id',session.user.id).maybeSingle();
  if(error||!p){toast(error?errMsg(error):'Aquest compte no té perfil.');await sb.auth.signOut();show('auth');return}
  S.me=p;show('app');
- if(p.role==='entrenador'){$('navSw').hidden=true;$('navCo').hidden=false;$('cat').textContent='Entrenador';$('hi').textContent='Hola, '+p.name+'!';await loadCoach();go('cAvui')}
- else{$('navSw').hidden=false;$('navCo').hidden=true;await loadSwimmer();go('inici')}
+ if(p.role==='entrenador'){$('introAgain').hidden=true;$('navSw').hidden=true;$('navCo').hidden=false;$('cat').textContent='Entrenador';$('hi').textContent='Hola, '+p.name+'!';await loadCoach();go('cAvui')}
+ else{$('navSw').hidden=false;$('navCo').hidden=true;await loadSwimmer();go('inici');maybeIntro()}
 }
 
 // ══ NEDADOR ══
@@ -254,7 +254,7 @@ $('iMake').onclick=async()=>{const name=$('iName').value.trim();if(!name){toast(
 async function markNotesSeen(){const ids=S.coach.notes?.filter(n=>!n.seen).map(n=>n.id);if(!ids?.length)return;
  await sb.from('anon_notes').update({seen:true}).in('id',ids);setTimeout(()=>{S.coach.notes.forEach(n=>n.seen=true);renderCoach()},4000)}
 document.addEventListener('click',async e=>{
- const cp=e.target.closest('[data-copy]');if(cp){const url=new URL('./',location.href).href;const txt=`Hola! Aquest és el codi per crear el compte a l'app dels nedadors del Club Natació Escaldes: ${cp.dataset.copy}\nObre ${url} → «Tinc un codi del club». Si el nedador és menor, el compte l'ha de crear el pare, la mare o el tutor.`;
+ const cp=e.target.closest('[data-copy]');if(cp){const url=new URL('./',location.href).href;const txt=`Hola! Aquest és el codi per crear el compte a l'app dels nedadors del Club Natació Escaldes: ${cp.dataset.copy}\n1. Obre ${url} (a l'iPhone, amb Safari).\n2. Toca «Tinc un codi del club», escriu el codi i crea el compte. Si el nedador és menor, l'ha de crear el pare, la mare o el tutor.\n3. L'app t'ensenyarà com funciona i com posar-la a la pantalla d'inici.`;
   try{if(navigator.share)await navigator.share({text:txt});else{await navigator.clipboard.writeText(txt);toast('Missatge copiat')}}catch(err){}return}
  const di=e.target.closest('[data-delinv]');if(di){if(!confirm('Esborrar el codi '+di.dataset.delinv+'?'))return;const{error}=await sb.from('invites').delete().eq('code',di.dataset.delinv);if(error)toast(errMsg(error));await loadCoach();return}
  const dn=e.target.closest('[data-delnote]');if(dn){if(!confirm('Esborrar aquesta nota?'))return;const{error}=await sb.from('anon_notes').delete().eq('id',+dn.dataset.delnote);if(error)toast(errMsg(error));await loadCoach();return}
@@ -274,6 +274,36 @@ function openSwimmer(id){const C=S.coach,p=C.profiles.find(x=>x.id===id);if(!p)r
   <div class="card"><h2>Millors marques i objectius</h2>${Object.keys(best).length?`<table><thead><tr><th>Prova</th><th class="n">Millor</th><th class="n">Objectiu</th></tr></thead><tbody>${Object.values(best).map(m=>{const g=goals.find(x=>x.event===m.ev);return`<tr><td>${esc(m.ev)}</td><td class="n">${fmt(m.t)}</td><td class="n">${g?fmt(g.time):'—'}</td></tr>`}).join('')}</tbody></table>`:'<p class="empty">Sense marques.</p>'}</div>
   <div class="card"><h2>Compte</h2><div class="row"><button class="btn" data-reset="${p.id}">Canvia la contrasenya</button><button class="btn" data-deluser="${p.id}" style="color:var(--bad)">Esborra el compte</button></div></div>`;
  $('swDetail').hidden=false;$('swListCard').hidden=true;scrollTo(0,0);requestAnimationFrame(()=>drawFb($('cFb'),fb,$('cFbTip')))}
+
+
+// ── Guia de benvinguda (només nedadors; surt la primera vegada i es pot tornar a obrir) ──
+const IC={hi:'<path d="M12 21s-7-4.5-7-11a7 7 0 0 1 14 0c0 6.5-7 11-7 11z"/><circle class="g" cx="12" cy="10" r="2.5"/>',
+ inst:'<rect x="7" y="2" width="10" height="20" rx="2.5"/><path class="g" d="M12 7v7M9 11l3 3 3-3"/>',
+ mark:'<path d="M3 20h18"/><path class="g" d="M5 16l4-5 4 3 6-8"/>',
+ fb:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path class="g" d="M8.5 12h.01M12 12h.01M15.5 12h.01"/>',
+ anon:'<rect x="5" y="11" width="14" height="10" rx="2"/><path class="g" d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+ comp:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path class="g" d="M8 15h3"/>'};
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function introSteps(){const n=(S.me?.name||'').split(' ')[0];const st=[
+ ['hi',`Benvingut/da, ${esc(n)}!`,`<p>Aquesta és l'app dels nedadors del Club Natació Escaldes. En un minut et fem un tomb ràpid.</p><p class="sub">Aquí només veus les teves dades. Ningú més del grup les pot veure.</p>`]];
+ if(!standalone())st.push(['inst','Posa-la a la pantalla d\'inici',isIOS()?`<ol><li>Obre aquesta pàgina amb <strong>Safari</strong>.</li><li>Toca el botó <strong>Comparteix</strong> (el quadrat amb la fletxa cap amunt).</li><li>Tria <strong>«Afegeix a la pantalla d'inici»</strong> i després <strong>Afegeix</strong>.</li></ol><p class="sub">Així l'obriràs com una app, amb la icona del club.</p>`:`<ol><li>Obre aquesta pàgina amb <strong>Chrome</strong>.</li><li>Toca el menú <strong>⋮</strong> de dalt a la dreta.</li><li>Tria <strong>«Instal·la l'aplicació»</strong> o <strong>«Afegeix a la pantalla d'inici»</strong>.</li></ol>`]);
+ st.push(['mark','Les teves marques',`<p>Després de cada competició, les teves marques surten soles a <strong>Marques</strong>.</p><ol><li>Tria una prova a dalt.</li><li>Toca el gràfic per veure cada cursa, o <strong>«Reprodueix l'evolució»</strong>.</li><li>Escriu un <strong>objectiu</strong> i mira quant et falta.</li></ol>`],
+ ['fb','Com estàs?',`<p>Cada dia, després d'entrenar, respon <strong>Com estàs</strong>: energia, son, ànim i com de dur ha estat. Són 20 segons.</p><p>Un cop per setmana pots explicar com ha anat la setmana.</p><p class="sub">Només ho llegeixen els teus entrenadors i ens ajuda a ajustar els entrenaments.</p>`],
+ ['anon','Nota anònima',`<p>A <strong>Com estàs</strong>, a baix de tot, hi ha la <strong>nota anònima</strong>: si vols dir-nos alguna cosa sense dir qui ets.</p><p class="sub">No es guarda el teu nom. Si et passa alguna cosa greu, parla-ho també amb un adult de confiança.</p>`],
+ ['comp','Competicions i resultats',`<p>A <strong>Inici</strong> veuràs les teves properes competicions amb les proves que nedaràs i, quan surtin, la <strong>sèrie i el carril</strong>.</p><p>A <strong>Resultats</strong> tens totes les teves curses.</p><p><strong>Som-hi!</strong></p>`]);
+ return st}
+let inI=0,inS=[];
+function openIntro(){inS=introSteps();inI=0;paintIntro();const d=$('intro');if(!d.open)d.showModal()}
+function paintIntro(){const[ic,t,b]=inS[inI];$('inBody').innerHTML=`<div class="in-art"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[ic]}</svg></div><h2 id="inTitle">${t}</h2>${b}`;
+ $('inDots').innerHTML=inS.map((_,i)=>`<i class="${i===inI?'on':''}"></i>`).join('');$('inPrev').style.visibility=inI?'visible':'hidden';
+ $('inNext').textContent=inI===inS.length-1?'Comença':'Següent';$('inSkip').hidden=inI===inS.length-1}
+function closeIntro(){$('intro').close();try{localStorage.setItem('cne-ned-intro-'+S.me.id,'1')}catch(e){}}
+$('inNext').onclick=()=>{if(inI<inS.length-1){inI++;paintIntro()}else closeIntro()};
+$('inPrev').onclick=()=>{if(inI){inI--;paintIntro()}};
+$('inSkip').onclick=closeIntro;$('intro').addEventListener('cancel',e=>{e.preventDefault();closeIntro()});
+$('introAgain').onclick=openIntro;
+function maybeIntro(){$('introAgain').hidden=false;let seen=false;try{seen=!!localStorage.getItem('cne-ned-intro-'+S.me.id)}catch(e){}if(!seen)openIntro()}
 
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(sb)sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'){S.me=null;show('auth')}});
