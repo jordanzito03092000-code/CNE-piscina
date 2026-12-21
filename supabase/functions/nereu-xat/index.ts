@@ -15,7 +15,7 @@ const CF_ACC = Deno.env.get('CLOUDFLARE_ACCOUNT_ID') ?? ''
 const CF_TOKEN = Deno.env.get('CLOUDFLARE_API_TOKEN') ?? ''
 const MODEL = Deno.env.get('NEREU_MODEL') ?? '@cf/zai-org/glm-4.7-flash'
 const ORIGENS = (Deno.env.get('NEREU_ORIGENS') ?? 'https://jordanzito03092000-code.github.io').split(',')
-const MAX_PASSOS = 6, MAX_SORTIDA = 1500, MAX_HISTORIAL = 20
+const MAX_PASSOS = 6, MAX_SORTIDA = 3000, MAX_HISTORIAL = 20  // el model raona abans de respondre: cal marge de sortida
 
 const EINES = einesPer('app')
 const TOOLS = EINES.map((e) => ({ type: 'function', function: { name: e.nom, description: e.descripcio, parameters: z.toJSONSchema(e.esquema) } }))
@@ -77,8 +77,10 @@ async function xat(req: Request, sb: any) {
     const nucli = ((await rpc('nereu_memoria', {})) as Fila[]).slice(0, 12).map((k) => `- ${k.titol}: ${k.text}`).join('\n')
     const ctx = entrada.context ? `\nL'entrenador ha obert Nereu des de: ${entrada.context.pestanya}${entrada.context.titol ? ` (${entrada.context.titol})` : ''}.` : ''
     const pregunta = ps.text(entrada.missatge)
+    const esmentats = [...new Set(pregunta.match(/\bN[0-9A-Z]{4,}\b/g) ?? [])].filter((a) => a in ps.visible)
     const msgs: Msg[] = [
-      { role: 'system', content: `${INSTRUCCIONS}\nAvui és ${new Date().toISOString().slice(0, 10)}. Els nedadors apareixen amb pseudònims (p. ex. N4K2Q): fes-los servir tal qual, també com a nedador_id a les eines.${ctx}${nucli ? `\nCriteris aprovats del club:\n${nucli}` : ''}` },
+      { role: 'system', content: `${INSTRUCCIONS}\nAvui és ${new Date().toISOString().slice(0, 10)}. Els nedadors apareixen amb pseudònims (p. ex. N4K2Q): fes-los servir tal qual, també com a nedador_id a les eines.${esmentats.length ? ` Nedadors (no grups) esmentats a la pregunta: ${esmentats.join(', ')}.` : ''}
+Aquí (app) no pots publicar: per publicar un esborrany, l'entrenador fa servir el botó «Publica» de l'app.${ctx}${nucli ? `\nCriteris aprovats del club:\n${nucli}` : ''}` },
       ...historial.filter((m) => m.role !== 'tool'),
       { role: 'user', content: pregunta },
     ]
