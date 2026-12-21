@@ -167,5 +167,15 @@ select t.p('Registre: queden anotats els canvis de Nereu', 'files+', t.com('coac
 select t.p('Registre: queda anotada l''aprovació de l''entrenador', 'files+', t.com('coach','select * from esport.audit_log where table_name = ''pending_actions'' and new ->> ''status'' = ''feta'''));
 select t.p('Registre: ningú el pot modificar', 'error', t.com('coach','update esport.audit_log set action = ''x'''));
 
+-- ── Funcions de l'API de Nereu (20261221120100_nereu_api.sql) ──
+select t.p('API: Nereu llista nedadors', 'files+', t.com('nereu','select * from public.nereu_nedadors()'));
+select t.p('API: el nedador no veu la llista', 'files:0', t.com('ned','select * from public.nereu_nedadors()'));
+select t.p('API: anònim no pot cridar-la', 'error', t.com('anon','select * from public.nereu_nedadors()'));
+select t.p('API: token OAuth de l''entrenador no hi té accés', 'files:0', t.com('coach_oauth','select * from public.nereu_nedadors()'));
+select t.p('API: Nereu desa un esborrany', 'val:esborrany', t.val('nereu','public.nereu_desa_esborrany(''Tècnica braça'',''8x50 TEC r20"'',400,''TEC'',''Braça'') ->> ''estat'''));
+select t.p('API: Nereu no pot editar un entrenament del club', 'error', t.com('nereu','select public.nereu_desa_esborrany(''x'',''x'',1,''AEL'',''Lliure'',''{}'',''20000000-0000-0000-0000-000000000001'')'));
+select t.p('API: acció no permesa (esborrar nedadors)', 'error', t.com('nereu','select public.nereu_prepara_accio(''esborra_nedador'',''10000000-0000-0000-0000-000000000001'',''x'')'));
+select t.p('API: Nereu revocat no pot preparar accions', 'error', t.com('nereu2','select public.nereu_prepara_accio(''publica_entrenament'',''20000000-0000-0000-0000-000000000001'',''x'')'));
+
 select n, case when ok then 'OK   ' else 'FALLA' end as estat, prova, esperat, obtingut from t.res order by n;
 select count(*) filter (where ok) as ok, count(*) filter (where not ok) as falles, count(*) as total from t.res;
