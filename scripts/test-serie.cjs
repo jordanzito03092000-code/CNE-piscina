@@ -1,4 +1,4 @@
-const S=require(process.argv[2]||'./serie.js');const a=require('assert');
+const S=require(process.argv[2]||require('path').join(__dirname,'../shared/serie.js'));const a=require('assert');
 const t=[71.8,72.0,71.8,72.3,72.1,72.4,72.6,72.9];
 a.ok(Math.abs(S.mean(t)-72.2375)<1e-9);
 a.ok(Math.abs(S.cv(t)-0.005384)<1e-5,S.cv(t));
