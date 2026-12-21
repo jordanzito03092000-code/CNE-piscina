@@ -139,14 +139,25 @@ function omplVeus() {
 const desaVeu = () => localStorage.setItem(VEU_K, JSON.stringify({ ca: $('#veu-ca').value, es: $('#veu-es').value, vel: +$('#vel').value }))
 speechSynthesis.onvoiceschanged = omplVeus; omplVeus()
 $('#veu-ca').onchange = desaVeu; $('#veu-es').onchange = desaVeu; $('#vel').onchange = desaVeu
-$('#provaVeu').onclick = () => { llegeix('Hola, sóc Nereu. La Carla ha de fer els cent metres a un minut cinquanta-tres.'); setTimeout(() => llegeix('Y en castellano: la Carla tiene que nadar los cien metros en un minuto cincuenta y tres.', true), 50) }
+$('#provaVeu').onclick = () => { llegeix('Hola, sóc Nereu. La Carla ha de fer 8x100 a 1:53,5.'); setTimeout(() => llegeix('Y en castellano: Carla tiene que nadar los 8x100 a 1:53,5.', true), 50) }
 // Idioma de la resposta: paraules molt freqüents de cada llengua.
 const esCastella = (t) => (t.match(/\b(el|los|las|que|es|en|tiene|con|por|para|una|del|y|está|más)\b/gi) || []).length >
   (t.match(/\b(el|els|les|que|és|en|ha|amb|per|una|del|i|està|més|de la)\b/gi) || []).length * 1.1 && /\b(los|las|y|tiene|está|con)\b/i.test(t)
+// Temps llegits com un entrenador: 1:53,5 → «1 minut 53 segons i 5 dècimes»; 44,2" → «44 segons i 2 dècimes»; 8x100 → «8 per 100».
+const PAR = { ca: { min: ['minut', 'minuts'], s: ['segon', 'segons'], d: ['dècima', 'dècimes'], i: 'i', x: 'per' },
+  es: { min: ['minuto', 'minutos'], s: ['segundo', 'segundos'], d: ['décima', 'décimas'], i: 'y', x: 'por' } }
+function tempsAParaules(text, ll) {
+  const P = PAR[ll], u = (n, w) => `${+n} ${w[+n === 1 ? 0 : 1]}`
+  const seg = (ss, dd) => u(ss, P.s) + (dd && +dd ? ` ${P.i} ${u(dd.slice(0, 1), P.d)}` : '')
+  return text
+    .replace(/\b(\d{1,2}):(\d{2})(?:[,.](\d{1,2}))?\b/g, (_, m, ss, dd) => (+m ? `${u(m, P.min)} ` : '') + seg(ss, dd))
+    .replace(/\b(\d{1,3})[,.](\d{1,2})\s*(?:"|''|s\b|seg\w*)/g, (_, ss, dd) => seg(ss, dd))
+    .replace(/\b(\d+)\s*[x×]\s*(\d+)/g, `$1 ${P.x} $2`)
+}
 function llegeix(text, cua = false) {
   if (!cua) speechSynthesis.cancel()
   const ll = esCastella(text) ? 'es' : 'ca'
-  const u = new SpeechSynthesisUtterance(text.replace(/\*\*/g, '').replace(/[•#|]/g, ' '))
+  const u = new SpeechSynthesisUtterance(tempsAParaules(text.replace(/\*\*/g, '').replace(/[•#|]/g, ' '), ll))
   u.lang = ll === 'es' ? 'es-ES' : 'ca-ES'
   u.voice = veus(ll).find((v) => v.voiceURI === $('#veu-' + ll).value) ?? veus(ll)[0] ?? null
   u.rate = +$('#vel').value || 1
