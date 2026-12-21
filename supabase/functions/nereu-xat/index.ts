@@ -41,8 +41,11 @@ async function model(missatges: Msg[], eines = true) {
 }
 
 // Castellà si hi ha més paraules típiques del castellà que del català.
-const castella = (t: string) => (t.match(/\b(los|las|y|tiene|como|cuál|cual|cuando|está|hace|hacer|con|nadar|hasta|muy|también)\b|¿|\w+(ado|ido)\b|ción/gi) ?? []).length >
-  (t.match(/\b(els|les|i|té|què|com|quin|quina|està|fa|fer|amb|per què|nedar|fins|molt|també)\b/gi) ?? []).length
+// Paraules senceres amb accents (\\b de JS no entén «é» ni «à»). Empat (cap marca clara) → català.
+const paraules = (llista: string) => new RegExp(`(?<!\\p{L})(?:${llista})(?!\\p{L})`, 'giu')
+const ES = paraules('los|las|y|tiene|tengo|tienen|como|cómo|cuál|cual|cuáles|cuando|cuándo|qué|dónde|está|están|hace|hacer|hecho|hizo|haz|dime|dame|quiero|puedes|con|nadar|nadador|nadadora|nadadores|hasta|muy|también|pero|para|serie|series|ritmos|mejor|tiempo|tiempos|entreno|entrenamiento|semana|ayer|hoy|\\p{L}+(?:ado|ido|ción)|\\p{L}+[aeiáéí]lo')
+const CA = paraules('els|les|i|té|tinc|què|com|quin|quina|quins|quan|on|està|estan|fa|fer|fet|amb|nedar|nedador|nedadora|nedadors|fins|molt|també|però|per|sèrie|sèries|ritmes|millor|temps|entrenament|setmana|ahir|avui')
+const castella = (t: string) => ((t.match(ES) ?? []).length + (t.match(/¿|¡|ñ/g) ?? []).length) > (t.match(CA) ?? []).length
 
 // Dictat: àudio gravat a l'app (màx. ~60 s) → Whisper de Cloudflare, que detecta sol català o castellà.
 // Només retorna el text: l'entrenador el revisa abans d'enviar-lo a Nereu.
