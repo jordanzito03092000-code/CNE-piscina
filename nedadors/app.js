@@ -100,7 +100,10 @@ async function loadSwimmer(){const p=S.me;
  const[f,g]=await Promise.all([sb.from('feedback').select('*').eq('user_id',p.id).gte('day',daysAgo(60)).order('day'),sb.from('goals').select('*').eq('user_id',p.id)]);
  S.fb=f.data||[];S.goals=Object.fromEntries((g.data||[]).map(x=>[x.event,+x.time]));
  renderSwimmer()}
-function renderSwimmer(){renderNext();renderInici();renderMarques();renderResultats();drawFb($('fbChart'),S.fb,$('fbTip'))}
+function renderSwimmer(){renderNext();renderInici();renderMarques();renderResultats();drawFb($('fbChart'),S.fb,$('fbTip'));renderMyWords()}
+function topWords(fb,n){const c={};fb.forEach(f=>(f.words||[]).forEach(w=>c[w]=(c[w]||0)+1));return Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,n)}
+function renderMyWords(){const el=$('fbWords');if(!el)return;const t=topWords(S.fb.filter(f=>f.day>=daysAgo(21)),5);
+ el.innerHTML=t.length?`<h3 style="margin:14px 0 4px">Les paraules que més has fet servir</h3><div class="chips wrap">${t.map(([w,n])=>`<span class="chip wtag${WNEG.has(w)?' neg':''}">${esc(w)} · ${n}</span>`).join('')}</div><p class="sub">Si una paraula es repeteix molts dies, parla-ho amb l'entrenador.</p>`:''}
 const isPB=m=>!S.marks.some(o=>o.ev===m.ev&&o.d<m.d&&o.t<=m.t);
 const bestOf=ev=>S.marks.reduce((b,m)=>m.ev===ev&&(!b||m.t<b.t)?m:b,null);
 function evs(){const seen=new Map();S.marks.forEach(m=>seen.set(m.ev,(seen.get(m.ev)||0)+1));return[...seen.entries()].sort((a,b)=>b[1]-a[1]).map(x=>x[0])}
@@ -196,6 +199,27 @@ const FACES={energia:F5(['Molt baixa','Baixa','Normal','Bona','A tope']),son:F5(
  k_dur:[['🙂','Fàcil',3],['😐','Normal',5],['😅','Difícil',7],['🥵','Molt difícil',9]],
  k_setmana:[['😞','Malament',1],['😕','No gaire',2],['😐','Normal',3],['🙂','Bé',4],['😄','Genial',5]],
  f_energia:F5(['Molt baixa','Baixa','Normal','Bona','Molt bona']),f_son:F5(['Molt malament','Malament','Normal','Bé','Molt bé']),f_anim:F5(['Molt baix','Baix','Normal','Bo','Molt bo'])};
+// Paraules per aprendre a descriure com et sents: [emoji, paraula, què vol dir, cal vigilar-la]
+const WORDS={
+ cos:[[null,'Lleuger','El cos et respon fàcil: et mous sense esforç.'],[null,'Amb força','Notes que pots empènyer l\'aigua fort.'],[null,'Normal','Ni bé ni malament, com sempre.'],
+  [null,'Cames pesades','Et costa moure les cames, com si pesessin més.',1],[null,'Braços carregats','Notes els braços cansats o durs des del principi.',1],
+  [null,'Agulletes','Et fan mal els músculs en tocar-los o estirar-los, per l\'esforç d\'un altre dia.',1],[null,'Encarcarat','Et notes rígid: et costa estirar-te i moure\'t.',1],
+  [null,'Em falta l\'aire','T\'ofegues abans del normal.',1],[null,'Mal de cap','',1],[null,'Mal de panxa','',1]],
+ cap:[[null,'Concentrat','Tens el cap a l\'entrenament i no et distreus.'],[null,'Motivat','Tens ganes de fer-ho bé i de millorar.'],[null,'Content','Estàs de bon humor.'],[null,'Tranquil','Estàs calmat, sense pressa ni nervis.'],
+  [null,'Nerviós','Tens el cor accelerat o la panxa encongida pensant en alguna cosa.',1],[null,'Estressat','Tens massa coses a fer i no saps com arribar a tot.',1],
+  [null,'Preocupat','Hi ha alguna cosa que no et pots treure del cap.',1],[null,'Frustrat','Volies que sortís bé i no ha sortit.',1],
+  [null,'Trist','Tens ganes de plorar o res no et fa gràcia.',1],[null,'Enfadat','Alguna cosa t\'ha molestat i encara hi penses.',1],[null,'Avorrit','No et ve de gust res del que fas.',1]],
+ why:[[null,'Escola o exàmens',''],[null,'He dormit poc',''],[null,'He menjat poc o malament',''],[null,'Estic o he estat malalt',''],[null,'Molts entrenaments seguits',''],[null,'Competició a prop',''],[null,'Coses de casa o d\'amics',''],[null,'No ho sé','També és una resposta vàlida: amb els dies ho aniràs veient.']],
+ kcos:[['🪶','Lleuger','Et mous fàcil, sense pes.'],['💪','Fort','Tens força per nedar ràpid.'],['🧱','Cames pesades','Les cames costen de moure.',1],['😮‍💨','Em falta l\'aire','Et canses de respirar molt aviat.',1],['🤕','Em fa mal alguna cosa','Explica-ho també a l\'entrenador.',1]],
+ kcap:[['😊','Content','Estàs de bon humor.'],['🤩','Amb ganes','Tens moltes ganes de nedar.'],['😬','Nerviós','Tens la panxa encongida o el cor ràpid.',1],['😢','Trist','Tens ganes de plorar.',1],['😠','Enfadat','Alguna cosa t\'ha molestat.',1],['🥱','Avorrit','No et ve de gust res.',1]]};
+const WNEG=new Set(Object.values(WORDS).flat().filter(x=>x[3]).map(x=>x[1]));
+const wpick={};
+function buildWords(){document.querySelectorAll('.words').forEach(g=>{const k=g.dataset.w;wpick[k]=new Set();
+ g.innerHTML=WORDS[k].map(([ic,l])=>`<button type="button" class="chip" aria-pressed="false" data-word="${esc(l)}">${ic?ic+' ':''}${esc(l)}</button>`).join('');
+ g.onclick=e=>{const b=e.target.closest('button');if(!b)return;const l=b.dataset.word,on=!wpick[k].has(l);on?wpick[k].add(l):wpick[k].delete(l);b.setAttribute('aria-pressed',on);
+  const d=WORDS[k].find(x=>x[1]===l),p=document.querySelector(`[data-wdef="${k}"]`);if(p&&on&&d[2])p.innerHTML=`<strong>${esc(l)}:</strong> ${esc(d[2])}`}})}
+buildWords();
+const wordsOf=(...ks)=>ks.flatMap(k=>[...(wpick[k]||[])]);
 const pick={};
 function buildScales(){document.querySelectorAll('.scale').forEach(s=>{const k=s.dataset.k==='setmana'&&S.kids?'k_setmana':s.dataset.k;const items=FACES[k];
  s.style.gridTemplateColumns=`repeat(${items.length},minmax(0,1fr))`;
@@ -205,15 +229,15 @@ buildScales();
 $('rpe').oninput=e=>$('rpeV').textContent=e.target.value;
 function seg(day){$('fDay').setAttribute('aria-pressed',day);$('fWeek').setAttribute('aria-pressed',!day);$('dayForm').hidden=!day||!!S.kids;$('kidForm').hidden=!day||!S.kids;$('weekForm').hidden=day}
 $('fDay').onclick=()=>seg(true);$('fWeek').onclick=()=>seg(false);
-function resetForm(f){f.reset();f.querySelectorAll('.scale button').forEach(b=>b.setAttribute('aria-pressed',false));f.querySelectorAll('.scale').forEach(s=>delete pick[s.dataset.k]);$('rpeV').textContent=5;f.querySelectorAll('details').forEach(d=>d.open=false)}
+function resetForm(f){f.reset();f.querySelectorAll('.scale button').forEach(b=>b.setAttribute('aria-pressed',false));f.querySelectorAll('.scale').forEach(s=>delete pick[s.dataset.k]);$('rpeV').textContent=5;f.querySelectorAll('.words').forEach(g=>{wpick[g.dataset.w]=new Set();g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',false));const p=document.querySelector(`[data-wdef="${g.dataset.w}"]`);if(p&&g.dataset.w!=='cos'&&g.dataset.w!=='kcos')p.textContent=''});f.querySelectorAll('details').forEach(d=>d.open=false)}
 async function sendFb(rec,form,msg){const btn=form.querySelector('[type=submit]');btn.disabled=true;
  const{data,error}=await sb.from('feedback').upsert({user_id:S.me.id,day:iso(new Date()),...rec},{onConflict:'user_id,day,kind'}).select().single();btn.disabled=false;
  if(error){toast(errMsg(error));return}S.fb=S.fb.filter(f=>!(f.day===data.day&&f.kind===data.kind)).concat(data).sort((a,b)=>a.day<b.day?-1:1);resetForm(form);renderSwimmer();toast(msg)}
 $('dayForm').onsubmit=e=>{e.preventDefault();if(!pick.energia||!pick.son||!pick.anim){toast('Tria energia, son i ànim');return}
- sendFb({kind:'dia',energia:pick.energia,son:pick.son,anim:pick.anim,rpe:+$('rpe').value,pain:$('pain').value||null,txt:$('dayTxt').value.trim()||null},e.target,'Enviat als entrenadors. Gràcies!')};
+ sendFb({kind:'dia',energia:pick.energia,son:pick.son,anim:pick.anim,rpe:+$('rpe').value,pain:$('pain').value||null,txt:$('dayTxt').value.trim()||null,words:wordsOf('cos','cap'),why:wordsOf('why')},e.target,'Enviat als entrenadors. Gràcies!')};
 $('kidForm').onsubmit=e=>{e.preventDefault();if(!pick.k_ganes||!pick.k_cos||!pick.k_son||!pick.k_dur){toast('Respon les 4 preguntes de les cares');return}
  const like=$('kLike').value.trim(),hard=$('kHard').value.trim();const txt=[like&&'M\'ha agradat: '+like,hard&&'Moment difícil: '+hard].filter(Boolean).join('\n')||null;
- sendFb({kind:'dia',kids:true,anim:pick.k_ganes,energia:pick.k_cos,son:pick.k_son,rpe:pick.k_dur,pain:$('kPain').value||null,txt,
+ sendFb({kind:'dia',kids:true,anim:pick.k_ganes,energia:pick.k_cos,son:pick.k_son,rpe:pick.k_dur,pain:$('kPain').value||null,txt,words:wordsOf('kcos','kcap'),
   fam_energia:pick.f_energia||null,fam_son:pick.f_son||null,fam_anim:pick.f_anim||null,fam_txt:$('fTxt').value.trim()||null},e.target,'Enviat! Moltes gràcies 😊')};
 $('weekForm').onsubmit=e=>{e.preventDefault();if(!pick.setmana){toast('Digues com ha anat la setmana');return}
  sendFb({kind:'setmana',setmana:pick.setmana,good:$('wGood').value.trim()||null,better:$('wBetter').value.trim()||null,help:$('wHelp').value.trim()||null},e.target,'Resum setmanal enviat. Gràcies!')};
@@ -252,6 +276,8 @@ function renderCoach(){const C=S.coach,td=iso(new Date()),sws=swimmersC();const 
  sws.forEach(p=>{const mine=C.fb.filter(f=>f.user_id===p.id&&f.day>=wk);const days=mine.filter(f=>f.kind==='dia');const last3=days.slice(-3);
   days.filter(f=>f.pain).slice(-1).forEach(f=>al.push([f.day,'var(--bad)',`<strong>${name(p.id)}</strong> té molèsties a: ${esc(f.pain)}`]));
   if(last3.length>=2&&last3.every(f=>f.energia<=2))al.push([last3.at(-1).day,'var(--warn)',`<strong>${name(p.id)}</strong> porta ${last3.length} respostes seguides amb energia baixa`]);
+  {const rep=topWords(days,20).filter(([w,n])=>WNEG.has(w)&&n>=3);if(rep.length){const wy={};days.forEach(f=>(f.why||[]).forEach(w=>wy[w]=(wy[w]||0)+1));const why=Object.entries(wy).sort((a,b)=>b[1]-a[1]).slice(0,2).map(x=>x[0]);
+   al.push([days.at(-1).day,'var(--warn)',`<strong>${name(p.id)}</strong> repeteix aquesta setmana: ${rep.map(([w,n])=>`«${esc(w)}» ${n} dies`).join(', ')}${why.length?`<br><span class="sub">Motiu que indica: ${esc(why.join(', '))}</span>`:''}`])}}
   days.filter(f=>f.txt).forEach(f=>al.push([f.day,'var(--s1)',`<strong>${name(p.id)}</strong>: «${esc(f.txt)}»`]));
   days.filter(f=>f.fam_txt).forEach(f=>al.push([f.day,'var(--s1)',`<strong>${name(p.id)}</strong> · família: «${esc(f.fam_txt)}»`]));
   mine.filter(f=>f.kind==='setmana').forEach(f=>al.push([f.day,'var(--s1)',`<strong>${name(p.id)}</strong> · setmana ${f.setmana}/5${f.good?`<br>Bé: «${esc(f.good)}»`:''}${f.better?`<br>Costa: «${esc(f.better)}»`:''}${f.help?`<br>Vol treballar: «${esc(f.help)}»`:''}`]))});
@@ -287,11 +313,12 @@ document.addEventListener('click',async e=>{
 function openSwimmer(id){const C=S.coach,p=C.profiles.find(x=>x.id===id);if(!p)return;const fb=C.fb.filter(f=>f.user_id===id);const sy=(C.sync||[]).find(x=>x.swimmer_key===p.swimmer_id);const sw=SWIM[p.swimmer_id]||(sy&&{year:sy.year});
  const marks=p.swimmer_id?marksOf(p.swimmer_id,sy):[];const best={};marks.forEach(m=>{if(!best[m.ev]||m.t<best[m.ev].t)best[m.ev]=m});
  const goals=C.goals.filter(g=>g.user_id===id);
- const notes=fb.filter(f=>f.txt||f.pain||f.kind==='setmana'||f.fam_txt||f.fam_energia).slice(-10).reverse();
+ const notes=fb.filter(f=>f.txt||(f.words||[]).length||(f.why||[]).length||f.pain||f.kind==='setmana'||f.fam_txt||f.fam_energia).slice(-10).reverse();
  $('swDetail').innerHTML=`<div class="card"><button class="linkb" data-swback>‹ Tots els nedadors</button><h2>${esc(p.name)}</h2><p class="sub">${sw&&sw.year?esc(category(sw.year)+' · '+sw.year):'Sense any de naixement'} · consentiment: ${esc(p.consent_by||'—')}${p.consent_at?' ('+dLabel(p.consent_at.slice(0,10))+')':''}</p>
   <div class="chart"><svg id="cFb" style="height:180px" role="img" aria-label="Energia i ànim"></svg><div class="tip" id="cFbTip"></div></div>
   <div class="legend"><span><i style="background:var(--s1)"></i>Energia</span><span><i style="background:var(--s2)"></i>Ànim</span></div></div>
-  <div class="card"><h2>Comentaris</h2>${notes.length?notes.map(f=>`<div class="alert"><span class="dot" style="background:${f.pain?'var(--bad)':'var(--s1)'}"></span><span><span class="sub">${dShort(f.day)}${f.kind==='setmana'?' · setmana '+f.setmana+'/5':''}</span><br>${f.pain?'Molèstia: '+esc(f.pain)+'<br>':''}${f.fam_energia||f.fam_son||f.fam_anim||f.fam_txt?`<span class="sub">Família: energia ${f.fam_energia||'—'} · son ${f.fam_son||'—'} · ànim ${f.fam_anim||'—'}</span>${f.fam_txt?' «'+esc(f.fam_txt)+'»':''}<br>`:''}${esc(f.txt||'')}${f.good?'Bé: «'+esc(f.good)+'» ':''}${f.better?'Costa: «'+esc(f.better)+'» ':''}${f.help?'Vol treballar: «'+esc(f.help)+'»':''}</span></div>`).join(''):'<p class="empty">Cap comentari.</p>'}</div>
+  ${(()=>{const t=topWords(fb.filter(f=>f.day>=daysAgo(21)),8);return t.length?`<div class="card"><h2>Com diu que se sent</h2><p class="sub">Paraules de les últimes 3 setmanes.</p><div class="chips wrap">${t.map(([w,n])=>`<span class="chip wtag${WNEG.has(w)?' neg':''}">${esc(w)} · ${n}</span>`).join('')}</div></div>`:''})()}
+  <div class="card"><h2>Comentaris</h2>${notes.length?notes.map(f=>`<div class="alert"><span class="dot" style="background:${f.pain?'var(--bad)':'var(--s1)'}"></span><span><span class="sub">${dShort(f.day)}${f.kind==='setmana'?' · setmana '+f.setmana+'/5':''}</span><br>${f.pain?'Molèstia: '+esc(f.pain)+'<br>':''}${(f.words||[]).length?`<span class="wl">${f.words.map(w=>`<span class="chip wtag${WNEG.has(w)?' neg':''}">${esc(w)}</span>`).join('')}</span>`:''}${(f.why||[]).length?`<span class="sub">Per què: ${esc(f.why.join(', '))}</span><br>`:''}${f.fam_energia||f.fam_son||f.fam_anim||f.fam_txt?`<span class="sub">Família: energia ${f.fam_energia||'—'} · son ${f.fam_son||'—'} · ànim ${f.fam_anim||'—'}</span>${f.fam_txt?' «'+esc(f.fam_txt)+'»':''}<br>`:''}${esc(f.txt||'')}${f.good?'Bé: «'+esc(f.good)+'» ':''}${f.better?'Costa: «'+esc(f.better)+'» ':''}${f.help?'Vol treballar: «'+esc(f.help)+'»':''}</span></div>`).join(''):'<p class="empty">Cap comentari.</p>'}</div>
   <div class="card"><h2>Millors marques i objectius</h2>${Object.keys(best).length?`<table><thead><tr><th>Prova</th><th class="n">Millor</th><th class="n">Objectiu</th></tr></thead><tbody>${Object.values(best).map(m=>{const g=goals.find(x=>x.event===m.ev);return`<tr><td>${esc(m.ev)}</td><td class="n">${fmt(m.t)}</td><td class="n">${g?fmt(g.time):'—'}</td></tr>`}).join('')}</tbody></table>`:'<p class="empty">Sense marques.</p>'}</div>
   <div class="card"><h2>Compte</h2><div class="row"><button class="btn" data-reset="${p.id}">Canvia la contrasenya</button><button class="btn" data-deluser="${p.id}" style="color:var(--bad)">Esborra el compte</button></div></div>`;
  $('swDetail').hidden=false;$('swListCard').hidden=true;scrollTo(0,0);requestAnimationFrame(()=>drawFb($('cFb'),fb,$('cFbTip')))}

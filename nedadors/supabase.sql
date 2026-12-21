@@ -214,3 +214,8 @@ alter table public.feedback
   add column if not exists fam_anim smallint check (fam_anim between 1 and 5),
   add column if not exists fam_txt text check (char_length(fam_txt) <= 2000),
   add column if not exists kids boolean not null default false;
+
+-- ── Paraules per descriure com se senten (2026-12-21) ─────
+alter table public.feedback
+  add column if not exists words text[] check (cardinality(words) <= 20),
+  add column if not exists why text[] check (cardinality(why) <= 10);
