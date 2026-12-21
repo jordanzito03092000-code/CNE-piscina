@@ -144,7 +144,7 @@ function relayCalc(key,teamIdx){const c=RL_CTX.get(key);if(!c)return;const {ev,e
    if(pick){const others=legs.filter((x,k)=>k!==j&&x.id).map(x=>elig.find(s=>s.id===x.id)).filter(Boolean);
     const dupAt=legs.findIndex((x,k)=>k!==j&&x.id===pick.id);
     const why=dupAt>=0?`${pick.name} ja neda la posta ${dupAt+1}.`:ev.sex==='X'&&pick.sex&&others.filter(s=>s.sex===pick.sex).length>=2?`Relleu mixt: ja hi ha 2 ${pick.sex==='F'?'noies':'nois'} (normativa: 2 noies i 2 nois).`:'';
-    if(why){sel.value=l.id;toast(why);return}}
+    if(why){sel.value=l.id;const w=d.querySelector('#rcWarn');w.textContent='⚠️ '+why+' No s’ha canviat.';w.scrollIntoView({block:'nearest'});return}}
    l.id=sel.value;const r=l.id?timeOf(l.id,l.st):null;
    l.t=r?r.t:NaN;l.est=!!r?.est;l.edited=false;d.querySelector(`[data-rc-t="${j}"]`).value=tIn(l.t);paint()});
   d.querySelectorAll('[data-rc-t]').forEach(inp=>{inp.onfocus=()=>inp.select();inp.oninput=()=>{const j=Number(inp.dataset.rcT),l=legs[j];inp.value=digitsToTime(inp.value);const t=parseTime(inp.value);l.t=t;l.est=false;l.edited=Number.isFinite(t);paint()}});
