@@ -1,0 +1,10 @@
+const S=require(process.argv[2]||'./serie.js');const a=require('assert');
+const t=[71.8,72.0,71.8,72.3,72.1,72.4,72.6,72.9];
+a.ok(Math.abs(S.mean(t)-72.2375)<1e-9);
+a.ok(Math.abs(S.cv(t)-0.005384)<1e-5,S.cv(t));
+a.ok(Math.abs(S.drop(t)-((72.6+72.9)/2/((71.8+72)/2)-1))<1e-12);
+a.ok(Math.abs(S.pctMMP(t,63.4)-63.4/72.2375)<1e-12);
+a.ok(Number.isNaN(S.cv([70])));a.ok(Number.isNaN(S.drop([70,71])));
+a.ok(Math.abs(S.drop([70,71,73])-(73/70-1))<1e-12);
+a.ok(Math.abs(S.mean([70,null,NaN,72])-71)<1e-12);
+console.log('serie ok');
