@@ -15,7 +15,16 @@ const CF_ACC = Deno.env.get('CLOUDFLARE_ACCOUNT_ID') ?? ''
 const CF_TOKEN = Deno.env.get('CLOUDFLARE_API_TOKEN') ?? ''
 const MODEL = Deno.env.get('NEREU_MODEL') ?? '@cf/zai-org/glm-4.7-flash'
 const ORIGENS = (Deno.env.get('NEREU_ORIGENS') ?? 'https://jordanzito03092000-code.github.io').split(',')
+// Mode veu (peu de piscina): un model més ràpid i respostes curtes. Es pot canviar amb el secret NEREU_MODEL_VEU.
+const MODEL_VEU = Deno.env.get('NEREU_MODEL_VEU') ?? '@cf/zai-org/glm-4.7-flash'
+// Models gratuïts que es poden triar per provar-los (mai un model de pagament).
+// Proves 2026-12-21 (mode veu): GLM ~10 s i fa servir bé les eines; Gemma 4 ~9-58 s; Llama 4 Scout no crida les eines; Qwen3 i gpt-oss donen error.
+const MODELS = ['@cf/zai-org/glm-4.7-flash', '@cf/google/gemma-4-26b-a4b-it'] as const
 const MAX_PASSOS = 6, MAX_SORTIDA = 3000, MAX_HISTORIAL = 20  // el model raona abans de respondre: cal marge de sortida
+const VEU = `MODE VEU: l'entrenador t'escolta a peu de piscina i no mira la pantalla. Respon en 1-3 frases curtes i naturals, sense llistes, taules, títols ni markdown. Dona primer la dada que demana. Temps en format 1:53,5.
+Només si l'entrenador et demana DESAR alguna cosa (esborrany o criteri): abans, repeteix en una frase el que has entès i pregunta «Ho deso?»; ho deses només si respon que sí. Si només pregunta o analitza, no preguntis res d'això.`
+// Menys passos = resposta més ràpida (cada crida al model són 2-4 s).
+const DRECERES = `Ves directe a l'eina que respon la pregunta: per a ritmes, calcula_ritmes; per a una sèrie, analitza_serie (ja busquen soles les marques; no cal millors_marques abans). Els criteris aprovats del club ja els tens a sota: crida consulta_memoria només si en necessites un que no hi és.`
 
 const EINES = einesPer('app')
 const TOOLS = EINES.map((e) => ({ type: 'function', function: { name: e.nom, description: e.descripcio, parameters: z.toJSONSchema(e.esquema) } }))
@@ -30,12 +39,16 @@ const cors = (req: Request) => {
 }
 const json = (req: Request, body: unknown, status = 200) => Response.json(body, { status, headers: cors(req) })
 
-async function model(missatges: Msg[], eines = true) {
+// deno-lint-ignore no-explicit-any
+async function model(missatges: Msg[], eines = true, nom = MODEL, pensa = true): Promise<any> {
   const r = await fetch(`https://api.cloudflare.com/client/v4/accounts/${CF_ACC}/ai/v1/chat/completions`, {
     method: 'POST', headers: { authorization: `Bearer ${CF_TOKEN}`, 'content-type': 'application/json' },
-    body: JSON.stringify({ model: MODEL, messages: missatges, ...(eines ? { tools: TOOLS, tool_choice: 'auto' } : {}), max_tokens: MAX_SORTIDA, temperature: 0.3 }),
+    body: JSON.stringify({ model: nom, messages: missatges, ...(eines ? { tools: TOOLS, tool_choice: 'auto' } : {}), max_tokens: MAX_SORTIDA, temperature: 0.3,
+      // Sense «pensar en veu baixa» el model respon abans (si el proveïdor no ho accepta, es torna a provar normal).
+      ...(pensa ? {} : { chat_template_kwargs: { enable_thinking: false } }) }),
   })
   if (r.status === 429) throw new Error('LIMIT_PROVEIDOR')
+  if (!pensa && r.status >= 400 && r.status < 500) return model(missatges, eines, nom, true)
   if (!r.ok) throw new Error(`MODEL_${r.status}: ${(await r.text()).slice(0, 200)}`)
   return await r.json()
 }
@@ -49,7 +62,9 @@ const castella = (t: string) => ((t.match(ES) ?? []).length + (t.match(/¿|¡|ñ
 
 // Dictat: àudio gravat a l'app (màx. ~60 s) → Whisper de Cloudflare, que detecta sol català o castellà.
 // Només retorna el text: l'entrenador el revisa abans d'enviar-lo a Nereu.
-const Dictat = z.object({ audio: z.string().min(100).max(2_800_000) })
+// Amb «respon», el mateix viatge passa l'àudio a text i hi respon (estalvia una anada i tornada al servidor).
+const Dictat = z.object({ audio: z.string().min(100).max(2_800_000), respon: z.boolean().optional(), conversa_id: z.guid().optional(),
+  mode: z.enum(['text', 'veu']).optional(), model: z.enum(MODELS).optional(), pensa: z.boolean().optional() })
 const VOCABULARI = 'Entrenament de natació del Club Natació Escaldes. AEL, AEM, AEI, VO2, RP, lliure, esquena, braça, papallona, estils, 8x100, 4x200, sèrie, ritme, millor marca, aleví, benjamí, infantil, júnior.'
 async function transcriu(audio: string) {
   const r = await fetch(`https://api.cloudflare.com/client/v4/accounts/${CF_ACC}/ai/run/@cf/openai/whisper-large-v3-turbo`, {
@@ -63,7 +78,9 @@ async function transcriu(audio: string) {
 }
 
 const Entrada = z.object({ missatge: z.string().min(1).max(2000), conversa_id: z.guid().optional(),
-  context: z.object({ pestanya: z.string().max(30), titol: z.string().max(120).optional() }).optional() })
+  context: z.object({ pestanya: z.string().max(30), titol: z.string().max(120).optional() }).optional(),
+  mode: z.enum(['text', 'veu']).optional(), model: z.enum(MODELS).optional(), pensa: z.boolean().optional() })
+type EntradaT = z.infer<typeof Entrada>
 
 // La sessió la valida @supabase/server (igual que al servidor MCP); els tokens de ChatGPT els rebutja la base de dades.
 const amb = pipeline([withSupabase({ auth: 'user', issuer: fromSupabaseUrl(URL_SB) })],
@@ -93,29 +110,60 @@ async function xat(req: Request, sb: any) {
     try {
       // Mateix control de rol i de límit diari que una pregunta.
       if (!(await rpc('nereu_xat_pot_preguntar'))) return json(req, { error: 'LIMIT_DIARI' }, 429)
-      return json(req, await transcriu(dictat.data.audio))
+      const t0 = Date.now(), d = dictat.data, tr = await transcriu(d.audio)
+      const ms_veu = Date.now() - t0
+      if (!d.respon || !tr.text) return json(req, { ...tr, ms_veu })
+      const idioma = tr.idioma === 'es' ? 'castellà' : tr.idioma === 'ca' ? 'català' : undefined
+      const r = await respon(rpc, { missatge: tr.text.slice(0, 2000), conversa_id: d.conversa_id, mode: d.mode, model: d.model, pensa: d.pensa, context: { pestanya: 'Veu' } }, idioma)
+      return json(req, { ...tr, ...r, ms_veu })
     } catch (e) { return error(req, e) }
   }
   const p = Entrada.safeParse(cos)
   if (!p.success) return json(req, { error: 'ENTRADA_NO_VALIDA' }, 400)
-  const entrada = p.data
-
   try {
     // Rol i límit diari (la base de dades rebutja qui no és entrenador des de l'app).
     if (!(await rpc('nereu_xat_pot_preguntar'))) return json(req, { error: 'LIMIT_DIARI' }, 429)
-    const ps = pseudonims((await rpc('nereu_nedadors', {})) as Fila[])
-    const conversa = entrada.conversa_id ?? (await rpc('nereu_xat_obre', { p_titol: entrada.missatge.slice(0, 80), p_context: entrada.context ?? null })) as string
-    const historial = ((await rpc('nereu_xat_historial', { p_conversa: conversa, p_limit: MAX_HISTORIAL })) as Fila[])
-      .map((m) => ({ role: m.role as Msg['role'], content: String(m.content) }))
-    const nucli = ((await rpc('nereu_memoria', {})) as Fila[]).slice(0, 12).map((k) => `- ${k.titol}: ${k.text}`).join('\n')
+    return json(req, await respon(rpc, p.data))
+  } catch (e) { return error(req, e) }
+}
+
+// Comprovació al servidor: la zona i la distància que el model passa a una eina han de ser les que ha dit l'entrenador.
+// (Sense aquesta comprovació, el model ràpid una vegada va calcular AEL quan l'entrenador havia dit AEI.)
+function contradiu(missatge: string, a: Record<string, unknown>): string | null {
+  const zones = [...new Set((missatge.toUpperCase().match(/\b(AEL|AEM|AEI|VO2|RP)\b/g) ?? []))]
+  if (typeof a.zona === 'string' && zones.length && !zones.includes(a.zona)) return `L'entrenador ha dit ${zones.join(' o ')}, no ${a.zona}. Torna a cridar l'eina amb la zona correcta.`
+  const dists = [...missatge.matchAll(/(\d+)\s*[x×]\s*(\d+)/gi)].map((m) => +m[2])
+  const d = a.distancia ?? a.distancia_serie
+  if (typeof d === 'number' && dists.length && !dists.includes(d)) return `L'entrenador ha dit sèries de ${dists.join(' o ')} m, no de ${d}. Torna a cridar l'eina amb la distància correcta.`
+  return null
+}
+
+type RpcF = (f: string, args?: Record<string, unknown>) => Promise<unknown>
+async function respon(rpc: RpcF, entrada: EntradaT, idiomaVeu?: 'castellà' | 'català') {
+  {
+    const t0 = Date.now()
+    const veu = entrada.mode === 'veu'
+    const nomModel = entrada.model ?? (veu ? MODEL_VEU : MODEL)
+    // En veu, per defecte sense raonament previ (més ràpid); es pot forçar amb «pensa».
+    const pensa = entrada.pensa ?? !veu
+    // Les consultes inicials van en paral·lel (abans una darrere l'altra).
+    const [nedadors, memoria, conversa, hist] = await Promise.all([
+      rpc('nereu_nedadors', {}), rpc('nereu_memoria', {}),
+      entrada.conversa_id ?? rpc('nereu_xat_obre', { p_titol: entrada.missatge.slice(0, 80), p_context: entrada.context ?? null }),
+      entrada.conversa_id ? rpc('nereu_xat_historial', { p_conversa: entrada.conversa_id, p_limit: MAX_HISTORIAL }) : [],
+    ]) as [Fila[], Fila[], string, Fila[]]
+    const ps = pseudonims(nedadors)
+    const historial = hist.map((m) => ({ role: m.role as Msg['role'], content: String(m.content) }))
+    const nucli = memoria.slice(0, 12).map((k) => `- ${k.titol}: ${k.text}`).join('\n')
     const ctx = entrada.context ? `\nL'entrenador ha obert Nereu des de: ${entrada.context.pestanya}${entrada.context.titol ? ` (${entrada.context.titol})` : ''}.` : ''
     const pregunta = ps.text(entrada.missatge)
     const esmentats = [...new Set(pregunta.match(/\bN[0-9A-Z]{4,}\b/g) ?? [])].filter((a) => a in ps.visible)
     // Idioma de la resposta: el model tendeix al català de les instruccions; li diem explícitament.
-    const idioma = castella(entrada.missatge) ? 'castellà' : 'català'
+    // Si ve d'una nota de veu, l'idioma el diu Whisper (més fiable que comptar paraules).
+    const idioma = idiomaVeu ?? (castella(entrada.missatge) ? 'castellà' : 'català')
     const msgs: Msg[] = [
       { role: 'system', content: `${INSTRUCCIONS}\nAvui és ${new Date().toISOString().slice(0, 10)}. Els nedadors apareixen amb pseudònims (p. ex. N4K2Q): fes-los servir tal qual, també com a nedador_id a les eines.${esmentats.length ? ` Nedadors (no grups) esmentats a la pregunta: ${esmentats.join(', ')}.` : ''}
-Aquí (app) no pots publicar: per publicar un esborrany, l'entrenador fa servir el botó «Publica» de l'app.${ctx}${nucli ? `\nCriteris aprovats del club:\n${nucli}` : ''}\nIMPORTANT: respon en ${idioma}.` },
+Aquí (app) no pots publicar: per publicar un esborrany, l'entrenador fa servir el botó «Publica» de l'app.${ctx}${nucli ? `\nCriteris aprovats del club:\n${nucli}` : ''}\n${DRECERES}${veu ? `\n${VEU}` : ''}\nIMPORTANT: respon en ${idioma}.` },
       ...historial.filter((m) => m.role !== 'tool'),
       // El model segueix més l'idioma si l'ordre va dins del missatge i en el mateix idioma.
       { role: 'user', content: idioma === 'castellà' ? `${pregunta}\n\n(Responde en castellano.)` : pregunta },
@@ -123,7 +171,7 @@ Aquí (app) no pots publicar: per publicar un esborrany, l'entrenador fa servir 
     const usades: string[] = []
     let ent = 0, sort = 0, resposta = ''
     for (let pas = 0; pas < MAX_PASSOS; pas++) {
-      const r = await model(msgs, pas < MAX_PASSOS - 1)
+      const r = await model(msgs, pas < MAX_PASSOS - 1, nomModel, pensa)
       ent += r.usage?.prompt_tokens ?? 0; sort += r.usage?.completion_tokens ?? 0
       const m = r.choices?.[0]?.message ?? {}
       const crides = (m.tool_calls ?? []) as { id: string; function: { name: string; arguments: string } }[]
@@ -136,8 +184,9 @@ Aquí (app) no pots publicar: per publicar un esborrany, l'entrenador fa servir 
         else {
           try {
             const a = e.esquema.parse(ps.args(JSON.parse(c.function.arguments || '{}'))) as Record<string, unknown>
-            out = await e.fn(rpc, a)
-            usades.push(e.nom)
+            const incoherent = contradiu(entrada.missatge, a)
+            if (incoherent) out = { error: incoherent }
+            else { out = await e.fn(rpc, a); usades.push(e.nom) }
           } catch (err) { out = { error: String((err as Error).message).slice(0, 300) } }
         }
         msgs.push({ role: 'tool', tool_call_id: c.id, name: c.function.name, content: JSON.stringify(ps.dades(out)).slice(0, 12000) })
@@ -147,15 +196,15 @@ Aquí (app) no pots publicar: per publicar un esborrany, l'entrenador fa servir 
     // El model sovint respon en català encara que li parlin en castellà (eines i instruccions en català): ho tradueix.
     if (idioma === 'castellà' && !castella(resposta)) {
       const t = await model([{ role: 'system', content: 'Traduce al castellano el texto del usuario. Mantén tal cual los números, el formato Markdown y los códigos como N51AF. Devuelve solo la traducción.' },
-        { role: 'user', content: resposta }], false)
+        { role: 'user', content: resposta }], false, nomModel, false)
       ent += t.usage?.prompt_tokens ?? 0; sort += t.usage?.completion_tokens ?? 0
       resposta = String(t.choices?.[0]?.message?.content ?? '').trim() || resposta
     }
     await rpc('nereu_xat_desa', { p_conversa: conversa, p_role: 'user', p_content: pregunta, p_tool: null, p_args: null, p_model: null, p_in: 0, p_cached: 0, p_out: 0, p_cost: 0 })
     await rpc('nereu_xat_desa', { p_conversa: conversa, p_role: 'assistant', p_content: resposta, p_tool: usades.join(',') || null, p_args: null,
-      p_model: MODEL, p_in: ent, p_cached: 0, p_out: sort, p_cost: 0 })
-    return json(req, { conversa_id: conversa, resposta, eines: usades, alies: ps.visible, tokens: { entrada: ent, sortida: sort } })
-  } catch (e) { return error(req, e) }
+      p_model: nomModel, p_in: ent, p_cached: 0, p_out: sort, p_cost: 0 })
+    return { conversa_id: conversa, resposta, eines: usades, alies: ps.visible, tokens: { entrada: ent, sortida: sort }, model: nomModel, pensa, ms: Date.now() - t0 }
+  }
 }
 
 function error(req: Request, e: unknown) {

@@ -9,7 +9,7 @@ export type Lectura = { segons: number } | { dubte: string; opcions: string[] }
 
 export function llegeixTemps(v: string | number, dist: number): Lectura {
   const lo = dist / 25 * 9, hi = dist / 25 * 45, ok = (t: number) => t >= lo && t <= hi
-  if (typeof v === 'number' && Number.isFinite(v) && v > 0 && ok(v)) return { segons: v }
+  // Un número passa per les mateixes regles que un text: el model pot convertir el «153» de l'entrenador en 153.
   const s = String(v).trim().toLowerCase().replace(/[’'′]/g, ':').replace(/["″]/g, ',').replace(/\s*(s|seg\w*)$/, '').replace(/[:,]$/, '')
   let m = s.match(/^(\d{1,2}):(\d{1,2})(?:[.,](\d{1,2}))?$/)
   if (m) {
