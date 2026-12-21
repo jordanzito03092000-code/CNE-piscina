@@ -22,6 +22,8 @@ Deno.test('sèries de 100 o més: «1.53» i «153» són minuts i segons', () =
 Deno.test('els números ja són segons (base de dades, crono)', () => {
   assertEquals(t(111, 100), 111)
   assertEquals(t(106.8, 100), 106.8)
+  assertEquals(t(1.53, 100), 113)
+  assertEquals(t("1'30\"", 100), 90)
 })
 Deno.test('textos que no són temps', () => {
   assertEquals(t('ràpid', 100), null)
