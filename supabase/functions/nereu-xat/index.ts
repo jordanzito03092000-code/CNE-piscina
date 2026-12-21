@@ -141,6 +141,13 @@ Aquí (app) no pots publicar: per publicar un esborrany, l'entrenador fa servir 
       }
     }
     if (!resposta) resposta = 'No he pogut acabar la resposta. Torna-ho a provar amb una pregunta més concreta.'
+    // El model sovint respon en català encara que li parlin en castellà (eines i instruccions en català): ho tradueix.
+    if (idioma === 'castellà' && !castella(resposta)) {
+      const t = await model([{ role: 'system', content: 'Traduce al castellano el texto del usuario. Mantén tal cual los números, el formato Markdown y los códigos como N51AF. Devuelve solo la traducción.' },
+        { role: 'user', content: resposta }], false)
+      ent += t.usage?.prompt_tokens ?? 0; sort += t.usage?.completion_tokens ?? 0
+      resposta = String(t.choices?.[0]?.message?.content ?? '').trim() || resposta
+    }
     await rpc('nereu_xat_desa', { p_conversa: conversa, p_role: 'user', p_content: pregunta, p_tool: null, p_args: null, p_model: null, p_in: 0, p_cached: 0, p_out: 0, p_cost: 0 })
     await rpc('nereu_xat_desa', { p_conversa: conversa, p_role: 'assistant', p_content: resposta, p_tool: usades.join(',') || null, p_args: null,
       p_model: MODEL, p_in: ent, p_cached: 0, p_out: sort, p_cost: 0 })
