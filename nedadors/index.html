@@ -119,7 +119,12 @@
       <label class="q" for="rpe">Duresa de l'entrenament: <span id="rpeV">5</span>/10</label>
       <input type="range" id="rpe" min="1" max="10" value="5" style="width:100%;min-height:44px">
       <label class="q" for="pain">Tens alguna molèstia?</label>
-      <select class="f" id="pain"><option value="">No</option><option>Espatlla</option><option>Genoll</option><option>Esquena</option><option>Turmell</option><option>Una altra</option></select>
+      <select class="f" id="pain" data-pain="p"><option value="">No</option><option>Espatlla</option><option>Coll</option><option>Esquena</option><option>Colze</option><option>Canell o mà</option><option>Maluc</option><option>Genoll</option><option>Turmell o peu</option><option>Cap</option><option>Una altra</option></select>
+      <div class="painMore" data-pm="p" hidden>
+        <input class="f" data-po="p" maxlength="80" placeholder="Quina part del cos?" hidden>
+        <label class="q">Des de quan?</label><div class="chips wrap" data-ps="p" role="group"><button type="button" class="chip" aria-pressed="false">Avui</button><button type="button" class="chip" aria-pressed="false">Fa uns dies</button><button type="button" class="chip" aria-pressed="false">Més d'una setmana</button></div>
+        <label class="q" for="pHow">Saps per què et fa mal o com t'ho has fet? (opcional)</label><textarea id="pHow" data-ph="p" maxlength="1000" placeholder="Per exemple: des de la sèrie de papallona de dimarts"></textarea>
+      </div>
       <label class="q" for="dayTxt">Vols dir-nos alguna cosa? (opcional)</label>
       <textarea id="dayTxt" maxlength="2000" placeholder="Per exemple: avui m'ha costat la sèrie de papallona"></textarea>
       <div class="row" style="margin-top:12px"><button class="btn main" type="submit">Envia</button></div>
@@ -132,7 +137,12 @@
       <label class="q">Ahir a la nit vas dormir bé?</label><div class="scale" data-k="k_son"></div>
       <label class="q">Com de difícil ha estat l'entrenament?</label><div class="scale" data-k="k_dur"></div>
       <label class="q" for="kPain">Et fa mal alguna part del cos?</label>
-      <select class="f" id="kPain"><option value="">No</option><option>Espatlla</option><option>Genoll</option><option>Esquena</option><option>Turmell</option><option>Una altra</option></select>
+      <select class="f" id="kPain" data-pain="k"><option value="">No</option><option>Espatlla</option><option>Coll</option><option>Esquena</option><option>Colze</option><option>Canell o mà</option><option>Maluc</option><option>Genoll</option><option>Turmell o peu</option><option>Cap</option><option>Una altra</option></select>
+      <div class="painMore" data-pm="k" hidden>
+        <input class="f" data-po="k" maxlength="80" placeholder="On et fa mal?" hidden>
+        <label class="q">Des de quan et fa mal?</label><div class="chips wrap" data-ps="k" role="group"><button type="button" class="chip" aria-pressed="false">Avui</button><button type="button" class="chip" aria-pressed="false">Fa uns dies</button><button type="button" class="chip" aria-pressed="false">Més d'una setmana</button></div>
+        <label class="q" for="kHow">Saps com t'ho has fet? Si vols, explica-ho</label><textarea id="kHow" data-ph="k" maxlength="1000" placeholder="Explica-ho com vulguis"></textarea>
+      </div>
       <label class="q" for="kLike">Què t'ha agradat més avui?</label><textarea id="kLike" maxlength="900"></textarea>
       <label class="q" for="kHard">Hi ha hagut algun moment difícil?</label><textarea id="kHard" maxlength="900"></textarea>
       <details class="fam"><summary>Per a la família: com l'heu vist vosaltres? (opcional)</summary>

@@ -158,3 +158,4 @@ details.fam summary{font-weight:600}
 .wdef{min-height:1.2em;margin:2px 2px 12px}
 .chip.wtag{min-height:0;padding:4px 10px;font-size:13px;cursor:default}.chip.wtag.neg{border-color:var(--warn);color:var(--warn)}
 .wl{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}
+.painMore{border-left:3px solid var(--line);padding:2px 0 4px 12px;margin:6px 0 10px}.painMore input.f{margin:8px 0 2px;width:100%;box-sizing:border-box;min-height:44px}
