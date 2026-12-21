@@ -32,6 +32,9 @@ form.peu{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px s
 .peu textarea{flex:1;resize:none;font:16px/1.35 inherit;font-family:inherit;border:1px solid var(--line);border-radius:14px;padding:10px 12px;max-height:140px}
 .peu button{flex:none;width:46px;height:46px;border-radius:50%;border:none;background:var(--accent);color:var(--brand);font-size:20px;font-weight:700}
 .peu button:disabled{opacity:.4}
+.peu .mic{background:#eef2f8;color:var(--brand2)}
+.peu .mic.grava{background:#d62828;color:#fff;animation:batec 1s infinite}
+@keyframes batec{50%{transform:scale(1.08)}}
 .ajuda{max-width:760px;margin:6px auto 0;font-size:12px;color:var(--mut)}
 #login{max-width:380px;margin:40px auto;background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px}
 #login label{display:block;font-size:14px;margin:10px 0 4px;color:var(--mut)}
@@ -74,10 +77,11 @@ form.peu{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px s
 
 <form class="peu amaga" id="fp">
   <div class="fila">
+    <button type="button" class="mic" id="mic" aria-label="Parla">🎤</button>
     <textarea id="tx" rows="1" placeholder="Pregunta a Nereu…" enterkeyhint="send"></textarea>
     <button id="env" aria-label="Envia">↑</button>
   </div>
-  <div class="ajuda">Per parlar, toca el micròfon 🎤 del teclat. Pots parlar en català o en castellà (amb el globus 🌐 del teclat canvies l'idioma del dictat).</div>
+  <div class="ajuda"><span id="ajudaMic">Toca 🎤, parla en català o en castellà i torna'l a tocar. Revisa el text i envia'l.</span></div>
 </form>
 
 <script src="../nedadors/lib/supabase.js"></script>
@@ -195,6 +199,50 @@ $('#xips').onclick = (ev) => { if (ev.target.tagName === 'BUTTON') pregunta(ev.t
 $('#fp').onsubmit = (ev) => { ev.preventDefault(); const t = $('#tx').value; $('#tx').value = ''; $('#tx').style.height = ''; pregunta(t) }
 $('#tx').addEventListener('input', (ev) => { ev.target.style.height = ''; ev.target.style.height = ev.target.scrollHeight + 'px' })
 $('#tx').addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && !ev.shiftKey && !matchMedia('(pointer:coarse)').matches) { ev.preventDefault(); $('#fp').requestSubmit() } })
+// ── Dictat propi: grava i el servidor (Whisper) detecta sol català o castellà ──
+let rec = null, trossos = [], limit = null
+const MAX_S = 60
+const tipus = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm'].find((t) => window.MediaRecorder?.isTypeSupported?.(t)) ?? ''
+const ajuda = (t) => { $('#ajudaMic').textContent = t }
+async function comencaGravar() {
+  let flux
+  try { flux = await navigator.mediaDevices.getUserMedia({ audio: true }) }
+  catch { ajuda('Cal permetre el micròfon a Safari per poder parlar.'); return }
+  trossos = []
+  rec = new MediaRecorder(flux, tipus ? { mimeType: tipus } : undefined)
+  rec.ondataavailable = (e) => e.data.size && trossos.push(e.data)
+  rec.onstop = () => { flux.getTracks().forEach((t) => t.stop()); transcriu(new Blob(trossos, { type: rec.mimeType })) }
+  rec.start()
+  $('#mic').classList.add('grava'); $('#mic').textContent = '■'
+  ajuda('Escoltant… toca ■ quan acabis (màxim 1 minut).')
+  limit = setTimeout(atura, MAX_S * 1000)
+}
+function atura() {
+  clearTimeout(limit)
+  if (rec && rec.state !== 'inactive') rec.stop()
+  $('#mic').classList.remove('grava'); $('#mic').textContent = '🎤'
+}
+async function transcriu(blob) {
+  if (blob.size < 2000) { ajuda('No t\'he sentit. Torna-ho a provar.'); return }
+  ajuda('Passant a text…'); $('#mic').disabled = true
+  try {
+    const b64 = await new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.readAsDataURL(blob) })
+    const { data: { session } } = await SB.auth.getSession()
+    if (!session) throw new Error('CAL_INICIAR_SESSIO')
+    const r = await fetch(URL_SB + '/functions/v1/nereu-xat', { method: 'POST',
+      headers: { authorization: 'Bearer ' + session.access_token, 'content-type': 'application/json' }, body: JSON.stringify({ audio: b64 }) })
+    const d = await r.json().catch(() => ({ error: 'ERROR_INTERN' }))
+    if (d.error) throw new Error(d.error)
+    if (!d.text) { ajuda('No t\'he entès. Torna-ho a provar més a prop del mòbil.'); return }
+    const tx = $('#tx'); tx.value = (tx.value ? tx.value + ' ' : '') + d.text
+    tx.dispatchEvent(new Event('input')); tx.focus()
+    ajuda(`Entès (${d.idioma === 'es' ? 'castellà' : d.idioma === 'ca' ? 'català' : d.idioma}). Revisa el text i prem ↑ per enviar.`)
+  } catch (e) { ajuda(ERRORS[e.message] ?? 'No s\'ha pogut passar a text. Torna-ho a provar.') }
+  finally { $('#mic').disabled = false }
+}
+$('#mic').onclick = () => (rec && rec.state === 'recording' ? atura() : comencaGravar())
+if (!window.MediaRecorder) { $('#mic').classList.add('amaga'); ajuda('Per parlar, fes servir el micròfon del teclat.') }
+
 SB.auth.getSession().then(({ data }) => mostra(!!data.session))
 </script>
 </body>
