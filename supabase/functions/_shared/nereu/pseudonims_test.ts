@@ -13,8 +13,9 @@ Deno.test('el text de l\'entrenador no conserva cap nom', () => {
   const [c, v] = Object.keys(p.visible)
   assertEquals(t, `Ritmes AEI per a la ${c} i per a ${c}; i el ${v}?`)
 })
-Deno.test('un nom de pila repetit no es canvia sol (seria ambigu)', () => {
-  assert(pseudonims(ned).text('el Pol').includes('Pol'))
+Deno.test('un nom de pila repetit no arriba al model: surten els candidats (T12)', () => {
+  const t = pseudonims(ned).text('el Pol')
+  assert(!t.includes('Pol') && /NOM_AMBIGU\(N\w+\|N\w+\)/.test(t), t)
 })
 Deno.test('els resultats de les eines perden nom i any de naixement', () => {
   const p = pseudonims(ned)

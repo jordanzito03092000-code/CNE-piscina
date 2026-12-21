@@ -7,7 +7,7 @@ const hash = (s: string) => { let h = 0x811c9dc5; for (const c of s) h = Math.im
 export function pseudonims(nedadors: Fila[]) {
   const perId = new Map<string, string>(), perAlies = new Map<string, string>(), visible: Record<string, string> = {}, perNom: [RegExp, string][] = []
   const usats = new Set<string>()
-  const nomsPila = new Map<string, number>()
+  const nomsPila = new Map<string, number>(), ambigus = new Map<string, string[]>()
   for (const n of nedadors) { const p = String(n.nom).split(' ')[0].toLowerCase(); nomsPila.set(p, (nomsPila.get(p) ?? 0) + 1) }
   for (const n of nedadors) {
     const id = String(n.id), net = hash(id) + id.replace(/-/g, '').toUpperCase()
@@ -20,6 +20,12 @@ export function pseudonims(nedadors: Fila[]) {
     perNom.push([new RegExp(`\\b${esc(String(n.nom))}\\b`, 'giu'), a])
     // El nom de pila sol només si és únic al club.
     if (nomsPila.get(parts[0].toLowerCase()) === 1) perNom.push([new RegExp(`(?<![\\p{L}])${esc(parts[0])}(?![\\p{L}])`, 'giu'), a])
+    else ambigus.set(parts[0], [...(ambigus.get(parts[0]) ?? []), a])
+  }
+  // Nom de pila repetit (T12): el model no rep el nom, rep els candidats i ha de preguntar quin és. Cap escriptura fins aclarir-ho.
+  for (const [nom, cands] of ambigus) {
+    const esc = nom.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    perNom.push([new RegExp(`(?<![\\p{L}])${esc}(?![\\p{L}])`, 'giu'), `NOM_AMBIGU(${cands.join('|')})`])
   }
   const text = (s: string) => perNom.reduce((t, [re, a]) => t.replace(re, a), s)
   // Treu noms i anys de naixement de qualsevol resultat d'eina.
@@ -40,6 +46,6 @@ export function pseudonims(nedadors: Fila[]) {
   // El model pot fer servir el pseudònim com a nedador_id: aquí es torna a convertir en l'id real.
   const id = (v: unknown) => typeof v === 'string' ? perAlies.get(v.trim().toUpperCase()) ?? v : v
   const args = (a: Record<string, unknown>) => Object.fromEntries(Object.entries(a).map(([k, v]) => [k, k === 'nedador_id' ? id(v) : v]))
-  return { text, dades, visible, args }
+  return { text, dades, visible, args, aliesDe: (id: string) => perId.get(id) }
 }
 
