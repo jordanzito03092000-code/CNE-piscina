@@ -4,6 +4,7 @@ import { z } from 'npm:zod@^4.3.6'
 import './ritmes.js'
 import './serie.js'
 import { volum } from './volum.ts'
+import { interpretaTemps } from './temps.ts'
 
 // deno-lint-ignore no-explicit-any
 const G = globalThis as any
@@ -106,22 +107,23 @@ export const EINES: Eina[] = [
     fn: (rpc, a) => ritme(rpc, String(a.nedador_id), String(a.zona), Number(a.distancia_serie), String(a.estil ?? 'Lliure')) },
 
   { nom: 'analitza_serie', titol: 'Analitza una sèrie', lectura: true, vies: AMBDUES,
-    descripcio: 'Analitza els temps d\'una sèrie d\'un nedador amb els criteris del club (serie.js): mitjana, regularitat (CV, bo < 2 %), % de la MMP i pèrdua entre les 2 primeres i les 2 últimes (alerta > 3 %). Compara amb el ritme objectiu de la zona.',
+    descripcio: 'Analitza els temps d\'una sèrie d\'un nedador amb els criteris del club (serie.js): mitjana, regularitat (CV, bo < 2 %), % de la MMP i pèrdua entre les 2 primeres i les 2 últimes (alerta > 3 %). Compara amb el ritme objectiu de la zona. Passa els temps de l\'entrenador TAL COM els diu, com a text (p. ex. "15", "1.53", "1:05,3"); els de temps_sessio, com a números (segons). L\'eina els interpreta segons la distància (en sèries de 25 o 50, «15» són segons; en sèries de 100 o més, «1.53» és 1:53).',
     esquema: z.object({ nedador_id: z.guid(), zona: z.enum(['AEL', 'AEM', 'AEI', 'VO2', 'RP']), distancia: z.number().int().min(25).max(1500),
-      estil: z.enum(['Lliure', 'Esquena', 'Braça', 'Papallona', 'Estils']).default('Lliure'), temps_s: z.array(z.number().positive()).min(2).max(60) }),
+      estil: z.enum(['Lliure', 'Esquena', 'Braça', 'Papallona', 'Estils']).default('Lliure'), temps: z.array(z.union([z.string().max(12), z.number().positive()])).min(2).max(60) }),
     fn: async (rpc, a) => {
       const obj = await ritme(rpc, String(a.nedador_id), String(a.zona), Number(a.distancia), String(a.estil ?? 'Lliure')) as Fila
-      const t = a.temps_s as number[]
-      const st = S.stats(t, Number(obj.mmp_a_la_distancia))
+      const t = (a.temps as (string | number)[]).map((x) => interpretaTemps(x, Number(a.distancia)))
+      if (t.some((x) => x === null)) return { error: 'Hi ha temps que no s\'entenen. Exemples vàlids: 15,4 · 1:05,3 · 1.53.' }
+      const st = S.stats(t as number[], Number(obj.mmp_a_la_distancia))
       const dif = obj.segons ? +(st.mean - Number(obj.segons)).toFixed(1) : null
-      return { objectiu: obj.temps_objectiu ?? null, reps: st.n, mitjana: fmt(st.mean),
+      return { temps_interpretats: (t as number[]).map(fmt), objectiu: obj.temps_objectiu ?? null, reps: st.n, mitjana: fmt(st.mean),
         respecte_objectiu: dif === null ? null : dif > 0 ? `${fmt(dif)} s més lent que l'objectiu` : dif < 0 ? `${fmt(-dif)} s més ràpid que l'objectiu` : 'just a l\'objectiu',
         cv_pct: pct(st.cv), cv_alerta: st.cv > S.FLAGS.cv, pct_mmp: pct(st.pct), perdua_pct: pct(st.drop), perdua_alerta: st.drop > S.FLAGS.drop,
         millor: fmt(st.best), pitjor: fmt(st.worst) }
     } },
 
   { nom: 'temps_sessio', titol: 'Temps d\'una sessió', lectura: true, vies: AMBDUES,
-    descripcio: 'Sessions d\'entrenament registrades (de tot el grup, no cal indicar cap nedador) i els seus temps per sèrie i nedador (mode entrenament en directe). Sense sessio_id, retorna les sessions dels últims 14 dies i els temps de la més recent. Per analitzar una sèrie, passa els temps_s i el nedador_id a analitza_serie.',
+    descripcio: 'Sessions d\'entrenament registrades (de tot el grup, no cal indicar cap nedador) i els seus temps per sèrie i nedador (mode entrenament en directe). Sense sessio_id, retorna les sessions dels últims 14 dies i els temps de la més recent. Per analitzar una sèrie, passa els temps_s (com a temps) i el nedador_id a analitza_serie.',
     esquema: z.object({ sessio_id: z.guid().optional() }),
     fn: async (rpc, a) => {
       if (a.sessio_id) return rpc('nereu_temps_sessio', { p_sessio: a.sessio_id })
