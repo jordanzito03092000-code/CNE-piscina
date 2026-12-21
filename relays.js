@@ -138,7 +138,14 @@ function relayCalc(key,teamIdx){const c=RL_CTX.get(key);if(!c)return;const {ev,e
    const ids=legs.map(l=>l.id).filter(Boolean),dup=ids.length!==new Set(ids).size;
    const sws=ids.map(id=>elig.find(s=>s.id===id)).filter(Boolean),f=sws.filter(s=>s.sex==='F').length,m=sws.filter(s=>s.sex==='M').length;
    d.querySelector('#rcWarn').textContent=dup?'Hi ha un nedador repetit.':ev.sex==='X'&&(f>2||m>2)?'Mixt: han de ser 2 noies i 2 nois.':''};
-  d.querySelectorAll('[data-rc-sw]').forEach(sel=>sel.onchange=()=>{const j=Number(sel.dataset.rcSw),l=legs[j];l.id=sel.value;const r=l.id?timeOf(l.id,l.st):null;
+  d.querySelectorAll('[data-rc-sw]').forEach(sel=>sel.onchange=()=>{const j=Number(sel.dataset.rcSw),l=legs[j];
+   // Segons la normativa: cap nedador repetit i, als mixtos, 2 noies i 2 nois. Si no es pot, avisa i no el deixa triar.
+   const pick=elig.find(s=>s.id===sel.value);
+   if(pick){const others=legs.filter((x,k)=>k!==j&&x.id).map(x=>elig.find(s=>s.id===x.id)).filter(Boolean);
+    const dupAt=legs.findIndex((x,k)=>k!==j&&x.id===pick.id);
+    const why=dupAt>=0?`${pick.name} ja neda la posta ${dupAt+1}.`:ev.sex==='X'&&pick.sex&&others.filter(s=>s.sex===pick.sex).length>=2?`Relleu mixt: ja hi ha 2 ${pick.sex==='F'?'noies':'nois'} (normativa: 2 noies i 2 nois).`:'';
+    if(why){sel.value=l.id;toast(why);return}}
+   l.id=sel.value;const r=l.id?timeOf(l.id,l.st):null;
    l.t=r?r.t:NaN;l.est=!!r?.est;l.edited=false;d.querySelector(`[data-rc-t="${j}"]`).value=tIn(l.t);paint()});
   d.querySelectorAll('[data-rc-t]').forEach(inp=>{inp.onfocus=()=>inp.select();inp.oninput=()=>{const j=Number(inp.dataset.rcT),l=legs[j];inp.value=digitsToTime(inp.value);const t=parseTime(inp.value);l.t=t;l.est=false;l.edited=Number.isFinite(t);paint()}});
   paint()})}
