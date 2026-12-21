@@ -150,3 +150,7 @@ details.fam summary{font-weight:600}
 .ex .anim{border-radius:12px;overflow:hidden;margin:6px 0;background:#f4f8fb}.ex .anim svg{display:block;width:100%;height:auto}.ex .anim .cap{background:#1d2b36;color:#fff;font-size:15px;line-height:1.3;padding:8px 12px;min-height:2.6em}.ex .anim .cap.bad{background:#b42318}
 .ex .yt{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000;margin:6px 0}.ex .yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .ex video{width:100%;border-radius:12px;margin:6px 0;background:#000;max-height:60vh}
+
+.ex .when{display:inline-block;margin:10px 0 0;padding:4px 10px;border-radius:999px;font-size:13px;font-weight:700;background:color-mix(in srgb,var(--s1) 14%,transparent)}
+.ex .warn.safe{border-left:4px solid var(--warn)}
+#exWhen{font-weight:600}
