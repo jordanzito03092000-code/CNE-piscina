@@ -40,6 +40,10 @@ async function model(missatges: Msg[], eines = true) {
   return await r.json()
 }
 
+// Castellà si hi ha més paraules típiques del castellà que del català.
+const castella = (t: string) => (t.match(/\b(los|las|y|tiene|como|cuál|cual|cuando|está|hace|hacer|con|nadar|hasta|muy|también)\b|¿|\w+(ado|ido|ión)\b/gi) ?? []).length >
+  (t.match(/\b(els|les|i|té|què|com|quin|quina|està|fa|fer|amb|per què|nedar|fins|molt|també)\b/gi) ?? []).length
+
 const Entrada = z.object({ missatge: z.string().min(1).max(2000), conversa_id: z.guid().optional(),
   context: z.object({ pestanya: z.string().max(30), titol: z.string().max(120).optional() }).optional() })
 
@@ -78,9 +82,11 @@ async function xat(req: Request, sb: any) {
     const ctx = entrada.context ? `\nL'entrenador ha obert Nereu des de: ${entrada.context.pestanya}${entrada.context.titol ? ` (${entrada.context.titol})` : ''}.` : ''
     const pregunta = ps.text(entrada.missatge)
     const esmentats = [...new Set(pregunta.match(/\bN[0-9A-Z]{4,}\b/g) ?? [])].filter((a) => a in ps.visible)
+    // Idioma de la resposta: el model tendeix al català de les instruccions; li diem explícitament.
+    const idioma = castella(entrada.missatge) ? 'castellà' : 'català'
     const msgs: Msg[] = [
       { role: 'system', content: `${INSTRUCCIONS}\nAvui és ${new Date().toISOString().slice(0, 10)}. Els nedadors apareixen amb pseudònims (p. ex. N4K2Q): fes-los servir tal qual, també com a nedador_id a les eines.${esmentats.length ? ` Nedadors (no grups) esmentats a la pregunta: ${esmentats.join(', ')}.` : ''}
-Aquí (app) no pots publicar: per publicar un esborrany, l'entrenador fa servir el botó «Publica» de l'app.${ctx}${nucli ? `\nCriteris aprovats del club:\n${nucli}` : ''}` },
+Aquí (app) no pots publicar: per publicar un esborrany, l'entrenador fa servir el botó «Publica» de l'app.${ctx}${nucli ? `\nCriteris aprovats del club:\n${nucli}` : ''}\nIMPORTANT: respon en ${idioma}.` },
       ...historial.filter((m) => m.role !== 'tool'),
       { role: 'user', content: pregunta },
     ]
