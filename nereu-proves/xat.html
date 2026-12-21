@@ -107,6 +107,7 @@ const ERRORS = {
   LIMIT_DIARI: 'S\'ha arribat al límit de preguntes d\'avui.',
   LIMIT_PROVEIDOR: 'S\'han acabat les preguntes gratuïtes d\'avui. Demà es tornen a activar.',
   FALTA_CONFIGURAR_CLOUDFLARE: 'Falta configurar Cloudflare al servidor.',
+  SENSE_XARXA: 'Sense connexió: no s\'ha desat res. Torna-ho a enviar quan hi hagi xarxa (no es duplicarà).',
 }
 
 const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
@@ -180,10 +181,13 @@ function llegeix(text, cua = false) {
 // (i la conversa es mantingui) encara que l'entrenador enviï diverses notes seguides sense esperar. ──
 const cua = []; let ocupat = false
 const ss = () => SB.auth.getSession().then(({ data }) => { if (!data.session) throw new Error('CAL_INICIAR_SESSIO'); return data.session })
-async function crida(cos) {
+async function crida(cos, intent = 0) {
   const s = await ss()
-  const r = await fetch(URL_SB + '/functions/v1/nereu-xat', { method: 'POST',
-    headers: { authorization: 'Bearer ' + s.access_token, 'content-type': 'application/json' }, body: JSON.stringify(cos) })
+  let r
+  // Si la xarxa talla (piscina, cobertura), es torna a enviar amb el MATEIX peticio_id: el servidor no repeteix cap escriptura.
+  try { r = await fetch(URL_SB + '/functions/v1/nereu-xat', { method: 'POST',
+    headers: { authorization: 'Bearer ' + s.access_token, 'content-type': 'application/json' }, body: JSON.stringify(cos) }) }
+  catch (e) { if (intent < 2) { await new Promise((ok) => setTimeout(ok, 1500 * (intent + 1))); return crida(cos, intent + 1) } throw new Error('SENSE_XARXA') }
   const d = await r.json().catch(() => ({ error: 'ERROR_INTERN' }))
   if (d.error) throw new Error(d.error)
   return d
@@ -197,6 +201,7 @@ function pregunta(text) {
 function posa(item) {
   $('#xips').classList.add('amaga')
   item.ne = bombolla('ne pensant', cua.length || ocupat ? 'En cua…' : 'Nereu està pensant…')
+  item.pid = crypto.randomUUID()   // id de la petició (idempotència)
   cua.push(item); estat(); seguent()
 }
 async function seguent() {
@@ -205,7 +210,7 @@ async function seguent() {
   const it = cua.shift(), p = it.ne, t0 = performance.now()
   p.textContent = 'Nereu està pensant…'
   try {
-    const base = { ...(conversa ? { conversa_id: conversa } : {}) }
+    const base = { ...(conversa ? { conversa_id: conversa } : {}), peticio_id: it.pid }
     const d = it.tipus === 'text'
       ? await crida({ ...base, missatge: it.text, context: { pestanya: 'Prova' } })
       : await crida({ ...base, audio: await b64(it.blob), respon: true, mode: 'veu' })
@@ -216,7 +221,7 @@ async function seguent() {
     conversa = d.conversa_id; Object.assign(alies, d.alies || {})
     const net = noms(d.resposta)
     p.className = 'msg ne'
-    p.innerHTML = md(d.resposta) + `<div class="meta"><span>${((performance.now() - t0) / 1000).toFixed(0)} s${d.eines?.length ? ' · ' + esc(d.eines.join(', ')) : ''}</span><button type="button">🔊 Escolta</button></div>`
+    p.innerHTML = md(d.resposta) + `<div class="meta"><span>${d.desament === 'desat' ? '✅ Desat · ' : d.desament === 'pendent' ? '⏳ Pendent (no desat) · ' : ''}${((performance.now() - t0) / 1000).toFixed(0)} s${d.eines?.length ? ' · ' + esc(d.eines.join(', ')) : ''}</span><button type="button">🔊 Escolta</button></div>`
     p.querySelector('button').onclick = () => llegeix(net)
     $('#nova').classList.remove('amaga')
     // Les respostes a notes de veu es llegeixen soles, una darrere l'altra.
@@ -332,9 +337,12 @@ async function micToc() {
 }
 
 // 🎧 Mode conversa
+// Protocol de veu (07): no hi ha escolta permanent. El mode conversa s'atura sol després de 2 minuts sense parlar.
+const INACTIU_MS = 120000
+let ultimaParaula = 0
 async function iniciaConv() {
   try { await obreMic() } catch { ajuda('Cal permetre el micròfon a Safari per poder parlar.'); return }
-  conv = true; $('#conv').classList.add('on')
+  conv = true; ultimaParaula = performance.now(); $('#conv').classList.add('on')
   speechSynthesis.speak(new SpeechSynthesisUtterance(' '))   // l'iPhone només deixa parlar si s'ha començat amb un toc
   estat(); potEscoltar()
 }
@@ -363,10 +371,13 @@ async function potEscoltar() {
     ona(n)
     if (ara - inici < 300) { fons += n; mostres++; return }
     const llindar = Math.max(0.015, (fons / Math.max(1, mostres)) * 2.5)
-    if (n > llindar) { ultimaVeu = ara; if (!veuDetectada) { veuDetectada = true; parla0 = ara; estat() } }
+    if (n > llindar) { ultimaVeu = ara; ultimaParaula = ara; if (!veuDetectada) { veuDetectada = true; parla0 = ara; estat() } }
     const silenci = veuDetectada && ara - ultimaVeu > 1200
     const massa = ara - inici > MAX_S * 1000
     // Si no parla en 10 s, es torna a començar (no s'envia res).
+    if (!veuDetectada && ara - ultimaParaula > INACTIU_MS) {
+      aturaConv(); ajuda('He aturat el mode conversa: fa 2 minuts que no parles. Toca 🎧 per tornar-hi.'); return
+    }
     if (!veuDetectada && ara - inici > 10000) {
       rec.onstop = null; rec.stop(); fi = grava(); inici = ara; fons = 0; mostres = 0; return
     }
