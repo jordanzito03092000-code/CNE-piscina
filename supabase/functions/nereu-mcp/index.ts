@@ -59,17 +59,17 @@ Deno.serve(pipeline(
 
       s.registerTool('millors_marques', {
         title: 'Millors marques', description: 'Millors marques personals oficials d\'un nedador (id de llista_nedadors).',
-        inputSchema: z.object({ nedador_id: z.uuid() }), annotations: ro,
+        inputSchema: z.object({ nedador_id: z.guid() }), annotations: ro,
       }, async ({ nedador_id }) => txt(await rpc('nereu_millors_marques', { p_nedador: nedador_id })))
 
       s.registerTool('historial_resultats', {
         title: 'Historial de resultats', description: 'Resultats d\'un nedador, del més recent al més antic, amb millor_marca=true quan va millorar la marca anterior.',
-        inputSchema: z.object({ nedador_id: z.uuid(), estil: z.enum(ESTILS).optional(), distancia: z.number().int().optional() }), annotations: ro,
+        inputSchema: z.object({ nedador_id: z.guid(), estil: z.enum(ESTILS).optional(), distancia: z.number().int().optional() }), annotations: ro,
       }, async ({ nedador_id, estil, distancia }) => txt(await rpc('nereu_historial', { p_nedador: nedador_id, p_estil: estil ?? null, p_distancia: distancia ?? null })))
 
       s.registerTool('evolucio', {
         title: 'Evolució esportiva', description: 'Resum de l\'evolució per prova: primera marca, millor marca, millora en segons i en % i nombre de curses.',
-        inputSchema: z.object({ nedador_id: z.uuid() }), annotations: ro,
+        inputSchema: z.object({ nedador_id: z.guid() }), annotations: ro,
       }, async ({ nedador_id }) => {
         const h = (await rpc('nereu_historial', { p_nedador: nedador_id })) as Array<Record<string, unknown>>
         const per: Record<string, { primera: number; data_primera: string; millor: number; data_millor: string; curses: number }> = {}
@@ -99,7 +99,7 @@ Deno.serve(pipeline(
 
       s.registerTool('calcula_ritmes', {
         title: 'Ritmes individualitzats', description: 'Calcula el temps per repetició amb les fórmules del club: millor marca × R(distància) ÷ factor de zona (AEL 0,75 · AEM 0,825 · AEI 0,85 · VO2 0,95 · RP 1), amb els k de la FCN per categoria.',
-        inputSchema: z.object({ nedador_id: z.uuid(), zona: z.enum(['AEL', 'AEM', 'AEI', 'VO2', 'RP']), distancia_serie: z.number().int().min(25).max(1500),
+        inputSchema: z.object({ nedador_id: z.guid(), zona: z.enum(['AEL', 'AEM', 'AEI', 'VO2', 'RP']), distancia_serie: z.number().int().min(25).max(1500),
           estil: z.enum(['Lliure', 'Esquena', 'Braça', 'Papallona', 'Estils']).default('Lliure') }), annotations: ro,
       }, async ({ nedador_id, zona, distancia_serie, estil }) => {
         const mm = (await rpc('nereu_millors_marques', { p_nedador: nedador_id })) as Array<Record<string, unknown>>
@@ -116,7 +116,7 @@ Deno.serve(pipeline(
       s.registerTool('desa_esborrany_entrenament', {
         title: 'Desa un esborrany d\'entrenament', description: 'Crea o edita un ESBORRANY d\'entrenament de Nereu (no es publica). Format: una sèrie per línia («8x100 AEI r20" | consigna»), blocs amb #. El volum es calcula sol.',
         inputSchema: z.object({ titol: z.string().min(3).max(120), text: z.string().min(3).max(8000), zona: z.enum(ZONES), estil: z.enum(ESTILS),
-          categories: z.array(z.enum(CATS)).max(6).default([]), id: z.uuid().optional(), versio: z.number().int().optional() }),
+          categories: z.array(z.enum(CATS)).max(6).default([]), id: z.guid().optional(), versio: z.number().int().optional() }),
         annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
       }, async (a) => {
         const v = volum(a.text)
@@ -127,13 +127,13 @@ Deno.serve(pipeline(
 
       s.registerTool('prepara_accio', {
         title: 'Prepara una acció sensible', description: 'Primer pas per publicar un esborrany (o arxivar-lo). No fa res encara: retorna un id que caduca en 15 minuts i que s\'ha de confirmar amb confirma_accio.',
-        inputSchema: z.object({ accio: z.enum(['publica_entrenament', 'arxiva_entrenament']), id: z.uuid(), resum: z.string().min(5).max(500) }),
+        inputSchema: z.object({ accio: z.enum(['publica_entrenament', 'arxiva_entrenament']), id: z.guid(), resum: z.string().min(5).max(500) }),
         annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
       }, async (a) => txt(await rpc('nereu_prepara_accio', { p_accio: a.accio, p_id: a.id, p_resum: a.resum })))
 
       s.registerTool('confirma_accio', {
         title: 'Confirma una acció sensible', description: 'Executa una acció preparada, NOMÉS després que l\'entrenador l\'hagi confirmat a la conversa. El servidor comprova els permisos: si Nereu no pot publicar, l\'acció queda pendent que un entrenador l\'aprovi a l\'app.',
-        inputSchema: z.object({ accio_id: z.uuid() }),
+        inputSchema: z.object({ accio_id: z.guid() }),
         annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
       }, async ({ accio_id }) => {
         const r = await rpc('nereu_confirma', { p_accio_id: accio_id })
