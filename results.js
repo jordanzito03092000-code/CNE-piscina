@@ -46,6 +46,25 @@ function removeGone(){const gone=new Set(RD.gone||[]);if(!gone.size||!S.swimmers
  for(const ev of Object.values(S.plan||{}))for(const id of ids)delete ev[id];
  for(const k of Object.keys(S.relayOut||{}))S.relayOut[k]=S.relayOut[k].filter(id=>!ids.has(id));
  S.fanSeen=[...new Set([...(S.fanSeen||[]),...gone])];save()}
+// Fitxes duplicades: una fitxa feta a mà (p. ex. «Pol �Serra») i la de la FAN de la mateixa persona («Pol Serra
+// Exemple»). Si tots els noms de la fitxa a mà surten al nom de la FAN, és el mateix any i només hi ha un candidat,
+// s'ajunten: es queda la fitxa de la FAN amb les referències de ritme, marques a mà, proves previstes i relleus de totes dues.
+const nameToks=n=>fold(n).replace(/[^a-z ]/g,' ').split(/\s+/).filter(Boolean);
+function mergeDupes(){let n=0;
+ for(const m of [...S.swimmers]){if(m.fanId||!m.year)continue;const mt=nameToks(m.name);if(mt.length<2)continue;
+  const c=RD.swimmers.filter(f=>f.year===Number(m.year)&&mt.every(t=>nameToks(f.name).includes(t)));if(c.length!==1)continue;const f=c[0];
+  let t=S.swimmers.find(x=>x.fanId===f.id);
+  if(!t){m.fanId=f.id;m.name=f.name;if(!m.sex&&f.sex)m.sex=f.sex;n++;continue}
+  // Referències: mana la de la fitxa a mà (la va posar l'entrenador) si la de la FAN és automàtica.
+  for(const [pool,byS] of Object.entries(m.refs||{}))for(const [st,r] of Object.entries(byS||{})){t.refs=t.refs||{};t.refs[pool]=t.refs[pool]||{};const o=t.refs[pool][st];if(!o||o.src==='FAN')t.refs[pool][st]=r}
+  if(!t.sex&&m.sex)t.sex=m.sex;if(m.group&&!t.group)t.group=m.group;
+  const mk='man-'+fold(m.name).replace(/[^a-z0-9]+/g,'-');
+  (S.manual||[]).forEach(x=>{if(x.s===m.id||x.s===mk){x.s=f.id;x.name=f.name;x.year=f.year}});
+  for(const ev of Object.values(S.plan||{}))if(ev[m.id]){ev[t.id]=[...new Set([...(ev[t.id]||[]),...ev[m.id]])];delete ev[m.id]}
+  for(const k of Object.keys(S.relayOut||{}))S.relayOut[k]=[...new Set(S.relayOut[k].map(id=>id===m.id?t.id:id))];
+  if(S.swimmer===m.id)S.swimmer=t.id;
+  S.swimmers=S.swimmers.filter(x=>x!==m);n++}
+ return n}
 function syncFanSwimmers(){
  removeGone();
  if(!RD.swimmers.length)return 0;S.fanSeen=S.fanSeen||[];const best=analyse(allMarks());let added=0;
@@ -60,7 +79,7 @@ function syncFanSwimmers(){
    const opts=[...best.values()].filter(b=>b.sw.id===f.id&&b.st===st&&b.pool==='25 m'&&b.mark).sort((a,b)=>Math.abs(Math.log(a.d/100))-Math.abs(Math.log(b.d/100)));
    if(opts[0]&&opts[0].d>=50){(s.refs['25 m']=s.refs['25 m']||{})[st]={t:opts[0].mark.t,d:opts[0].d,src:'FAN'}}}
  }
- save();return added;
+ mergeDupes();save();return added;
 }
 const R_DIST={Lliure:[25,50,100,200,400,800,1500],Esquena:[25,50,100,200],'Braça':[25,50,100,200],Papallona:[25,50,100,200],Estils:[100,200,400]};
 
