@@ -37,6 +37,8 @@ form.peu{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px s
 #login label{display:block;font-size:14px;margin:10px 0 4px;color:var(--mut)}
 #login input{width:100%;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:10px}
 #login button{margin-top:16px;width:100%;padding:12px;border:none;border-radius:12px;background:var(--brand2);color:#fff;font-size:16px;font-weight:600}
+.veu{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-bottom:10px}
+.veu select{font-size:14px;padding:6px;border:1px solid var(--line);border-radius:8px;max-width:60vw}
 .amaga{display:none!important}
 </style>
 </head>
@@ -60,6 +62,7 @@ form.peu{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px s
 
 <main id="app" class="amaga">
   <div class="av">Proves amb 12 nedadors inventats (Aina, Biel, Carla, Dani, Emma, Ferran, Gemma, Hugo, Iris, Jan, Laia i Marc). El model mai veu els noms: només un pseudònim.</div>
+  <div class="veu">🔊 Veu <select id="veu"></select> Velocitat <input id="vel" type="range" min="0.8" max="1.2" step="0.05" style="width:90px"> <button type="button" id="provaVeu" style="font-size:13px">Prova</button></div>
   <div class="xips" id="xips">
     <button type="button">Quins ritmes ha de fer la Carla en 8x100 lliure a AEI?</button>
     <button type="button">Com ha evolucionat el Biel aquesta temporada?</button>
@@ -112,10 +115,28 @@ function bombolla(cls, html) {
   $('#xat').appendChild(d); d.scrollIntoView({ behavior: 'smooth', block: 'end' }); return d
 }
 
+// Veus de l'iPhone: les «Millorada/Enhanced/Prèmium» sonen molt més naturals. Es desa la tria.
+const VEU_K = 'nereu-proves-veu'
+const qualitat = (v) => /premium|prèmium/i.test(v.name) ? 2 : /enhanced|millorada|mejorada/i.test(v.name) ? 1 : 0
+function veus() {
+  const vs = speechSynthesis.getVoices().filter((v) => v.lang.toLowerCase().startsWith('ca'))
+  return vs.sort((a, b) => qualitat(b) - qualitat(a) || a.name.localeCompare(b.name))
+}
+function omplVeus() {
+  const pref = JSON.parse(localStorage.getItem(VEU_K) || '{}'), vs = veus(), sel = $('#veu')
+  sel.innerHTML = vs.length ? vs.map((v) => `<option value="${esc(v.voiceURI)}">${esc(v.name)}</option>`).join('') : '<option value="">Veu per defecte</option>'
+  if (pref.uri && vs.some((v) => v.voiceURI === pref.uri)) sel.value = pref.uri
+  $('#vel').value = pref.vel ?? 1
+}
+const desaVeu = () => localStorage.setItem(VEU_K, JSON.stringify({ uri: $('#veu').value, vel: +$('#vel').value }))
+speechSynthesis.onvoiceschanged = omplVeus; omplVeus()
+$('#veu').onchange = desaVeu; $('#vel').onchange = desaVeu
+$('#provaVeu').onclick = () => llegeix('Hola, sóc Nereu. La Carla ha de fer els cent metres a un minut cinquanta-tres.')
 function llegeix(text) {
   speechSynthesis.cancel()
-  const u = new SpeechSynthesisUtterance(text.replace(/\*\*/g, ''))
-  u.lang = 'ca-ES'; u.voice = speechSynthesis.getVoices().find((v) => v.lang.startsWith('ca')) ?? null
+  const u = new SpeechSynthesisUtterance(text.replace(/\*\*/g, '').replace(/[•#|]/g, ' '))
+  u.lang = 'ca-ES'; u.voice = veus().find((v) => v.voiceURI === $('#veu').value) ?? veus()[0] ?? null
+  u.rate = +$('#vel').value || 1
   speechSynthesis.speak(u)
 }
 
