@@ -92,6 +92,7 @@ async function loadSwimmer(){const p=S.me;
  const year=SWIM[p.swimmer_id]?.year||sync?.year||null;
  S.marks=p.swimmer_id?marksOf(p.swimmer_id,sync):[];S.ev=evs()[0]||null;
  S.kids=['Prebenjamí','Benjamí'].includes(category(year));buildScales();seg(true);
+ loadExercises().then(x=>{EX=x;renderExercises()});
  if(S.kids){$('wGoodL').textContent='Què has après aquesta setmana?';$('wBetterL').textContent='Què t\'ha costat més?';$('wHelpL').textContent='Què t\'agradaria aprendre?'}
  $('cat').textContent=[category(year),year].filter(Boolean).join(' · ');
  $('hi').textContent='Hola, '+p.name.split(' ')[0]+'!';
@@ -239,6 +240,7 @@ const fbRO=new ResizeObserver(()=>{if(S.view==='feedback')drawFb($('fbChart'),S.
 async function loadCoach(){const since=daysAgo(30);
  const[p,f,g,n,i,y]=await Promise.all([sb.from('profiles').select('*').order('name'),sb.from('feedback').select('*').gte('day',since).order('day'),sb.from('goals').select('*'),sb.from('anon_notes').select('*').order('id',{ascending:false}).limit(200),sb.from('invites').select('*').is('used_by',null).order('created_at',{ascending:false}),sb.from('coach_sync').select('swimmer_key,name,year,manual')]);
  const err=[p,f,g,n,i].find(x=>x.error);if(err)toast(errMsg(err.error));
+ EX=await loadExercises();if(!EX.length)await seedExercises();renderCoachEx();
  S.coach={profiles:p.data||[],fb:f.data||[],goals:g.data||[],notes:n.data||[],invites:i.data||[],sync:y.data||[]};
  renderCoach()}
 const swimmersC=()=>S.coach.profiles.filter(p=>p.role==='nedador');
@@ -323,6 +325,60 @@ $('inPrev').onclick=()=>{if(inI){inI--;paintIntro()}};
 $('inSkip').onclick=closeIntro;$('intro').addEventListener('cancel',e=>{e.preventDefault();closeIntro()});
 $('introAgain').onclick=openIntro;
 function maybeIntro(){$('introAgain').hidden=false;let seen=false;try{seen=!!localStorage.getItem('cne-ned-intro-'+S.me.id)}catch(e){}if(!seen)openIntro()}
+
+
+// ══ EXERCICIS ══
+const EX_CATS=[['','Tots'],['mobilitat','Mobilitat'],['estiraments','Estiraments'],['forca','Força']];
+const EX_IC={mobilitat:'MOB',estiraments:'EST',forca:'FOR'};
+let EX=[],exCat='';const exUrls=new Map();
+async function loadExercises(){const{data,error}=await sb.from('exercises').select('*').order('cat').order('sort').order('id');if(error){toast(errMsg(error));return[]}return data||[]}
+const ytId=u=>{const m=String(u||'').match(/(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/);return m?m[1]:null};
+const ytSec=v=>{v=String(v||'').trim();if(!v)return null;if(/^\d+$/.test(v))return v.length>2?(+v.slice(0,-2))*60+(+v.slice(-2)):+v;const m=v.match(/^(\d+)[:.,'](\d{1,2})$/);return m?(+m[1])*60+(+m[2]):null};
+const ytRange=u=>{let a=null,b=null;try{const x=new URL(u);a=x.searchParams.get('t')||x.searchParams.get('start');b=x.searchParams.get('end')}catch(e){}return [a?parseInt(a):null,b?parseInt(b):null]};
+const mmss=s=>s==null?'':Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+const isImg=p=>/\.(jpe?g|png|webp|gif|heic)$/i.test(p||'');
+function exVisible(e){if(S.me?.role==='entrenador')return true;return e.level==='tots'||(S.kids?e.level==='petits':e.level==='grans')}
+function exCard(e,coach){const steps=(e.steps||'').split('\n').map(x=>x.trim()).filter(Boolean);
+ const lvl=e.level==='petits'?' · Petits':e.level==='grans'?' · Grans':'';
+ return `<details class="card ex" data-ex="${e.id}"><summary><span class="ic ${esc(e.cat)}">${EX_IC[e.cat]||''}</span><span><h3>${esc(e.title)}</h3><span class="sub">${esc(e.dose||'')}${coach?esc(lvl):''}</span></span><span class="sub">${e.video_path?(isImg(e.video_path)?'🖼':'▶'):(e.video_url||(typeof EXANIM!=='undefined'&&EXANIM.get(e.title)))?'▶':''}</span></summary>
+  <div class="body">${!e.video_path&&!ytId(e.video_url)&&typeof EXANIM!=='undefined'&&EXANIM.get(e.title)?`<div class="anim" data-anim="${esc(e.title)}" data-cat="${esc(e.cat)}"><svg viewBox="0 -45 360 245" role="img" aria-label="Dibuix animat: ${esc(e.title)}"></svg><div class="cap"></div></div>`:''}${!e.video_path&&ytId(e.video_url)?`<div class="yt"><iframe data-yt="${ytId(e.video_url)}" data-ys="${ytRange(e.video_url)[0]??''}" data-ye="${ytRange(e.video_url)[1]??''}" title="Vídeo: ${esc(e.title)}" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`:''}${e.video_path?(isImg(e.video_path)?`<img alt="${esc(e.title)}" data-vp="${esc(e.video_path)}">`:`<video controls playsinline preload="none" data-vp="${esc(e.video_path)}"></video>`):''}
+  ${EX_TAG[e.cat]?`<p class="when ${esc(e.cat)}">${EX_TAG[e.cat]}</p>`:''}
+  ${e.cat==='forca'?`<div class="warn safe">${EX_SAFE}</div>`:''}
+  ${steps.length?`<ol>${steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:''}
+  ${e.water?`<div class="water"><strong>A l'aigua:</strong> ${esc(e.water)}</div>`:''}
+  ${e.caution?`<div class="warn"><strong>Compte:</strong> ${esc(e.caution)}</div>`:''}
+  <p class="sub" style="margin:8px 2px 0">Si et fa mal, para i explica-ho a l'entrenador.</p>
+  ${e.video_url&&!ytId(e.video_url)&&/^https:\/\//.test(e.video_url)?`<p style="margin:10px 0 0"><a class="btn" href="${esc(e.video_url)}" target="_blank" rel="noopener">▶ Mira el vídeo</a></p>`:''}
+  ${coach?`<div class="row" style="margin-top:10px"><button class="btn" data-exedit="${e.id}">Edita</button></div>`:''}</div></details>`}
+const EX_WHEN={'':'Mobilitat ABANS d\'entrenar, estiraments DESPRÉS d\'entrenar i força només amb supervisió.',mobilitat:'ABANS d\'entrenar o d\'entrar a l\'aigua: 5-8 minuts per despertar el cos.',estiraments:'DESPRÉS d\'entrenar, suaus i sense rebotar. Abans de nedar no: llavors toca mobilitat.',forca:'2-3 dies a la setmana, no seguits. Poques repeticions però ben fetes. Sempre amb supervisió.'};
+const EX_TAG={mobilitat:'⏱ Abans d\'entrenar',estiraments:'⏱ Després d\'entrenar',forca:'⏱ 2-3 dies a la setmana, no seguits'};
+const EX_SAFE='<strong>Només amb supervisió.</strong> Fes-ho amb l\'entrenador o amb un adult que et vigili, mai sol. I en bones condicions: espai lliure i terra que no rellisqui, roba còmoda i calçat esportiu (o descalç a sobre d\'una estora), havent fet abans la mobilitat, i sense dolor, malaltia ni cansament excessiu.';
+function renderExercises(){if($('exWhen'))$('exWhen').textContent=EX_WHEN[exCat||'']||'';$('exChips').innerHTML=EX_CATS.map(([v,l])=>`<button class="chip" data-excat="${v}" aria-pressed="${v===exCat}">${l}</button>`).join('');
+ const list=EX.filter(exVisible).filter(e=>!exCat||e.cat===exCat);
+ $('exList').innerHTML=list.length?list.map(e=>exCard(e,false)).join(''):'<div class="card"><p class="empty">Encara no hi ha exercicis.</p></div>'}
+function renderCoachEx(){$('exCoachList').innerHTML=EX_CATS.slice(1).map(([v,l])=>{const xs=EX.filter(e=>e.cat===v);return xs.length?`<h3 style="margin:18px 4px 0">${l}</h3>`+xs.map(e=>exCard(e,true)).join(''):''}).join('')||'<div class="card"><p class="empty">Encara no hi ha exercicis.</p></div>'}
+// Vídeos privats: enllaç temporal en obrir l'exercici.
+document.addEventListener('toggle',async e=>{const d=e.target;if(!d.matches?.('details.ex'))return;const an=d.querySelector('.anim');if(an){if(d.open)ExAnimPlayer.start(an);else ExAnimPlayer.stop(an)}const yf=d.querySelector('iframe[data-yt]');
+ if(yf){if(d.open)yf.src=`https://www.youtube-nocookie.com/embed/${yf.dataset.yt}?rel=0&playsinline=1&modestbranding=1${yf.dataset.ys?'&start='+yf.dataset.ys:''}${yf.dataset.ye?'&end='+yf.dataset.ye:''}`;else yf.removeAttribute('src')}
+ if(!d.open)return;const v=d.querySelector('[data-vp]');if(!v||v.src)return;
+ const p=v.dataset.vp;let u=exUrls.get(p);if(!u){const{data}=await sb.storage.from('exercicis').createSignedUrl(p,3600);u=data?.signedUrl;if(u)exUrls.set(p,u)}if(u)v.src=u},true);
+document.addEventListener('click',e=>{const c=e.target.closest('[data-excat]');if(c){exCat=c.dataset.excat;renderExercises()}
+ const ed=e.target.closest('[data-exedit]');if(ed)openExForm(EX.find(x=>x.id===+ed.dataset.exedit))});
+let exEditing=null;
+function openExForm(e){exEditing=e||null;$('exFormT').textContent=e?'Edita l\'exercici':'Nou exercici';
+ $('exTitle').value=e?.title||'';$('exCat').value=e?.cat||'forca';$('exLevel').value=e?.level||'tots';$('exDose').value=e?.dose||'';$('exSteps').value=e?.steps||'';$('exWater').value=e?.water||'';$('exCaution').value=e?.caution||'';{const u=e?.video_url||'',id=ytId(u),[a,b]=ytRange(u);$('exUrl').value=id?'https://youtu.be/'+id:u;$('exFrom').value=mmss(a);$('exTo').value=mmss(b)}$('exVideo').value='';
+ $('exVidNow').textContent=e?.video_path?(isImg(e.video_path)?'Ja té una imatge.':'Ja té un vídeo.')+' Si en tries un altre fitxer, el substituirà.':'';$('exForm').hidden=false;$('exForm').scrollIntoView({behavior:'smooth'})}
+$('exNew').onclick=()=>openExForm(null);$('exCancel').onclick=()=>{$('exForm').hidden=true};
+$('exForm').onsubmit=async ev=>{ev.preventDefault();const btn=ev.target.querySelector('[type=submit]');btn.disabled=true;btn.textContent='Desant…';
+ try{const rec={title:$('exTitle').value.trim(),cat:$('exCat').value,level:$('exLevel').value,dose:$('exDose').value.trim()||null,steps:$('exSteps').value.trim(),water:$('exWater').value.trim()||null,caution:$('exCaution').value.trim()||null,video_url:(()=>{const u=$('exUrl').value.trim();const id=ytId(u);if(!id)return u||null;const a=ytSec($('exFrom').value),b=ytSec($('exTo').value);if(b!=null&&a!=null&&b<=a)throw new Error('El minut final ha de ser després de l\'inicial.');return 'https://www.youtube.com/watch?v='+id+(a!=null?'&t='+a:'')+(b!=null?'&end='+b:'')})()};
+  const f=$('exVideo').files[0];if(f){if(f.size>50*1024*1024)throw new Error('El fitxer passa de 50 MB. Retalla\'l o grava\'l més curt.');
+   const path=`${Date.now()}-${Math.random().toString(36).slice(2,8)}.${(f.name.split('.').pop()||'mp4').toLowerCase()}`;btn.textContent='Pujant…';
+   const{error:ue}=await sb.storage.from('exercicis').upload(path,f,{contentType:f.type||'video/mp4'});if(ue)throw ue;rec.video_path=path}
+  const q=exEditing?sb.from('exercises').update(rec).eq('id',exEditing.id):sb.from('exercises').insert(rec);const{error}=await q;if(error)throw error;
+  EX=await loadExercises();renderCoachEx();$('exForm').hidden=true;toast('Exercici desat')}
+ catch(err){toast(errMsg(err))}finally{btn.disabled=false;btn.textContent='Desa'}};
+// Primera vegada: carrega la biblioteca base.
+async function seedExercises(){if(EX.length||typeof EXERCICIS_BASE==='undefined')return;const{error}=await sb.from('exercises').insert(EXERCICIS_BASE.map((e,i)=>({...e,sort:i})));if(!error)EX=await loadExercises()}
 
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(sb)sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'){S.me=null;show('auth')}});

@@ -32,6 +32,7 @@ section.view{display:none}section.view.on{display:block}
 .card h3{font-size:17px}
 .sub{color:var(--muted);font-size:14px;margin:0}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 6px;scroll-snap-type:x mandatory}
+.chips.wrap{flex-wrap:wrap;overflow:visible}
 .chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:9px 14px;min-height:44px;font-weight:600;font-size:14px;scroll-snap-align:start}
 .chip[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
 .big{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:6px 0 2px}
@@ -134,3 +135,22 @@ nav div.c4{grid-template-columns:repeat(4,minmax(0,1fr))}
 .scale button.emo span{font:400 26px/1.1 system-ui,"Apple Color Emoji","Segoe UI Emoji",sans-serif}
 details.fam{margin-top:14px;padding:10px 12px;border-radius:14px;background:var(--card2)}
 details.fam summary{font-weight:600}
+
+.ex{padding:0;overflow:hidden}
+.ex summary{list-style:none;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px 16px;cursor:pointer;min-height:64px}
+.ex summary::-webkit-details-marker{display:none}
+.ex .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:#fff;font:700 13px Outfit,sans-serif}
+.ex .ic.mobilitat{background:#0f6f8f}.ex .ic.estiraments{background:#5b4bb3}.ex .ic.forca{background:#b4510f}
+.ex h3{font-size:16px;margin:0}
+.ex .body{padding:0 16px 16px}
+.ex ol{margin:6px 0 10px;padding-left:20px}.ex li{margin:3px 0}
+.ex .water{background:color-mix(in srgb,var(--s1) 12%,transparent);border-radius:12px;padding:10px 12px;font-size:14px;margin-top:8px}
+.ex .warn{background:color-mix(in srgb,var(--warn) 14%,transparent);border-radius:12px;padding:10px 12px;font-size:14px;margin-top:8px}
+.ex img[data-vp]{width:100%;border-radius:12px;margin:6px 0;background:#fff;display:block}
+.ex .anim{border-radius:12px;overflow:hidden;margin:6px 0;background:#f4f8fb}.ex .anim svg{display:block;width:100%;height:auto}.ex .anim .cap{background:#1d2b36;color:#fff;font-size:15px;line-height:1.3;padding:8px 12px;min-height:2.6em}.ex .anim .cap.bad{background:#b42318}
+.ex .yt{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000;margin:6px 0}.ex .yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.ex video{width:100%;border-radius:12px;margin:6px 0;background:#000;max-height:60vh}
+
+.ex .when{display:inline-block;margin:10px 0 0;padding:4px 10px;border-radius:999px;font-size:13px;font-weight:700;background:color-mix(in srgb,var(--s1) 14%,transparent)}
+.ex .warn.safe{border-left:4px solid var(--warn)}
+#exWhen{font-weight:600}
