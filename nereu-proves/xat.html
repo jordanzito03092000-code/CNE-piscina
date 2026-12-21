@@ -62,7 +62,7 @@ form.peu{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px s
 
 <main id="app" class="amaga">
   <div class="av">Proves amb 12 nedadors inventats (Aina, Biel, Carla, Dani, Emma, Ferran, Gemma, Hugo, Iris, Jan, Laia i Marc). El model mai veu els noms: només un pseudònim.</div>
-  <div class="veu">🔊 Veu <select id="veu"></select> Velocitat <input id="vel" type="range" min="0.8" max="1.2" step="0.05" style="width:90px"> <button type="button" id="provaVeu" style="font-size:13px">Prova</button></div>
+  <div class="veu">🔊 Català <select id="veu-ca"></select> Castellà <select id="veu-es"></select> Velocitat <input id="vel" type="range" min="0.8" max="1.2" step="0.05" style="width:90px"> <button type="button" id="provaVeu" style="font-size:13px">Prova</button></div>
   <div class="xips" id="xips">
     <button type="button">Quins ritmes ha de fer la Carla en 8x100 lliure a AEI?</button>
     <button type="button">Com ha evolucionat el Biel aquesta temporada?</button>
@@ -77,7 +77,7 @@ form.peu{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px s
     <textarea id="tx" rows="1" placeholder="Pregunta a Nereu…" enterkeyhint="send"></textarea>
     <button id="env" aria-label="Envia">↑</button>
   </div>
-  <div class="ajuda">Per parlar, toca el micròfon 🎤 del teclat de l'iPhone.</div>
+  <div class="ajuda">Per parlar, toca el micròfon 🎤 del teclat. Pots parlar en català o en castellà (amb el globus 🌐 del teclat canvies l'idioma del dictat).</div>
 </form>
 
 <script src="../nedadors/lib/supabase.js"></script>
@@ -118,24 +118,33 @@ function bombolla(cls, html) {
 // Veus de l'iPhone: les «Millorada/Enhanced/Prèmium» sonen molt més naturals. Es desa la tria.
 const VEU_K = 'nereu-proves-veu'
 const qualitat = (v) => /premium|prèmium/i.test(v.name) ? 2 : /enhanced|millorada|mejorada/i.test(v.name) ? 1 : 0
-function veus() {
-  const vs = speechSynthesis.getVoices().filter((v) => v.lang.toLowerCase().startsWith('ca'))
-  return vs.sort((a, b) => qualitat(b) - qualitat(a) || a.name.localeCompare(b.name))
+function veus(ll) {
+  const vs = speechSynthesis.getVoices().filter((v) => v.lang.toLowerCase().startsWith(ll))
+  // En castellà, primer les veus d'Espanya.
+  return vs.sort((a, b) => qualitat(b) - qualitat(a) || (b.lang === 'es-ES') - (a.lang === 'es-ES') || a.name.localeCompare(b.name))
 }
 function omplVeus() {
-  const pref = JSON.parse(localStorage.getItem(VEU_K) || '{}'), vs = veus(), sel = $('#veu')
-  sel.innerHTML = vs.length ? vs.map((v) => `<option value="${esc(v.voiceURI)}">${esc(v.name)}</option>`).join('') : '<option value="">Veu per defecte</option>'
-  if (pref.uri && vs.some((v) => v.voiceURI === pref.uri)) sel.value = pref.uri
+  const pref = JSON.parse(localStorage.getItem(VEU_K) || '{}')
+  for (const ll of ['ca', 'es']) {
+    const vs = veus(ll), sel = $('#veu-' + ll)
+    sel.innerHTML = vs.length ? vs.map((v) => `<option value="${esc(v.voiceURI)}">${esc(v.name)}</option>`).join('') : '<option value="">Per defecte</option>'
+    if (pref[ll] && vs.some((v) => v.voiceURI === pref[ll])) sel.value = pref[ll]
+  }
   $('#vel').value = pref.vel ?? 1
 }
-const desaVeu = () => localStorage.setItem(VEU_K, JSON.stringify({ uri: $('#veu').value, vel: +$('#vel').value }))
+const desaVeu = () => localStorage.setItem(VEU_K, JSON.stringify({ ca: $('#veu-ca').value, es: $('#veu-es').value, vel: +$('#vel').value }))
 speechSynthesis.onvoiceschanged = omplVeus; omplVeus()
-$('#veu').onchange = desaVeu; $('#vel').onchange = desaVeu
-$('#provaVeu').onclick = () => llegeix('Hola, sóc Nereu. La Carla ha de fer els cent metres a un minut cinquanta-tres.')
-function llegeix(text) {
-  speechSynthesis.cancel()
+$('#veu-ca').onchange = desaVeu; $('#veu-es').onchange = desaVeu; $('#vel').onchange = desaVeu
+$('#provaVeu').onclick = () => { llegeix('Hola, sóc Nereu. La Carla ha de fer els cent metres a un minut cinquanta-tres.'); setTimeout(() => llegeix('Y en castellano: la Carla tiene que nadar los cien metros en un minuto cincuenta y tres.', true), 50) }
+// Idioma de la resposta: paraules molt freqüents de cada llengua.
+const esCastella = (t) => (t.match(/\b(el|los|las|que|es|en|tiene|con|por|para|una|del|y|está|más)\b/gi) || []).length >
+  (t.match(/\b(el|els|les|que|és|en|ha|amb|per|una|del|i|està|més|de la)\b/gi) || []).length * 1.1 && /\b(los|las|y|tiene|está|con)\b/i.test(t)
+function llegeix(text, cua = false) {
+  if (!cua) speechSynthesis.cancel()
+  const ll = esCastella(text) ? 'es' : 'ca'
   const u = new SpeechSynthesisUtterance(text.replace(/\*\*/g, '').replace(/[•#|]/g, ' '))
-  u.lang = 'ca-ES'; u.voice = veus().find((v) => v.voiceURI === $('#veu').value) ?? veus()[0] ?? null
+  u.lang = ll === 'es' ? 'es-ES' : 'ca-ES'
+  u.voice = veus(ll).find((v) => v.voiceURI === $('#veu-' + ll).value) ?? veus(ll)[0] ?? null
   u.rate = +$('#vel').value || 1
   speechSynthesis.speak(u)
 }
