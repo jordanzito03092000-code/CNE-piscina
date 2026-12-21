@@ -373,6 +373,9 @@ create table esport.set_logs (
   time_s numeric(8,2) check (time_s > 0 and time_s < 7200),
   splits jsonb,                                                      -- parcials, p. ex. [{"d":50,"t":31.2}]
   stroke_count smallint check (stroke_count between 0 and 400),
+  entry text check (entry in ('crono','teclat','veu')),               -- com s'ha registrat el temps
+  send_off_s numeric(6,1) check (send_off_s > 0),                     -- sortida de la sèrie (p. ex. 105 = 1'45")
+  start_offset_s numeric(5,1) check (start_offset_s >= 0),            -- decalatge de sortida del nedador
   created_at timestamptz not null default now(), created_by uuid default auth.uid(),
   updated_at timestamptz not null default now(), updated_by uuid default auth.uid(),
   version int not null default 1, deleted_at timestamptz,
