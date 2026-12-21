@@ -78,7 +78,7 @@ async function xat(req: Request, sb: any) {
     const ctx = entrada.context ? `\nL'entrenador ha obert Nereu des de: ${entrada.context.pestanya}${entrada.context.titol ? ` (${entrada.context.titol})` : ''}.` : ''
     const pregunta = ps.text(entrada.missatge)
     const msgs: Msg[] = [
-      { role: 'system', content: `${INSTRUCCIONS}\nAvui és ${new Date().toISOString().slice(0, 10)}. Els nedadors apareixen amb pseudònims (N1A2B): fes-los servir tal qual.${ctx}${nucli ? `\nCriteris aprovats del club:\n${nucli}` : ''}` },
+      { role: 'system', content: `${INSTRUCCIONS}\nAvui és ${new Date().toISOString().slice(0, 10)}. Els nedadors apareixen amb pseudònims (p. ex. N4K2Q): fes-los servir tal qual, també com a nedador_id a les eines.${ctx}${nucli ? `\nCriteris aprovats del club:\n${nucli}` : ''}` },
       ...historial.filter((m) => m.role !== 'tool'),
       { role: 'user', content: pregunta },
     ]
@@ -97,7 +97,7 @@ async function xat(req: Request, sb: any) {
         if (!e) out = { error: 'EINA_NO_PERMESA' }
         else {
           try {
-            const a = e.esquema.parse(JSON.parse(c.function.arguments || '{}')) as Record<string, unknown>
+            const a = e.esquema.parse(ps.args(JSON.parse(c.function.arguments || '{}'))) as Record<string, unknown>
             out = await e.fn(rpc, a)
             usades.push(e.nom)
           } catch (err) { out = { error: String((err as Error).message).slice(0, 300) } }
