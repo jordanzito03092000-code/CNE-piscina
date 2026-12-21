@@ -43,6 +43,14 @@ form.peu{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px s
 .veu{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-bottom:10px}
 .veu select{font-size:14px;padding:6px;border:1px solid var(--line);border-radius:8px;max-width:60vw}
 .amaga{display:none!important}
+.peu .conv{background:#eef2f8;color:var(--brand2);font-size:19px}
+.peu .conv.on{background:var(--brand2);color:#fff}
+.estat{max-width:760px;margin:0 auto 8px;display:flex;align-items:center;gap:10px;font-size:14px;color:var(--brand2);background:#eef2f8;border-radius:12px;padding:8px 12px}
+.estat b{flex:1;font-weight:600}
+.estat button{width:auto;height:auto;border-radius:10px;padding:6px 10px;font-size:13px;background:#fff;border:1px solid var(--line);color:var(--brand2);font-weight:600}
+.ona{display:inline-flex;gap:3px;align-items:flex-end;height:16px}
+.ona i{width:3px;background:var(--brand2);border-radius:2px;height:4px;transition:height .08s}
+.revisa{font-size:12px;color:var(--mut);display:inline-flex;gap:4px;align-items:center;margin-left:8px}
 </style>
 </head>
 <body>
@@ -76,12 +84,14 @@ form.peu{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px s
 </main>
 
 <form class="peu amaga" id="fp">
+  <div class="estat amaga" id="estat"><span class="ona" id="ona"><i></i><i></i><i></i><i></i><i></i></span><b id="estatTx"></b><button type="button" id="estatBt"></button></div>
   <div class="fila">
-    <button type="button" class="mic" id="mic" aria-label="Parla">🎤</button>
+    <button type="button" class="conv" id="conv" aria-label="Mode conversa">🎧</button>
+    <button type="button" class="mic" id="mic" aria-label="Nota de veu">🎤</button>
     <textarea id="tx" rows="1" placeholder="Pregunta a Nereu…" enterkeyhint="send"></textarea>
     <button id="env" aria-label="Envia">↑</button>
   </div>
-  <div class="ajuda"><span id="ajudaMic">Toca 🎤, parla en català o en castellà i torna'l a tocar. Revisa el text i envia'l.</span></div>
+  <div class="ajuda"><span id="ajudaMic">🎤 nota de veu (pots gravar-ne una altra mentre Nereu pensa) · 🎧 conversa amb mans lliures</span><label class="revisa"><input type="checkbox" id="revisa"> revisar el text abans d'enviar</label></div>
 </form>
 
 <script src="../nedadors/lib/supabase.js"></script>
@@ -163,36 +173,74 @@ function llegeix(text, cua = false) {
   u.voice = veus(ll).find((v) => v.voiceURI === $('#veu-' + ll).value) ?? veus(ll)[0] ?? null
   u.rate = +$('#vel').value || 1
   speechSynthesis.speak(u)
+  return u
 }
 
-async function pregunta(text) {
+// ── Enviament: text escrit o nota de veu. Tot passa per una CUA perquè les respostes surtin en ordre
+// (i la conversa es mantingui) encara que l'entrenador enviï diverses notes seguides sense esperar. ──
+const cua = []; let ocupat = false
+const ss = () => SB.auth.getSession().then(({ data }) => { if (!data.session) throw new Error('CAL_INICIAR_SESSIO'); return data.session })
+async function crida(cos) {
+  const s = await ss()
+  const r = await fetch(URL_SB + '/functions/v1/nereu-xat', { method: 'POST',
+    headers: { authorization: 'Bearer ' + s.access_token, 'content-type': 'application/json' }, body: JSON.stringify(cos) })
+  const d = await r.json().catch(() => ({ error: 'ERROR_INTERN' }))
+  if (d.error) throw new Error(d.error)
+  return d
+}
+const b64 = (blob) => new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.readAsDataURL(blob) })
+
+function pregunta(text) {
   text = text.trim(); if (!text) return
+  posa({ tipus: 'text', text, jo: bombolla('jo', esc(text)) })
+}
+function posa(item) {
   $('#xips').classList.add('amaga')
-  bombolla('jo', esc(text))
-  const p = bombolla('ne pensant', 'Nereu està pensant…')
-  $('#env').disabled = true
-  const t0 = performance.now()
+  item.ne = bombolla('ne pensant', cua.length || ocupat ? 'En cua…' : 'Nereu està pensant…')
+  cua.push(item); estat(); seguent()
+}
+async function seguent() {
+  if (ocupat || !cua.length) return
+  ocupat = true; estat()
+  const it = cua.shift(), p = it.ne, t0 = performance.now()
+  p.textContent = 'Nereu està pensant…'
   try {
-    const { data: { session } } = await SB.auth.getSession()
-    if (!session) throw new Error('CAL_INICIAR_SESSIO')
-    const r = await fetch(URL_SB + '/functions/v1/nereu-xat', {
-      method: 'POST', headers: { authorization: 'Bearer ' + session.access_token, 'content-type': 'application/json' },
-      body: JSON.stringify({ missatge: text, ...(conversa ? { conversa_id: conversa } : {}), context: { pestanya: 'Prova' } }),
-    })
-    const d = await r.json().catch(() => ({ error: 'ERROR_INTERN' }))
-    if (d.error) throw new Error(d.error)
+    const base = { ...(conversa ? { conversa_id: conversa } : {}) }
+    const d = it.tipus === 'text'
+      ? await crida({ ...base, missatge: it.text, context: { pestanya: 'Prova' } })
+      : await crida({ ...base, audio: await b64(it.blob), respon: true, mode: 'veu' })
+    if (it.tipus === 'veu') {
+      if (!d.text) { it.jo.innerHTML = '🎤 <i>(no s\'ha sentit res)</i>'; p.remove(); return }
+      it.jo.innerHTML = '🎤 ' + esc(d.text)
+    }
     conversa = d.conversa_id; Object.assign(alies, d.alies || {})
     const net = noms(d.resposta)
     p.className = 'msg ne'
     p.innerHTML = md(d.resposta) + `<div class="meta"><span>${((performance.now() - t0) / 1000).toFixed(0)} s${d.eines?.length ? ' · ' + esc(d.eines.join(', ')) : ''}</span><button type="button">🔊 Escolta</button></div>`
     p.querySelector('button').onclick = () => llegeix(net)
     $('#nova').classList.remove('amaga')
+    // Les respostes a notes de veu es llegeixen soles, una darrere l'altra.
+    if (it.tipus === 'veu') parla(net)
   } catch (e) {
     p.className = 'msg ne err'
     p.textContent = ERRORS[e.message] ?? 'No s\'ha pogut respondre. Torna-ho a provar.'
     if (e.message === 'CAL_INICIAR_SESSIO') mostra(false)
-  } finally { $('#env').disabled = false }
+  } finally { ocupat = false; estat(); seguent(); potEscoltar() }
 }
+
+// ── Veu de Nereu en cua: no talla una resposta per llegir-ne una altra ──
+let parlant = 0
+const perDir = []   // respostes que esperen que l'entrenador acabi de parlar
+function parla(text) {
+  if (escoltant && (veuDetectada || !conv)) { perDir.push(text); return }   // no el tallem mentre parla
+  parlant++; estat()
+  pausaEscolta()
+  const u = llegeix(text, true)
+  const fi = () => { parlant = Math.max(0, parlant - 1); estat(); potEscoltar() }
+  if (!u) return fi()
+  u.onend = fi; u.onerror = fi
+}
+function callaNereu() { speechSynthesis.cancel(); parlant = 0; estat(); potEscoltar() }
 
 function mostra(dins) {
   for (const s of ['#app', '#fp', '#surt']) $(s).classList.toggle('amaga', !dins)
@@ -206,54 +254,153 @@ $('#fl').onsubmit = async (ev) => {
   mostra(true)
 }
 $('#surt').onclick = async () => { await SB.auth.signOut(); conversa = null; $('#xat').innerHTML = ''; mostra(false) }
-$('#nova').onclick = () => { conversa = null; $('#xat').innerHTML = ''; $('#xips').classList.remove('amaga'); $('#nova').classList.add('amaga') }
+$('#nova').onclick = () => { cua.length = 0; callaNereu(); conversa = null; $('#xat').innerHTML = ''; $('#xips').classList.remove('amaga'); $('#nova').classList.add('amaga') }
 $('#xips').onclick = (ev) => { if (ev.target.tagName === 'BUTTON') pregunta(ev.target.textContent) }
 $('#fp').onsubmit = (ev) => { ev.preventDefault(); const t = $('#tx').value; $('#tx').value = ''; $('#tx').style.height = ''; pregunta(t) }
 $('#tx').addEventListener('input', (ev) => { ev.target.style.height = ''; ev.target.style.height = ev.target.scrollHeight + 'px' })
 $('#tx').addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && !ev.shiftKey && !matchMedia('(pointer:coarse)').matches) { ev.preventDefault(); $('#fp').requestSubmit() } })
-// ── Dictat propi: grava i el servidor (Whisper) detecta sol català o castellà ──
-let rec = null, trossos = [], limit = null
+// ── Micròfon. Dos modes:
+//  🎤 nota de veu: toques, parles, toques. La nota va a la cua i ja en pots gravar una altra.
+//  🎧 conversa: mans lliures. Detecta quan parles i quan calles, envia sol, llegeix la resposta i torna a escoltar.
+// L'àudio el passa a text el servidor (Whisper), que detecta sol el català o el castellà.
 const MAX_S = 60
 const tipus = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm'].find((t) => window.MediaRecorder?.isTypeSupported?.(t)) ?? ''
 const ajuda = (t) => { $('#ajudaMic').textContent = t }
-async function comencaGravar() {
-  let flux
-  try { flux = await navigator.mediaDevices.getUserMedia({ audio: true }) }
-  catch { ajuda('Cal permetre el micròfon a Safari per poder parlar.'); return }
+let flux = null, rec = null, trossos = [], limit = null, ctxA = null, anal = null, bucle = null
+let conv = false, escoltant = false, veuDetectada = false
+
+async function obreMic() {
+  if (flux && flux.getTracks().some((t) => t.readyState === 'live')) return flux
+  flux = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } })
+  ctxA ??= new (window.AudioContext || window.webkitAudioContext)()
+  await ctxA.resume()
+  anal = ctxA.createAnalyser(); anal.fftSize = 1024
+  ctxA.createMediaStreamSource(flux).connect(anal)
+  return flux
+}
+// Allibera el micròfon: a l'iPhone, amb el micro obert la veu de Nereu surt pel petit altaveu de trucades.
+function tancaMic() { flux?.getTracks().forEach((t) => t.stop()); flux = null; anal = null }
+function nivell() {
+  if (!anal) return 0
+  const b = new Float32Array(anal.fftSize); anal.getFloatTimeDomainData(b)
+  let s = 0; for (const x of b) s += x * x
+  return Math.sqrt(s / b.length)
+}
+function grava() {
   trossos = []
   rec = new MediaRecorder(flux, tipus ? { mimeType: tipus } : undefined)
   rec.ondataavailable = (e) => e.data.size && trossos.push(e.data)
-  rec.onstop = () => { flux.getTracks().forEach((t) => t.stop()); transcriu(new Blob(trossos, { type: rec.mimeType })) }
   rec.start()
-  $('#mic').classList.add('grava'); $('#mic').textContent = '■'
-  ajuda('Escoltant… toca ■ quan acabis (màxim 1 minut).')
-  limit = setTimeout(atura, MAX_S * 1000)
+  return new Promise((ok) => { rec.onstop = () => ok(new Blob(trossos, { type: rec.mimeType })) })
 }
-function atura() {
-  clearTimeout(limit)
-  if (rec && rec.state !== 'inactive') rec.stop()
-  $('#mic').classList.remove('grava'); $('#mic').textContent = '🎤'
+const xiulet = (f = 880, ms = 90) => {   // so curt: «t'escolto» / «entès»
+  if (!ctxA) return
+  const o = ctxA.createOscillator(), g = ctxA.createGain(); o.frequency.value = f; g.gain.value = 0.08
+  o.connect(g).connect(ctxA.destination); o.start(); o.stop(ctxA.currentTime + ms / 1000)
 }
-async function transcriu(blob) {
-  if (blob.size < 2000) { ajuda('No t\'he sentit. Torna-ho a provar.'); return }
-  ajuda('Passant a text…'); $('#mic').disabled = true
+function nota(blob) {
+  if (blob.size < 2500) return
+  const jo = bombolla('jo', '🎤 <i>nota de veu…</i>')
+  if ($('#revisa').checked) return revisa(blob, jo)
+  posa({ tipus: 'veu', blob, jo })
+}
+// Mode antic (si es marca «revisar»): només passa a text i el deixa a la caixa per revisar-lo.
+async function revisa(blob, jo) {
+  jo.remove(); ajuda('Passant a text…')
   try {
-    const b64 = await new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.readAsDataURL(blob) })
-    const { data: { session } } = await SB.auth.getSession()
-    if (!session) throw new Error('CAL_INICIAR_SESSIO')
-    const r = await fetch(URL_SB + '/functions/v1/nereu-xat', { method: 'POST',
-      headers: { authorization: 'Bearer ' + session.access_token, 'content-type': 'application/json' }, body: JSON.stringify({ audio: b64 }) })
-    const d = await r.json().catch(() => ({ error: 'ERROR_INTERN' }))
-    if (d.error) throw new Error(d.error)
+    const d = await crida({ audio: await b64(blob) })
     if (!d.text) { ajuda('No t\'he entès. Torna-ho a provar més a prop del mòbil.'); return }
     const tx = $('#tx'); tx.value = (tx.value ? tx.value + ' ' : '') + d.text
     tx.dispatchEvent(new Event('input')); tx.focus()
-    ajuda(`Entès (${d.idioma === 'es' ? 'castellà' : d.idioma === 'ca' ? 'català' : d.idioma}). Revisa el text i prem ↑ per enviar.`)
+    ajuda('Revisa el text i prem ↑ per enviar.')
   } catch (e) { ajuda(ERRORS[e.message] ?? 'No s\'ha pogut passar a text. Torna-ho a provar.') }
-  finally { $('#mic').disabled = false }
 }
-$('#mic').onclick = () => (rec && rec.state === 'recording' ? atura() : comencaGravar())
-if (!window.MediaRecorder) { $('#mic').classList.add('amaga'); ajuda('Per parlar, fes servir el micròfon del teclat.') }
+
+// 🎤 Nota de veu manual
+async function micToc() {
+  if (conv) return aturaConv()
+  if (rec && rec.state === 'recording') { clearTimeout(limit); rec.stop(); return }
+  try { await obreMic() } catch { ajuda('Cal permetre el micròfon a Safari per poder parlar.'); return }
+  speechSynthesis.cancel(); parlant = 0
+  const fi = grava()
+  $('#mic').classList.add('grava'); $('#mic').textContent = '■'; escoltant = true; estat()
+  limit = setTimeout(() => rec?.state === 'recording' && rec.stop(), MAX_S * 1000)
+  const blob = await fi
+  $('#mic').classList.remove('grava'); $('#mic').textContent = '🎤'; escoltant = false
+  tancaMic(); estat(); nota(blob)
+  perDir.splice(0).forEach(parla)
+}
+
+// 🎧 Mode conversa
+async function iniciaConv() {
+  try { await obreMic() } catch { ajuda('Cal permetre el micròfon a Safari per poder parlar.'); return }
+  conv = true; $('#conv').classList.add('on')
+  speechSynthesis.speak(new SpeechSynthesisUtterance(' '))   // l'iPhone només deixa parlar si s'ha començat amb un toc
+  estat(); potEscoltar()
+}
+function aturaConv() {
+  conv = false; $('#conv').classList.remove('on')
+  clearInterval(bucle); bucle = null
+  if (rec && rec.state === 'recording') { rec.onstop = null; rec.stop() }
+  escoltant = false; tancaMic(); estat()
+}
+function pausaEscolta() {
+  if (!escoltant || !conv) return
+  clearInterval(bucle); bucle = null
+  if (rec && rec.state === 'recording') { rec.onstop = null; rec.stop() }
+  escoltant = false; tancaMic()
+}
+// Escolta només quan Nereu no parla (si no, es gravaria a si mateix). Si encara pensa, sí que escolta: la nota va a la cua.
+async function potEscoltar() {
+  if (!conv || escoltant || parlant) return
+  try { await obreMic() } catch { aturaConv(); return }
+  escoltant = true; veuDetectada = false; estat(); xiulet(880)
+  let fi = grava(), inici = performance.now(), ultimaVeu = 0, parla0 = 0
+  // Soroll de fons dels primers 300 ms: la piscina fa molt de soroll, el llindar s'hi adapta.
+  let fons = 0, mostres = 0
+  bucle = setInterval(async () => {
+    const n = nivell(), ara = performance.now()
+    ona(n)
+    if (ara - inici < 300) { fons += n; mostres++; return }
+    const llindar = Math.max(0.015, (fons / Math.max(1, mostres)) * 2.5)
+    if (n > llindar) { ultimaVeu = ara; if (!veuDetectada) { veuDetectada = true; parla0 = ara; estat() } }
+    const silenci = veuDetectada && ara - ultimaVeu > 1200
+    const massa = ara - inici > MAX_S * 1000
+    // Si no parla en 10 s, es torna a començar (no s'envia res).
+    if (!veuDetectada && ara - inici > 10000) {
+      rec.onstop = null; rec.stop(); fi = grava(); inici = ara; fons = 0; mostres = 0; return
+    }
+    if (silenci || massa) {
+      clearInterval(bucle); bucle = null; escoltant = false
+      const curt = ultimaVeu - parla0 < 400
+      rec.stop(); const blob = await fi
+      if (!curt) { xiulet(660); nota(blob) }
+      estat()
+      if (perDir.length) perDir.splice(0).forEach(parla)
+      else potEscoltar()
+    }
+  }, 80)
+}
+function ona(n) { const v = Math.min(1, n * 12); $('#ona').querySelectorAll('i').forEach((b, i) => { b.style.height = (4 + v * 12 * (0.6 + 0.4 * Math.sin(i + performance.now() / 120))) + 'px' }) }
+
+// Barra d'estat: què fa Nereu ara mateix
+function estat() {
+  const pendents = cua.length + (ocupat ? 1 : 0)
+  let tx = '', bt = '', fn = null
+  if (escoltant) { tx = conv ? (veuDetectada ? 'Et sento… calla un moment i ho envio' : '🎧 T\'escolto') : '🎤 Gravant… toca ■ quan acabis'; bt = conv ? 'Atura' : ''; fn = conv ? aturaConv : null }
+  else if (parlant) { tx = '🔊 Nereu parla'; bt = 'Calla'; fn = callaNereu }
+  else if (pendents) { tx = `⏳ Nereu pensa${pendents > 1 ? ` (${pendents - 1} més en cua)` : ''}`; bt = conv ? 'Atura' : ''; fn = conv ? aturaConv : null }
+  else if (conv) { tx = '🎧 Mode conversa'; bt = 'Atura'; fn = aturaConv }
+  $('#estat').classList.toggle('amaga', !tx)
+  $('#ona').classList.toggle('amaga', !escoltant)
+  $('#estatTx').textContent = tx
+  $('#estatBt').textContent = bt; $('#estatBt').classList.toggle('amaga', !bt); $('#estatBt').onclick = fn
+  if (pendents && cua.length) ajuda('Pots gravar una altra nota: Nereu les respon per ordre.')
+}
+
+$('#mic').onclick = micToc
+$('#conv').onclick = () => (conv ? aturaConv() : iniciaConv())
+if (!window.MediaRecorder) { $('#mic').classList.add('amaga'); $('#conv').classList.add('amaga'); ajuda('Per parlar, fes servir el micròfon del teclat.') }
 
 SB.auth.getSession().then(({ data }) => mostra(!!data.session))
 </script>
