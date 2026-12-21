@@ -41,8 +41,23 @@ async function model(missatges: Msg[], eines = true) {
 }
 
 // Castellà si hi ha més paraules típiques del castellà que del català.
-const castella = (t: string) => (t.match(/\b(los|las|y|tiene|como|cuál|cual|cuando|está|hace|hacer|con|nadar|hasta|muy|también)\b|¿|\w+(ado|ido|ión)\b/gi) ?? []).length >
+const castella = (t: string) => (t.match(/\b(los|las|y|tiene|como|cuál|cual|cuando|está|hace|hacer|con|nadar|hasta|muy|también)\b|¿|\w+(ado|ido)\b|ción/gi) ?? []).length >
   (t.match(/\b(els|les|i|té|què|com|quin|quina|està|fa|fer|amb|per què|nedar|fins|molt|també)\b/gi) ?? []).length
+
+// Dictat: àudio gravat a l'app (màx. ~60 s) → Whisper de Cloudflare, que detecta sol català o castellà.
+// Només retorna el text: l'entrenador el revisa abans d'enviar-lo a Nereu.
+const Dictat = z.object({ audio: z.string().min(100).max(2_800_000) })
+const VOCABULARI = 'Entrenament de natació del Club Natació Escaldes. AEL, AEM, AEI, VO2, RP, lliure, esquena, braça, papallona, estils, 8x100, 4x200, sèrie, ritme, millor marca, aleví, benjamí, infantil, júnior.'
+async function transcriu(audio: string) {
+  const r = await fetch(`https://api.cloudflare.com/client/v4/accounts/${CF_ACC}/ai/run/@cf/openai/whisper-large-v3-turbo`, {
+    method: 'POST', headers: { authorization: `Bearer ${CF_TOKEN}`, 'content-type': 'application/json' },
+    body: JSON.stringify({ audio, initial_prompt: VOCABULARI, vad_filter: true }),
+  })
+  if (r.status === 429) throw new Error('LIMIT_PROVEIDOR')
+  if (!r.ok) throw new Error(`VEU_${r.status}: ${(await r.text()).slice(0, 200)}`)
+  const d = (await r.json()).result ?? {}
+  return { text: String(d.text ?? '').trim(), idioma: d.transcription_info?.language ?? null }
+}
 
 const Entrada = z.object({ missatge: z.string().min(1).max(2000), conversa_id: z.guid().optional(),
   context: z.object({ pestanya: z.string().max(30), titol: z.string().max(120).optional() }).optional() })
@@ -67,9 +82,20 @@ async function xat(req: Request, sb: any) {
     if (error) throw new Error(error.message)
     return data
   }
-  let entrada
-  try { entrada = Entrada.parse(await req.json()) } catch { return json(req, { error: 'ENTRADA_NO_VALIDA' }, 400) }
+  let cos: unknown
+  try { cos = await req.json() } catch { return json(req, { error: 'ENTRADA_NO_VALIDA' }, 400) }
   if (!CF_ACC || !CF_TOKEN) return json(req, { error: 'FALTA_CONFIGURAR_CLOUDFLARE' }, 503)
+  const dictat = Dictat.safeParse(cos)
+  if (dictat.success) {
+    try {
+      // Mateix control de rol i de límit diari que una pregunta.
+      if (!(await rpc('nereu_xat_pot_preguntar'))) return json(req, { error: 'LIMIT_DIARI' }, 429)
+      return json(req, await transcriu(dictat.data.audio))
+    } catch (e) { return error(req, e) }
+  }
+  const p = Entrada.safeParse(cos)
+  if (!p.success) return json(req, { error: 'ENTRADA_NO_VALIDA' }, 400)
+  const entrada = p.data
 
   try {
     // Rol i límit diari (la base de dades rebutja qui no és entrenador des de l'app).
@@ -88,7 +114,8 @@ async function xat(req: Request, sb: any) {
       { role: 'system', content: `${INSTRUCCIONS}\nAvui és ${new Date().toISOString().slice(0, 10)}. Els nedadors apareixen amb pseudònims (p. ex. N4K2Q): fes-los servir tal qual, també com a nedador_id a les eines.${esmentats.length ? ` Nedadors (no grups) esmentats a la pregunta: ${esmentats.join(', ')}.` : ''}
 Aquí (app) no pots publicar: per publicar un esborrany, l'entrenador fa servir el botó «Publica» de l'app.${ctx}${nucli ? `\nCriteris aprovats del club:\n${nucli}` : ''}\nIMPORTANT: respon en ${idioma}.` },
       ...historial.filter((m) => m.role !== 'tool'),
-      { role: 'user', content: pregunta },
+      // El model segueix més l'idioma si l'ordre va dins del missatge i en el mateix idioma.
+      { role: 'user', content: idioma === 'castellà' ? `${pregunta}\n\n(Responde en castellano.)` : pregunta },
     ]
     const usades: string[] = []
     let ent = 0, sort = 0, resposta = ''
@@ -118,11 +145,13 @@ Aquí (app) no pots publicar: per publicar un esborrany, l'entrenador fa servir 
     await rpc('nereu_xat_desa', { p_conversa: conversa, p_role: 'assistant', p_content: resposta, p_tool: usades.join(',') || null, p_args: null,
       p_model: MODEL, p_in: ent, p_cached: 0, p_out: sort, p_cost: 0 })
     return json(req, { conversa_id: conversa, resposta, eines: usades, alies: ps.visible, tokens: { entrada: ent, sortida: sort } })
-  } catch (e) {
-    const m = String((e as Error).message ?? e).replace(/(Bearer|cfut_)\s*[^\s"']+/gi, '$1 ***')
-    if (m.includes('NOMES_ENTRENADORS')) return json(req, { error: 'NOMES_ENTRENADORS' }, 403)
-    if (m.includes('LIMIT_PROVEIDOR')) return json(req, { error: 'LIMIT_PROVEIDOR' }, 429)
-    console.error('nereu-xat', m)
-    return json(req, { error: 'ERROR_INTERN' }, 500)  // el detall només als registres (pot contenir capçaleres)
-  }
+  } catch (e) { return error(req, e) }
+}
+
+function error(req: Request, e: unknown) {
+  const m = String((e as Error).message ?? e).replace(/(Bearer|cfut_)\s*[^\s"']+/gi, '$1 ***')
+  if (m.includes('NOMES_ENTRENADORS')) return json(req, { error: 'NOMES_ENTRENADORS' }, 403)
+  if (m.includes('LIMIT_PROVEIDOR')) return json(req, { error: 'LIMIT_PROVEIDOR' }, 429)
+  console.error('nereu-xat', m)
+  return json(req, { error: 'ERROR_INTERN' }, 500)  // el detall només als registres (pot contenir capçaleres)
 }
