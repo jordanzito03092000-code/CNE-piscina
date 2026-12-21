@@ -10,7 +10,8 @@ Deno.test('el text de l\'entrenador no conserva cap nom', () => {
   const p = pseudonims(ned)
   const t = p.text('Ritmes AEI per a la Carla i per a Carla Puig Serra; i el Pol Vidal?')
   assert(!/Carla|Puig|Vidal/i.test(t), t)
-  assertEquals(t, 'Ritmes AEI per a la N1A2B i per a N1A2B; i el N9F3C?')
+  const [c, v] = Object.keys(p.visible)
+  assertEquals(t, `Ritmes AEI per a la ${c} i per a ${c}; i el ${v}?`)
 })
 Deno.test('un nom de pila repetit no es canvia sol (seria ambigu)', () => {
   assert(pseudonims(ned).text('el Pol').includes('Pol'))
@@ -19,8 +20,20 @@ Deno.test('els resultats de les eines perden nom i any de naixement', () => {
   const p = pseudonims(ned)
   const out = JSON.stringify(p.dades([{ ...ned[0], grups: ['Aleví'] }, { nedador: 'Pol Vidal', nedador_id: ned[1].id, temps: 61.2 }]))
   assert(!/Carla|Puig|Vidal|2015/.test(out), out)
-  assert(out.includes('N1A2B') && out.includes('N9F3C'))
+  const [c, v] = Object.keys(p.visible)
+  assert(out.includes(c) && out.includes(v), out)
 })
 Deno.test('l\'app rep el nom curt per tornar-lo a posar', () => {
-  assertEquals(pseudonims(ned).visible['N1A2B'], 'Carla P.')
+  assertEquals(Object.values(pseudonims(ned).visible)[0], 'Carla P.')
+})
+Deno.test('ids consecutius donen pseudònims curts i diferents', () => {
+  const ids = Array.from({ length: 40 }, (_, i) => ({ id: `10000000-0000-4000-8000-0000000001${String(i).padStart(2, '0')}`, nom: `Prova${i} X` }))
+  const a = Object.keys(pseudonims(ids).visible)
+  assertEquals(new Set(a).size, 40)
+  assert(a.every((x) => /^N[0-9A-Z]{4,5}$/.test(x)), a.join(' '))
+})
+Deno.test('el model pot fer servir el pseudònim com a nedador_id', () => {
+  const p = pseudonims(ned), al = Object.keys(p.visible)[0]
+  assertEquals(p.args({ nedador_id: al.toLowerCase(), zona: 'AEI' }), { nedador_id: ned[0].id, zona: 'AEI' })
+  assertEquals(p.args({ nedador_id: ned[1].id }).nedador_id, ned[1].id)
 })
