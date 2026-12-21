@@ -269,6 +269,8 @@ button.pill{border:0;min-height:0;color:var(--text);font-weight:750}
 .mtable{width:100%;border-collapse:collapse;margin-top:8px;font-variant-numeric:tabular-nums}
 .mtable th,.mtable td{padding:7px 4px;border-bottom:1px solid var(--border);font-size:14px;text-align:right;white-space:nowrap}
 .mtable th:first-child,.mtable td:first-child{text-align:left}
+.mtable td small{display:block;font-size:12px;font-weight:500;color:var(--muted)}
+.mtable th.mpool{color:var(--brand-ink)}
 .mtable th small{display:block;font-weight:500;color:var(--muted);font-size:11px}
 .rl-h{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
 .rl-calc{flex:0 0 auto;border:1px solid var(--border-strong);background:var(--surface);color:var(--brand-ink);font:inherit;font-size:13px;font-weight:650;border-radius:999px;padding:5px 10px;cursor:pointer}

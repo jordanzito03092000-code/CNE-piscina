@@ -41,18 +41,19 @@ function minStatus(set,sw){
 }
 
 function drawMinimes(){
- S.mOrg=S.mOrg||'FCN';S.mSex=S.mSex||'F';
+ S.mOrg=S.mOrg||'FCN';S.mSex=S.mSex||'F';S.mPool=S.mPool||'25';
  if(!MIN_CATS.includes(S.mCat)){const counts=MIN_CATS.map(c=>allSwimmers().filter(s=>officialCat(s.year)===c).length);S.mCat=MIN_CATS[counts.indexOf(Math.max(...counts))]||'Infantil'}
  $('#main').innerHTML=`
  ${segHTML('rView',[['marques','Marques'],['millors','Millors marques'],['minimes','Mínimes']],'minimes').replace('class="seg"','class="seg big"')}
  ${segHTML('mOrg',[['FCN','Catalunya'],['RFEN','Espanya']],S.mOrg)}
  <div class="chips" id="mCat" style="margin:10px 0">${MIN_CATS.map(c=>`<button class="chip" data-v="${c}" aria-pressed="${c===S.mCat}">${c}</button>`).join('')}</div>
- ${segHTML('mSex',[['F','Noies'],['M','Nois']],S.mSex)}
+ <div class="row field"><div>${segHTML('mSex',[['F','Noies'],['M','Nois']],S.mSex)}</div><div>${segHTML('mPool',[['25','25 m'],['50','50 m']],S.mPool)}</div></div>
  <div id="mList" style="margin-top:14px"></div>
- <p class="muted small" style="margin:14px 4px">Normatives oficials 2026-27 de la FCN i de la RFEN. Les marques del club són de piscina de 25 m i es comparen amb la taula de 25 m.</p>`;
+ <p class="muted small" style="margin:14px 4px">Normatives oficials 2026-27 de la FCN i de la RFEN. A cada temps, a sota en petit, la mínima equivalent de l’altra piscina. Cada marca del club es compara amb la taula de la seva piscina.</p>`;
  bindSeg('rView',v=>{S.rView=v;save();drawResults()});
  bindSeg('mOrg',v=>{S.mOrg=v;save();paintMinimes()});
  bindSeg('mSex',v=>{S.mSex=v;save();paintMinimes()});
+ bindSeg('mPool',v=>{S.mPool=v;save();paintMinimes()});
  $('#mCat').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.mCat=b.dataset.v;$$('#mCat button').forEach(x=>x.setAttribute('aria-pressed',x===b));save();paintMinimes()};
  paintMinimes();
 }
@@ -70,11 +71,13 @@ function paintMinimes(){
     <div class="mmchips">${r.done.map(x=>`<span class="mm ok">✓ ${esc(evName(x.d,x.st))}</span>`).join('')}${!r.done.length&&r.near[0]?`<span class="mm near">${esc(evName(r.near[0].d,r.near[0].st))} · a ${fmtC(r.near[0].diff)} s</span>`:''}</div></div>`).join('')
    :'<p class="muted small" style="margin:4px 0">Cap nedador del club amb marques per comparar.</p>';
   const cols=s.cols.map((c,i)=>({c,i})).filter(x=>x.c.sex===S.mSex);
-  const keys=Object.keys(s.times['25']).sort((a,b)=>minEvOrder(a)-minEvOrder(b));
-  const table=`<table class="mtable"><thead><tr><th></th>${cols.map(x=>`<th>${esc(x.c.label)}<small>${x.c.ranges.map(([a,b])=>a===b?a:a<=0?`≤${b}`:b>=9999?`${a}+`:`${a}-${String(b).slice(2)}`).join(', ')}</small></th>`).join('')}</tr></thead>
-   <tbody>${keys.map(k=>{const [d,stl]=k.split('|');return `<tr><td>${esc(evName(d,stl))}</td>${cols.map(x=>`<td>${fmtC(s.times['25'][k][x.i])}</td>`).join('')}</tr>`}).join('')}</tbody></table>`;
+  const P=S.mPool==='50'?'50':'25',O=P==='50'?'25':'50';
+  const keys=Object.keys(s.times[P]).sort((a,b)=>minEvOrder(a)-minEvOrder(b));
+  const table=`<table class="mtable"><thead><tr><th class="mpool">${P} m<small>${O} m</small></th>${cols.map(x=>`<th>${esc(x.c.label)}<small>${x.c.ranges.map(([a,b])=>a===b?a:a<=0?`≤${b}`:b>=9999?`${a}+`:`${a}-${String(b).slice(2)}`).join(', ')}</small></th>`).join('')}</tr></thead>
+   <tbody>${keys.map(k=>{const [d,stl]=k.split('|');return `<tr><td>${esc(evName(d,stl))}</td>${cols.map(x=>`<td>${fmtC(s.times[P][k][x.i])}${s.times[O]?.[k]?`<small>${fmtC(s.times[O][k][x.i])}</small>`:''}</td>`).join('')}</tr>`}).join('')}</tbody></table>`;
   return `<section class="card${past?' mpast':''}"><div class="rhead"><div><h3>${esc(s.name)}</h3><div class="muted small">${s.date?dmyY(s.date):''}${s.place?' · '+esc(s.place):''}${past?' · <b>ja s’ha fet</b>':''}</div></div><a class="pdf" href="${esc(s.url)}" target="_blank" rel="noopener">PDF</a></div>
    ${who}
-   <details class="prog"><summary>Taula de mínimes (piscina 25 m)</summary>${table}</details></section>`}).join('');
+   <details class="prog" data-set="${esc(s.id)}"${(S.mOpen||[]).includes(s.id)?' open':''}><summary>Taula de mínimes</summary>${table}</details></section>`}).join('');
  $$('#mList [data-sw]').forEach(b=>b.onclick=()=>swimmerSheet(b.dataset.sw));
+ $$('#mList details[data-set]').forEach(d=>d.ontoggle=()=>{const o=new Set(S.mOpen||[]);d.open?o.add(d.dataset.set):o.delete(d.dataset.set);S.mOpen=[...o];save()});
 }
