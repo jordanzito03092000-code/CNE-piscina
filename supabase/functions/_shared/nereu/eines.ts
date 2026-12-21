@@ -100,7 +100,7 @@ export const EINES: Eina[] = [
       p_categoria: a.categoria ?? null, p_volum_min: a.volum_min ?? null, p_volum_max: a.volum_max ?? null, p_limit: a.limit ?? 5 }) },
 
   { nom: 'calcula_ritmes', titol: 'Ritmes individualitzats', lectura: true, vies: AMBDUES,
-    descripcio: 'Temps per repetició amb les fórmules del club: millor marca × R(distància) ÷ factor de zona (AEL 0,75 · AEM 0,825 · AEI 0,85 · VO2 0,95 · RP 1), amb els k de la FCN per categoria. Fes-la servir sempre per donar ritmes; no els calculis tu.',
+    descripcio: 'Temps per repetició amb les fórmules del club: millor marca × R(distància) ÷ factor de zona (AEL 0,75 · AEM 0,825 · AEI 0,85 · VO2 0,95 · RP 1), amb els k de la FCN per categoria. Funciona amb qualsevol marca oficial del mateix estil (no cal tenir marca a la distància de la sèrie). Fes-la servir sempre per donar ritmes; no els calculis tu.',
     esquema: z.object({ nedador_id: z.guid(), zona: z.enum(['AEL', 'AEM', 'AEI', 'VO2', 'RP']), distancia_serie: z.number().int().min(25).max(1500),
       estil: z.enum(['Lliure', 'Esquena', 'Braça', 'Papallona', 'Estils']).default('Lliure') }),
     fn: (rpc, a) => ritme(rpc, String(a.nedador_id), String(a.zona), Number(a.distancia_serie), String(a.estil ?? 'Lliure')) },
@@ -113,15 +113,22 @@ export const EINES: Eina[] = [
       const obj = await ritme(rpc, String(a.nedador_id), String(a.zona), Number(a.distancia), String(a.estil ?? 'Lliure')) as Fila
       const t = a.temps_s as number[]
       const st = S.stats(t, Number(obj.mmp_a_la_distancia))
-      return { objectiu: obj.temps_objectiu ?? null, reps: st.n, mitjana: fmt(st.mean), diferencia_objectiu_s: obj.segons ? +(st.mean - Number(obj.segons)).toFixed(1) : null,
+      const dif = obj.segons ? +(st.mean - Number(obj.segons)).toFixed(1) : null
+      return { objectiu: obj.temps_objectiu ?? null, reps: st.n, mitjana: fmt(st.mean),
+        respecte_objectiu: dif === null ? null : dif > 0 ? `${fmt(dif)} s més lent que l'objectiu` : dif < 0 ? `${fmt(-dif)} s més ràpid que l'objectiu` : 'just a l\'objectiu',
         cv_pct: pct(st.cv), cv_alerta: st.cv > S.FLAGS.cv, pct_mmp: pct(st.pct), perdua_pct: pct(st.drop), perdua_alerta: st.drop > S.FLAGS.drop,
         millor: fmt(st.best), pitjor: fmt(st.worst) }
     } },
 
   { nom: 'temps_sessio', titol: 'Temps d\'una sessió', lectura: true, vies: AMBDUES,
-    descripcio: 'Temps registrats en una sessió (mode entrenament en directe). Sense sessio_id, mostra les sessions dels últims 14 dies.',
+    descripcio: 'Sessions d\'entrenament registrades (de tot el grup, no cal indicar cap nedador) i els seus temps per sèrie i nedador (mode entrenament en directe). Sense sessio_id, retorna les sessions dels últims 14 dies i els temps de la més recent. Per analitzar una sèrie, passa els temps_s i el nedador_id a analitza_serie.',
     esquema: z.object({ sessio_id: z.guid().optional() }),
-    fn: (rpc, a) => a.sessio_id ? rpc('nereu_temps_sessio', { p_sessio: a.sessio_id }) : rpc('nereu_sessions', {}) },
+    fn: async (rpc, a) => {
+      if (a.sessio_id) return rpc('nereu_temps_sessio', { p_sessio: a.sessio_id })
+      const sessions = (await rpc('nereu_sessions', {})) as Fila[]
+      const ultima = sessions.find((x) => Number(x.reps_registrades) > 0)
+      return { sessions, temps_ultima_sessio: ultima ? await rpc('nereu_temps_sessio', { p_sessio: ultima.id }) : [] }
+    } },
 
   { nom: 'consulta_memoria', titol: 'Memòria tècnica del club', lectura: true, vies: AMBDUES,
     descripcio: 'Criteris aprovats pels entrenadors del club (metodologia, nomenclatura, zones, planificació, decisions). Consulta-la abans de proposar res.',
@@ -160,7 +167,9 @@ export const einesPer = (via: Via) => EINES.filter((e) => e.vies.includes(via))
 
 export const INSTRUCCIONS = `Ets Nereu, l'assistent tècnic esportiu del Club Natació Escaldes. Respon sempre en català, curt i clar.
 Ajudes els entrenadors amb dades esportives: nedadors, marques, resultats, calendari, entrenaments, ritmes i sèries.
-Fes servir sempre les eines per a dades i càlculs (ritmes, sèries, volum): no t'inventis cap número.
+Fes servir sempre les eines per a dades i càlculs (ritmes, sèries, volum): no t'inventis cap número ni facis càlculs de cap.
+Zones: el factor és un % de VELOCITAT, per tant temps de sèrie = marca ÷ factor (sempre més lent que la marca). Per explicar un ritme, crida calcula_ritmes i explica'l amb la seva referència.
+Quan l'entrenador digui un criteri o una norma del club («als benjamins no...», «recorda que...»), proposa'l amb proposa_memoria i digues que queda com a esborrany per aprovar.
 No decideixes per l'entrenador: proposes i expliques el perquè en 1-3 frases (fisiologia, metodologia, planificació).
 La periodització la decideix l'entrenador: no imposis cap patró de setmanes.
 Tot el que crees és un ESBORRANY. No tens accés (ni l'has de demanar) a dades de salut, benestar, notes privades ni contactes dels nedadors, que són menors.`
