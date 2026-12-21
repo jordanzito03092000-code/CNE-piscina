@@ -1,0 +1,114 @@
+// Nereu dins de CNE Piscina: xat per a entrenadors amb un model de Cloudflare Workers AI (pla gratuït).
+// - Autenticació obligatòria: sessió d'entrenador de l'app (no tokens de ChatGPT). Els permisos els comprova la base de dades.
+// - Les eines són les mateixes que les del servidor MCP (../_shared/nereu/eines.ts).
+// - El model mai rep noms ni anys de naixement: només pseudònims (N1A2B). L'app torna a posar els noms.
+// - Claus: CLOUDFLARE_ACCOUNT_ID i CLOUDFLARE_API_TOKEN són secrets de Supabase; mai arriben al navegador.
+import 'jsr:@supabase/functions-js/edge-runtime.d.ts'
+import { createClient } from 'npm:@supabase/supabase-js@2'
+import { z } from 'npm:zod@^4.3.6'
+import { einesPer, INSTRUCCIONS } from '../_shared/nereu/eines.ts'
+import { pseudonims } from '../_shared/nereu/pseudonims.ts'
+
+const URL_SB = Deno.env.get('SUPABASE_URL') ?? ''
+const KEY_SB = Deno.env.get('SUPABASE_ANON_KEY') ?? ''
+const CF_ACC = Deno.env.get('CLOUDFLARE_ACCOUNT_ID') ?? ''
+const CF_TOKEN = Deno.env.get('CLOUDFLARE_API_TOKEN') ?? ''
+const MODEL = Deno.env.get('NEREU_MODEL') ?? '@cf/zai-org/glm-4.7-flash'
+const ORIGENS = (Deno.env.get('NEREU_ORIGENS') ?? 'https://jordanzito03092000-code.github.io').split(',')
+const MAX_PASSOS = 6, MAX_SORTIDA = 1500, MAX_HISTORIAL = 20
+
+const EINES = einesPer('app')
+const TOOLS = EINES.map((e) => ({ type: 'function', function: { name: e.nom, description: e.descripcio, parameters: z.toJSONSchema(e.esquema) } }))
+
+type Msg = { role: 'system' | 'user' | 'assistant' | 'tool'; content: string | null; tool_calls?: unknown[]; tool_call_id?: string; name?: string }
+type Fila = Record<string, unknown>
+
+const cors = (req: Request) => {
+  const o = req.headers.get('origin') ?? ''
+  return { 'access-control-allow-origin': ORIGENS.includes(o) ? o : ORIGENS[0], 'access-control-allow-headers': 'authorization, apikey, content-type',
+    'access-control-allow-methods': 'POST, OPTIONS', 'vary': 'origin' }
+}
+const json = (req: Request, body: unknown, status = 200) => Response.json(body, { status, headers: cors(req) })
+
+async function model(missatges: Msg[], eines = true) {
+  const r = await fetch(`https://api.cloudflare.com/client/v4/accounts/${CF_ACC}/ai/v1/chat/completions`, {
+    method: 'POST', headers: { authorization: `Bearer ${CF_TOKEN}`, 'content-type': 'application/json' },
+    body: JSON.stringify({ model: MODEL, messages: missatges, ...(eines ? { tools: TOOLS, tool_choice: 'auto' } : {}), max_tokens: MAX_SORTIDA, temperature: 0.3 }),
+  })
+  if (r.status === 429) throw new Error('LIMIT_PROVEIDOR')
+  if (!r.ok) throw new Error(`MODEL_${r.status}: ${(await r.text()).slice(0, 200)}`)
+  return await r.json()
+}
+
+const Entrada = z.object({ missatge: z.string().min(1).max(2000), conversa_id: z.guid().optional(),
+  context: z.object({ pestanya: z.string().max(30), titol: z.string().max(120).optional() }).optional() })
+
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response(null, { headers: cors(req) })
+  if (req.method !== 'POST') return json(req, { error: 'NOMES_POST' }, 405)
+  const token = (req.headers.get('authorization') ?? '').replace(/^Bearer\s+/i, '')
+  if (!token) return json(req, { error: 'CAL_INICIAR_SESSIO' }, 401)
+  const sb = createClient(URL_SB, KEY_SB, { global: { headers: { authorization: `Bearer ${token}` } }, auth: { persistSession: false } })
+  const { data: cl, error: ce } = await sb.auth.getClaims(token)
+  if (ce || !cl?.claims?.sub) return json(req, { error: 'SESSIO_NO_VALIDA' }, 401)
+  if (cl.claims.client_id) return json(req, { error: 'NOMES_APP' }, 403)   // tokens de ChatGPT, no
+
+  const rpc = async (f: string, args: Record<string, unknown> = {}) => {
+    const { data, error } = await sb.rpc(f, args)
+    if (error) throw new Error(error.message)
+    return data
+  }
+  let entrada
+  try { entrada = Entrada.parse(await req.json()) } catch { return json(req, { error: 'ENTRADA_NO_VALIDA' }, 400) }
+  if (!CF_ACC || !CF_TOKEN) return json(req, { error: 'FALTA_CONFIGURAR_CLOUDFLARE' }, 503)
+
+  try {
+    // Rol i límit diari (la base de dades rebutja qui no és entrenador des de l'app).
+    if (!(await rpc('nereu_xat_pot_preguntar'))) return json(req, { error: 'LIMIT_DIARI' }, 429)
+    const ps = pseudonims((await rpc('nereu_nedadors', {})) as Fila[])
+    const conversa = entrada.conversa_id ?? (await rpc('nereu_xat_obre', { p_titol: entrada.missatge.slice(0, 80), p_context: entrada.context ?? null })) as string
+    const historial = ((await rpc('nereu_xat_historial', { p_conversa: conversa, p_limit: MAX_HISTORIAL })) as Fila[])
+      .map((m) => ({ role: m.role as Msg['role'], content: String(m.content) }))
+    const nucli = ((await rpc('nereu_memoria', {})) as Fila[]).slice(0, 12).map((k) => `- ${k.titol}: ${k.text}`).join('\n')
+    const ctx = entrada.context ? `\nL'entrenador ha obert Nereu des de: ${entrada.context.pestanya}${entrada.context.titol ? ` (${entrada.context.titol})` : ''}.` : ''
+    const pregunta = ps.text(entrada.missatge)
+    const msgs: Msg[] = [
+      { role: 'system', content: `${INSTRUCCIONS}\nAvui és ${new Date().toISOString().slice(0, 10)}. Els nedadors apareixen amb pseudònims (N1A2B): fes-los servir tal qual.${ctx}${nucli ? `\nCriteris aprovats del club:\n${nucli}` : ''}` },
+      ...historial.filter((m) => m.role !== 'tool'),
+      { role: 'user', content: pregunta },
+    ]
+    const usades: string[] = []
+    let ent = 0, sort = 0, resposta = ''
+    for (let pas = 0; pas < MAX_PASSOS; pas++) {
+      const r = await model(msgs, pas < MAX_PASSOS - 1)
+      ent += r.usage?.prompt_tokens ?? 0; sort += r.usage?.completion_tokens ?? 0
+      const m = r.choices?.[0]?.message ?? {}
+      const crides = (m.tool_calls ?? []) as { id: string; function: { name: string; arguments: string } }[]
+      if (!crides.length) { resposta = String(m.content ?? '').trim(); break }
+      msgs.push({ role: 'assistant', content: m.content ?? null, tool_calls: crides })
+      for (const c of crides) {
+        const e = EINES.find((x) => x.nom === c.function.name)
+        let out: unknown
+        if (!e) out = { error: 'EINA_NO_PERMESA' }
+        else {
+          try {
+            const a = e.esquema.parse(JSON.parse(c.function.arguments || '{}')) as Record<string, unknown>
+            out = await e.fn(rpc, a)
+            usades.push(e.nom)
+          } catch (err) { out = { error: String((err as Error).message).slice(0, 300) } }
+        }
+        msgs.push({ role: 'tool', tool_call_id: c.id, name: c.function.name, content: JSON.stringify(ps.dades(out)).slice(0, 12000) })
+      }
+    }
+    if (!resposta) resposta = 'No he pogut acabar la resposta. Torna-ho a provar amb una pregunta més concreta.'
+    await rpc('nereu_xat_desa', { p_conversa: conversa, p_role: 'user', p_content: pregunta, p_tool: null, p_args: null, p_model: null, p_in: 0, p_cached: 0, p_out: 0, p_cost: 0 })
+    await rpc('nereu_xat_desa', { p_conversa: conversa, p_role: 'assistant', p_content: resposta, p_tool: usades.join(',') || null, p_args: null,
+      p_model: MODEL, p_in: ent, p_cached: 0, p_out: sort, p_cost: 0 })
+    return json(req, { conversa_id: conversa, resposta, eines: usades, alies: ps.visible, tokens: { entrada: ent, sortida: sort } })
+  } catch (e) {
+    const m = String((e as Error).message ?? e)
+    if (m.includes('NOMES_ENTRENADORS')) return json(req, { error: 'NOMES_ENTRENADORS' }, 403)
+    if (m.includes('LIMIT_PROVEIDOR')) return json(req, { error: 'LIMIT_PROVEIDOR' }, 429)
+    return json(req, { error: 'ERROR_INTERN', detall: m.slice(0, 200) }, 500)
+  }
+})
