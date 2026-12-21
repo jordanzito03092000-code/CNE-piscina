@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Autoritza Nereu · CNE (proves)</title>
+<style>
+ body{font:16px/1.45 system-ui,-apple-system,sans-serif;margin:0;background:#0b2545;color:#fff;display:flex;min-height:100vh;align-items:center;justify-content:center}
+ main{background:#fff;color:#13233a;max-width:420px;width:calc(100% - 32px);border-radius:16px;padding:24px;box-shadow:0 8px 30px #0005}
+ h1{font-size:1.3rem;margin:0 0 4px} .muted{color:#5b6b80;font-size:.92rem} .warn{background:#fff6d6;border-radius:8px;padding:8px 10px;font-size:.88rem}
+ label{display:block;margin:12px 0 4px;font-weight:600} input{width:100%;box-sizing:border-box;font-size:1rem;padding:10px;border:1px solid #c5cfdb;border-radius:8px}
+ button{font-size:1rem;padding:12px;border-radius:10px;border:0;width:100%;margin-top:14px;cursor:pointer} .ok{background:#f2b705;color:#0b2545;font-weight:700} .no{background:#e8edf3;color:#13233a}
+ ul{padding-left:20px} #msg{margin-top:12px;font-weight:600}
+</style>
+</head>
+<body>
+<main>
+ <h1>Autoritza Nereu</h1>
+ <p class="muted">Club Natació Escaldes · entorn de proves amb dades fictícies</p>
+ <div id="app"><p>Carregant…</p></div>
+ <p id="msg" role="status"></p>
+</main>
+<script src="../nedadors/lib/supabase.js"></script>
+<script>
+// Projecte de PROVES (cne-nereu-proves). La clau publishable és pública; les dades les protegeix RLS.
+const SB = supabase.createClient('https://vbmkvcllazfxojpftgyd.supabase.co', 'sb_publishable_pTHUtrYR8z5kO5HlC6LOHQ_VkDpNmiq',
+  { auth: { persistSession: true, storageKey: 'cne-nereu-proves-auth' } });
+const id = new URLSearchParams(location.search).get('authorization_id');
+const app = document.getElementById('app'), msg = document.getElementById('msg');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const say = (t, bad) => { msg.textContent = t; msg.style.color = bad ? '#b42318' : '#1a7f37'; };
+
+async function start() {
+  if (!id) { app.innerHTML = '<p>Aquesta pàgina s\'obre sola quan ChatGPT demana accés a Nereu.</p>'; return; }
+  const { data: { session } } = await SB.auth.getSession();
+  if (!session) return login();
+  const { data: p } = await SB.from('profiles').select('name, role').eq('id', session.user.id).maybeSingle();
+  if (!p || p.role !== 'assistent') {
+    app.innerHTML = `<p>Has entrat com <strong>${esc(session.user.email)}</strong>, que no és un compte d'assistent.</p>
+      <p class="warn">Per seguretat, ChatGPT només es pot connectar amb el compte d'assistent de Nereu, mai amb el compte d'entrenador.</p>
+      <button class="no" id="out">Canvia de compte</button>`;
+    document.getElementById('out').onclick = async () => { await SB.auth.signOut(); login(); };
+    return;
+  }
+  const { data: d, error } = await SB.auth.oauth.getAuthorizationDetails(id);
+  if (error) { say('No s\'ha pogut llegir la sol·licitud: ' + error.message, true); return; }
+  if (d.redirect_url && !d.client) { location.assign(d.redirect_url); return; }
+  app.innerHTML = `<p><strong>${esc(d.client?.name || d.client?.client_name || 'Una aplicació')}</strong> vol fer servir Nereu amb el compte <strong>${esc(p.name)}</strong>.</p>
+    <p>Podrà:</p><ul><li>Llegir dades esportives (nedadors, marques, resultats, calendari, entrenaments).</li>
+    <li>Crear esborranys d'entrenament.</li><li>Demanar publicar-los, sempre amb confirmació.</li></ul>
+    <p class="muted">No podrà veure benestar, notes, contactes ni dades privades. Ho pots revocar en qualsevol moment.</p>
+    <button class="ok" id="yes">Accepta</button><button class="no" id="nope">Rebutja</button>`;
+  document.getElementById('yes').onclick = () => decide(true);
+  document.getElementById('nope').onclick = () => decide(false);
+}
+async function decide(ok) {
+  say(ok ? 'Autoritzant…' : 'Rebutjant…');
+  const r = ok ? await SB.auth.oauth.approveAuthorization(id, { skipBrowserRedirect: true })
+               : await SB.auth.oauth.denyAuthorization(id, { skipBrowserRedirect: true });
+  if (r.error) { say('Error: ' + r.error.message, true); return; }
+  const to = r.data?.redirect_url || r.data?.redirect_to;
+  if (to) location.assign(to); else say(ok ? 'Fet. Pots tornar a ChatGPT.' : 'Rebutjat.');
+}
+function login() {
+  app.innerHTML = `<form id="f"><label for="e">Correu del compte d'assistent</label><input id="e" type="email" autocomplete="username" required>
+    <label for="p">Contrasenya</label><input id="p" type="password" autocomplete="current-password" required>
+    <button class="ok">Entra</button></form>`;
+  document.getElementById('f').onsubmit = async ev => {
+    ev.preventDefault(); say('Entrant…');
+    const { error } = await SB.auth.signInWithPassword({ email: document.getElementById('e').value.trim(), password: document.getElementById('p').value });
+    if (error) { say('Correu o contrasenya incorrectes.', true); return; }
+    say(''); start();
+  };
+}
+start();
+</script>
+</body>
+</html>
