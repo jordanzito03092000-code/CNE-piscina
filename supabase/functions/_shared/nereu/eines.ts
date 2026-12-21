@@ -4,7 +4,7 @@ import { z } from 'npm:zod@^4.3.6'
 import './ritmes.js'
 import './serie.js'
 import { volum } from './volum.ts'
-import { interpretaTemps } from './temps.ts'
+import { llegeixTemps } from './temps.ts'
 
 // deno-lint-ignore no-explicit-any
 const G = globalThis as any
@@ -28,11 +28,8 @@ export const ESTILS = ['Lliure', 'Esquena', 'Braça', 'Papallona', 'Estils', 'Mi
 export const CATS = ['Prebenjamí', 'Benjamí', 'Aleví', 'Infantil', 'Júnior', 'Absolut'] as const
 const AREES = ['metodologia', 'nomenclatura', 'zones', 'preferencies', 'planificacio', 'objectius', 'analisi', 'decisions'] as const
 
-export const fmt = (s: number) => {
-  if (!Number.isFinite(s)) return '—'
-  const t = Math.round(s * 10), mi = Math.floor(t / 600), se = Math.floor((t % 600) / 10), d = t % 10
-  return mi ? `${mi}:${String(se).padStart(2, '0')},${d}` : `${se},${d}`
-}
+export { fmt } from './format.ts'
+import { fmt } from './format.ts'
 const pct = (x: number) => Number.isFinite(x) ? +(x * 100).toFixed(1) : null
 const AMBDUES: Via[] = ['mcp', 'app']
 type Fila = Record<string, unknown>
@@ -112,8 +109,11 @@ export const EINES: Eina[] = [
       estil: z.enum(['Lliure', 'Esquena', 'Braça', 'Papallona', 'Estils']).default('Lliure'), temps: z.array(z.union([z.string().max(12), z.number().positive()])).min(2).max(60) }),
     fn: async (rpc, a) => {
       const obj = await ritme(rpc, String(a.nedador_id), String(a.zona), Number(a.distancia), String(a.estil ?? 'Lliure')) as Fila
-      const t = (a.temps as (string | number)[]).map((x) => interpretaTemps(x, Number(a.distancia)))
-      if (t.some((x) => x === null)) return { error: 'Hi ha temps que no s\'entenen. Exemples vàlids: 15,4 · 1:05,3 · 1.53.' }
+      const ll = (a.temps as (string | number)[]).map((x) => llegeixTemps(x, Number(a.distancia)))
+      const dubtes = ll.map((r, i) => 'dubte' in r ? { rep: i + 1, ...r } : null).filter(Boolean)
+      // No s'analitza res amb dades dubtoses: Nereu ho ha de preguntar a l'entrenador.
+      if (dubtes.length) return { cal_confirmar: dubtes, instruccio: 'NO analitzis ni suposis res. Pregunta a l\'entrenador quin és el temps correcte de cada repetició dubtosa.' }
+      const t = ll.map((r) => (r as { segons: number }).segons)
       const st = S.stats(t as number[], Number(obj.mmp_a_la_distancia))
       const dif = obj.segons ? +(st.mean - Number(obj.segons)).toFixed(1) : null
       return { temps_interpretats: (t as number[]).map(fmt), objectiu: obj.temps_objectiu ?? null, reps: st.n, mitjana: fmt(st.mean),
@@ -170,6 +170,7 @@ export const einesPer = (via: Via) => EINES.filter((e) => e.vies.includes(via))
 export const INSTRUCCIONS = `Ets Nereu, l'assistent tècnic esportiu del Club Natació Escaldes. Respon en l'idioma de l'entrenador (català o castellà, el mateix de la seva última pregunta), curt i clar.
 Ajudes els entrenadors amb dades esportives: nedadors, marques, resultats, calendari, entrenaments, ritmes i sèries.
 Fes servir sempre les eines per a dades i càlculs (ritmes, sèries, volum): no t'inventis cap número ni facis càlculs de cap.
+No introdueixis mai dades aproximades: si no estàs segur d'una dada (un temps, quin nedador, la distància, la zona o l'estil), digues quin és el dubte i pregunta-la a l'entrenador abans de calcular o desar res.
 Zones: el factor és un % de VELOCITAT, per tant temps de sèrie = marca ÷ factor (sempre més lent que la marca). Per explicar un ritme, crida calcula_ritmes i explica'l amb la seva referència.
 Quan l'entrenador digui un criteri o una norma del club («als benjamins no...», «recorda que...»), proposa'l amb proposa_memoria i digues que queda com a esborrany per aprovar.
 No decideixes per l'entrenador: proposes i expliques el perquè en 1-3 frases (fisiologia, metodologia, planificació).
