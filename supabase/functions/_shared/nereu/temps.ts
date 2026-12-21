@@ -4,9 +4,9 @@
 // Si les dues lectures són plausibles, a partir de 100 m guanya la de minuts (és com ho diu un entrenador: «u cinquanta-tres»).
 // Els números (no text) ja són segons: venen de la base de dades o del crono.
 export function interpretaTemps(v: string | number, dist: number): number | null {
-  if (typeof v === 'number') return Number.isFinite(v) && v > 0 ? v : null
-  const s = String(v).trim().toLowerCase().replace(/[’'′]/g, ':').replace(/["″]/g, ',').replace(/\s*(s|seg\w*)$/, '').replace(/:$/, '')
   const lo = dist / 25 * 9, hi = dist / 25 * 45, ok = (t: number) => t >= lo && t <= hi
+  if (typeof v === 'number' && Number.isFinite(v) && v > 0 && ok(v)) return v
+  const s = String(v).trim().toLowerCase().replace(/[’'′]/g, ':').replace(/["″]/g, ',').replace(/\s*(s|seg\w*)$/, '').replace(/[:,]$/, '')
   let m = s.match(/^(\d{1,2}):(\d{1,2})(?:[.,](\d{1,2}))?$/)
   if (m) return +m[1] * 60 + +m[2] + (m[3] ? +`0.${m[3]}` : 0)
   const cands: number[] = []
