@@ -111,10 +111,10 @@ async function xat(req: Request, sb: any) {
       p_model: MODEL, p_in: ent, p_cached: 0, p_out: sort, p_cost: 0 })
     return json(req, { conversa_id: conversa, resposta, eines: usades, alies: ps.visible, tokens: { entrada: ent, sortida: sort } })
   } catch (e) {
-    const m = String((e as Error).message ?? e)
+    const m = String((e as Error).message ?? e).replace(/(Bearer|cfut_)\s*[^\s"']+/gi, '$1 ***')
     if (m.includes('NOMES_ENTRENADORS')) return json(req, { error: 'NOMES_ENTRENADORS' }, 403)
     if (m.includes('LIMIT_PROVEIDOR')) return json(req, { error: 'LIMIT_PROVEIDOR' }, 429)
     console.error('nereu-xat', m)
-    return json(req, { error: 'ERROR_INTERN', detall: m.slice(0, 200) }, 500)
+    return json(req, { error: 'ERROR_INTERN' }, 500)  // el detall només als registres (pot contenir capçaleres)
   }
 }
