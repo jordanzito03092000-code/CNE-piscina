@@ -4,13 +4,13 @@
 // - El model mai rep noms ni anys de naixement: només pseudònims (N1A2B). L'app torna a posar els noms.
 // - Claus: CLOUDFLARE_ACCOUNT_ID i CLOUDFLARE_API_TOKEN són secrets de Supabase; mai arriben al navegador.
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts'
-import { createClient } from 'npm:@supabase/supabase-js@2'
+import { pipeline } from 'npm:@supabase/middleware@1'
+import { fromSupabaseUrl, withSupabase } from 'npm:@supabase/server@1.10.0'
 import { z } from 'npm:zod@^4.3.6'
 import { einesPer, INSTRUCCIONS } from '../_shared/nereu/eines.ts'
 import { pseudonims } from '../_shared/nereu/pseudonims.ts'
 
 const URL_SB = Deno.env.get('SUPABASE_URL') ?? ''
-const KEY_SB = Deno.env.get('SUPABASE_ANON_KEY') ?? ''
 const CF_ACC = Deno.env.get('CLOUDFLARE_ACCOUNT_ID') ?? ''
 const CF_TOKEN = Deno.env.get('CLOUDFLARE_API_TOKEN') ?? ''
 const MODEL = Deno.env.get('NEREU_MODEL') ?? '@cf/zai-org/glm-4.7-flash'
@@ -43,16 +43,21 @@ async function model(missatges: Msg[], eines = true) {
 const Entrada = z.object({ missatge: z.string().min(1).max(2000), conversa_id: z.guid().optional(),
   context: z.object({ pestanya: z.string().max(30), titol: z.string().max(120).optional() }).optional() })
 
+// La sessió la valida @supabase/server (igual que al servidor MCP); els tokens de ChatGPT els rebutja la base de dades.
+const amb = pipeline([withSupabase({ auth: 'user', issuer: fromSupabaseUrl(URL_SB) })],
+  // deno-lint-ignore no-explicit-any
+  (req: Request, { supabase }: any) => xat(req, supabase))
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: cors(req) })
   if (req.method !== 'POST') return json(req, { error: 'NOMES_POST' }, 405)
-  const token = (req.headers.get('authorization') ?? '').replace(/^Bearer\s+/i, '')
-  if (!token) return json(req, { error: 'CAL_INICIAR_SESSIO' }, 401)
-  const sb = createClient(URL_SB, KEY_SB, { global: { headers: { authorization: `Bearer ${token}` } }, auth: { persistSession: false } })
-  const { data: cl, error: ce } = await sb.auth.getClaims(token)
-  if (ce || !cl?.claims?.sub) return json(req, { error: 'SESSIO_NO_VALIDA' }, 401)
-  if (cl.claims.client_id) return json(req, { error: 'NOMES_APP' }, 403)   // tokens de ChatGPT, no
+  const r = await amb(req)
+  if (r.status === 401) return json(req, { error: 'CAL_INICIAR_SESSIO' }, 401)
+  return r
+})
 
+// deno-lint-ignore no-explicit-any
+async function xat(req: Request, sb: any) {
   const rpc = async (f: string, args: Record<string, unknown> = {}) => {
     const { data, error } = await sb.rpc(f, args)
     if (error) throw new Error(error.message)
@@ -109,6 +114,7 @@ Deno.serve(async (req) => {
     const m = String((e as Error).message ?? e)
     if (m.includes('NOMES_ENTRENADORS')) return json(req, { error: 'NOMES_ENTRENADORS' }, 403)
     if (m.includes('LIMIT_PROVEIDOR')) return json(req, { error: 'LIMIT_PROVEIDOR' }, 429)
+    console.error('nereu-xat', m)
     return json(req, { error: 'ERROR_INTERN', detall: m.slice(0, 200) }, 500)
   }
-})
+}
