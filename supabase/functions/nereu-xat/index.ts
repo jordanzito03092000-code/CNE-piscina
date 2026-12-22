@@ -280,6 +280,8 @@ Aquí (app) no pots publicar: per publicar un esborrany, l'entrenador fa servir 
         msgs.push({ role: 'tool', tool_call_id: c.id, name: c.function.name, content: JSON.stringify(ps.dades(out)).slice(0, 12000) })
       }
     }
+    // Un bloc o una sortida dita no és un entrenament per desar: sense «Ho deso?» (document 07).
+    if (notaServidor) resposta = resposta.replace(/\s*(Ho deso\?|¿Lo guardo\?|¿Lo guardamos\?)\s*$/i, '')
     if (!resposta) resposta = 'No he pogut acabar la resposta. Torna-ho a provar amb una pregunta més concreta.'
     // El model sovint respon en català encara que li parlin en castellà (eines i instruccions en català): ho tradueix.
     if (idioma === 'castellà' && !castella(resposta)) {
