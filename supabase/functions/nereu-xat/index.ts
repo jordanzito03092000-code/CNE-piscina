@@ -41,6 +41,16 @@ const cors = (req: Request) => {
 }
 const json = (req: Request, body: unknown, status = 200) => Response.json(body, { status, headers: cors(req) })
 
+// Detall d'un 429 del proveïdor (codi i missatge de Cloudflare), sense cap clau ni capçalera.
+async function limit(r: Response): Promise<never> {
+  let t = ''
+  try { t = await r.text() } catch { /* sense cos */ }
+  let d = t
+  try { const j = JSON.parse(t); const e = (j.errors ?? [j.error ?? j])[0] ?? {}; d = `${e.code ?? ''} ${e.message ?? JSON.stringify(e)}`.trim() } catch { /* text pla */ }
+  d = d.replace(/(Bearer|cfut_)\s*[^\s"']+/gi, '$1 ***').replace(/[0-9a-f]{32}/gi, '***').slice(0, 240)
+  throw new Error(`LIMIT_PROVEIDOR|${d}`)
+}
+
 // deno-lint-ignore no-explicit-any
 async function model(missatges: Msg[], eines = true, nom = MODEL, pensa = true, forca?: string): Promise<any> {
   const r = await fetch(`https://api.cloudflare.com/client/v4/accounts/${CF_ACC}/ai/v1/chat/completions`, {
@@ -49,7 +59,7 @@ async function model(missatges: Msg[], eines = true, nom = MODEL, pensa = true, 
       // Sense «pensar en veu baixa» el model respon abans (si el proveïdor no ho accepta, es torna a provar normal).
       ...(pensa ? {} : { chat_template_kwargs: { enable_thinking: false } }) }),
   })
-  if (r.status === 429) throw new Error('LIMIT_PROVEIDOR')
+  if (r.status === 429) await limit(r)
   if (forca && r.status >= 400 && r.status < 500) return model(missatges, eines, nom, pensa)
   if (!pensa && r.status >= 400 && r.status < 500) return model(missatges, eines, nom, true)
   if (!r.ok) throw new Error(`MODEL_${r.status}: ${(await r.text()).slice(0, 200)}`)
@@ -74,7 +84,7 @@ async function transcriu(audio: string) {
     method: 'POST', headers: { authorization: `Bearer ${CF_TOKEN}`, 'content-type': 'application/json' },
     body: JSON.stringify({ audio, initial_prompt: VOCABULARI, vad_filter: true }),
   })
-  if (r.status === 429) throw new Error('LIMIT_PROVEIDOR')
+  if (r.status === 429) await limit(r)
   if (!r.ok) throw new Error(`VEU_${r.status}: ${(await r.text()).slice(0, 200)}`)
   const d = (await r.json()).result ?? {}
   return { text: String(d.text ?? '').trim(), idioma: d.transcription_info?.language ?? null }
@@ -274,7 +284,7 @@ async function idOp(peticio: string | undefined, n: number) {
 function error(req: Request, e: unknown) {
   const m = String((e as Error).message ?? e).replace(/(Bearer|cfut_)\s*[^\s"']+/gi, '$1 ***')
   if (m.includes('NOMES_ENTRENADORS')) return json(req, { error: 'NOMES_ENTRENADORS' }, 403)
-  if (m.includes('LIMIT_PROVEIDOR')) return json(req, { error: 'LIMIT_PROVEIDOR' }, 429)
+  if (m.includes('LIMIT_PROVEIDOR')) { const detall = m.split('LIMIT_PROVEIDOR|')[1] ?? ''; console.error('nereu-xat 429', detall); return json(req, { error: 'LIMIT_PROVEIDOR', detall }, 429) }
   console.error('nereu-xat', m)
   return json(req, { error: 'ERROR_INTERN' }, 500)  // el detall només als registres (pot contenir capçaleres)
 }
