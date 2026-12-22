@@ -140,7 +140,7 @@ export const EINES: Eina[] = [
     } },
 
   { nom: 'calcula', titol: 'Càlculs de natació', lectura: true, vies: AMBDUES,
-    descripcio: 'Càlculs exactes (no els facis de cap): volum (expandeix «3×(4×100+2×200)», «800+2.400»), sortida (descans = sortida − temps; inviable si és negatiu), durada (metres a un ritme per 100 dins d\'uns minuts), estadistiques (mitjana, mediana, rang, desviació, CV, deriva amb k, compliment), percentatges (velocitat relativa i empitjorament respecte a una referència), millora (de marca), ritme_mitja (d\'una marca per tram). Temps com a text tal com els diu l\'entrenador. Per a ritmes de zona, calcula_ritmes.',
+    descripcio: 'Càlculs exactes (no els facis de cap): volum (expandeix «3×(4×100+2×200)», «800+2.400»), sortida (descans = sortida − temps; inviable si és negatiu), durada (metres a un ritme per 100 dins d\'uns minuts), estadistiques (mitjana, mediana, rang, desviació, CV, deriva amb k, compliment), percentatges (velocitat relativa i empitjorament: referencia = la marca o MMP, temps_rep = el temps de la repetició), millora (de marca), ritme_mitja (d\'una marca per tram). Temps com a text tal com els diu l\'entrenador. Per a ritmes de zona, calcula_ritmes.',
     esquema: z.object({ operacio: z.enum(['volum', 'sortida', 'durada', 'estadistiques', 'percentatges', 'millora', 'ritme_mitja']),
       text: z.string().max(4000).optional(), temps: z.array(z.union([z.string().max(12), z.number().positive()])).max(60).optional(),
       distancia: z.number().int().min(10).max(3000).optional(), temps_rep: tx.optional(), sortida: tx.optional(),
@@ -148,7 +148,7 @@ export const EINES: Eina[] = [
       referencia: tx.optional(), k: z.number().int().min(1).max(30).optional(), objectiu: tx.optional(),
       tolerancia_s: z.number().min(0).max(10).optional(), tram: z.number().int().min(25).max(1500).optional() }),
     fn: async (_rpc, a) => {
-      const need = (...k: string[]) => { const f = k.filter((x) => a[x] === undefined); if (f.length) throw new Error(`FALTEN_DADES: ${f.join(', ')}. Demana-les a l'entrenador.`) }
+      const need = (...k: string[]) => { const f = k.filter((x) => a[x] === undefined); if (f.length) throw new Error(`FALTEN_DADES: ${f.join(', ')} (rebut: ${Object.keys(a).filter((x) => !x.startsWith('_')).join(', ')}). Torna a cridar calcula amb aquests camps; si no els tens, demana-les a l'entrenador.`) }
       const d = a.distancia as number | undefined, sg = (v: unknown, dist = d) => segons(v as string, dist)
       // El model a vegades posa el temps de la repetició a «temps» en lloc de «temps_rep».
       if (a.temps_rep === undefined && Array.isArray(a.temps) && a.temps.length === 1 && ['percentatges', 'millora', 'sortida'].includes(String(a.operacio))) a.temps_rep = a.temps[0]
