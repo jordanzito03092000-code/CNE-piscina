@@ -150,6 +150,8 @@ export const EINES: Eina[] = [
     fn: async (_rpc, a) => {
       const need = (...k: string[]) => { const f = k.filter((x) => a[x] === undefined); if (f.length) throw new Error(`FALTEN_DADES: ${f.join(', ')}. Demana-les a l'entrenador.`) }
       const d = a.distancia as number | undefined, sg = (v: unknown, dist = d) => segons(v as string, dist)
+      // El model a vegades posa el temps de la repetició a «temps» en lloc de «temps_rep».
+      if (a.temps_rep === undefined && Array.isArray(a.temps) && a.temps.length === 1 && ['percentatges', 'millora', 'sortida'].includes(String(a.operacio))) a.temps_rep = a.temps[0]
       // DSQ, baixa, no presentat...: no són temps ni zeros (document 05). Es treuen i es diu quins.
       const noTemps = (v: unknown) => typeof v === 'string' && /^\s*(dsq|desq\w*|baixa|bj|np|nc|dnf|dns|no\s*\w*|-+)\s*$/i.test(v)
       switch (a.operacio) {
