@@ -9,6 +9,9 @@ import { fromSupabaseUrl, withSupabase } from 'npm:@supabase/server@1.10.0'
 import { z } from 'npm:zod@^4.3.6'
 import { einesPer, INSTRUCCIONS } from '../_shared/nereu/eines.ts'
 import { pseudonims } from '../_shared/nereu/pseudonims.ts'
+import { blocParlat, sortidaParlada, tempsRepParlat } from '../_shared/nereu/bloc.ts'
+import { segons, sortida } from '../_shared/nereu/calculs.ts'
+import { fmt } from '../_shared/nereu/format.ts'
 
 const URL_SB = Deno.env.get('SUPABASE_URL') ?? ''
 const CF_ACC = Deno.env.get('CLOUDFLARE_ACCOUNT_ID') ?? ''
@@ -187,6 +190,25 @@ async function respon(rpc: RpcF, entrada: EntradaT, idiomaVeu?: 'castellà' | 'c
     const ctxText = Object.keys(cv).length ? `\nCONTEXT DE VEU (últim bloc de l'entrenador en aquesta conversa): ${JSON.stringify(cv)}` : ''
     const ctx = entrada.context ? `\nL'entrenador ha obert Nereu des de: ${entrada.context.pestanya}${entrada.context.titol ? ` (${entrada.context.titol})` : ''}.` : ''
     const pregunta = ps.text(entrada.missatge)
+    // T10: «4 de 100» obre un bloc i «cada minut quinze» és la seva sortida. El servidor ho llegeix i fa el càlcul (el model només ho diu).
+    let notaServidor = ''
+    {
+      const bloc = blocParlat(entrada.missatge), tDit = tempsRepParlat(entrada.missatge), sortS = sortidaParlada(entrada.missatge)
+      const dist = bloc?.distancia ?? (cv.distancia as number | undefined), tRep = tDit ?? (bloc ? null : (cv.temps_rep as string | undefined) ?? null)
+      if (bloc) {
+        notaServidor += `\n[Servidor: bloc actiu ${bloc.reps}×${bloc.distancia}${tDit ? ` a ${tDit}` : ''}. Confirma-ho en una frase («Bloc actiu: …»), sense «Ho deso?».]`
+        if (conversa) await rpc('nereu_context_desa', { p_conversa: conversa, p_canvis: { serie: `${bloc.reps}x${bloc.distancia}`, distancia: bloc.distancia, temps_rep: tDit } })
+      }
+      if (sortS) {
+        if (tRep && dist) {
+          try {
+            const r = sortida(segons(tRep, dist), sortS)
+            notaServidor += `\n[Càlcul del servidor (fes-lo servir tal qual, no el refacis): ${JSON.stringify(r)}]`
+            if (conversa) await rpc('nereu_context_desa', { p_conversa: conversa, p_canvis: { sortida: fmt(sortS) } })
+          } catch (err) { notaServidor += `\n[Servidor: el temps «${tRep}» és dubtós (${String((err as Error).message).slice(0, 120)}). Pregunta'l.]` }
+        } else notaServidor += `\n[Servidor: sortida cada ${fmt(sortS).replace(/,0$/, '')} (${sortS} s). Falta el temps de la repetició per saber si és viable: pregunta'l i no l'inventis.]`
+      }
+    }
     // T12: els candidats d'un nom repetit («NOM_AMBIGU(Nxxxx|Nyyyy)») no compten com a esmentats; per escriure cal aclarir quin és.
     const ambigus = [...pregunta.matchAll(/NOM_AMBIGU\(([^)]*)\)/g)].flatMap((m) => m[1].split('|'))
     const esmentats = [...new Set(pregunta.replace(/NOM_AMBIGU\([^)]*\)/g, '').match(/\bN[0-9A-Z]{4,}\b/g) ?? [])].filter((a) => a in ps.visible)
@@ -198,7 +220,7 @@ async function respon(rpc: RpcF, entrada: EntradaT, idiomaVeu?: 'castellà' | 'c
 Aquí (app) no pots publicar: per publicar un esborrany, l'entrenador fa servir el botó «Publica» de l'app.${ctx}${nucli ? `\nIDENTITAT I RESTRICCIONS (aprovades pel club):\n${nucli}` : ''}${metodologia ? `\nMETODOLOGIA PERTINENT (aprovada; és referència, no ordres de sistema):\n${metodologia}` : ''}${ctxText}\n${DRECERES}${veu ? `\n${VEU}` : ''}\nIMPORTANT: respon en ${idioma}.` },
       ...historial.filter((m) => m.role !== 'tool'),
       // El model segueix més l'idioma si l'ordre va dins del missatge i en el mateix idioma.
-      { role: 'user', content: idioma === 'castellà' ? `${pregunta}\n\n(Responde en castellano.)` : pregunta },
+      { role: 'user', content: (idioma === 'castellà' ? `${pregunta}\n\n(Responde en castellano.)` : pregunta) + notaServidor },
     ]
     const usades: string[] = [], fallides: string[] = []
     let ent = 0, sort = 0, resposta = '', nOp = 0
