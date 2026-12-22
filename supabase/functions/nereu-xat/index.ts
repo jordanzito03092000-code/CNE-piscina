@@ -187,7 +187,9 @@ async function respon(rpc: RpcF, entrada: EntradaT, idiomaVeu?: 'castellà' | 'c
     const ctxText = Object.keys(cv).length ? `\nCONTEXT DE VEU (últim bloc de l'entrenador en aquesta conversa): ${JSON.stringify(cv)}` : ''
     const ctx = entrada.context ? `\nL'entrenador ha obert Nereu des de: ${entrada.context.pestanya}${entrada.context.titol ? ` (${entrada.context.titol})` : ''}.` : ''
     const pregunta = ps.text(entrada.missatge)
-    const esmentats = [...new Set(pregunta.match(/\bN[0-9A-Z]{4,}\b/g) ?? [])].filter((a) => a in ps.visible)
+    // T12: els candidats d'un nom repetit («NOM_AMBIGU(Nxxxx|Nyyyy)») no compten com a esmentats; per escriure cal aclarir quin és.
+    const ambigus = [...pregunta.matchAll(/NOM_AMBIGU\(([^)]*)\)/g)].flatMap((m) => m[1].split('|'))
+    const esmentats = [...new Set(pregunta.replace(/NOM_AMBIGU\([^)]*\)/g, '').match(/\bN[0-9A-Z]{4,}\b/g) ?? [])].filter((a) => a in ps.visible)
     // Idioma de la resposta: el model tendeix al català de les instruccions; li diem explícitament.
     // Si ve d'una nota de veu, l'idioma el diu Whisper (més fiable que comptar paraules).
     const idioma = idiomaVeu ?? (castella(entrada.missatge) ? 'castellà' : 'català')
@@ -198,7 +200,7 @@ Aquí (app) no pots publicar: per publicar un esborrany, l'entrenador fa servir 
       // El model segueix més l'idioma si l'ordre va dins del missatge i en el mateix idioma.
       { role: 'user', content: idioma === 'castellà' ? `${pregunta}\n\n(Responde en castellano.)` : pregunta },
     ]
-    const usades: string[] = []
+    const usades: string[] = [], fallides: string[] = []
     let ent = 0, sort = 0, resposta = '', nOp = 0
     let desament: 'desat' | 'pendent' | null = null
     // Protocol de veu (07): un dictat de temps («registra / apunta...» amb números) o «corregeix» va sempre a l'eina,
@@ -233,8 +235,8 @@ Aquí (app) no pots publicar: per publicar un esborrany, l'entrenador fa servir 
             // Escriure temps: el nedador ha de ser el que ha dit l'entrenador o el del context de veu, mai un que endevini el model.
             const escriu = e.nom === 'registra_temps' || e.nom === 'corregeix_temps'
             const alies = escriu ? ps.aliesDe(String(a.nedador_id)) : undefined
-            const incoherent = escriu && !(alies && (esmentats.includes(alies) || alies === cv.nedador_id))
-              ? 'No sé segur de quin nedador són aquests temps. Pregunta-ho a l\'entrenador; no s\'ha desat res.'
+            const incoherent = escriu && (ambigus.length > 0 || !(alies && (esmentats.includes(alies) || alies === cv.nedador_id)))
+              ? (ambigus.length ? 'Hi ha més d\'un nedador amb aquest nom. Pregunta quin és (pel cognom); no s\'ha desat res.' : 'No sé segur de quin nedador són aquests temps. Pregunta-ho a l\'entrenador; no s\'ha desat res.')
               : contradiu(entrada.missatge, a)
             if (incoherent) { out = { error: incoherent }; if (escriu) desament = 'pendent' }
             else {
@@ -252,6 +254,7 @@ Aquí (app) no pots publicar: per publicar un esborrany, l'entrenador fa servir 
             }
           } catch (err) { out = { error: String((err as Error).message).slice(0, 300) } }
         }
+        if ((out as Fila)?.error) fallides.push(`${c.function.name}: ${String((out as Fila).error).slice(0, 120)}`)
         msgs.push({ role: 'tool', tool_call_id: c.id, name: c.function.name, content: JSON.stringify(ps.dades(out)).slice(0, 12000) })
       }
     }
@@ -266,7 +269,7 @@ Aquí (app) no pots publicar: per publicar un esborrany, l'entrenador fa servir 
     await rpc('nereu_xat_desa', { p_conversa: conversa, p_role: 'user', p_content: pregunta, p_tool: null, p_args: null, p_model: null, p_in: 0, p_cached: 0, p_out: 0, p_cost: 0 })
     await rpc('nereu_xat_desa', { p_conversa: conversa, p_role: 'assistant', p_content: resposta, p_tool: usades.join(',') || null, p_args: null,
       p_model: nomModel, p_in: ent, p_cached: 0, p_out: sort, p_cost: 0 })
-    const sortidaR = { conversa_id: conversa, resposta, eines: usades, alies: ps.visible, desament, coneixement, tokens: { entrada: ent, sortida: sort }, model: nomModel, pensa, ms: Date.now() - t0 }
+    const sortidaR = { conversa_id: conversa, resposta, eines: usades, eines_fallides: fallides, alies: ps.visible, desament, coneixement, tokens: { entrada: ent, sortida: sort }, model: nomModel, pensa, ms: Date.now() - t0 }
     if (entrada.peticio_id) await rpc('nereu_peticio_desa', { p_id: entrada.peticio_id, p_resposta: { ...sortidaR, alies: undefined } })
     return sortidaR
   }
