@@ -254,6 +254,9 @@ Aquí (app) no pots publicar: per publicar un esborrany, l'entrenador fa servir 
         else {
           try {
             const a = e.esquema.parse(ps.args(JSON.parse(c.function.arguments || '{}'))) as Record<string, unknown>
+            // Llindar de pèrdua a ritme de prova (2 %): la zona la diu l'entrenador o el context de veu, no cal que el model la recordi.
+            if (e.nom === 'calcula' && a.operacio === 'estadistiques' && !a.zona)
+              a.zona = /\bRP\b|ritme de prova|ritmo de (prueba|competici[oó]n)/i.test(entrada.missatge) ? 'RP' : (cv.zona as string | undefined) ?? undefined
             // Escriure temps: el nedador ha de ser el que ha dit l'entrenador o el del context de veu, mai un que endevini el model.
             const escriu = e.nom === 'registra_temps' || e.nom === 'corregeix_temps'
             const alies = escriu ? ps.aliesDe(String(a.nedador_id)) : undefined
