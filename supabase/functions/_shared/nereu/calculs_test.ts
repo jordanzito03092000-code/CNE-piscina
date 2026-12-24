@@ -20,8 +20,13 @@ Deno.test('T10 4×100 cada 1:15 amb 1:05: viable, 10 s', () => assertEquals(sort
 Deno.test('T19 4 km a 1:40 en 45 min: 66:40, inviable', () => {
   const d = durada(4000, 100, 45); assertEquals([d.nomes_nedant, d.viable, d.metres_maxims_nomes_nedant, d.ritme_necessari_per_100], ['66:40', false, 2700, '1:07,5'])
 })
-Deno.test('Desviació poblacional i deriva amb k', () => {
-  const s = estadistiques([30, 31, 32, 33], 2); assertEquals([s.desviacio_poblacional, s.deriva_pct, s.k], [1.12, 6.56, 2])
+Deno.test('Desviació mostral (com l\'app) i deriva amb k', () => {
+  const s = estadistiques([30, 31, 32, 33], 2); assertEquals([s.desviacio, s.deriva_pct, s.k], [1.29, 6.56, 2])
+  assertEquals(typeof s.avis_deriva, 'string')
+  // Llindar 3 % en aeròbic i 2 % a ritme de prova: una pèrdua del 2,5 % només avisa a RP.
+  const t = [40, 40, 41, 41]
+  assertEquals(estadistiques(t, 2, undefined, undefined, 'AEI').avis_deriva, null)
+  assertEquals(typeof estadistiques(t, 2, undefined, undefined, 'RP').avis_deriva, 'string')
 })
 Deno.test('Compliment amb tolerància', () => assertEquals(estadistiques([30, 30.4, 31.2], undefined, 30.2, 0.3).compliment, '2/3'))
 Deno.test('Millora de marca positiva si és més ràpida', () => assertEquals(milloraMarca(70, 68.6).millora_pct, 2))

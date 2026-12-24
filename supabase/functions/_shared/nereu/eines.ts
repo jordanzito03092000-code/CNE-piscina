@@ -146,7 +146,7 @@ export const EINES: Eina[] = [
       distancia: z.number().int().min(10).max(3000).optional(), temps_rep: tx.optional(), sortida: tx.optional(),
       metres: z.number().int().min(25).max(20000).optional(), ritme_100: tx.optional(), minuts: z.number().min(1).max(300).optional(),
       referencia: tx.optional(), k: z.number().int().min(1).max(30).optional(), objectiu: tx.optional(),
-      tolerancia_s: z.number().min(0).max(10).optional(), tram: z.number().int().min(25).max(1500).optional() }),
+      tolerancia_s: z.number().min(0).max(10).optional(), zona: z.string().max(4).optional(), tram: z.number().int().min(25).max(1500).optional() }),
     fn: async (_rpc, a) => {
       const need = (...k: string[]) => { const f = k.filter((x) => a[x] === undefined); if (f.length) throw new Error(`FALTEN_DADES: ${f.join(', ')} (rebut: ${Object.keys(a).filter((x) => !x.startsWith('_')).join(', ')}). Torna a cridar calcula amb aquests camps; si no els tens, demana-les a l'entrenador.`) }
       const d = a.distancia as number | undefined, sg = (v: unknown, dist = d) => segons(v as string, dist)
@@ -162,7 +162,7 @@ export const EINES: Eina[] = [
           need('temps')
           const tots = a.temps as unknown[], valids = tots.filter((x) => !noTemps(x)).map((x) => sg(x))
           return { temps_s: valids, exclosos: tots.filter(noTemps), ...estadistiques(valids, a.k as number | undefined,
-            a.objectiu === undefined ? undefined : sg(a.objectiu), a.tolerancia_s as number | undefined) }
+            a.objectiu === undefined ? undefined : sg(a.objectiu), a.tolerancia_s as number | undefined, a.zona as string | undefined) }
         }
         case 'percentatges': need('referencia', 'temps_rep'); return percentatges(sg(a.referencia), sg(a.temps_rep))
         case 'millora': need('referencia', 'temps_rep'); return milloraMarca(sg(a.referencia), sg(a.temps_rep))
