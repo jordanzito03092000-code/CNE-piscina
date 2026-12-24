@@ -110,14 +110,12 @@
     <p class="sub">Només ho veuen els teus entrenadors.</p>
     <div class="seg" role="group" aria-label="Tipus"><button id="fDay" aria-pressed="true">Avui</button><button id="fWeek" aria-pressed="false">Aquesta setmana</button></div>
     <form id="dayForm">
-      <label class="q">Energia</label><div class="scale" data-k="energia"></div>
+      <h3 class="fsec">💪 El cos</h3>
+      <label class="q">Energia: com de descansat estàs?</label><div class="scale" data-k="energia"></div>
+      <label class="q">Agulletes o músculs carregats?</label><div class="scale" data-k="musc"></div>
       <label class="q">Com notes el cos?</label><div class="chips wrap words" data-w="cos" role="group" aria-label="Com notes el cos?"></div><p class="wdef sub" data-wdef="cos">Toca les paraules que t'encaixin (pots triar-ne més d'una). Si en toques una, et diem què vol dir.</p>
-      <label class="q">Com has dormit?</label><div class="scale" data-k="son"></div>
-      <label class="q">Ànim</label><div class="scale" data-k="anim"></div>
-      <label class="q">I el cap, com està?</label><div class="chips wrap words" data-w="cap" role="group" aria-label="I el cap, com està?"></div><p class="wdef sub" data-wdef="cap"></p>
-      <label class="q">Per què creus que estàs així? (opcional)</label><div class="chips wrap words" data-w="why" role="group" aria-label="Per què creus que estàs així? (opcional)"></div><p class="wdef sub" data-wdef="why"></p>
-      <label class="q" for="rpe">Duresa de l'entrenament: <span id="rpeV">5</span>/10</label>
-      <input type="range" id="rpe" min="1" max="10" value="5" style="width:100%;min-height:44px">
+      <label class="q">Com has dormit? (qualitat)</label><div class="scale" data-k="son"></div>
+      <label class="q">Quantes hores has dormit?</label><div class="chips wrap one" data-one="son_h" role="group" aria-label="Quantes hores has dormit?"><button type="button" class="chip" aria-pressed="false" data-v="6.5">Menys de 7 h</button><button type="button" class="chip" aria-pressed="false" data-v="7.5">7-8 h</button><button type="button" class="chip" aria-pressed="false" data-v="8.5">8-9 h</button><button type="button" class="chip" aria-pressed="false" data-v="9.5">9-10 h</button><button type="button" class="chip" aria-pressed="false" data-v="10.5">Més de 10 h</button></div>
       <label class="q" for="pain">Tens alguna molèstia?</label>
       <select class="f" id="pain" data-pain="p"><option value="">No</option><option>Espatlla</option><option>Coll</option><option>Esquena</option><option>Colze</option><option>Canell o mà</option><option>Maluc</option><option>Genoll</option><option>Turmell o peu</option><option>Cap</option><option>Una altra</option></select>
       <div class="painMore" data-pm="p" hidden>
@@ -125,6 +123,16 @@
         <label class="q">Des de quan?</label><div class="chips wrap" data-ps="p" role="group"><button type="button" class="chip" aria-pressed="false">Avui</button><button type="button" class="chip" aria-pressed="false">Fa uns dies</button><button type="button" class="chip" aria-pressed="false">Més d'una setmana</button></div>
         <label class="q" for="pHow">Saps per què et fa mal o com t'ho has fet? (opcional)</label><textarea id="pHow" data-ph="p" maxlength="1000" placeholder="Per exemple: des de la sèrie de papallona de dimarts"></textarea>
       </div>
+      <h3 class="fsec">🧠 El cap</h3>
+      <label class="q">Ànim: de quin humor estàs?</label><div class="scale" data-k="anim"></div>
+      <label class="q">Ganes d'entrenar</label><div class="scale" data-k="ganes"></div>
+      <label class="q">Estrès o preocupacions (escola, casa, competicions…)</label><div class="scale" data-k="estres"></div>
+      <label class="q">I el cap, com està?</label><div class="chips wrap words" data-w="cap" role="group" aria-label="I el cap, com està?"></div><p class="wdef sub" data-wdef="cap"></p>
+      <label class="q">Per què creus que estàs així? (opcional)</label><div class="chips wrap words" data-w="why" role="group" aria-label="Per què creus que estàs així? (opcional)"></div><p class="wdef sub" data-wdef="why"></p>
+      <h3 class="fsec">🏊 L'entrenament</h3>
+      <label class="q" for="rpe">Duresa de l'entrenament: <span id="rpeV">5</span>/10</label>
+      <input type="range" id="rpe" min="1" max="10" value="5" style="width:100%;min-height:44px">
+      <label class="q">Quant ha durat?</label><div class="chips wrap one" data-one="minuts" role="group" aria-label="Quant ha durat?"><button type="button" class="chip" aria-pressed="false" data-v="45">45 min</button><button type="button" class="chip" aria-pressed="false" data-v="60">1 h</button><button type="button" class="chip" aria-pressed="false" data-v="75">1 h 15</button><button type="button" class="chip" aria-pressed="false" data-v="90">1 h 30</button><button type="button" class="chip" aria-pressed="false" data-v="120">2 h</button></div>
       <label class="q" for="dayTxt">Vols dir-nos alguna cosa? (opcional)</label>
       <textarea id="dayTxt" maxlength="2000" placeholder="Per exemple: avui m'ha costat la sèrie de papallona"></textarea>
       <div class="row" style="margin-top:12px"><button class="btn main" type="submit">Envia</button></div>
@@ -134,6 +142,7 @@
       <label class="q">Com tenies el cos?</label><div class="scale" data-k="k_cos"></div>
       <label class="q">Com el notaves? Toca el que t'encaixi</label><div class="chips wrap words" data-w="kcos" role="group" aria-label="Com el notaves?"></div><p class="wdef sub" data-wdef="kcos">Pots tocar-ne més d'un.</p>
       <label class="q">I per dins, com estaves?</label><div class="chips wrap words" data-w="kcap" role="group" aria-label="I per dins, com estaves?"></div><p class="wdef sub" data-wdef="kcap"></p>
+      <label class="q">Estaves preocupat per alguna cosa?</label><div class="scale" data-k="k_pre"></div>
       <label class="q">Ahir a la nit vas dormir bé?</label><div class="scale" data-k="k_son"></div>
       <label class="q">Com de difícil ha estat l'entrenament?</label><div class="scale" data-k="k_dur"></div>
       <label class="q" for="kPain">Et fa mal alguna part del cos?</label>
@@ -162,9 +171,10 @@
     </form>
   </div>
   <div class="card">
-    <h2>Les teves últimes 3 setmanes</h2>
-    <div class="chart"><svg id="fbChart" role="img" aria-label="Energia i ànim dels últims dies" style="height:180px"></svg><div class="tip" id="fbTip"></div></div>
-    <div class="legend"><span><i style="background:var(--s1)"></i>Energia</span><span><i style="background:var(--s2)"></i>Ànim</span></div>
+    <div id="myBal"></div>
+    <h2 style="margin-top:14px">Les teves últimes 3 setmanes</h2>
+    <div class="chart"><svg id="fbChart" role="img" aria-label="Balanç físic i psicològic dels últims dies" style="height:180px"></svg><div class="tip" id="fbTip"></div></div>
+    <div class="legend"><span><i style="background:var(--s1)"></i>Físic</span><span><i style="background:var(--s2)"></i>Psicològic</span></div>
     <div id="fbWords"></div>
   </div>
   <div class="card anon">
