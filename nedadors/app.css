@@ -174,3 +174,17 @@ details.fam summary{font-weight:600}
 .loadb div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:11px;color:var(--muted)}
 .loadb i{display:block;width:70%;background:var(--s1);border-radius:4px 4px 0 0;min-height:2px}.loadb b{order:-1;font-size:11px;color:var(--ink)}
 .bal.kid .bm{text-align:center}.kf{font:400 44px/1.1 system-ui,'Apple Color Emoji',sans-serif;margin-bottom:4px}.bal.kid p{margin:4px 0 0}
+
+.gridw{overflow-x:auto;margin-top:8px}.fgrid{border-collapse:separate;border-spacing:3px;font-size:12px;width:100%}
+.fgrid th{font-weight:600;color:var(--muted);font-size:11px;line-height:1.2;text-align:center}
+.fgrid td:first-child{font-size:13px;white-space:nowrap;padding-right:4px}.fgrid tr.gh td{font:700 14px Outfit,sans-serif;padding-top:10px}
+.fgrid tr.gs td:first-child{font-weight:700}.fgrid tr.gs .gc{outline:2px solid var(--ink);outline-offset:-2px}
+.gc{display:flex;align-items:center;justify-content:center;min-width:26px;height:26px;border-radius:7px;font-weight:700;font-style:normal;cursor:pointer}
+.gc.ok{background:color-mix(in srgb,var(--ok) 30%,transparent);color:var(--ink)}.gc.mid{background:color-mix(in srgb,var(--gold) 38%,transparent);color:var(--ink)}
+.gc.low{background:color-mix(in srgb,var(--bad) 32%,transparent);color:var(--ink)}.gc.none{color:var(--muted)}
+.gc.rpe{background:color-mix(in srgb,var(--s1) calc(var(--a)*70%),transparent);color:var(--ink)}
+.glegend{display:flex;gap:14px;font-size:13px;color:var(--muted);margin-top:4px}.glegend span{display:flex;align-items:center;gap:6px}.glegend .gc{min-width:20px;height:20px;font-size:11px}
+.gtip{min-height:1.4em;margin:4px 2px 0}
+.bm .tl{display:flex;align-items:center;gap:8px;font:700 20px Outfit,sans-serif;margin:6px 0 2px}.bm .tl .gc{min-width:30px;height:30px}
+.fgrid td,.fgrid th{padding:1px;border:0}.fgrid td:first-child{min-width:84px;position:sticky;left:0;background:var(--card);z-index:1}
+.fgrid tr.gh td{border-bottom:1px solid var(--line)}.fgrid .gc{min-width:24px;height:26px}
