@@ -159,3 +159,18 @@ details.fam summary{font-weight:600}
 .chip.wtag{min-height:0;padding:4px 10px;font-size:13px;cursor:default}.chip.wtag.neg{border-color:var(--warn);color:var(--warn)}
 .wl{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}
 .painMore{border-left:3px solid var(--line);padding:2px 0 4px 12px;margin:6px 0 10px}.painMore input.f{margin:8px 0 2px;width:100%;box-sizing:border-box;min-height:44px}
+
+.fsec{margin:18px 0 2px;font-size:17px}.fsec:first-child{margin-top:4px}
+.bal h2{margin-bottom:10px}.bal-g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bm{background:var(--card2);border-radius:14px;padding:10px 12px}.bm-h{display:flex;justify-content:space-between;align-items:baseline}.bm-v{font:700 28px Outfit,sans-serif}
+.bm-bar{position:relative;height:8px;background:var(--line);border-radius:4px;margin:6px 0}.bm-bar i{display:block;height:100%;border-radius:4px}
+.bm-bar s,.mini s{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);margin-left:-1px}
+.tr{font-size:12px;font-weight:600}.tr.up{color:var(--ok)}.tr.dn{color:var(--warn)}.tr.eq{color:var(--muted)}
+.bal-d{margin-top:10px}.bal-d summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.bal-d table{width:100%;border-collapse:collapse;font-size:14px}.bal-d td{padding:6px 4px;border-top:1px solid var(--line);vertical-align:middle}.bal-d td:nth-child(2){width:38%}
+.mini{position:relative;height:6px;background:var(--line);border-radius:3px}.mini i{display:block;height:100%;border-radius:3px;background:var(--muted)}
+.dotc{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.loadb{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;height:130px;align-items:end;margin:8px 0}
+.loadb div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:11px;color:var(--muted)}
+.loadb i{display:block;width:70%;background:var(--s1);border-radius:4px 4px 0 0;min-height:2px}.loadb b{order:-1;font-size:11px;color:var(--ink)}
+.bal.kid .bm{text-align:center}.kf{font:400 44px/1.1 system-ui,'Apple Color Emoji',sans-serif;margin-bottom:4px}.bal.kid p{margin:4px 0 0}
