@@ -83,20 +83,26 @@ export function durada(metres: number, ritme100_s: number, minuts: number) {
     nota: 'Només temps nedant: sense descansos, explicacions ni transicions.' }
 }
 
-// ── Estadístiques d'una sèrie (document 05: desviació POBLACIONAL, deriva amb k) (T03) ──
-export function estadistiques(t: number[], k?: number, objectiu_s?: number, tolerancia_s?: number) {
+// ── Estadístiques d'una sèrie (T03). Criteri del club (Jordan, 2026-12-24): desviació MOSTRAL (n − 1), la mateixa que l'app
+// (shared/serie.js); amb 4-8 repeticions la poblacional fa semblar la sèrie més regular del que és.
+// Deriva amb k; avís a partir del 3 % (2 % a ritme de prova). Provisional: revisar amb dades reals al cap d'un mes.
+export const LLINDARS = { cv_pct: 2, deriva_pct: 3, deriva_rp_pct: 2 }
+export function estadistiques(t: number[], k?: number, objectiu_s?: number, tolerancia_s?: number, zona?: string) {
   const n = t.length
   if (!n) throw new Error('SENSE_TEMPS')
   const mitjana = t.reduce((a, b) => a + b, 0) / n
   const ord = [...t].sort((a, b) => a - b)
   const mediana = n % 2 ? ord[(n - 1) / 2] : (ord[n / 2 - 1] + ord[n / 2]) / 2
-  const sd = Math.sqrt(t.reduce((a, x) => a + (x - mitjana) ** 2, 0) / n)
+  const sd = n > 1 ? Math.sqrt(t.reduce((a, x) => a + (x - mitjana) ** 2, 0) / (n - 1)) : 0
   const kk = Math.min(k ?? (n >= 4 ? 2 : 1), Math.floor(n / 2))
   const avg = (a: number[]) => a.reduce((x, y) => x + y, 0) / a.length
   const deriva = n >= 2 && kk >= 1 ? 100 * (avg(t.slice(-kk)) - avg(t.slice(0, kk))) / avg(t.slice(0, kk)) : null
   const dins = objectiu_s !== undefined && tolerancia_s !== undefined ? t.filter((x) => Math.abs(x - objectiu_s) <= tolerancia_s).length : null
   return { n, mitjana: r2(mitjana), mediana: r2(mediana), millor: r2(ord[0]), pitjor: r2(ord[n - 1]), rang: r2(ord[n - 1] - ord[0]),
-    desviacio_poblacional: r2(sd), cv_pct: n > 1 ? r2(100 * sd / mitjana) : null, deriva_pct: deriva === null ? null : r2(deriva), k: kk,
+    desviacio: r2(sd), cv_pct: n > 1 ? r2(100 * sd / mitjana) : null, deriva_pct: deriva === null ? null : r2(deriva), k: kk,
+    avis_regularitat: n > 1 && 100 * sd / mitjana > LLINDARS.cv_pct ? `CV per sobre del ${LLINDARS.cv_pct} %: ritme poc regular.` : null,
+    avis_deriva: deriva !== null && deriva > (zona === 'RP' ? LLINDARS.deriva_rp_pct : LLINDARS.deriva_pct)
+      ? `Pèrdua per sobre del ${zona === 'RP' ? LLINDARS.deriva_rp_pct : LLINDARS.deriva_pct} %${zona === 'RP' ? ' (ritme de prova)' : ''}: fatiga o sortida massa ràpida.` : null,
     compliment: dins === null ? null : `${dins}/${n}`,
     avis: n === 1 ? 'Amb una sola repetició no es pot valorar la regularitat.' : null }
 }
