@@ -30,10 +30,10 @@ function parseEventHeader(line){
 }
 
 // Fila d'un nedador del club. Exemples (amb noms tallats i l'any enganxat):
-//   «  6. PRIMER EL SEGONA, Y.8 8      C.N. Escaldes   2:23.40 325  32.57 ...»
-//   «  9. PRIMER� SEGON, Nom14 C.N. Escaldes   3:11.03 258 ...»
-//   «  BX  COGNOM, Nom   16   C.N. Escaldes»
-//   «  3 COGNOM, Nom   16   C.N. Escaldes    39.70»  (sèries: carril i temps d'inscripció)
+//   «  6. PUIG EL FERRER, L.8 8      C.N. Escaldes   2:23.40 325  32.57 ...»
+//   «  9. SOLDÓ RIVERA, Berta14 C.N. Escaldes   3:11.03 258 ...»
+//   «  BX  MARTINET, Arnau   16   C.N. Escaldes»
+//   «  3 ROCA, Pau   16   C.N. Escaldes    39.70»  (sèries: carril i temps d'inscripció)
 function parseRow(line,prevLine,series){
   const cm=line.match(CLUB_RE);if(!cm)return null;
   let pre=line.slice(0,cm.index).replace(/\s+$/,''),post=line.slice(cm.index+cm[0].length);
@@ -76,7 +76,7 @@ function parseDoc(txt,{series=false}={}){
   return {date,city,rows,others};
 }
 
-// Identitat d'un nedador: cognoms + inicial del nom + any (els noms poden sortir tallats: «PRIMER EL SEGONA, Y.»).
+// Identitat d'un nedador: cognoms + inicial del nom + any (els noms poden sortir tallats: «PUIG EL FERRER, L.»).
 function swimmerKey(name,yb){const [sur,first='']=String(name).split(',');return `${fold(sur).replace(/[^a-z ]/g,'').replace(/\s+/g,' ').trim()}|${fold(first).trim().charAt(0)}|${yb}`}
 const cap=w=>w.toLowerCase().replace(/(^|[\s'-])(\p{L})/gu,(a,b,c)=>b+c.toUpperCase());
 function displayName(name){const [sur,first='']=String(name).split(',');return `${cap(first.trim())} ${cap(sur.trim())}`.trim()}
