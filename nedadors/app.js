@@ -1,5 +1,5 @@
 // App dels nedadors del C.N. Escaldes.
-// Comptes i dades a Supabase (vegeu supabase.sql); marques de resultats-data.js (FAN, públic).
+// Comptes i dades a Supabase (vegeu supabase.sql i perfil.sql). Cada nedador només rep les seves dades (my_profile).
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -13,17 +13,16 @@ const evName=(d,st)=>`${d} ${({Lliure:'lliures',Esquena:'esquena','Braça':'bra�
 const SEASON_START=(()=>{const d=new Date();const y=d.getMonth()>=8?d.getFullYear():d.getFullYear()-1;return y+'-09-01'})();
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2600)}
 
-const R=typeof RESULTS_DATA!=='undefined'?RESULTS_DATA:{comps:[],swimmers:[],marks:[]};
-const COMP=Object.fromEntries(R.comps.map(c=>[c.id,c]));
-const SWIM=Object.fromEntries(R.swimmers.map(s=>[s.id,s]));
+let R,COMP,SWIM;
+function posaResultats(d){R={comps:[],swimmers:[],marks:[],...(d||{})};COMP=Object.fromEntries(R.comps.map(c=>[c.id,c]));SWIM=Object.fromEntries(R.swimmers.map(s=>[s.id,s]))}
+posaResultats();
 const CATS=[['Prebenjamí',8,9],['Benjamí',10,11],['Aleví',12,13],['Infantil',14,15],['Júnior',16,18]];
 function category(year){if(!year)return'';const end=+SEASON_START.slice(0,4)+1,age=end-year;const c=CATS.find(([,a,b])=>age>=a&&age<=b);return c?c[0]:age>18?'Absolut':''}
 // Marques de la FAN + marques afegides a mà a l'app d'entrenadors (FCN, piscina de 50 m...). Les de 50 m són proves a part.
-function marksOf(sid,sync){const fan=R.marks.filter(m=>m.s===sid&&m.t!=null&&!m.status).map(m=>{const c=COMP[m.c]||{};return{d:c.date||'',comp:c.title||'',city:c.city||'',ev:evName(m.d,m.st),dist:m.d,t:m.t,rank:m.rank,pts:m.pts}});
- const man=(sync?.manual||[]).filter(m=>m.t&&m.date&&m.d&&m.st).map(m=>({d:m.date,comp:m.comp||'Competició',city:m.pool==='50 m'?'Piscina de 50 m':'',ev:evName(m.d,m.st)+(m.pool==='50 m'?' (P50)':''),dist:m.d,t:+m.t,rank:null,pts:null,manual:true}))
+function marksOf(sid,sync){const fan=R.marks.filter(m=>m.s===sid&&m.t!=null&&!m.status).map(m=>{const c=COMP[m.c]||{};return{d:c.date||'',comp:c.title||'',city:c.city||'',ev:evName(m.d,m.st),dist:m.d,st:m.st,t:m.t,rank:m.rank,pts:m.pts}});
+ const man=(sync?.manual||[]).filter(m=>m.t&&m.date&&m.d&&m.st).map(m=>({d:m.date,comp:m.comp||'Competició',city:m.pool==='50 m'?'Piscina de 50 m':'',ev:evName(m.d,m.st)+(m.pool==='50 m'?' (P50)':''),dist:m.d,st:m.st,p50:m.pool==='50 m',t:+m.t,rank:null,pts:null,manual:true}))
   .filter(m=>!fan.some(f=>f.d===m.d&&f.ev===m.ev&&Math.abs(f.t-m.t)<.005));
  return fan.concat(man).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0)}
-const SER=typeof SERIES_DATA!=='undefined'?SERIES_DATA:{docs:[]};
 
 // ── Supabase ──
 const CFG=window.CNE_SB||{};
@@ -61,12 +60,16 @@ $('signupForm').onsubmit=async e=>{e.preventDefault();$('sErr').hidden=true;if(!
  if(error)return fail(errMsg(error));
  if(!data.session)return fail('Compte creat, però cal confirmar el correu abans d\'entrar.');
  $('sPass').value='';toast('Compte creat. Benvingut!');start()};
-$('logout').onclick=async()=>{await sb.auth.signOut();S.me=null;show('auth')};
+$('logout').onclick=async()=>{copia(null);await sb.auth.signOut();S.me=null;show('auth')};
+// Còpia de la fitxa en aquest mòbil per consultar-la sense connexió. S'esborra en sortir. No hi va res de «Com estàs».
+const COPIA='cne-ned-fitxa';
+function copia(o){try{if(o===undefined)return JSON.parse(localStorage.getItem(COPIA));o?localStorage.setItem(COPIA,JSON.stringify(o)):localStorage.removeItem(COPIA)}catch(e){return null}}
+const senseXarxa=e=>!!e&&(!navigator.onLine||/Failed to fetch|NetworkError|Load failed|fetch/i.test(e.message||'')||e.name==='AuthRetryableFetchError');
 
 // ── Navegació ──
 function go(v){S.view=v;document.querySelectorAll('section.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
  document.querySelectorAll('nav button').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
- scrollTo(0,0);if(v==='marques')drawChart(true);if(v==='feedback')drawFb($('fbChart'),S.fb,$('fbTip'));
+ scrollTo(0,0);if(v==='marques')drawChart(true);if(v==='perfil')fxPinta();if(S.me?.role==='nedador')$('obreFitxa').hidden=v==='perfil';if(v==='feedback')drawFb($('fbChart'),S.fb,$('fbTip'));
  if(v==='cNotes')markNotesSeen()}
 document.querySelectorAll('nav').forEach(n=>n.addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)}));
 let back='inici';
@@ -78,29 +81,39 @@ $('privBack').onclick=()=>{if($('privBack').dataset.auth){delete $('privBack').d
 // ── Inici de sessió ──
 async function start(){
  if(!sb){show('auth');$('notConfigured').hidden=false;$('loginForm').hidden=true;return}
- const{data:{session}}=await sb.auth.getSession();if(!session){show('auth');return}
+ const cp=copia();if(!navigator.onLine&&cp)return obreCopia(cp);
+ const{data:{session},error:se}=await sb.auth.getSession();
+ if(!session){if(senseXarxa(se)&&cp)return obreCopia(cp);show('auth');return}
  const{data:p,error}=await sb.from('profiles').select('*').eq('id',session.user.id).maybeSingle();
+ if(error&&senseXarxa(error)){if(cp&&cp.me.id===session.user.id)return obreCopia(cp);show('auth');toast('No hi ha connexió. Torna-ho a provar quan en tinguis.');return}
  if(error||!p){toast(error?errMsg(error):'Aquest compte no té perfil.');await sb.auth.signOut();show('auth');return}
  S.me=p;show('app');
- if(p.role==='entrenador'){$('introAgain').hidden=true;$('navSw').hidden=true;$('navCo').hidden=false;$('cat').textContent='Entrenador';$('hi').textContent='Hola, '+p.name+'!';await loadCoach();go('cAvui')}
+ if(p.role==='entrenador'){$('introAgain').hidden=true;$('obreFitxa').hidden=true;$('navSw').hidden=true;$('navCo').hidden=false;$('cat').textContent='Entrenador';$('hi').textContent='Hola, '+p.name+'!';await loadCoach();go('cAvui')}
  else{$('navSw').hidden=false;$('navCo').hidden=true;await loadSwimmer();go('inici');maybeIntro()}
 }
 
+function obreCopia(c){S.me=c.me;S.sense=true;show('app');$('navSw').hidden=false;$('navCo').hidden=true;posaNedador(c.sync,c.prof);S.goals=c.goals||{};S.fb=[];renderSwimmer();go('inici');toast('Sense connexió: veus l\'última còpia de la teva fitxa.')}
+addEventListener('online',()=>{if(S.sense){S.sense=false;start()}});
+
 // ══ NEDADOR ══
 async function loadSwimmer(){const p=S.me;
- const{data:sync}=p.swimmer_id?await sb.from('coach_sync').select('name,year,manual,plan').eq('swimmer_key',p.swimmer_id).maybeSingle():{data:null};S.sync=sync||null;
+ const[{data:sync},pr]=await Promise.all([p.swimmer_id?sb.from('coach_sync').select('name,year,manual,plan').eq('swimmer_key',p.swimmer_id).maybeSingle():{data:null},sb.rpc('my_profile')]);
+ if(pr.error)toast('Ara no es poden carregar les teves marques. Torna-ho a provar d\'aquí a una estona.');
+ posaNedador(sync,pr.data);
+ loadExercises().then(x=>{EX=x;renderExercises()});
+ const[f,g]=await Promise.all([sb.from('feedback').select('*').eq('user_id',p.id).gte('day',daysAgo(60)).order('day'),sb.from('goals').select('*').eq('user_id',p.id)]);
+ S.fb=f.data||[];S.goals=Object.fromEntries((g.data||[]).map(x=>[x.event,+x.time]));
+ desaCopia(!pr.error&&!g.error);renderSwimmer()}
+function desaCopia(ok=true){if(ok&&S.me?.role==='nedador')copia({me:S.me,sync:S.sync,prof:S.prof,goals:S.goals})}
+function posaNedador(sync,prof){const p=S.me;S.sync=sync||null;S.prof=prof||{};posaResultats(S.prof.resultats);
  const year=SWIM[p.swimmer_id]?.year||sync?.year||null;
  S.marks=p.swimmer_id?marksOf(p.swimmer_id,sync):[];S.ev=evs()[0]||null;
  S.kids=['Prebenjamí','Benjamí'].includes(category(year));buildScales();seg(true);
- loadExercises().then(x=>{EX=x;renderExercises()});
  if(S.kids){$('wGoodL').textContent='Què has après aquesta setmana?';$('wBetterL').textContent='Què t\'ha costat més?';$('wHelpL').textContent='Què t\'agradaria aprendre?'}
  $('cat').textContent=[category(year),year].filter(Boolean).join(' · ');
  $('hi').textContent='Hola, '+p.name.split(' ')[0]+'!';
- $('hiSub').textContent=S.marks.length?`${S.marks.length} curses · ${S.marks.filter(isPB).length} millors marques personals`:'';
- const[f,g]=await Promise.all([sb.from('feedback').select('*').eq('user_id',p.id).gte('day',daysAgo(60)).order('day'),sb.from('goals').select('*').eq('user_id',p.id)]);
- S.fb=f.data||[];S.goals=Object.fromEntries((g.data||[]).map(x=>[x.event,+x.time]));
- renderSwimmer()}
-function renderSwimmer(){renderNext();renderInici();renderMarques();renderResultats();drawFb($('fbChart'),S.fb,$('fbTip'));renderMyWords();renderMyBal();$('fbGrid').innerHTML=gridHTML(S.fb,S.kids,'gtMe')}
+ $('hiSub').textContent=S.marks.length?`${S.marks.length} curses · ${S.marks.filter(isPB).length} millors marques personals`:'';}
+function renderSwimmer(){$('obreFitxa').hidden=S.view==='perfil';renderFitxa();renderNext();renderInici();renderMarques();renderResultats();drawFb($('fbChart'),S.fb,$('fbTip'));renderMyWords();renderMyBal();$('fbGrid').innerHTML=gridHTML(S.fb,S.kids,'gtMe')}
 function topWords(fb,n){const c={};fb.forEach(f=>(f.words||[]).forEach(w=>c[w]=(c[w]||0)+1));return Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,n)}
 function renderMyWords(){const el=$('fbWords');if(!el)return;const t=topWords(S.fb.filter(f=>f.day>=daysAgo(21)),5);
  el.innerHTML=t.length?`<h3 style="margin:14px 0 4px">Les paraules que més has fet servir</h3><div class="chips wrap">${t.map(([w,n])=>`<span class="chip wtag${WNEG.has(w)?' neg':''}">${esc(w)} · ${n}</span>`).join('')}</div><p class="sub">Si una paraula es repeteix molts dies, parla-ho amb l'entrenador.</p>`:''}
@@ -109,13 +122,13 @@ const bestOf=ev=>S.marks.reduce((b,m)=>m.ev===ev&&(!b||m.t<b.t)?m:b,null);
 function evs(){const seen=new Map();S.marks.forEach(m=>seen.set(m.ev,(seen.get(m.ev)||0)+1));return[...seen.entries()].sort((a,b)=>b[1]-a[1]).map(x=>x[0])}
 
 // Properes competicions: proves previstes per l'entrenador + sèrie i carril quan la FAN publica les sèries.
-function renderNext(){const td=iso(new Date()),sid=S.me.swimmer_id,comps=new Map();
+function renderNext(){const td=iso(new Date()),comps=new Map();
  for(const pl of S.sync?.plan||[])if(pl.date>=td)comps.set(pl.ev,{title:pl.title,date:pl.date,city:pl.city,planned:pl.events.map(e=>e.name),rows:[]});
- for(const doc of SER.docs||[]){if(doc.date<td||!sid)continue;const rows=(doc.club||[]).filter(r=>r.sid===sid&&!r.relay);if(!rows.length)continue;
-  const c=comps.get(doc.ev)||{title:doc.title,date:doc.date,city:doc.city||'',planned:[],rows:[]};c.rows=rows.map(r=>({name:(doc.events.find(e=>e.n===r.n)||{}).name||'Prova '+r.n,heat:r.heat,lane:r.lane,entry:r.entry}));comps.set(doc.ev,c)}
+ for(const doc of S.prof.series||[]){if(doc.date<td)continue;
+  const c=comps.get(doc.ev)||{title:doc.title,date:doc.date,city:doc.city||'',planned:[],rows:[]};c.rows=doc.rows.map(r=>({name:r.name||'Prova '+r.n,heat:r.heat,lane:r.lane,entry:r.entry}));comps.set(doc.ev,c)}
  const list=[...comps.values()].sort((a,b)=>a.date<b.date?-1:1);$('nextCard').hidden=!list.length;
  $('nextComp').innerHTML=list.map(c=>`<div class="comp" style="padding:8px 0;border-top:1px solid var(--line)"><h3>${esc(c.title)}</h3><p class="meta">${dLabel(c.date)}${c.city?' · '+esc(c.city):''}</p>${c.rows.length?c.rows.map(r=>`<div class="res"><span>${esc(r.name)}</span><span class="pill">Sèrie ${esc(r.heat)} · Carril ${esc(r.lane)}</span><span class="t">${esc(r.entry||'')}</span></div>`).join(''):c.planned.map(n=>`<div class="res"><span>${esc(n)}</span><span></span><span class="sub">Sèries pendents</span></div>`).join('')}</div>`).join('')}
-function renderInici(){const done=S.fb.some(f=>f.day===iso(new Date())&&f.kind==='dia');
+function renderInici(){{const x=S.me&&FX&&!FX.coach?fxProximes(FX).find(({e})=>(!e.deadline?.close||e.deadline.close>=iso(new Date()))&&!Object.keys((S.prof.prefs||{})[e.id]||{}).length):null;$('triaCard').hidden=!x;if(x)$('triaCard').innerHTML=`<h2>Què t’agradaria nedar?</h2><p class="sub">${esc(x.e.title)}, ${dLlarg(x.e.start)}. Digues quines proves vols nedar per sobre de tot i quines no.</p><div class="row" style="margin-top:10px"><button class="btn goldb" data-tria>Tria les proves</button></div>`}const done=S.fb.some(f=>f.day===iso(new Date())&&f.kind==='dia');
  $('todayCard').innerHTML=done?`<h2>Gràcies per avui ✓</h2><p class="sub">Els entrenadors ja tenen el teu feedback.</p>`:`<h2>Com estàs avui?</h2><p class="sub">Trigues 20 segons i ens ajuda a ajustar els entrenaments.</p><div class="row" style="margin-top:10px"><button class="btn main" data-go="feedback">Respon ara</button></div>`;
  const lastD=S.marks.reduce((a,m)=>m.d>a?m.d:a,'');const last=S.marks.filter(m=>m.d===lastD);
  $('lastComp').innerHTML=last.length?`<p class="sub">${esc(last[0].comp)} · ${dLabel(lastD)}</p>`+last.map(m=>`<div class="res"><span>${esc(m.ev)}${m.rank?` <span class="sub">· ${m.rank}a</span>`:''}</span>${isPB(m)?'<span class="pill gold">MMP</span>':'<span></span>'}<span class="t">${fmt(m.t)}</span></div>`).join(''):'<p class="empty">Encara no hi ha resultats.</p>';
@@ -184,7 +197,7 @@ function setRange(r){S.range=r;$('rAll').setAttribute('aria-pressed',r==='all');
 $('rAll').onclick=()=>setRange('all');$('rSeason').onclick=()=>setRange('season');
 $('goalSave').onclick=async()=>{const t=parseT($('goalIn').value);if(!t){toast('Escriu el temps amb números, per exemple 3250');return}
  const{error}=await sb.from('goals').upsert({user_id:S.me.id,event:S.ev,time:t,updated_at:new Date().toISOString()});
- if(error){toast(errMsg(error));return}S.goals[S.ev]=t;renderSwimmer();toast('Objectiu desat: '+fmt(t))};
+ if(error){toast(errMsg(error));return}S.goals[S.ev]=t;desaCopia();renderSwimmer();toast('Objectiu desat: '+fmt(t))};
 
 function renderResultats(){const by={};S.marks.forEach(m=>(by[m.d+'|'+m.comp]??=[]).push(m));const ks=Object.keys(by).sort().reverse();
  $('compList').innerHTML=ks.length?ks.map(k=>{const ms=by[k];const pb=ms.filter(isPB).length;return`<div class="card comp"><h3>${esc(ms[0].comp)}</h3><p class="meta">${dLabel(ms[0].d)} · ${esc(ms[0].city)}${pb?` · <strong>${pb} MMP</strong>`:''}</p>${ms.map(m=>`<div class="res"><span>${esc(m.ev)}${m.rank?` <span class="sub">· ${m.rank}a</span>`:''}</span>${isPB(m)?'<span class="pill gold">MMP</span>':'<span></span>'}<span class="t">${fmt(m.t)}</span></div>`).join('')}</div>`}).join(''):'<div class="card"><p class="empty">Encara no hi ha resultats.</p></div>'}
@@ -281,8 +294,9 @@ const fbRO=new ResizeObserver(()=>{if(S.view==='feedback')drawFb($('fbChart'),S.
 
 // ══ ENTRENADOR ══
 async function loadCoach(){const since=daysAgo(30);
- const[p,f,g,n,i,y]=await Promise.all([sb.from('profiles').select('*').order('name'),sb.from('feedback').select('*').gte('day',since).order('day'),sb.from('goals').select('*'),sb.from('anon_notes').select('*').order('id',{ascending:false}).limit(200),sb.from('invites').select('*').is('used_by',null).order('created_at',{ascending:false}),sb.from('coach_sync').select('swimmer_key,name,year,manual')]);
- const err=[p,f,g,n,i].find(x=>x.error);if(err)toast(errMsg(err.error));
+ const[p,f,g,n,i,y,cd]=await Promise.all([sb.from('profiles').select('*').order('name'),sb.from('feedback').select('*').gte('day',since).order('day'),sb.from('goals').select('*'),sb.from('anon_notes').select('*').order('id',{ascending:false}).limit(200),sb.from('invites').select('*').is('used_by',null).order('created_at',{ascending:false}),sb.from('coach_sync').select('swimmer_key,name,year,manual'),sb.from('club_data').select('data').eq('id','resultats').maybeSingle()]);
+ posaResultats(cd.data?.data);
+ const err=[p,f,g,n,i,cd].find(x=>x.error);if(err)toast(errMsg(err.error));
  EX=await loadExercises();if(!EX.length)await seedExercises();renderCoachEx();
  S.coach={profiles:p.data||[],fb:f.data||[],goals:g.data||[],notes:n.data||[],invites:i.data||[],sync:y.data||[]};
  renderCoach()}
@@ -342,9 +356,10 @@ function openSwimmer(id){const C=S.coach,p=C.profiles.find(x=>x.id===id);if(!p)r
   <div class="card"><h2>Càrrega d'entrenament</h2>${loadHTML(fb)}</div>
   ${(()=>{const t=topWords(fb.filter(f=>f.day>=daysAgo(21)),8);return t.length?`<div class="card"><h2>Com diu que se sent</h2><p class="sub">Paraules de les últimes 3 setmanes.</p><div class="chips wrap">${t.map(([w,n])=>`<span class="chip wtag${WNEG.has(w)?' neg':''}">${esc(w)} · ${n}</span>`).join('')}</div></div>`:''})()}
   <div class="card"><h2>Comentaris</h2>${notes.length?notes.map(f=>`<div class="alert"><span class="dot" style="background:${f.pain?'var(--bad)':'var(--s1)'}"></span><span><span class="sub">${dShort(f.day)}${f.kind==='setmana'?' · setmana '+f.setmana+'/5':''}</span><br>${f.pain?'Molèstia: '+esc(f.pain)+(f.pain_since?' · '+esc(f.pain_since.toLowerCase()):'')+'<br>'+(f.pain_how?'«'+esc(f.pain_how)+'»<br>':''):''}${flagged(f)?'<strong style="color:var(--bad)">⚠ Revisa-ho amb calma</strong><br>':''}${(f.words||[]).length?`<span class="wl">${f.words.map(w=>`<span class="chip wtag${WNEG.has(w)?' neg':''}">${esc(w)}</span>`).join('')}</span>`:''}${(f.why||[]).length?`<span class="sub">Per què: ${esc(f.why.join(', '))}</span><br>`:''}${f.fam_energia||f.fam_son||f.fam_anim||f.fam_txt||(f.fam_nosap||[]).length?`<span class="sub">Família: energia ${f.fam_energia||((f.fam_nosap||[]).includes('energia')?'no ho sap':'—')} · son ${f.fam_son||((f.fam_nosap||[]).includes('son')?'no ho sap':'—')} · ànim ${f.fam_anim||((f.fam_nosap||[]).includes('anim')?'no ho sap':'—')}</span>${f.fam_txt?' «'+esc(f.fam_txt)+'»':''}<br>`:''}${esc(f.txt||'')}${f.good?'Bé: «'+esc(f.good)+'» ':''}${f.better?'Costa: «'+esc(f.better)+'» ':''}${f.help?'Vol treballar: «'+esc(f.help)+'»':''}</span></div>`).join(''):'<p class="empty">Cap comentari.</p>'}</div>
+  <h2 class="fx-tit" style="margin:22px 4px 0">La fitxa de ${esc(p.name.split(' ')[0])}</h2><div id="swFitxa"></div>
   <div class="card"><h2>Millors marques i objectius</h2>${Object.keys(best).length?`<table><thead><tr><th>Prova</th><th class="n">Millor</th><th class="n">Objectiu</th></tr></thead><tbody>${Object.values(best).map(m=>{const g=goals.find(x=>x.event===m.ev);return`<tr><td>${esc(m.ev)}</td><td class="n">${fmt(m.t)}</td><td class="n">${g?fmt(g.time):'—'}</td></tr>`}).join('')}</tbody></table>`:'<p class="empty">Sense marques.</p>'}</div>
   <div class="card"><h2>Compte</h2><div class="row"><button class="btn" data-reset="${p.id}">Canvia la contrasenya</button><button class="btn" data-deluser="${p.id}" style="color:var(--bad)">Esborra el compte</button></div></div>`;
- $('swDetail').hidden=false;$('swListCard').hidden=true;scrollTo(0,0);requestAnimationFrame(()=>drawFb($('cFb'),fb,$('cFbTip')))}
+ $('swDetail').hidden=false;$('swListCard').hidden=true;scrollTo(0,0);fxObreCoach(p,sy,marks,Object.fromEntries(goals.map(g=>[g.event,+g.time])));requestAnimationFrame(()=>drawFb($('cFb'),fb,$('cFbTip')))}
 
 
 // ── Guia de benvinguda (només nedadors; surt la primera vegada i es pot tornar a obrir) ──
@@ -359,7 +374,7 @@ const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platfo
 function introSteps(){const n=(S.me?.name||'').split(' ')[0];const st=[
  ['hi',`Benvingut/da, ${esc(n)}!`,`<p>Aquesta és l'app dels nedadors del Club Natació Escaldes. En un minut et fem un tomb ràpid.</p><p class="sub">Aquí només veus les teves dades. Ningú més del grup les pot veure.</p>`]];
  if(!standalone())st.push(['inst','Posa-la a la pantalla d\'inici',isIOS()?`<ol><li>Obre aquesta pàgina amb <strong>Safari</strong>.</li><li>Toca el botó <strong>Comparteix</strong> (el quadrat amb la fletxa cap amunt).</li><li>Tria <strong>«Afegeix a la pantalla d'inici»</strong> i després <strong>Afegeix</strong>.</li></ol><p class="sub">Així l'obriràs com una app, amb la icona del club.</p>`:`<ol><li>Obre aquesta pàgina amb <strong>Chrome</strong>.</li><li>Toca el menú <strong>⋮</strong> de dalt a la dreta.</li><li>Tria <strong>«Instal·la l'aplicació»</strong> o <strong>«Afegeix a la pantalla d'inici»</strong>.</li></ol>`]);
- st.push(['mark','Les teves marques',`<p>Després de cada competició, les teves marques surten soles a <strong>Marques</strong>.</p><ol><li>Tria una prova a dalt.</li><li>Toca el gràfic per veure cada cursa, o <strong>«Reprodueix l'evolució»</strong>.</li><li>Escriu un <strong>objectiu</strong> i mira quant et falta.</li></ol>`],
+ st.push(['mark','Les teves marques',`<p>Després de cada competició, les teves marques surten soles a <strong>Marques</strong>.</p><ol><li>Tria una prova a dalt.</li><li>Toca el gràfic per veure cada cursa, o <strong>«Reprodueix l'evolució»</strong>.</li><li>Escriu un <strong>objectiu</strong> i mira quant et falta.</li></ol><p>A <strong>La meva fitxa</strong>, a dalt, tens la tècnica, els entrenaments i les proves que t'agradaria nedar.</p>`],
  ['fb','Com estàs?',S.kids?`<p>Després d'entrenar, a <strong>Com estàs</strong> hi ha unes preguntes amb cares: si tenies ganes de venir, com tenies el cos, si estaves preocupat, com has dormit i com de difícil ha estat. Si no trobes com dir-ho, toca <strong>🌊 Nereu</strong> i t'ajudarà.</p><p>A baix, la família pot afegir com l'ha vist (és opcional).</p><p class="sub">Només ho llegeixen els entrenadors i ens ajuda a ajustar els entrenaments.</p>`:`<p>Cada dia, després d'entrenar, respon <strong>Com estàs</strong>: com tens el cos, com tens el cap i com de dur ha estat. És un minut. Si no trobes les paraules, toca <strong>🌊 Nereu</strong>.</p><p>A sota veuràs el teu balanç i una graella de colors dels últims dies.</p><p>Un cop per setmana pots explicar com ha anat la setmana.</p><p class="sub">Només ho llegeixen els teus entrenadors i ens ajuda a ajustar els entrenaments.</p>`],
  ['anon','Nota anònima',`<p>A <strong>Com estàs</strong>, a baix de tot, hi ha la <strong>nota anònima</strong>: si vols dir-nos alguna cosa sense dir qui ets.</p><p class="sub">No es guarda el teu nom. Si et passa alguna cosa greu, parla-ho també amb un adult de confiança.</p>`],
  ['comp','Competicions i resultats',`<p>A <strong>Inici</strong> veuràs les teves properes competicions amb les proves que nedaràs i, quan surtin, la <strong>sèrie i el carril</strong>.</p><p>A <strong>Resultats</strong> tens totes les teves curses.</p><p><strong>Som-hi!</strong></p>`]);
@@ -431,7 +446,7 @@ $('exForm').onsubmit=async ev=>{ev.preventDefault();const btn=ev.target.querySel
 async function seedExercises(){if(EX.length||typeof EXERCICIS_BASE==='undefined')return;const{error}=await sb.from('exercises').insert(EXERCICIS_BASE.map((e,i)=>({...e,sort:i})));if(!error)EX=await loadExercises()}
 
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-if(sb)sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'){S.me=null;show('auth')}});
+if(sb)sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'){copia(null);S.me=null;show('auth')}});
 // Balanç físic i psicològic a partir de «Com estàs».
 // Cada resposta es converteix en dos índexs de 0 a 100 (com més alt, millor) i es compara
 // amb el normal del mateix nedador (mitjana dels 21 dies anteriors): el que importa és el canvi, no el número.
@@ -551,6 +566,137 @@ document.addEventListener('click',e=>{if(!$('nereu')||!$('nereu').open&&!e.targe
  if(e.target.id==='nrOk'){let n=0;document.querySelectorAll('#nrBody [data-nw][aria-pressed=true]').forEach(c=>{const btn=document.querySelector(`.words[data-w="${c.dataset.nk}"] [data-word="${CSS.escape(c.dataset.nw)}"]`);if(btn&&btn.getAttribute('aria-pressed')!=='true'){btn.click();n++}});
   $('nereu').close();toast(n?`${n} ${n===1?'paraula afegida':'paraules afegides'}. Revisa-les abans d'enviar.`:'Cap paraula afegida');return}
  if(e.target.id==='nrClose'||e.target.id==='nrX'){$('nereu').close()}});
+
+// ══ LA FITXA (perfil) ══
+// La mateixa fitxa per al nedador (llegeix my_profile) i per a l'entrenador (n'edita la tècnica, els objectius i els assoliments).
+const DIES=['Dl','Dt','Dc','Dj','Dv','Ds','Dg'],MES_=['gener','febrer','març','abril','maig','juny','juliol','agost','setembre','octubre','novembre','desembre'];
+const dLlarg=d=>`${+d.slice(8)} ${/^[ao]/.test(MES_[+d.slice(5,7)-1])?'d’':'de '}${MES_[+d.slice(5,7)-1]}`,dAny=d=>dLlarg(d)+' '+d.slice(0,4);
+const NIVELL=['Començant','En procés','Assolit'],AMBITS=['Crol','Esquena','Braça','Papallona','Estils','Viratges','Sortida','Subaquàtic','Respiració'];
+const JUST_COMPTA=true;// igual que a CNE Piscina: les justificades compten en el percentatge
+const FAN=typeof FAN_SNAPSHOT!=='undefined'?FAN_SNAPSHOT.events||[]:[];
+let FX=null;const fxObert={};
+// F: {k, nom, any, sexe, gran, coach, marks, goals, prof, plan, dt (esborrany de tècnica)}
+const fxPrimer=F=>esc(F.nom.split(' ')[0]);
+const fxEvs=F=>{const n=new Map();F.marks.forEach(m=>n.set(m.ev,(n.get(m.ev)||0)+1));return[...n].sort((a,b)=>b[1]-a[1]).map(x=>x[0])};
+const fxBest=(F,ev)=>F.marks.filter(m=>m.ev===ev).reduce((b,m)=>!b||m.t<b.t?m:b,null);
+// Millora: baixa una marca anterior de la mateixa prova (la primera vegada que neda una prova no compta).
+const fxMillores=F=>F.marks.filter(m=>{const a=F.marks.filter(o=>o.ev===m.ev&&o.d<m.d);return a.length&&a.every(o=>m.t<o.t)});
+function renderFitxa(){const p=S.me,sw=SWIM[p.swimmer_id];
+ FX={k:p.swimmer_id,nom:p.name,any:sw?.year||S.sync?.year||null,sexe:sw?.sex||'',gran:!S.kids,coach:false,marks:S.marks,goals:S.goals,prof:S.prof||{},plan:S.sync?.plan||[],ev:FX&&!FX.coach?FX.ev:null};fxPinta()}
+const fxLloc=()=>FX?.coach?$('swFitxa'):$('v-perfil');
+function fxPinta(){const el=fxLloc();if(!el)return;const F=FX;if(!fxEvs(F).includes(F.ev))F.ev=fxEvs(F)[0]||null;
+ const parts=F.gran||F.coach?[fxMarques,fxEntrenos,fxTecnica,fxCompes,fxAssolits]:[fxAssolits,fxTecnica,fxMarques,fxCompes,fxEntrenos];
+ el.innerHTML=(F.coach?'':fxCap(F))+parts.map(f=>f(F)).join('')+(F.coach?'':'<p class="sub fx-peu">Aquesta fitxa només la veus tu, la teva família i els entrenadors.</p>');fxChart()}
+function fxCap(F){const n=fxMillores(F).filter(m=>m.d>=SEASON_START).length,km=fxKm(F),as=fxLlistaAss(F).length,g=(F.prof.grups||[]).map(x=>x.name).join(' i ');
+ return `<div class="card fx-cap"><button class="linkb" data-go="inici">‹ Inici</button><h2>${esc(F.nom)}</h2><p class="sub">${esc([category(F.any),F.any,g].filter(Boolean).join(' · '))}</p>
+ <div class="stat"><div><b>${n}</b><span>${n===1?'millora':'millores'} aquesta temporada</span></div><div><b>${fxEvs(F).length}</b><span>${fxEvs(F).length===1?'prova nedada':'proves nedades'}</span></div>${F.gran&&km?`<div><b>${km.toLocaleString('ca',{maximumFractionDigits:0})}</b><span>km des del setembre</span></div>`:`<div><b>${as}</b><span>${as===1?'assoliment':'assoliments'}</span></div>`}</div></div>`}
+
+// Mínima de la pròxima competició catalana o espanyola de la seva categoria, si no és massa lluny de la seva marca.
+function fxMinima(F,m){if(!F.gran||!F.any||!F.sexe||typeof MINIMES_DATA!=='object'||!m?.st)return null;const td=iso(new Date()),c=category(F.any),t=[];
+ for(const s of MINIMES_DATA.sets){if(s.cat!==c||s.date&&s.date<td)continue;const r=s.times[m.p50?'50':'25']?.[m.dist+'|'+m.st];if(!r)continue;
+  const v=s.cols.map((q,i)=>q.sex===F.sexe&&q.ranges.some(([a,b])=>F.any>=a&&F.any<=b)?r[i]:null).filter(x=>x!=null);if(v.length)t.push({t:Math.max(...v),nom:s.name,date:s.date||'9'})}
+ return t.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:b.t-a.t).find(x=>x.t>=m.t*.85)||null}
+function fxMarques(F){const E=fxEvs(F);if(!E.length)return '<section class="card"><h2>Marques</h2><p class="sub">Encara no hi ha marques. Quan nedi una competició de la FAN, sortiran aquí soles.</p></section>'.replace('nedi',F.coach?'nedi':'nedis');
+ const ms=F.marks.filter(m=>m.ev===F.ev),b=fxBest(F,F.ev),d=ms[0].t-b.t,g=F.goals[F.ev],mn=fxMinima(F,b);F.mn=mn;
+ return `<section class="card"><h2>Marques</h2><div class="chips" role="group" aria-label="Prova">${E.map(x=>`<button class="chip" data-fxev="${esc(x)}" aria-pressed="${x===F.ev}">${esc(x)}</button>`).join('')}</div>
+ <div class="big"><b>${fmt(b.t)}</b><span class="pill gold">★ Millor marca</span></div><p class="sub">${dAny(b.d)}, ${esc(b.comp)}</p>${d>0?`<p style="margin:8px 0 0">${F.coach?`Ha baixat ${fmt(d)} segons des de la primera marca.`:F.gran?`Has baixat ${fmt(d)} segons des de la primera marca.`:`Ja nedes ${fmt(d)} segons més ràpid que el primer dia.`}</p>`:''}
+ <div class="chart"><svg id="fxCh" role="img" aria-label="Evolució de ${esc(F.ev)}: de ${fmt(ms[0].t)} a ${fmt(b.t)}"></svg><div class="tip" id="fxTip"></div></div>
+ <div class="legend"><span><i style="background:var(--s1)"></i>${F.coach?'Marques':'Les teves marques'}</span>${g&&F.gran?'<span><i class="d"></i>Objectiu</span>':''}${mn?'<span><i class="g"></i>Mínima</span>':''}</div>${mn?`<p class="sub">Mínima: ${fmt(mn.t)}, ${esc(mn.nom)}${mn.date!=='9'?` (${dAny(mn.date)})`:''}.</p>`:''}
+ ${F.gran?F.coach?`<p style="margin:10px 0 0">${g?`Objectiu del nedador: <strong>${fmt(g)}</strong>${b.t>g?`, li falten ${fmt(b.t-g)} segons`:', aconseguit'}.`:'Encara no s’ha posat cap objectiu en aquesta prova.'}</p>`
+  :`<label class="q" for="fxGoal">El teu objectiu en ${esc(F.ev)}</label><div class="goal" style="margin-top:0"><input type="text" id="fxGoal" autocomplete="off" placeholder="Per exemple 1:01,50" value="${g?fmt(g):''}"><button class="btn goldb" data-fxgoal>Desa</button></div><p class="sub" id="fxGoalM" role="status">${g?(b.t<=g?'Objectiu aconseguit! Ja en pots posar un de nou.':`Et falten ${fmt(b.t-g)} segons.`):'Encara no n’has posat cap.'}</p>`:''}
+ <details><summary>Totes les marques</summary><table><thead><tr><th>Dia</th><th>Competició</th><th class="n">Temps</th></tr></thead><tbody>${ms.slice().reverse().map(m=>`<tr><td>${dLabel(m.d)}</td><td>${esc(m.comp)}</td><td class="n">${fmt(m.t)}${m===b?' ★':''}</td></tr>`).join('')}</tbody></table></details></section>`}
+function fxChart(){const s=$('fxCh');if(!s||!s.clientWidth)return;const F=FX,ms=F.marks.filter(m=>m.ev===F.ev),b=fxBest(F,F.ev),g=F.gran?F.goals[F.ev]:null,mn=F.mn?.t,W=s.clientWidth,H=250,L=54,R=16,A=18,B=30,T=d=>Date.parse(d+'T12:00');
+ const ts=ms.map(m=>m.t).concat(g||[],mn||[]);let lo=Math.min(...ts),hi=Math.max(...ts);const pd=(hi-lo)*.12||1;lo-=pd;hi+=pd;
+ const a=T(ms[0].d),z=T(ms.at(-1).d),X=d=>L+(z>a?(T(d)-a)/(z-a):.5)*(W-L-R),Y=t=>A+(t-lo)/(hi-lo)*(H-A-B),pt=ms.map(m=>[X(m.d),Y(m.t),m]);// més ràpid a dalt, com a la pestanya Marques
+ const curt=hi-lo<4?fmt:t=>fmt(t).split(',')[0],ln=[[g,'var(--gold-ink)','8 5'],[mn,'var(--ok)','2 5']].filter(x=>x[0]);
+ s.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ s.innerHTML=[0,1,2,3].map(i=>lo+(hi-lo)*(i+.5)/4).map(t=>`<line x1="${L}" x2="${W-R}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--line)"/>${ln.some(q=>Math.abs(Y(q[0])-Y(t))<15)?'':`<text x="${L-6}" y="${Y(t)+4}" text-anchor="end">${curt(t)}</text>`}`).join('')
+ +ln.map(([t,c,d],i)=>`<line x1="${L}" x2="${W-R}" y1="${Y(t)}" y2="${Y(t)}" stroke="${c}" stroke-width="2.5" stroke-dasharray="${d}"/>${i&&Math.abs(Y(ln[0][0])-Y(t))<15?'':`<text x="${L-6}" y="${Y(t)+4}" text-anchor="end" style="fill:var(--ink);font-weight:700">${curt(t)}</text>`}`).join('')
+ +`<polyline points="${pt.map(q=>q[0]+','+q[1]).join(' ')}" fill="none" stroke="var(--s1)" stroke-width="2.5" stroke-linejoin="round"/>`+pt.map(([x,y,m])=>`<circle cx="${x}" cy="${y}" r="${m===b?7:5}" fill="${m===b?'var(--gold)':'var(--s1)'}" stroke="var(--card)" stroke-width="2"/>`).join('')
+ +(ms.length>1?`<text x="${L}" y="${H-8}">${dLabel(ms[0].d)}</text>`:'')+`<text x="${ms.length>1?W-R:pt[0][0]}" y="${H-8}" text-anchor="${ms.length>1?'end':'middle'}">${dLabel(ms.at(-1).d)}</text>`;
+ const veu=e=>{const x=e.clientX-s.getBoundingClientRect().left,q=pt.reduce((u,v)=>Math.abs(v[0]-x)<Math.abs(u[0]-x)?v:u),t=$('fxTip');t.innerHTML=`<b>${fmt(q[2].t)}</b><br>${dAny(q[2].d)}<br>${esc(q[2].comp)}`;t.style.opacity=1;t.style.transform='none';t.style.left=Math.max(0,Math.min(W-t.offsetWidth,q[0]-t.offsetWidth/2))+'px';t.style.top=(q[1]>110?q[1]-86:q[1]+16)+'px'};
+ s.onpointermove=s.onpointerdown=veu;s.onpointerleave=()=>$('fxTip').style.opacity=0}
+new ResizeObserver(()=>{if(FX&&$('fxCh'))fxChart()}).observe(document.querySelector('main'));
+
+// Entrenaments: els calculs són els mateixos que fa CNE Piscina (shared/assist.js).
+function fxSessions(F,from,to){const me=F.k,gs=(F.prof.grups||[]).map(g=>({id:g.id,name:g.name,sched:g.sched,members:[{k:me,...(g.days?{days:g.days}:{})}]})),recs={};
+ for(const x of F.prof.sessions||[]){if(x.d<from||x.d>to)continue;if(!gs.some(g=>g.id===x.g))gs.push({id:x.g,name:'',sched:[],members:[]});recs[x.id]={...x,l:x.s?{[me]:{s:x.s,x:x.x}}:{}}}
+ return ASSIST.sessions(gs,recs,from,to)}
+const fxKm=F=>(F.prof.sessions||[]).filter(x=>x.done&&x.s==='p'&&x.m).reduce((a,x)=>a+x.m,0)/1000;
+function fxDia(F,ss,now){let c='-';for(const s of ss){const m=s.r?.l[F.k];const q=!s.r?(ASSIST.due(s.g,s.d).length&&ASSIST.started(s,now)?'q':'-'):!s.r.done||!m?'-':m.s==='p'?(m.x?'x':'p'):m.s;if('pxajq-'.indexOf(q)<'pxajq-'.indexOf(c))c=q}return c}
+function fxEntrenos(F){const now=new Date(),td=iso(now),dl=ASSIST.addDays(td,-ASSIST.wd(td)-21),ss=fxSessions(F,dl,td),by={};ss.forEach(s=>(by[s.d]=by[s.d]||[]).push(s));
+ const tit=`<section class="card"><h2>Entrenaments</h2>`;if(!(F.prof.sessions||[]).length)return tit+`<p class="sub">Encara no s’ha passat cap llista. ${F.coach?'':'Quan els entrenadors la passin, '}${F.coach?'':'aquí veuràs els dies que has entrenat.'}</p></section>`;
+ const cap=ss.some(s=>ASSIST.wd(s.d)>4)?7:5,ds=[];for(let d=dl;d<=ASSIST.addDays(dl,27);d=ASSIST.addDays(d,1))if(ASSIST.wd(d)<cap)ds.push([d,d>td?'f':fxDia(F,by[d]||[],now)]);
+ const n=c=>ds.filter(x=>x[1]===c).length,pr=n('p'),to=pr+n('a')+(JUST_COMPTA?n('j'):0),x=n('x'),L={p:'✓',a:'Falta',j:'Justif.',x:'Extra',q:'Pendent','-':'',f:''},gran=F.gran||F.coach;
+ return tit+`<p class="sub">Les últimes quatre setmanes</p>${gran?`<div class="stat"><div><b>${to?Math.round(pr/to*100)+' %':'—'}</b><span>dels dies que ${F.coach?'li':'et'} toquen</span></div><div><b>${pr}</b><span>${pr===1?'dia entrenat':'dies entrenats'}</span></div><div><b>${x}</b><span>${x===1?'dia extra':'dies extra'}</span></div></div>`:`<p style="margin:6px 0 0">Has vingut a nedar <strong>${pr+x} ${pr+x===1?'dia':'dies'}</strong> les últimes quatre setmanes.</p>`}
+ <div class="fx-days" style="grid-template-columns:repeat(${cap},minmax(0,1fr))">${DIES.slice(0,cap).map(d=>`<u>${d}</u>`).join('')}${ds.map(([d,c])=>{const m=!gran&&(c==='a'||c==='j')?'-':c;return `<div class="${'-f'.includes(m)?'':m}"><b>${+d.slice(8)}</b>${L[m]}</div>`}).join('')}</div>${n('q')?'<p class="sub" style="margin-top:10px">Pendent vol dir que encara no s’ha passat llista. No compta com a falta.</p>':''}</section>`}
+
+function fxTecnica(F){const t=F.prof.tecnica,c=F.coach,it=c?F.dt||t?.items||[]:t?.items||[];
+ const by=t?`Validat per l’entrenador el ${dAny(t.day)}`:'';if(!c&&!it.length)return `<section class="card"><h2>${F.gran?'Tècnica':'Què estàs aprenent'}</h2><p class="sub">Quan l’entrenador valori la teva tècnica, la veuràs aquí.</p></section>`;
+ return `<section class="card"><h2>${F.gran||c?'Tècnica':'Què estàs aprenent'}</h2>${c&&F.dt?'<div class="fx-dr"><strong>Esborrany.</strong> El nedador i la família no el veuen fins que el validis.</div>':by?`<p class="sub">${by}</p>`:'<p class="sub">Encara no hi ha cap valoració. Afegeix-hi dues o tres coses que estigui treballant ara, no més.</p>'}
+ ${it.map((x,i)=>`<div class="fx-sk"><div><strong>${esc(x.a)}</strong>${c?`<button class="linkb" data-fxdel="${i}" aria-label="Treu ${esc(x.a)}: ${esc(x.t)}">Treu</button>`:`<span class="${x.l===3?'ok':'sub'}">${x.l===3?'✓ ':''}${NIVELL[x.l-1]}</span>`}</div><div>${esc(x.t)}</div>${c?`<div class="seg" role="group" aria-label="Nivell de ${esc(x.a)}">${NIVELL.map((n,k)=>`<button data-fxlv="${i},${k+1}" aria-pressed="${x.l===k+1}">${n}</button>`).join('')}</div><label class="q" for="fxNx${i}">Següent pas</label><input type="text" id="fxNx${i}" data-fxnx="${i}" maxlength="120" value="${esc(x.nx)}">`:`<div class="fx-lv${x.l===3?' t':''}" aria-hidden="true">${[1,2,3].map(k=>`<i class="${k<=x.l?'on':''}"></i>`).join('')}</div>${x.nx?`<p class="sub">Següent pas: ${esc(x.nx)}</p>`:''}`}</div>`).join('')}
+ ${c?`<div class="fx-sk"><label class="q" for="fxA">Afegeix una cosa a treballar</label><select class="f" id="fxA">${AMBITS.map(a=>`<option>${a}</option>`).join('')}</select><div class="goal"><input type="text" id="fxT" maxlength="90" placeholder="Per exemple: colze alt a l’agafada" aria-label="Què treballa"><button class="btn" data-fxadd>Afegeix</button></div></div><button class="btn main fx-w" data-fxval${F.dt?'':' disabled'}>Valida i comparteix</button>`:''}</section>`}
+
+const PF_={v:['La vull','★ '],i:['Igual',''],n:['No','']},fxKey=v=>v.dist+'|'+(v.stroke||v.name),fxProva=v=>v.stroke?evName(v.dist,v.stroke):v.name;
+const fxPot=(F,e)=>(e.program?.events||[]).filter(v=>!v.relay&&(v.sex==='X'||!F.sexe||v.sex===F.sexe)&&v.years.some(([a,b])=>(a==null||F.any>=a)&&F.any<=b)).filter((v,i,l)=>l.findIndex(w=>fxKey(w)===fxKey(v))===i);
+// Límit de proves de la normativa per a la seva categoria. Si la norma diu a quines jornades s'aplica i no és una d'elles, no se'n diu cap.
+function fxLimit(F,e){const f=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),c=f(category(F.any)),j=(e.title.match(/^(\d+)\s*ª/)||[])[1];
+ for(const l of e.program?.limits||[]){const[cap,...r]=l.split(':'),t=f(r.join(':'));if(!c||f(cap).slice(0,5)!==c.slice(0,5))continue;const m=t.match(/maxim de (\d+) proves/);if(!m)continue;const js=t.match(/jornad(?:a|es) ([\d, i]+)/);if(js&&!(js[1].match(/\d+/g)||[]).includes(j))continue;return{n:+m[1],sessio:/per sessio/.test(t)}}return null}
+const fxProximes=F=>{const td=iso(new Date());return F.any?FAN.filter(e=>(e.end||e.start)>=td).map(e=>({e,ev:fxPot(F,e)})).filter(x=>x.ev.length).sort((a,b)=>a.e.start<b.e.start?-1:1).slice(0,4):[]};
+function fxCompes(F){const c=F.coach,L=fxProximes(F),td=iso(new Date());if(!L.length)return `<section class="card" id="fxComp"><h2>Pròximes competicions</h2><p class="sub">${F.any?'Quan surti el programa de proves de la pròxima competició, aquí veuràs les que '+(c?'pot':'pots')+' nedar.':'Falta l’any de naixement per saber quines proves pot nedar.'}</p></section>`;
+ return `<section class="card" id="fxComp"><h2>Pròximes competicions</h2><p class="sub">${c?`Les preferències que ha marcat ${fxPrimer(F)}.`:F.gran?'Tria què t’agradaria nedar. Pots deixar-ne sense marcar.':'Quines proves t’agradaria nedar? Només marca les que vulguis.'}</p>${c?'':'<p class="sub" style="margin-top:6px"><b>La vull</b>: per sobre de tot. <b>Igual</b>: no et fa res nedar-la. <b>No</b>: prefereixes no nedar-la.</p>'}
+ ${L.map(({e,ev},i)=>{const f=(F.prof.prefs||{})[e.id]||{},n=ev.filter(v=>f[fxKey(v)]).length,lim=fxLimit(F,e),tanca=e.deadline?.close,tard=tanca?tanca<td:e.start<=td,fo=(F.prof.focus||{})[e.id],pl=F.plan.find(x=>x.ev===e.id),dis=tard||S.sense?' disabled':'';
+  return `<div class="fx-cm"><h3>${esc(e.title)}</h3><p class="sub">${dLlarg(e.start)}${e.city?', '+esc(e.city):''}</p>${c?`<label class="q" for="fxFo${i}">Objectiu per a aquesta competició</label><input type="text" id="fxFo${i}" data-fxfo="${esc(e.id)}" maxlength="200" placeholder="Per exemple: sortir de cada paret amb cinc batecs" value="${esc(fo||'')}">`:fo?`<div class="note" style="margin-top:6px"><b>El teu objectiu:</b> ${esc(fo)}</div>`:''}${pl?`<p class="sub" style="margin-top:6px">${c?'Previstes':'L’entrenador t’hi ha previst'}: ${esc(pl.events.map(x=>x.name).join(', '))}</p>`:''}
+ ${c?`<div class="fx-rs">${n?[['v','La vol nedar per sobre de tot'],['i','Li és igual'],['n','Prefereix no nedar-la'],['','Sense marcar']].map(([q,l])=>{const x=ev.filter(v=>(f[fxKey(v)]||'')===q);return x.length?`<div><strong>${l}</strong>${x.map(v=>`<span class="fx-ct ${q}">${q==='v'?'★ ':''}${esc(fxProva(v))}</span>`).join('')}</div>`:''}).join(''):'<p class="sub">Encara no ha marcat res.</p>'}</div>`
+ :`<details data-fxo="${esc(e.id)}"${fxObert[e.id]??i===0?' open':''}><summary>Proves que pots nedar: ${ev.length}<span class="pill" style="margin-left:auto">${n?`${n} ${n===1?'marcada':'marcades'}`:tard?'Tancat':'Tria-les'}</span></summary>
+ ${ev.map(v=>{const k=fxKey(v),m=fxBest(F,evName(v.dist,v.stroke));return `<div class="fx-pv"><div><strong>${esc(fxProva(v))}</strong><small>${m?'Marca '+fmt(m.t):'Sense marca'}</small></div><div class="fx-p3" role="group" aria-label="${esc(fxProva(v))}">${Object.entries(PF_).map(([q,[l,s]])=>`<button class="${q}" data-fxp="${esc(e.id)}~${esc(k)}~${q}" aria-pressed="${f[k]===q}"${dis}>${s}${l}</button>`).join('')}</div></div>`}).join('')}
+ ${lim&&Object.values(f).filter(q=>q==='v').length>lim.n?`<p class="fx-dr">Has marcat més de ${lim.n} proves amb «La vull». El reglament en permet ${lim.n}${lim.sessio?' per sessió':''}. Quines t’il·lusionen més?</p>`:''}<p class="sub">${lim?`Màxim ${lim.n} proves${lim.sessio?' per sessió':''}. `:''}${tard?`Les inscripcions ja són tancades.`:tanca?`Ho pots canviar fins ${/^(11|0?1)$/.test(String(+tanca.slice(8)))?'a l’':'al '}${dLlarg(tanca)}, quan tanquen les inscripcions.`:'Ho pots canviar fins al dia abans.'}</p></details>`}</div>`}).join('')}
+ <p class="sub" style="margin-top:10px">${c?'És una preferència, no una inscripció. També la veus a CNE Piscina, al costat de cada prova.':'Això no t’inscriu: ho decidiu amb l’entrenador, i els relleus també.'}</p></section>`}
+
+const fxMedalla='<svg viewBox="0 0 64 72" aria-hidden="true"><path d="M18 2h12l6 22-10 6zM46 2H34l-6 22 10 6z" fill="var(--s1)" opacity=".9"/><circle cx="32" cy="46" r="21" fill="var(--gold)" stroke="#b98c00" stroke-width="3"/><path d="M19 43c4-4 8-4 13 0s9 4 13 0M19 51c4-4 8-4 13 0s9 4 13 0" fill="none" stroke="#0b2a5b" stroke-width="3.5" stroke-linecap="round"/></svg>';
+// Els que dona l'entrenador i els que surten sols: tècnica assolida i dies amb dues millores o més. Mai per assistència, perquè ningú vingui malalt.
+function fxLlistaAss(F){const a=(F.prof.assoliments||[]).map(x=>({...x})),t=F.prof.tecnica,by={};(t?.items||[]).filter(x=>x.l===3).forEach(x=>a.push({t:x.a+': '+x.t,d:t.day}));
+ fxMillores(F).filter(m=>m.d>=SEASON_START).forEach(m=>(by[m.d]=by[m.d]||[]).push(m));const N=['','','Dues','Tres','Quatre','Cinc','Sis'];Object.entries(by).filter(([,l])=>l.length>1).forEach(([d,l])=>a.push({t:`${N[l.length]||l.length} millors marques en una competició`,d}));
+ return a.sort((x,y)=>x.d<y.d?1:-1)}
+function fxAssolits(F){const a=fxLlistaAss(F);return `<section class="card"><h2>Assoliments</h2>${a.length?`<div class="fx-md">${a.slice(0,12).map(x=>`<div>${fxMedalla}${esc(x.t)}<small>${dAny(x.d)}</small>${F.coach&&x.id?`<button class="linkb" data-fxadel="${x.id}">Treu</button>`:''}</div>`).join('')}</div>`:`<p class="sub">${F.coach?'Encara no en té cap.':'Aquí sortiran les teves fites: una tècnica assolida, una competició amb més d’una millor marca…'}</p>`}${F.coach?`<label class="q" for="fxAw">Afegeix un assoliment</label><div class="goal" style="margin-top:0"><input type="text" id="fxAw" maxlength="60" placeholder="Per exemple, primer 100 estils"><button class="btn" data-fxaw>Afegeix</button></div>`:''}</section>`}
+
+// Entrenador: carrega la fitxa d'un nedador.
+async function fxObreCoach(p,sy,marks,goals){const k=p.swimmer_id,el=$('swFitxa');if(!k){el.innerHTML='<div class="card"><p class="sub">Aquest compte no està enllaçat amb cap nedador i no té fitxa.</p></div>';return}
+ el.innerHTML='<div class="card"><p class="sub">Carregant la fitxa…</p></div>';
+ const q=await Promise.all([sb.from('assist_groups').select('id,name,sched,members,deleted'),sb.from('assist_marks').select('session_id,status,extra').eq('swimmer_key',k),sb.from('tech_reviews').select('id,items,published_at').eq('swimmer_key',k).order('published_at',{ascending:false,nullsFirst:true}).limit(2),sb.from('swimmer_awards').select('id,title,day').eq('swimmer_key',k),sb.from('comp_focus').select('ev,txt').eq('swimmer_key',k),sb.from('event_prefs').select('ev,prefs').eq('swimmer_key',k),sb.from('coach_sync').select('plan').eq('swimmer_key',k).maybeSingle()]);
+ const er=q.find(x=>x.error);if(er){el.innerHTML='<div class="card"><p class="sub">No s’ha pogut carregar la fitxa. Torna-ho a provar.</p></div>';toast(errMsg(er.error));return}
+ const[g,m,t,a,f,pr,pl]=q.map(x=>x.data),gs=g.filter(x=>!x.deleted&&x.members.some(y=>y.k===k)).map(x=>({id:x.id,name:x.name,sched:x.sched,days:x.members.find(y=>y.k===k).days})),mk=Object.fromEntries(m.map(x=>[x.session_id,x]));
+ const ids=[...new Set([...gs.map(x=>x.id),...m.map(x=>x.session_id.split('|')[1])])];
+ const s=ids.length?await sb.from('assist_sessions').select('id,group_id,day,time,minutes,done,done_m').in('group_id',ids).gte('day',SEASON_START):{data:[]};
+ if($('swFitxa')!==el)return;const pub=t.find(x=>x.published_at),dr=t.find(x=>!x.published_at),sw=SWIM[k],any=sw?.year||sy?.year||null;
+ FX={k,nom:p.name,any,sexe:sw?.sex||'',gran:!['Prebenjamí','Benjamí'].includes(category(any)),coach:true,marks,goals,plan:pl?.plan||[],dt:dr?.items||null,ev:null,
+  prof:{grups:gs,sessions:(s.data||[]).filter(x=>mk[x.id]||gs.some(y=>y.id===x.group_id)).map(x=>({id:x.id,g:x.group_id,d:x.day,t:x.time,min:x.minutes,done:x.done,m:x.done_m,s:mk[x.id]?.status||null,x:mk[x.id]?.extra||false})),
+   tecnica:pub?{items:pub.items,day:iso(new Date(pub.published_at))}:null,assoliments:a.map(x=>({id:x.id,t:x.title,d:x.day})),focus:Object.fromEntries(f.map(x=>[x.ev,x.txt])),prefs:Object.fromEntries(pr.map(x=>[x.ev,x.prefs]))}};
+ fxPinta()}
+// L'esborrany es desa sol, un enviament darrere l'altre perquè l'últim canvi sigui el que queda.
+let fxCua=Promise.resolve();
+function fxDesaEsb(F){fxCua=fxCua.then(async()=>{const row={items:F.dt,updated_at:new Date().toISOString()};
+ const u=await sb.from('tech_reviews').update(row).eq('swimmer_key',F.k).is('published_at',null).select('id');if(u.error)throw u.error;if(!u.data.length){const n=await sb.from('tech_reviews').insert({swimmer_key:F.k,...row});if(n.error)throw n.error}F.pend=false}).catch(e=>{F.pend=true;toast('No s’ha pogut desar l’esborrany. '+errMsg(e))});return fxCua}
+const fxEsb=F=>{F.dt=F.dt||structuredClone(F.prof.tecnica?.items||[])};
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||b.disabled||!FX)return;const d=b.dataset,F=FX;
+ if(d.fxev){F.ev=d.fxev;fxPinta();return}
+ if('fxgoal' in d){const v=$('fxGoal').value.trim(),q=v.replace('.',',').match(/^(?:(\d{1,2}):)?(\d{1,2})(?:,(\d{1,2}))?$/),t=/^\d{3,}$/.test(v)?parseT(v):q&&!(q[1]&&+q[2]>59)?(+q[1]||0)*60+ +q[2]+(q[3]?+q[3].padEnd(2,'0')/100:0):null,best=fxBest(F,F.ev).t,m=$('fxGoalM');
+  if(!v){const{error}=await sb.from('goals').delete().eq('user_id',S.me.id).eq('event',F.ev);if(error)return toast(errMsg(error));delete S.goals[F.ev];desaCopia();renderSwimmer();toast('Objectiu tret');return}
+  if(!t){m.textContent='Escriu el temps així: 1:01,50 o 32,40.';return}if(t>best*1.05||t<best*.7){m.textContent=`Has escrit ${fmt(t)}? Repassa-ho: la teva millor marca és ${fmt(best)}.`;return}
+  const{error}=await sb.from('goals').upsert({user_id:S.me.id,event:F.ev,time:t,updated_at:new Date().toISOString()});if(error)return toast(errMsg(error));S.goals[F.ev]=t;desaCopia();renderSwimmer();toast('Objectiu desat: '+fmt(t));return}
+ if(d.fxp){const[ev,k,q]=d.fxp.split('~'),P=F.prof.prefs=F.prof.prefs||{},vell={...P[ev]},nou={...vell};if(nou[k]===q)delete nou[k];else nou[k]=q;P[ev]=nou;fxPinta();[...document.querySelectorAll('[data-fxp]')].find(x=>x.dataset.fxp===d.fxp)?.focus({preventScroll:true});
+  fxCua=fxCua.then(async()=>{const{error}=await sb.from('event_prefs').upsert({swimmer_key:F.k,ev,prefs:P[ev],updated_at:new Date().toISOString()});if(error)throw error;desaCopia()}).catch(x=>{if(P[ev]===nou){P[ev]=vell;if(FX===F)fxPinta()}toast(senseXarxa(x)?'Sense connexió: no s’ha desat. Torna-ho a provar.':errMsg(x))});return}
+ if(d.fxlv){const[i,l]=d.fxlv.split(',');fxEsb(F);F.dt[i].l=+l;fxPinta();fxDesaEsb(F);return}
+ if(d.fxdel){fxEsb(F);F.dt.splice(+d.fxdel,1);fxPinta();fxDesaEsb(F);return}
+ if('fxadd' in d){const t=$('fxT').value.trim();if(!t)return $('fxT').focus();fxEsb(F);if(F.dt.length>=8)return toast('Vuit coses alhora ja són moltes. Treu-ne alguna abans.');F.dt.push({a:$('fxA').value,t,l:1,nx:''});fxPinta();fxDesaEsb(F);return}
+ if('fxval' in d){b.disabled=true;if(F.pend)fxDesaEsb(F);await fxCua;if(F.pend){b.disabled=false;return}const{data,error}=await sb.rpc('tech_publish',{p_key:F.k});if(error){b.disabled=false;return toast(errMsg(error))}F.prof.tecnica={items:data.items,day:iso(new Date())};F.dt=null;if(FX===F)fxPinta();toast(`Compartit amb ${F.nom.split(' ')[0]} i la seva família`);return}
+ if('fxaw' in d){const v=$('fxAw').value.trim();if(!v)return $('fxAw').focus();b.disabled=true;const{data,error}=await sb.from('swimmer_awards').insert({swimmer_key:F.k,title:v,day:iso(new Date())}).select('id,title,day').single();if(error){b.disabled=false;return toast(errMsg(error))}F.prof.assoliments.push({id:data.id,t:data.title,d:data.day});if(FX===F)fxPinta();toast('Assoliment afegit');return}
+ if(d.fxadel){if(!confirm('Vols treure aquest assoliment?'))return;const{error}=await sb.from('swimmer_awards').delete().eq('id',+d.fxadel);if(error)return toast(errMsg(error));F.prof.assoliments=F.prof.assoliments.filter(x=>x.id!==+d.fxadel);if(FX===F)fxPinta()}});
+document.addEventListener('change',async e=>{const F=FX,d=e.target.dataset||{};if(!F)return;
+ if(d.fxnx!=null){fxEsb(F);F.dt[+d.fxnx].nx=e.target.value.trim();document.querySelector('[data-fxval]').disabled=false;fxDesaEsb(F)}
+ if(d.fxfo){const txt=e.target.value.trim(),{error}=await(txt?sb.from('comp_focus').upsert({swimmer_key:F.k,ev:d.fxfo,txt,updated_at:new Date().toISOString()}):sb.from('comp_focus').delete().eq('swimmer_key',F.k).eq('ev',d.fxfo));if(error)return toast(errMsg(error));F.prof.focus[d.fxfo]=txt;toast('Objectiu desat')}});
+document.addEventListener('toggle',e=>{const o=e.target.dataset?.fxo;if(o)fxObert[o]=e.target.open},true);
+$('obreFitxa').onclick=()=>go('perfil');$('triaCard').onclick=e=>{if(e.target.closest('[data-tria]')){go('perfil');$('fxComp').scrollIntoView()}};
 
 start();
 }

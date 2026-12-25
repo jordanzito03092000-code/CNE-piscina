@@ -1,11 +1,12 @@
 'use strict';
 // ——— Sèries de les competicions (pestanya Competicions) ———
-// series-data.js (s'actualitza sol amb la FAN) porta, per a cada PDF de sèries / llistat de sortida / inscrits,
+// Les sèries (privades, vegeu privat.js; s'actualitzen soles amb la FAN) porten, per a cada PDF de sèries / llistat de sortida / inscrits,
 // les proves (hora, sèries, inscrits) i les files del C.N. Escaldes (sèrie, carril, temps d'inscripció).
-// Els PDF es guarden a series/ (mateix lloc que l'app), així es poden obrir, desar o compartir des del mòbil.
+// Els PDF es guarden a Supabase i, un cop vistos, en aquest mòbil, així es poden obrir, desar o compartir des del mòbil.
 // Comprovacions: inscripcions previstes (marcades a «Proves que pot nedar») que no surten a les sèries,
 // inscrits que no surten a les sèries, nedadors que podrien nedar i no tenen cap prova, i el límit de proves.
-const SD=typeof SERIES_DATA!=='undefined'?SERIES_DATA:{docs:[]};
+let SD=(typeof PRIVAT!=='undefined'&&PRIVAT.series)||{docs:[]};
+function setSeries(d){SD=d||{docs:[]};pdfBlobs.clear()}
 const SER_NAME={Lliure:'lliure',Esquena:'esquena','Braça':'braça',Papallona:'papallona',Estils:'estils'};
 const serDocs=id=>SD.docs.filter(d=>d.ev===id);
 const startDoc=id=>serDocs(id).filter(d=>d.kind!=='inscrits').sort((a,b)=>(b.changed||'').localeCompare(a.changed||''))[0]||null;
@@ -93,10 +94,10 @@ function seriesAlertHTML(events){const t=todayISO();const L=[];
 
 // Desa o comparteix el PDF (WhatsApp, Fitxers...). El fitxer es carrega abans perquè l'iPhone obri el menú al moment.
 const pdfBlobs=new Map();
-function preloadPdfs(){for(const b of $$('#main [data-pdf],#main [data-view]')){const f=b.dataset.pdf||b.dataset.view;if(!pdfBlobs.has(f))pdfBlobs.set(f,fetch(f).then(r=>r.ok?r.blob():null).catch(()=>null))}}
+function preloadPdfs(){for(const b of $$('#main [data-pdf],#main [data-view]')){const f=b.dataset.pdf||b.dataset.view;if(!pdfBlobs.has(f))pdfBlobs.set(f,PRIVAT.pdf(f).catch(()=>null))}}
 async function sharePdf(file,name){
  let blob=pdfBlobs.get(file);blob=blob&&typeof blob.then==='function'?await blob:blob;
- if(!blob){try{const r=await fetch(file);blob=r.ok?await r.blob():null}catch{}}
+ if(!blob){try{blob=await PRIVAT.pdf(file)}catch{}}
  if(!blob){toast('No s’ha pogut obrir el PDF. Prova-ho amb connexió.');return}
  const f=new File([blob],name,{type:'application/pdf'});
  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return}}catch(err){if(err.name==='AbortError')return}
@@ -120,8 +121,8 @@ async function viewPdf(file,name,title){
    await pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise}};
  $$('#pdfView [data-pv-zoom]').forEach(b=>b.onclick=()=>{const z=Math.min(3,Math.max(1,zoom+Number(b.dataset.pvZoom)*0.5));if(z!==zoom&&pdf){zoom=z;draw()}});
  try{const lib=await loadPdfLib();let blob=pdfBlobs.get(file);blob=blob&&typeof blob.then==='function'?await blob:blob;
-  const data=blob?new Uint8Array(await blob.arrayBuffer()):null;
-  pdf=await lib.getDocument(data?{data}:{url:file}).promise;await draw()}
+  if(!blob)blob=await PRIVAT.pdf(file);if(!blob)throw new Error('sense PDF');
+  pdf=await lib.getDocument({data:new Uint8Array(await blob.arrayBuffer())}).promise;await draw()}
  catch(err){console.warn(err);box.innerHTML=`<p class="pv-msg">No s’ha pogut obrir el PDF${navigator.onLine?'':' (sense connexió)'}. <button class="link" data-pv-share2>Desa o comparteix</button></p>`;const b=box.querySelector('[data-pv-share2]');if(b)b.onclick=()=>sharePdf(file,name)}
 }
 function bindSeries(redraw){

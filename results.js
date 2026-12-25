@@ -1,21 +1,25 @@
 'use strict';
 // ——— Pestanya Resultats ———
-// Marques oficials dels nedadors del club a les competicions de la FAN (resultats-data.js, s'actualitza sol cada dia)
+// Marques oficials dels nedadors del club a les competicions de la FAN (privades, vegeu privat.js; s'actualitzen soles)
 // i marques afegides a mà en aquest mòbil (S.manual). La millor marca de cada prova té en compte també els temps
 // d'inscripció de les sèries: si el temps d'inscripció és millor que cap resultat, es mostra com a millor marca.
-let RD=typeof RESULTS_DATA!=='undefined'?RESULTS_DATA:{comps:[],swimmers:[],marks:[],checked:''};
-// L'iPhone manté l'app oberta en segon pla i no torna a carregar resultats-data.js: en obrir-la o tornar-hi,
-// es baixa la versió més nova del servidor (sense memòria cau) i, si ha canviat, es repinta.
+const RD_BUIT={comps:[],swimmers:[],marks:[],checked:''};
+let RD=PRIVAT.resultats||RD_BUIT;
+// L'iPhone manté l'app oberta en segon pla: en obrir-la o tornar-hi es mira si a Supabase hi ha resultats o sèries nous i es repinta.
 let rdFetchedAt=0;
 async function refreshResults(force){
  if(!force&&Date.now()-rdFetchedAt<5*60e3)return false;
- try{const r=await fetch('resultats-data.json',{cache:'no-store'});if(!r.ok)throw Error(r.status);const d=await r.json();rdFetchedAt=Date.now();
-  if(!d||!Array.isArray(d.marks))return false;
-  const changed=d.marks.length!==RD.marks.length||d.comps.length!==RD.comps.length||d.checked!==RD.checked;
-  if(changed){RD=d;try{syncFanSwimmers()}catch{}if(route().tab==='resultats')drawResults()}
-  if(force)toast(changed?'Resultats actualitzats.':'Ja tens els resultats més nous.');
-  return changed}
- catch{if(force)toast('Sense connexió: es mostren els últims resultats desats.');return false}}
+ try{const r=await PRIVAT.actualitza();
+  if(r==='entra'){if(force)toast('Entra amb el teu compte d’entrenador a Ajustos.');return false}
+  rdFetchedAt=Date.now();
+  if(r==='nou'){aplicaPrivat();try{syncFanSwimmers()}catch(e){console.warn(e)}if(['resultats','inici','competicions'].includes(route().tab)&&!document.activeElement?.matches('input,select,textarea'))render()}
+  if(force)toast(r==='nou'?'Resultats actualitzats.':'Ja tens els resultats més nous.');
+  return r==='nou'}
+ catch(e){console.warn(e);if(force)toast('Sense connexió: es mostren els últims resultats desats.');return false}}
+function aplicaPrivat(){RD=PRIVAT.resultats||RD_BUIT;if(typeof setSeries==='function')setSeries(PRIVAT.series)}
+// Sense el compte d'entrenador no hi ha resultats: són dades de menors i ja no són a la web pública.
+const entraHTML=()=>PRIVAT.connectat()?'':`<section class="card alert"><h3>Entra per veure els resultats</h3><p style="margin:0 0 10px">Els resultats dels nedadors ja no són públics. Entra una vegada amb el teu compte d’entrenador i quedaran també en aquest mòbil per quan no hi hagi cobertura.</p><button class="btn" data-entra style="width:100%">Entra</button></section>`;
+document.addEventListener('click',e=>{if(e.target.closest('[data-entra]')){$('#settingsBtn').click();setTimeout(()=>{$('#nsEmail')?.scrollIntoView({block:'center'});$('#nsEmail')?.focus()},80)}});
 // Temps amb centèsimes: 2:23,40 · 39,29
 const fmtC=s=>{if(!Number.isFinite(s))return '—';const c=Math.round(s*100),m=Math.floor(c/6000),sec=Math.floor(c%6000/100),cc=String(c%100).padStart(2,'0');return m?`${m}:${String(sec).padStart(2,'0')},${cc}`:`${sec},${cc}`};
 const fmtDiff=d=>(d<0?'−':'+')+fmtC(Math.abs(d));
@@ -46,8 +50,8 @@ function removeGone(){const gone=new Set(RD.gone||[]);if(!gone.size||!S.swimmers
  for(const ev of Object.values(S.plan||{}))for(const id of ids)delete ev[id];
  for(const k of Object.keys(S.relayOut||{}))S.relayOut[k]=S.relayOut[k].filter(id=>!ids.has(id));
  S.fanSeen=[...new Set([...(S.fanSeen||[]),...gone])];save()}
-// Fitxes duplicades: una fitxa feta a mà (p. ex. «Pol �Serra») i la de la FAN de la mateixa persona («Pol Serra
-// Exemple»). Si tots els noms de la fitxa a mà surten al nom de la FAN, és el mateix any i només hi ha un candidat,
+// Fitxes duplicades: una fitxa feta a mà (p. ex. «Pau Roca») i la de la FAN de la mateixa persona
+// («Pau Roca Serra»). Si tots els noms de la fitxa a mà surten al nom de la FAN, és el mateix any i només hi ha un candidat,
 // s'ajunten: es queda la fitxa de la FAN amb les referències de ritme, marques a mà, proves previstes i relleus de totes dues.
 const nameToks=n=>fold(n).replace(/[^a-z ]/g,' ').split(/\s+/).filter(Boolean);
 function mergeDupes(){let n=0;
@@ -122,7 +126,7 @@ function drawResults(){
  S.rView=S.rView||'marques';
  if(S.rView==='minimes'&&typeof drawMinimes==='function'){drawMinimes();return}
  const sws=allSwimmers(),comps=[...RD.comps].reverse();
- $('#main').innerHTML=`
+ $('#main').innerHTML=`${entraHTML()}
  ${segHTML('rView',[['marques','Marques'],['millors','Millors marques'],...(typeof drawMinimes==='function'?[['minimes','Mínimes']]:[])],S.rView).replace('class="seg"','class="seg big"')}
  <input type="search" class="search" id="rQ" placeholder="Cerca: nedador, competició, 200 lliures…" value="${esc(S.rQ||'')}" aria-label="Cerca resultats">
  <div class="chips" id="rStroke" style="margin-bottom:10px">${R_STROKES.map(([v,l])=>`<button class="chip" data-v="${v}" aria-pressed="${v===(S.rStroke||'')}">${l}</button>`).join('')}</div>

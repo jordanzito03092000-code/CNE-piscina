@@ -198,3 +198,22 @@ details.fam summary{font-weight:600}
 .nr-opts{display:grid;gap:8px}.nr-o{display:flex;align-items:center;gap:10px;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:14px;padding:10px 12px;min-height:48px;font:600 15px Inter,system-ui,sans-serif;color:var(--ink);cursor:pointer}
 .nr-o span{font:400 22px/1 system-ui,'Apple Color Emoji',sans-serif}.nr-o.skip{color:var(--muted);font-weight:500}
 .nr-foot{margin:12px 0 0;font-size:12px}
+
+/* La fitxa del nedador */
+.fx-obre{display:inline-flex;align-items:center;min-height:44px;margin-top:10px;padding:0 16px;border:1px solid #ffffff55;border-radius:999px;background:#ffffff1f;color:#fff;font-weight:600}
+.fx-cap .linkb{margin:-8px 0 0}.fx-peu{text-align:center;margin:18px 10px}.btn.fx-w{width:100%;margin-top:10px}.btn:disabled{opacity:.45}
+#v-perfil .stat span,#swFitxa .stat span{display:block;font-size:13px;line-height:1.25}
+.legend{flex-wrap:wrap}.legend .d{border-top:3px dashed var(--gold-ink);height:0}.legend .g{border-top:3px dotted var(--ok);height:0}
+.fx-days{display:grid;gap:6px;margin-top:10px}.fx-days u{text-decoration:none;text-align:center;font-size:13px;color:var(--muted)}
+.fx-days div{border-radius:10px;min-height:46px;display:grid;place-items:center;align-content:center;font-size:12px;line-height:1.2;background:var(--card2);color:var(--muted)}.fx-days b{font-size:16px}
+.fx-days .p{background:#157f3b;color:#fff;font-size:16px;font-weight:700}.fx-days .a{background:#b42318;color:#fff}.fx-days .j{background:#8a6500;color:#fff}.fx-days .x{background:none;border:2px solid #157f3b;color:var(--ink)}.fx-days .q{border:2px dashed var(--line);background:none}
+.fx-sk{padding:12px 0;border-top:1px solid var(--line)}.fx-sk>div:first-child{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.fx-lv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:8px 0 4px}.fx-lv i{height:9px;border-radius:6px;background:var(--card2)}.fx-lv i.on{background:var(--gold)}.fx-lv.t i.on{background:var(--ok)}
+.fx-sk .seg{margin:8px 0}.fx-sk .seg button{min-height:44px;font-size:14px}.fx-sk .seg button[aria-pressed=true]{background:var(--navy);color:#fff}
+.fx-dr{border:2px dashed var(--gold);border-radius:12px;padding:10px 12px;margin:10px 0;font-size:15px}
+.fx-md{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 8px;margin-top:14px}.fx-md div{text-align:center;font-size:14px;line-height:1.3;overflow-wrap:anywhere}.fx-md svg{width:64px;height:72px;display:block;margin:0 auto 6px}.fx-md small{display:block;color:var(--muted);font-size:13px}
+.fx-cm{padding:12px 0;border-top:1px solid var(--line);margin-top:10px}.fx-cm h3{margin-bottom:2px}.fx-cm summary{gap:8px}
+.fx-pv{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line)}.fx-pv>div:first-child{flex:1;min-width:0}.fx-pv strong{display:block;line-height:1.2}.fx-pv small{font-size:13px;color:var(--muted);display:block}
+.fx-p3{display:flex;gap:4px;flex:none}.fx-p3 button{min-height:46px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:14px;font-weight:600;padding:0 9px;color:var(--ink)}.fx-p3 button:disabled{opacity:.6}
+.fx-p3 [aria-pressed=true].v{background:var(--gold);border-color:var(--gold);color:#0b2a5b}.fx-p3 [aria-pressed=true].i{background:var(--navy);border-color:var(--navy);color:#fff}.fx-p3 [aria-pressed=true].n{background:light-dark(#4b5a6c,#5b6b80);border-color:transparent;color:#fff}
+.fx-rs>div{margin-top:10px}.fx-rs strong{display:block;font-size:14px;margin-bottom:4px}.fx-ct{display:inline-block;margin:0 6px 6px 0;padding:6px 11px;border-radius:999px;background:var(--card2);font-size:15px}.fx-ct.v{background:var(--gold);color:#0b2a5b;font-weight:700}
