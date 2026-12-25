@@ -28,5 +28,5 @@ const PRIVAT=(()=>{
  function oblida(){d={};try{localStorage.removeItem(K);caches.delete(CN)}catch{}}
  // Preferències que ha marcat el nedador per a una competició: {'100|Lliure':'v'|'i'|'n'}
  const prefs=(ev,key)=>d.prefs?.find(x=>x.ev===ev&&x.swimmer_key===key)?.prefs||{};
- return{actualitza,pdf,oblida,prefs,connectat,get resultats(){return d.resultats},get series(){return d.series}}})();
+ return{actualitza,pdf,oblida,prefs,connectat,get resultats(){return d.resultats},get preferencies(){return d.prefs||[]},get series(){return d.series}}})();
 const prefKey=ev=>ev.dist+'|'+(ev.stroke||ev.name);
