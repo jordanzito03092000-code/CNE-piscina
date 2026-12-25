@@ -222,3 +222,12 @@ alter table public.feedback
   add column if not exists pain_since text check (char_length(pain_since) <= 40),
   add column if not exists pain_how text check (char_length(pain_how) <= 1000),
   add column if not exists fam_nosap text[] check (cardinality(fam_nosap) <= 3);
+
+-- ── Balanç físic i psicològic (2026-12-24) ─────
+alter table public.feedback
+  -- totes les escales: 5 = millor (músculs frescos, moltes ganes, molt tranquil)
+  add column if not exists musc smallint check (musc between 1 and 5),
+  add column if not exists ganes smallint check (ganes between 1 and 5),
+  add column if not exists calma smallint check (calma between 1 and 5),
+  add column if not exists son_h numeric(3,1) check (son_h between 3 and 14),
+  add column if not exists minuts smallint check (minuts between 10 and 300);
