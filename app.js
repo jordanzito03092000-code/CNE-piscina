@@ -90,12 +90,12 @@ const sexCode=v=>{const f=String(v||'').trim().toLowerCase();return /^(f|dona|fe
 function currentRef(){const t=parseTime(S.time);return Number.isFinite(t)?{t,d:Number(S.dist)}:null}
 
 // ——— Navegació ———
-const TITLES={inici:'Inici',ritmes:'Ritmes',competicions:'Competicions',resultats:'Resultats',entrenaments:'Entrenaments'};
+const TITLES={inici:'Inici',ritmes:'Ritmes',competicions:'Competicions',resultats:'Resultats',entrenaments:'Entrenaments',assistencia:'Assistència'};
 function route(){const h=location.hash.replace(/^#/,'')||'inici';const [tab,arg]=h.split('/');return {tab:TITLES[tab]?tab:'inici',arg:arg?decodeURIComponent(arg):''}}
 function render(){const r=route();$('#title').textContent=r.arg&&r.tab==='entrenaments'?'Entrenament':TITLES[r.tab];
- $$('#tabs a').forEach(a=>{if(a.dataset.tab===r.tab)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ $$('#tabs a').forEach(a=>{if(a.dataset.tab===(r.tab==='assistencia'?'inici':r.tab))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  paintTabBadge();
- if(r.tab==='inici'&&typeof drawInici==='function')drawInici();else if(r.tab==='ritmes')drawRitmes();else if(r.tab==='competicions')drawComps();else if(r.tab==='resultats')drawResults();else if(r.arg)drawWorkout(r.arg);else drawLibrary();
+ if(r.tab==='inici'&&typeof drawInici==='function')drawInici();else if(r.tab==='assistencia'){if(typeof drawAssist==='function')drawAssist()}else if(r.tab==='ritmes')drawRitmes();else if(r.tab==='competicions')drawComps();else if(r.tab==='resultats')drawResults();else if(r.arg)drawWorkout(r.arg);else drawLibrary();
 }
 window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
 $('#tabs').addEventListener('click',e=>{const a=e.target.closest('a');if(a&&location.hash==='#'+a.dataset.tab){render();window.scrollTo({top:0,behavior:'smooth'})}});

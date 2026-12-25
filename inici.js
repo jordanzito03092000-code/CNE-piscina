@@ -8,6 +8,7 @@ function drawInici(){
  const dls=upcomingDeadlines();
  if(dls.length)h+=`<section class="card alert" aria-label="Inscripcions"><h3>Inscripcions a punt de tancar</h3>${dls.map(e=>{const n=daysTo(e.deadline.close);return `<a class="list-row" href="#competicions" style="color:inherit;text-decoration:none"><div class="grow"><strong>${esc(e.title)}</strong><div class="muted small">${esc(e.deadline.platform.split(' ')[0])} · tanca ${dmy(e.deadline.close)}</div></div><span class="pill${n<=3?' urgent':''}">${n===0?'Avui':n===1?'Demà':n+' dies'}</span></a>`}).join('')}</section>`;
  if(typeof seriesAlertHTML==='function')h+=seriesAlertHTML(evs);
+ if(typeof assistHTML==='function')h+=assistHTML();
  // 2. Propera competició
  const next=evs.filter(e=>(e.end||e.start)>=t).sort((a,b)=>a.start.localeCompare(b.start))[0];
  if(next){const n=daysTo(next.start),plan=S.plan?.[next.id]||{};const sws=Object.values(plan).filter(l=>l.length).length,proves=Object.values(plan).reduce((a,l)=>a+l.length,0);
