@@ -184,6 +184,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .chk b{display:block;margin-bottom:2px}.chk summary{cursor:pointer;list-style:none}
 .warn{color:#d92d20;font-weight:650}
 button.tag.plan{cursor:pointer;color:var(--text);min-height:30px;font-weight:500}
+button.tag.pf-v{border:2px solid var(--gold,#e0ab00);font-weight:700}button.tag.pf-n{border-style:dashed;opacity:.8}
 button.tag.plan[aria-pressed="true"]{background:var(--ok);border-color:var(--ok);color:#fff}
 button.tag.plan[aria-pressed="true"]::before{content:"✓ "}
 /* Visor de PDF dins l'app */

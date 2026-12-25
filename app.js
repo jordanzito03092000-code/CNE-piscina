@@ -231,16 +231,19 @@ function deadlineLine(e){const d=e.deadline;if(!d)return '';const n=daysTo(d.clo
 // Proves que pot nedar cada nedador segons el programa de la normativa (any de naixement i sexe).
 const canSwim=(ev,sw)=>(ev.sex==='X'||!sw.sex||ev.sex===sw.sex)&&ev.years.some(([a,b])=>(a==null||sw.year>=a)&&sw.year<=b);
 const evLabel=ev=>`${ev.relay?ev.legs+'x'+ev.dist:ev.dist} ${ev.stroke?strokeName(ev.stroke).toLowerCase():ev.name.replace(/^\d+\s*m\s*/,'')}`;
+// El que ha triat el nedador a la seva app. És una preferència: la inscripció la decideix l'entrenador.
+const PREF_T={v:' ★ la vol',i:' · li és igual',n:' · prefereix no'};
 function programHTML(e){const p=e.program;if(!p||!p.events?.length)return '';const planN=Object.values(S.plan?.[e.id]||{}).reduce((a,l)=>a+l.length,0);
  const withYear=S.swimmers.filter(s=>s.year),missing=S.swimmers.filter(s=>!s.year);
- let rows='';
+ let rows='',prefN=0;
  for(const sw of withYear){const ind=p.events.filter(ev=>!ev.relay&&canSwim(ev,sw)),rel=p.events.filter(ev=>ev.relay&&canSwim(ev,sw));
-  rows+=`<div class="list-row"><div class="grow"><strong>${esc(sw.name)}</strong> <span class="muted small">${sw.year}${sw.sex?' · '+(sw.sex==='F'?'noia':'noi'):''}</span><div class="small">${ind.length?ind.map(ev=>`<button type="button" class="tag plan ghost" data-plan="${esc(e.id)}|${esc(sw.id)}|${ev.n}" aria-pressed="${isPlanned(e.id,sw.id,ev.n)}">${esc(evLabel(ev))}</button>`).join(' '):'<span class="muted">Cap prova individual</span>'}</div>${rel.length?`<div class="muted small">Relleus: ${esc(rel.map(evLabel).join(', '))}</div>`:''}</div></div>`}
+  const pf=typeof nsKey==='function'?PRIVAT.prefs(e.id,nsKey(sw)):{},pn=Object.keys(pf).length;if(pn)prefN++;
+  rows+=`<div class="list-row"><div class="grow"><strong>${esc(sw.name)}</strong> <span class="muted small">${sw.year}${sw.sex?' · '+(sw.sex==='F'?'noia':'noi'):''}${pn?' · ha triat proves':''}</span><div class="small">${ind.length?ind.map(ev=>`<button type="button" class="tag plan ghost${PREF_T[pf[prefKey(ev)]]?' pf-'+pf[prefKey(ev)]:''}" data-plan="${esc(e.id)}|${esc(sw.id)}|${ev.n}" aria-pressed="${isPlanned(e.id,sw.id,ev.n)}">${esc(evLabel(ev))}${PREF_T[pf[prefKey(ev)]]||''}</button>`).join(' '):'<span class="muted">Cap prova individual</span>'}</div>${rel.length?`<div class="muted small">Relleus: ${esc(rel.map(evLabel).join(', '))}</div>`:''}</div></div>`}
  const lim=(p.limits||[]).map(l=>`<li>${esc(l)}</li>`).join('');
  const note=!S.swimmers.length?'Afegeix els nedadors (amb any de naixement i sexe) per veure quines proves pot nedar cadascú.':missing.length?`Falta l’any de naixement de: ${esc(missing.map(s=>s.name).join(', '))}.`:'';
  const sexless=withYear.filter(s=>!s.sex).length;
  return `<details class="prog" data-k="prog-${esc(e.id)}"><summary>Proves que pot nedar${withYear.length?` <span class="muted small">(${withYear.length} nedadors${planN?` · ${planN} previstes`:''})</span>`:''}</summary>${withYear.length?`<p class="muted small" style="margin:0 0 4px">Toca les proves on l’has inscrit (queden marcades) i l’app comprovarà que surten a les sèries.</p>`:''}
- ${lim?`<ul class="limits">${lim}</ul>`:''}${rows}${note?`<p class="muted small">${note} <button class="link" data-swimmers>Nedadors</button></p>`:''}${sexless?`<p class="muted small">Als que no tenen sexe hi surten les proves de noies i de nois.</p>`:''}
+ ${prefN?`<p class="small" style="margin:0 0 6px">${prefN===1?'1 nedador ha triat':prefN+' nedadors han triat'} proves. Ho veus al costat de cada prova. És una preferència, no una inscripció.</p>`:''}${lim?`<ul class="limits">${lim}</ul>`:''}${rows}${note?`<p class="muted small">${note} <button class="link" data-swimmers>Nedadors</button></p>`:''}${sexless?`<p class="muted small">Als que no tenen sexe hi surten les proves de noies i de nois.</p>`:''}
  <p class="muted small">Segons el programa de proves de la ${esc(p.source.replace(/^NORMATIVA/i,'normativa'))}. Comprova-ho a la normativa abans d’inscriure.</p></details>`}
 function evCard(e,next){const d=D(e.start),multi=e.end&&e.end!==e.start,n=daysTo(e.start),ongoing=n<=0&&daysTo(e.end||e.start)>=0;
  const when=ongoing?'<span class="badge gold">Avui</span>':next&&n>0?`<span class="badge gold">D’aquí a ${n===1?'1 dia':n+' dies'}</span>`:'';
@@ -339,7 +342,7 @@ $('#settingsBtn').onclick=()=>sheet(`${sheetHead('Ajustos')}
  <label class="btn ghost" for="pkgFile" style="text-transform:none;letter-spacing:0;font-size:16px">Tria el fitxer…</label><input type="file" id="pkgFile" accept=".json,application/json" class="sr">
  <h3 style="margin-top:20px">Factors de ritme del club</h3><p class="muted small">${ZONES.map(([z,l,f,n])=>`${l} ${pct(f)} (${n})`).join(' · ')}.<br>Temps de sèrie = temps de referència convertit a la distància de la sèrie ÷ factor. La conversió fa servir un exponent per tram (Riegel) de cada categoria i estil, calculat amb el rànquing per edats de la FCN; World Aquatics només omple els trams sense dades.</p>
  <div id="nsBox"></div>
- <h3 style="margin-top:20px">Dades</h3><p class="muted small">Tot es desa només en aquest mòbil. ${S.swimmers.length} nedadors · ${S.own.length} entrenaments propis · ${S.club.length} del club.</p>`,()=>{
+ <h3 style="margin-top:20px">Dades</h3><p class="muted small">Les fitxes i els entrenaments es desen en aquest mòbil. Els resultats, l’assistència i la planificació també són, en privat, al compte del club. ${S.swimmers.length} nedadors · ${S.own.length} entrenaments propis · ${S.club.length} del club.</p>`,()=>{
  $('#pkgFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{importPackage(JSON.parse(rd.result))}catch{toast('Aquest fitxer no es pot llegir.')}$('#sheet').close()};rd.readAsText(f)};if(typeof nsMount==='function')nsMount()});
 
 try{if(typeof syncFanSwimmers==='function')syncFanSwimmers()}catch(e){console.warn(e)}

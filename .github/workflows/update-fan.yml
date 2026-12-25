@@ -8,6 +8,7 @@ on:
 permissions:
   contents: write
   pages: write
+  id-token: write        # GitHub signa la crida a Supabase: no cal cap contrasenya
 concurrency:
   group: update-fan
   cancel-in-progress: false
@@ -23,20 +24,27 @@ jobs:
         run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
       - name: Llegeix el calendari i les normatives de la FAN
         run: node scripts/update-fan.js .
-      - name: Llegeix els resultats dels nedadors del club
-        run: node scripts/update-results.js . || echo "No s'han pogut actualitzar els resultats"
-      - name: Llegeix les sèries i els inscrits de les competicions
-        run: node scripts/update-series.js . || echo "No s'han pogut actualitzar les sèries"
+      - name: Llegeix resultats i sèries i els desa a Supabase (en privat, mai al repositori)
+        id: privat
+        run: |
+          node scripts/privat.js baixa
+          node scripts/update-results.js . || echo "No s'han pogut actualitzar els resultats"
+          node scripts/update-series.js . || echo "No s'han pogut actualitzar les sèries"
+          node scripts/privat.js puja
+        continue-on-error: true
       - name: Manté actiu el Supabase de l'app dels nedadors (el pla gratuït s'atura si passa una setmana sense ús)
         run: |
           URL=$(grep -oP "url:'\K[^']+" nedadors/config.js || true); KEY=$(grep -oP "key:'\K[^']+" nedadors/config.js || true)
           if [ -n "$URL" ] && [ -n "$KEY" ]; then curl -sS -X POST "$URL/rest/v1/rpc/ping" -H "apikey: $KEY" -H "Content-Type: application/json" -d '{}' || true; else echo "Supabase encara no configurat"; fi
       - name: Desa els canvis
         run: |
-          if git add -N series series-data.js 2>/dev/null; git diff --quiet -- fan-data.js inscripcions.ics resultats-data.js resultats-data.json series-data.js series; then echo "Sense canvis"; exit 0; fi
+          if git diff --quiet -- fan-data.js inscripcions.ics; then echo "Sense canvis"; exit 0; fi
           git config user.name "cne-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A fan-data.js inscripcions.ics resultats-data.js resultats-data.json series-data.js series
-          git commit -m "Actualitza calendari, inscripcions, sèries i resultats de la FAN"
+          git add fan-data.js inscripcions.ics
+          git commit -m "Actualitza calendari i inscripcions de la FAN"
           git push
           curl -sS -X POST -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/${{ github.repository }}/pages/builds" || true
+      - name: Avisa si els resultats no s'han pogut desar
+        if: steps.privat.outcome == 'failure'
+        run: echo "El calendari s'ha actualitzat, però els resultats no han arribat a Supabase. Mira el pas anterior." && exit 1
