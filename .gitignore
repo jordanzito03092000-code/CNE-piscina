@@ -1,0 +1,5 @@
+# Resultats i sèries amb noms de nedadors: només a Supabase.
+.privat/
+resultats-data.*
+series-data.js
+series/

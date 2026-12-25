@@ -1,18 +1,20 @@
 #!/usr/bin/env node
-// Actualitza resultats-data.js amb les marques oficials dels nedadors del club a les competicions de la FAN.
+// Llegeix les marques oficials dels nedadors del club a les competicions de la FAN.
 // 1) Pàgina «Resultats i rècords» de fan.ad: PDF de resultats de natació (sense artística).
 // 2) Calendari de la FAN: nom de la competició i PDF de sèries (temps d'inscripció de cada nedador).
-// Els PDF de més de 30 dies ja llegits no es tornen a baixar (es reaprofiten de resultats-data.js).
-// Ús: node scripts/update-results.js [carpeta-sortida]
+// Els PDF de més de 30 dies ja llegits no es tornen a baixar (es reaprofiten de la lectura anterior).
+// Escriu a .privat/ (mai al repositori): són dades de menors i es guarden a Supabase amb scripts/privat.js.
+// Ús: node scripts/update-results.js [carpeta-de-l'app]
 'use strict';
 const fs=require('fs'),path=require('path'),os=require('os'),{execFileSync}=require('child_process');
 const OUT=path.resolve(process.argv[2]||path.join(__dirname,'..'));
 const {fanFetchAll,fanDecode}=require(path.join(OUT,'fan.js'));
 const P=require('./results-parse.js');
-const BAIXES=require('./baixes.js');
+const DIR=process.env.CNE_PRIVAT||path.join(OUT,'.privat');
+const readJson=n=>{try{return JSON.parse(fs.readFileSync(path.join(DIR,n),'utf8'))}catch{return null}};
+const BAIXES=readJson('baixes.json')||[]; // nedadors que ja no són del club (ids)
 const PAGE='https://fan.ad/resultats-i-records/';
 const UA={headers:{'User-Agent':'CNE-app-resultats/1.0'}};
-const FILE=path.join(OUT,'resultats-data.js');
 const HISTORY_FROM='2025-08-01';
 const today=new Date().toISOString().slice(0,10);
 // Temporada (setembre-agost) i categoria oficial per any de naixement (normativa Lligues FCN / Lliga Andorrana).
@@ -42,10 +44,10 @@ async function getPdfText(url){
 const words=t=>new Set(P.fold(t).replace(/(\d+)\s*(a|ª|j)\b/g,'$1').split(/[^a-z0-9]+/).filter(w=>w.length>0&&!/^(de|la|el|i|resultats?|and|fcn|20\d\d)$/.test(w)));
 function pickByWords(near,label){if(near.length<2)return near[0]||null;const lw=words(cleanLabel(label));
   const sc=near.map(e=>[e,[...words(e.title)].filter(w=>lw.has(w)).length]).sort((a,b)=>b[1]-a[1]);return sc[0][1]>sc[1][1]?sc[0][0]:null}
-// Distància d'edició (per ajuntar noms amb una errada: SEGONA / SEGOONA).
+// Distància d'edició (per ajuntar noms amb una errada d'una o dues lletres).
 function lev(a,b){const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;
   for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]}
-function loadPrev(){try{const s=fs.readFileSync(FILE,'utf8');return JSON.parse(s.slice(s.indexOf('{'),s.lastIndexOf('}')+1))}catch{return null}}
+const loadPrev=()=>readJson('resultats.json');
 
 async function main(){
   const prev=loadPrev();
@@ -126,9 +128,7 @@ async function main(){
     ranks.push({s:sw.id,d:Number(d),st,cat:b.cat,pos:1+g.filter(x=>x.t<b.t).length,n:g.length})}}
   const season=`${seasonEnd(today)-1}-${String(seasonEnd(today)).slice(2)}`;
   const data={checked:today,club:'C.N. Escaldes',pool:'25 m',source:PAGE,comps:outComps,swimmers,marks,ranks:{season,list:ranks},gone:BAIXES};
-  fs.writeFileSync(FILE,`// Marques oficials dels nedadors del C.N. Escaldes a les competicions de la FAN (PDF de resultats i de sèries).\n// Generat per scripts/update-results.js el ${today}. No l'editis a mà.\nconst RESULTS_DATA=${JSON.stringify(data)};\nif(typeof module!=='undefined')module.exports=RESULTS_DATA;\n`);
-  // Mateixes dades en JSON per a CNE Manager (PC): «Actualitza les fitxes amb la FAN».
-  fs.writeFileSync(path.join(OUT,'resultats-data.json'),JSON.stringify(data));
+  fs.mkdirSync(DIR,{recursive:true});fs.writeFileSync(path.join(DIR,'resultats.json'),JSON.stringify(data));
   console.log(`Resultats: ${outComps.length} competicions, ${swimmers.length} nedadors, ${marks.length} marques.`);
 }
 main().catch(e=>{console.error(e);process.exit(1)});
