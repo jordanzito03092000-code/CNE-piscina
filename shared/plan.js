@@ -1,0 +1,55 @@
+// Planificació de temporada: càlculs purs (sense pantalla ni xarxa). Provats a scripts/test-plan.cjs.
+(function(root){
+ const A=typeof module!=='undefined'&&module.exports?require('./assist.js'):root.ASSIST,{addDays:add,wd}=A;
+ const num=s=>{const[y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)/864e5},diff=(a,b)=>num(b)-num(a);
+ const monday=s=>add(s,-wd(s));
+ // Com es reparteix el volum dins d'un cicle. Res obliga a fer 3+1: es tria a cada cicle.
+ const PT={estable:['Estable',[1]],prog:['Puja a poc a poc',null],p21:['2 de càrrega i 1 suau',[1,1.05,.7]],p31:['3 de càrrega i 1 suau',[.95,1,1.05,.7]]};
+ // Afinament: part del volum que queda cada setmana. La intensitat es manté.
+ const FT={0:[],1:[.6],2:[.75,.5],3:[.8,.65,.5]};
+ // Percentatge de metres per zona (AEL, AEM, AEI, VO2, RP) segons el tipus principal de la sessió, i duresa prevista.
+ const ZD={AEL:[85,15,0,0,0],AEM:[48,45,7,0,0],AEI:[45,20,35,0,0],VO2:[60,15,5,20,0],RP:[72,14,4,0,10]},ZR={AEL:3,AEM:4,AEI:6,VO2:8,RP:7};
+ const SH=[.19,.21,.2,.21,.19,.2,.19];
+ const TD={base:[['Tècnica i aeròbic lleuger','AEL','Mobilitat i tronc, 15 min'],['Aeròbic mitjà, sèries de 200 i 400','AEM',''],['Cames i tècnica d’estils','AEL','Mobilitat i tronc, 15 min'],['Aeròbic intens, sèries de 100','AEI',''],['Velocitat curta i viratges','RP','Salts i coordinació, 10 min']],
+  especific:[['Tècnica i aeròbic lleuger','AEL','Força amb el pes del cos, 20 min'],['VO₂, sèries de 100 i 200','VO2',''],['Estils i cames','AEM','Mobilitat, 10 min'],['Ritme de prova trencat','RP',''],['Aeròbic mitjà i subaquàtic','AEM','Salts i coordinació, 10 min']],
+  competicio:[['Recuperació i tècnica','AEL','Mobilitat, 10 min'],['Ritme de prova, descans llarg','RP',''],['Aeròbic mitjà curt','AEM',''],['VO₂ curt','VO2',''],['Sortides, viratges i arribades','RP','Mobilitat, 10 min']],
+  tecnica:[['Crol: posició del cos i respiració','AEL','Jocs de mobilitat, 10 min'],['Esquena i viratges','AEL',''],['Aeròbic amb canvis d’estil','AEM','Coordinació, 10 min'],['Braça i papallona','AEL',''],['Sortides, viratges i velocitat curta','RP','']],
+  transicio:[['Neda suau, estil lliure','AEL',''],['Jocs i relleus','AEL',''],['Neda suau','AEL',''],['Jocs i relleus','AEL',''],['Lliure','AEL','']]};
+
+ // comps: [{id,d,e,t}]. Retorna una fila per setmana amb els km ja afinats (auto) i els que mana l'entrenador (km).
+ function weeks(p,comps){const o=[];
+  p.m.forEach((m,mi)=>{for(let j=0;j<m.w;j++){const q=PT[m.pt]||PT.estable,f=q[1]?q[1][j%q[1].length]:m.w>1?.85+.2*j/(m.w-1):1;o.push({i:o.length,m,mi,j,f,t:1})}});
+  for(const c of comps){const x=p.pr[c.id];if(!x||x[0]!=='A')continue;const w=Math.floor(diff(p.start,c.d)/7),ft=FT[x[1]]||[];ft.forEach((f,k)=>{const y=o[w-ft.length+1+k];if(y&&y.m.k!=='transicio'&&f<y.t){y.t=f;y.a=c}})}
+  for(const y of o){y.mon=add(p.start,7*y.i);y.auto=Math.round(y.m.km*y.f*y.t*2)/2;y.km=p.over[y.mon]??y.auto}
+  return o}
+ // ctx.dies(d): dies de la setmana que s'entrena (0 = dilluns). ctx.min(d): minuts de l'horari, o null.
+ function day(p,W,comps,d,ctx){const i=Math.floor(diff(p.start,d)/7),w=W[i],n=wd(d);if(!w)return null;
+  const Q=comps.filter(c=>p.pr[c.id]?.[0]==='A'),cu=x=>Q.some(c=>c.d<=x&&c.e>=x),o=p.days[d]||{};
+  if(cu(d))return null;const dies=ctx.dies(d);if(!dies.includes(n))return null;
+  // Dos dies abans d'una A, suau; el dia abans, activació curta.
+  const t=cu(add(d,1))?['Activació curta i sortides','RP','Mobilitat, 10 min']:cu(add(d,2))?['Recuperació i tècnica','AEL','']:TD[w.m.k][dies.length>4?n%5:Math.min(4,n)];
+  const pes=k=>{const x=add(w.mon,k);return SH[k]*(cu(x)?0:cu(add(x,1))?.65:cu(add(x,2))?.9:1)},T=dies.reduce((s,k)=>s+pes(k),0)||1,z=o.z||t[1];
+  const base=ctx.min(d)||p.min||90;
+  return{d,n,w,off:!!o.off,m:o.off?0:o.m??Math.round(w.km*10*pes(n)/T)*100,min:o.off?0:o.min??Math.round(base*Math.min(1,.62+.38*w.t)*(w.m.k==='transicio'?.6:1)/5)*5,z,r:o.r??ZR[z],t:o.t??t[0],dry:o.dry??t[2],lib:o.lib||null,ed:!!p.days[d]}}
+ // Pla i fet. fets: {dia:{m,min,no}}; m null = llista sense metres. Els dies sense dades queden fora dels dos costats.
+ function compare(ds,fets,avui){const pas=ds.filter(x=>x.d<avui&&!x.off),ok=pas.filter(x=>fets[x.d]&&fets[x.d].m!=null);
+  return{pm:ok.reduce((s,x)=>s+x.m,0),fm:ok.reduce((s,x)=>s+fets[x.d].m,0),n:ok.length,falten:pas.length-ok.length}}
+ const zones=ds=>{const z=[0,0,0,0,0];for(const x of ds)if(!x.off)ZD[x.z].forEach((q,i)=>z[i]+=x.m*q/100);return z};
+
+ // Proposta de cicles a partir de la durada i de les competicions A. És un punt de partida: tot es pot canviar.
+ const G={base:['Base','Fer créixer la base aeròbica sense perdre velocitat curta.','p31',1],especific:['Específic','Acostar les sèries al ritme de les proves.','p31',1.05],competicio:['Competició','Arribar fresc i amb la cursa assajada.','estable',.9],transicio:['Setmana de descans','Recuperar-se i nedar per gust.','estable',.5]};
+ const FOC=[['Crol i esquena','Cos alineat i respiració als dos costats.'],['Viratges i sortides','Viratge complet i batecs sota l’aigua a cada paret.'],['Braça i papallona','Coordinació de braços i cames sense presses.'],['Els quatre estils','Nedar 100 estils amb viratges correctes.']];
+ function propose(p,comps,id){const N=Math.max(1,Math.floor(diff(p.start,p.end)/7)+1),out=[],macs=[];let mac=-1;
+  const put=(k,w,name,goal,pt)=>{if(w>0)out.push({id:id(),mac,k,name:name||G[k][0],w,km:Math.round(p.km*(G[k]||[0,0,0,1])[3]),pt:pt||(w<3?'estable':w===3?'p21':G[k]?G[k][2]:'prog'),goal:goal||G[k][1]})};
+  const trossos=(k,w)=>{const n=Math.ceil(w/6);for(let i=0;i<n;i++)put(k,Math.floor(w/n)+(i<w%n?1:0),n>1?G[k][0]+' '+(i+1):'')};
+  if(p.kind==='tec'){macs.push('Temporada');mac=0;let r=N,i=0;while(r>0){if(r<=2&&out.length){put('transicio',1);if(r>1)out[out.length-2].w++;break}const w=r-1>=12||r<=6?Math.min(6,r>6?6:Math.max(1,r-1)):Math.ceil((r-1)/2),f=FOC[i++%4];put('tecnica',w,f[0],f[1],w>=4?'p31':'estable');r-=w;if(r===1){put('transicio',1);break}}return{macs,m:out}}
+  const A=[...new Map(comps.filter(c=>p.pr[c.id]?.[0]==='A').map(c=>[Math.floor(diff(p.start,c.d)/7),c])).entries()].filter(([w])=>w>=0&&w<N).sort((a,b)=>a[0]-b[0]);
+  let cur=0;const pre=w=>{const e=Math.min(6,Math.round(w*.45));trossos('base',w-e);put('especific',e)};
+  A.forEach(([w,c],i)=>{const L=w-cur+1;if(L<1)return;macs.push(('Fins a '+c.t).slice(0,40));mac++;const k=Math.min(3,L);pre(L-k);put('competicio',k);cur=w+1;const seg=(A[i+1]?A[i+1][0]+1:N)-cur;if(seg>=4||(!A[i+1]&&seg>0)){put('transicio',1);cur++}});
+  if(cur<N){macs.push(A.length?'Final de temporada':'Temporada');mac++;const r=N-cur;if(r<4)put('base',r);else{for(let q=r-1,k=0;q>0;k++){const w=q>=8?4:q>5?Math.ceil(q/2):q;put(k%2?'especific':'base',w,`${k%2?'Específic':'Base'} ${(k>>1)+1}`);q-=w}put('transicio',1)}}
+  return{macs,m:out}}
+ // Ajust calculat: si les últimes setmanes s'ha fet menys del 93 % del pla, el proper cicle surt del que realment s'ha nedat.
+ function adjust(p,W,now,cmp){if(cmp.n<6||!cmp.pm)return null;const q=Math.round(cmp.fm/cmp.pm*100);if(q>=93)return null;const mi=W[now]?.mi;if(mi==null)return null;const m=p.m.slice(mi+1).find(x=>x.k!=='transicio');if(!m)return null;const km=Math.round(m.km*(q+5)/100);return km<m.km?{q,m,km}:null}
+ const api={diff,monday,PT,FT,ZD,ZR,weeks,day,compare,zones,propose,adjust};
+ if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.PLAN=api;
+})(typeof self!=='undefined'?self:this);

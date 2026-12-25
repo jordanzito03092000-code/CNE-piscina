@@ -24,6 +24,13 @@ const fila=s=>{const c=s.r&&s.r.done?A.count(s.r.l):null;
  const p=s.r&&!s.r.done?'<span class="pill">No es va fer</span>':c?`<span class="pill as-ok">${c.p} de ${c.p+c.a+c.j}</span>`:A.started(s,new Date())?'<span class="pill urgent">Pendent</span>':`<span class="pill">${s.t}</span>`;
  return `<a class="list-row as-link" href="${href('llista',s.id)}"><div class="grow"><strong>${esc(s.g.name)}</strong><div class="muted small">${quan(s.d)} · ${s.t} a ${fi(s.t,s.min)}</div></div>${p}</a>`};
 
+// Els metres previstos surten de la planificació del grup; si no n'hi ha, dels metres habituals del grup.
+const tocaAvui=s=>window.planDia?.(s.g.id,s.d)||null,previst=s=>tocaAvui(s)?.m??s.g.m;
+// Per a la planificació: grups, i metres fets per dia (m null = hi ha llista però algun dia sense metres).
+window.assistGrups=grups;
+window.assistNouGrup=name=>{const id='g-'+uid();D.groups[id]={id,name,sched:[],m:null,members:[],deleted:false,v:0,dirty:Date.now()};canvia();return id};
+window.assistFets=g=>{const o={};for(const s of Object.values(D.sess)){if(s.g!==g)continue;const x=o[s.d]??={m:0,no:true};if(s.done){x.no=false;x.m=x.m==null||s.m==null?null:x.m+s.m}}return o};
+
 // ——— Inici ———
 window.assistHTML=()=>{
  if(!grups().length)return `<section class="card"><h3>Assistència</h3><p class="muted small" style="margin:0 0 10px">Crea els grups i l’horari, i l’app t’avisarà quan quedi una llista per passar.</p><a class="btn ghost" href="${href('grups')}">Crea els grups</a></section>`;
@@ -38,15 +45,15 @@ const V={
  sessions(){const l=totes().reverse(),p=A.pending(l,new Date()),f=l.filter(s=>s.r);
   return ['Sessions',`${p.length?`<section class="card alert"><h3>Pendents</h3>${p.map(fila).join('')}</section>`:''}<section class="card"><h3>Fetes</h3><p class="muted small" style="margin:0">Toca una sessió per rectificar-la.</p>${f.map(fila).join('')||'<p class="muted">Encara no hi ha cap llista.</p>'}</section>`]},
  llista(id){const s=totes(-HIST,14).find(x=>x.id===id);if(!s)return ['Llista','<p class="muted">Aquesta sessió ja no és a l’horari.</p>'];
-  if(draft?.id!==id)draft={id,l:s.r?.done?structuredClone(s.r.l):Object.fromEntries(A.due(s.g,s.d).map(m=>[m.k,{n:m.n,s:'p'}])),m:s.r?.m??s.r?.pm??s.g.m??0};
+  if(draft?.id!==id)draft={id,l:s.r?.done?structuredClone(s.r.l):Object.fromEntries(A.due(s.g,s.d).map(m=>[m.k,{n:m.n,s:'p'}])),m:s.r?.m??s.r?.pm??previst(s)??0};
   const c=A.count(draft.l),tots=Object.keys(draft.l).sort((a,b)=>draft.l[a].n.localeCompare(draft.l[b].n,'ca')),ks=tots.filter(k=>!draft.l[k].x),ex=tots.filter(k=>draft.l[k].x),altres=s.g.members.filter(m=>!draft.l[m.k]).sort((a,b)=>a.n.localeCompare(b.n,'ca')),feta=A.started(s,new Date());
-  return ['Passar llista',`<h2 class="as-h">${esc(s.g.name)}</h2><p class="muted" style="margin:0 0 8px">${quan(s.d)} · ${s.t} a ${fi(s.t,s.min)}${s.r?(s.r.done?' · ja registrada':' · marcada com a no feta'):''}</p>
+  return ['Passar llista',`<h2 class="as-h">${esc(s.g.name)}</h2><p class="muted" style="margin:0 0 8px">${quan(s.d)} · ${s.t} a ${fi(s.t,s.min)}${s.r?(s.r.done?' · ja registrada':' · marcada com a no feta'):''}</p>${(p=>p?`<p class="muted small" style="margin:0 0 8px">Pla: ${esc(p.t)}, ${met(p.m)} ${p.z}</p>`:'')(tocaAvui(s))}
   <div class="as-sum"><span class="as-ok"><b>${c.p}</b> presents</span><span class="as-no"><b>${c.a}</b> absents</span><span class="as-ju"><b>${c.j}</b> justificats</span></div>
   <section class="card">${ks.length?'<p class="muted small" style="margin:0 0 6px">Toca el nom de qui falta, o tria l’estat.</p>':s.g.members.length?'<p class="muted">Avui no toca a cap nedador d’aquest grup.</p>':`<p class="muted">Aquest grup encara no té nedadors.</p><a class="btn ghost" href="${href('grup',s.g.id)}">Afegeix-n’hi</a>`}
   ${ks.map(k=>`<div class="as-sw"><button type="button" class="as-n" data-tog="${esc(k)}">${esc(draft.l[k].n)}</button><div class="as-seg" role="group" aria-label="${esc(draft.l[k].n)}">${['p','a','j'].map(e=>`<button type="button" class="${e}" data-st="${e}" data-k="${esc(k)}" aria-pressed="${draft.l[k].s===e}" aria-label="${EST[e]}">${{p:'Hi és',a:'Falta',j:'Justif.'}[e]}</button>`).join('')}</div></div>`).join('')}
   ${ks.length?'<button type="button" class="ghost as-w" data-all style="margin-top:12px">Tots presents</button>':''}</section>
   ${ex.length||altres.length?`<section class="card"><h3>Avui no els toca</h3><p class="muted small" style="margin:0 0 6px">Si algú ha vingut igualment, toca’l. Compta com a dia extra i no canvia el seu percentatge.</p><div class="chips wrap">${ex.map(k=>`<button type="button" data-ex="${esc(k)}" aria-pressed="true">✓ ${esc(draft.l[k].n)}</button>`).join('')}${altres.map(m=>`<button type="button" class="ghost" data-ex="${esc(m.k)}" aria-pressed="false">${esc(m.n)}</button>`).join('')}</div></section>`:''}
-  ${feta?`<section class="card"><h3>Metres fets</h3><p class="muted small" style="margin:0 0 8px">Previstos: ${met(s.r?.pm??s.g.m??0)}</p><div class="as-step"><button type="button" class="ghost" data-m="-100" aria-label="100 metres menys">−</button><b>${met(draft.m)}</b><button type="button" class="ghost" data-m="100" aria-label="100 metres més">+</button></div></section>`:''}
+  ${feta?`<section class="card"><h3>Metres fets</h3><p class="muted small" style="margin:0 0 8px">Previstos: ${met(s.r?.pm??previst(s)??0)}</p><div class="as-step"><button type="button" class="ghost" data-m="-100" aria-label="100 metres menys">−</button><b>${met(draft.m)}</b><button type="button" class="ghost" data-m="100" aria-label="100 metres més">+</button></div></section>`:''}
   ${tots.length?`<button type="button" class="as-w as-save" data-save>${s.r?.done?'Desa els canvis':'Desa la llista'}</button>`:''}
   ${feta&&s.r?.done!==false?'<button type="button" class="ghost as-w" data-no style="margin-top:22px">Aquesta sessió no es va fer</button>':''}`]},
  estadistiques(){const gs=grups(),g=gs.find(x=>x.id===grp)||gs[0];if(!g)return V.grups();
@@ -76,7 +83,7 @@ const pinta=()=>{if(route().tab==='assistencia')drawAssist()};
 
 // Desar una sessió. Es pot rectificar sempre des de Sessions.
 function registra(s,rec,txt){const old=D.sess[s.id];if(old&&old.srv){toast('Primer revisa el canvi de l’altre entrenador.');location.hash=href('conflictes');return}
- D.sess[s.id]={id:s.id,g:s.g.id,d:s.d,t:s.t,min:s.min,pm:s.r?.pm??s.g.m??null,...rec,v:old?.v||0,dirty:Date.now()};draft=null;if(canvia())toast(txt);location.hash='#inici'}
+ D.sess[s.id]={id:s.id,g:s.g.id,d:s.d,t:s.t,min:s.min,pm:s.r?.pm??previst(s)??null,...rec,v:old?.v||0,dirty:Date.now()};draft=null;if(canvia())toast(txt);location.hash='#inici'}
 document.getElementById('main').addEventListener('click',e=>{if(route().tab!=='assistencia')return;const b=e.target.closest('button');if(!b)return;const d=b.dataset,[,id]=lloc(),g=D.groups[id];
  if(d.tog){const x=draft.l[d.tog];x.s=x.s==='p'?'a':'p';pinta()}
  else if(d.st){draft.l[d.k].s=d.st;pinta()}
