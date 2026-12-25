@@ -512,5 +512,44 @@ function gridHTML(fbAll,kids,id){const fb=fbAll.filter(f=>f.kind==='dia').sort((
   <div class="glegend"><span><i class="gc ok">✓</i>Bé</span><span><i class="gc mid">~</i>Regular</span><span><i class="gc low">!</i>A vigilar</span></div>`}
 document.addEventListener('click',e=>{const c=e.target.closest('.fgrid [data-t]');if(!c)return;const t=c.closest('.gridw').nextElementSibling;if(t)t.textContent=c.dataset.t});
 
+// Nereu dins «Com estàs»: preguntes curtes que proposen paraules. No envia res enlloc i no tria per ningú: el nedador decideix.
+const NF={
+ g:[{q:'Amb què vols que t\'ajudi?',o:[['💪','Com tinc el cos',0,'cos'],['🧠','Com tinc el cap',0,'cap'],['🔄','Amb tot',0,'tot']]}],
+ cos:[{q:'Com notaves les cames a l\'aigua?',o:[['🪶','Lleugeres i ràpides',[['cos','Lleuger']]],['💪','Amb força per empènyer',[['cos','Amb força']]],['🙂','Normals',[['cos','Normal']]],['🧱','Pesades, costava moure-les',[['cos','Cames pesades']]]]},
+  {q:'I els braços?',o:[['🙂','Bé',[]],['🪨','Durs o cansats des del principi',[['cos','Braços carregats']]],['⏱','Cansats només al final',[],'És normal després d\'una sèrie dura.']]},
+  {q:'Si et toques les cuixes o les espatlles, fa mal?',o:[['🙂','No',[]],['😣','Sí, com si fos d\'un entrenament d\'abans',[['cos','Agulletes']]]]},
+  {q:'Et costava respirar o estirar-te?',o:[['🙂','No',[]],['😮‍💨','M\'ofegava abans del normal',[['cos','Em falta l\'aire']]],['🧊','Em sentia rígid',[['cos','Encarcarat']]]]}],
+ cap:[{q:'Durant l\'entrenament, on tenies el cap?',o:[['🎯','En el que fèiem',[['cap','Concentrat']]],['💭','En una cosa que em preocupa',[['cap','Preocupat']]],['🏁','En una competició que s\'acosta',[['cap','Nerviós']]],['😶','Enlloc, no em venia de gust',[['cap','Avorrit']]]]},
+  {q:'Quan alguna cosa no sortia bé, què senties?',o:[['😌','Calma, ja sortirà',[['cap','Tranquil']]],['😤','Ràbia amb mi mateix',[['cap','Frustrat']]],['😠','Enfadat amb algú',[['cap','Enfadat']]],['🙌','Tot ha sortit bé',[['cap','Content']]]]},
+  {q:'I ara mateix, com estàs?',o:[['😊','Content',[['cap','Content']]],['🚀','Amb ganes de millorar',[['cap','Motivat']]],['😢','Trist',[['cap','Trist']]],['🌀','Amb massa coses al cap',[['cap','Estressat']]]]},
+  {q:'Si alguna cosa t\'ha pesat, saps d\'on ve?',neg:1,o:[['📚','Escola o exàmens',[['why','Escola o exàmens']]],['😴','He dormit poc',[['why','He dormit poc']]],['🏊','Molts entrenaments seguits',[['why','Molts entrenaments seguits']]],['🏠','Coses de casa o d\'amics',[['why','Coses de casa o d\'amics']]],['🤷','No ho sé',[['why','No ho sé']]]]}],
+ kid:[{q:'Com anaven les cames a l\'aigua?',o:[['🪶','Lleugeres',[['kcos','Lleuger']]],['💪','Fortes',[['kcos','Fort']]],['🧱','Pesades',[['kcos','Cames pesades']]]]},
+  {q:'Et cansaves de respirar?',o:[['🙂','No',[]],['😮‍💨','Sí, molt aviat',[['kcos','Em falta l\'aire']]]]},
+  {q:'Et fa mal alguna part del cos?',o:[['🙂','No',[]],['🤕','Sí',[['kcos','Em fa mal alguna cosa']],'A sota pots dir on.']]},
+  {q:'I per dins, com estaves?',o:[['😊','Content',[['kcap','Content']]],['🤩','Amb moltes ganes',[['kcap','Amb ganes']]],['😬','Nerviós',[['kcap','Nerviós']]],['😢','Trist',[['kcap','Trist']]],['😠','Enfadat',[['kcap','Enfadat']]],['🥱','Avorrit',[['kcap','Avorrit']]]]}]};
+let NV={steps:[],i:0,picked:[],note:''};
+function nereuOpen(){NV={steps:S.kids?NF.kid.slice():NF.g.slice(),i:0,picked:[],hist:[]};nereuPaint();const d=$('nereu');if(!d.open)d.showModal()}
+function nereuPaint(){const st=NV.steps[NV.i];const b=$('nrBody');
+ if(!st){const ws=[...new Map(NV.picked.map(x=>[x.join('|'),x])).values()];
+  b.innerHTML=`<div class="nr-say">${ws.length?'Potser aquestes paraules expliquen com estàs. <b>Toca només les que siguin certes</b>:':'D\'acord! Si vols, tria les paraules tu mateix al qüestionari.'}</div>
+   <div class="chips wrap">${ws.map(([k,w])=>{const d=(WORDS[k].find(x=>x[1]===w)||[]);return`<button type="button" class="chip" aria-pressed="false" data-nk="${k}" data-nw="${esc(w)}">${d[0]?d[0]+' ':''}${esc(w)}</button>`}).join('')}</div>
+   <p class="sub" id="nrDef"></p>
+   <div class="row" style="margin-top:10px">${ws.length?'<button class="btn main" id="nrOk">Posa-les al qüestionari</button>':''}<button class="btn" id="nrClose">${ws.length?'Cap d\'aquestes':'Tanca'}</button></div>`;
+  $('nrDots').innerHTML='';return}
+ $('nrDots').innerHTML=NV.steps.map((_,j)=>`<i class="${j<NV.i?'d':j===NV.i?'c':''}"></i>`).join('');
+ b.innerHTML=`<div class="nr-say">${esc(st.q)}</div><div class="nr-opts">${st.o.map((o,j)=>`<button type="button" class="nr-o" data-no="${j}"><span>${o[0]}</span>${esc(o[1])}</button>`).join('')}<button type="button" class="nr-o skip" data-no="-1"><span>⏭</span>No ho sé / salta</button></div>
+  ${NV.i?'<button class="linkb" id="nrBack">‹ Enrere</button>':''}`}
+document.addEventListener('click',e=>{if(!$('nereu')||!$('nereu').open&&!e.target.closest('[data-nereu]'))return;
+ if(e.target.closest('[data-nereu]')){nereuOpen();return}
+ const o=e.target.closest('.nr-o');if(o){const st=NV.steps[NV.i],j=+o.dataset.no;NV.hist.push(NV.picked.length);
+  if(j>=0){const op=st.o[j];if(op[3]){NV.steps=op[3]==='tot'?NF.cos.concat(NF.cap):NF[op[3]].slice();NV.i=0;NV.hist=[];nereuPaint();return}NV.picked.push(...op[2])}
+  NV.i++;// la pregunta del «per què» només surt si ha triat alguna paraula que cal vigilar
+  while(NV.steps[NV.i]&&NV.steps[NV.i].neg&&!NV.picked.some(([k,w])=>WNEG.has(w)))NV.i++;nereuPaint();return}
+ if(e.target.id==='nrBack'){NV.i--;while(NV.i>0&&NV.steps[NV.i].neg&&!NV.picked.some(([k,w])=>WNEG.has(w)))NV.i--;NV.picked.length=NV.hist.pop()||0;nereuPaint();return}
+ const c=e.target.closest('[data-nw]');if(c){const on=c.getAttribute('aria-pressed')!=='true';c.setAttribute('aria-pressed',on);const d=(WORDS[c.dataset.nk].find(x=>x[1]===c.dataset.nw)||[]);$('nrDef').innerHTML=on&&d[2]?`<b>${esc(d[1])}:</b> ${esc(d[2])}`:'';return}
+ if(e.target.id==='nrOk'){let n=0;document.querySelectorAll('#nrBody [data-nw][aria-pressed=true]').forEach(c=>{const btn=document.querySelector(`.words[data-w="${c.dataset.nk}"] [data-word="${CSS.escape(c.dataset.nw)}"]`);if(btn&&btn.getAttribute('aria-pressed')!=='true'){btn.click();n++}});
+  $('nereu').close();toast(n?`${n} ${n===1?'paraula afegida':'paraules afegides'}. Revisa-les abans d'enviar.`:'Cap paraula afegida');return}
+ if(e.target.id==='nrClose'||e.target.id==='nrX'){$('nereu').close()}});
+
 start();
 }

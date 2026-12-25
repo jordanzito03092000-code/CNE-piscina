@@ -110,6 +110,7 @@
     <p class="sub">Només ho veuen els teus entrenadors.</p>
     <div class="seg" role="group" aria-label="Tipus"><button id="fDay" aria-pressed="true">Avui</button><button id="fWeek" aria-pressed="false">Aquesta setmana</button></div>
     <form id="dayForm">
+      <button type="button" class="nereu-b" data-nereu><span class="nr-ic">🌊</span><span><b>No trobes les paraules?</b><br><span class="sub">Nereu et fa unes preguntes curtes i et proposa paraules. Tries tu.</span></span></button>
       <h3 class="fsec">💪 El cos</h3>
       <label class="q">Energia: com de descansat estàs?</label><div class="scale" data-k="energia"></div>
       <label class="q">Agulletes o músculs carregats?</label><div class="scale" data-k="musc"></div>
@@ -138,6 +139,7 @@
       <div class="row" style="margin-top:12px"><button class="btn main" type="submit">Envia</button></div>
     </form>
     <form id="kidForm" hidden>
+      <button type="button" class="nereu-b" data-nereu><span class="nr-ic">🌊</span><span><b>No trobes les paraules?</b><br><span class="sub">Nereu et fa unes preguntes curtes i et proposa paraules. Tries tu.</span></span></button>
       <label class="q">Tenies ganes de venir a entrenar avui?</label><div class="scale" data-k="k_ganes"></div>
       <label class="q">Com tenies el cos?</label><div class="scale" data-k="k_cos"></div>
       <label class="q">Com el notaves? Toca el que t'encaixi</label><div class="chips wrap words" data-w="kcos" role="group" aria-label="Com el notaves?"></div><p class="wdef sub" data-wdef="kcos">Pots tocar-ne més d'un.</p>
@@ -292,6 +294,7 @@
 </div></nav>
 
 <!-- GUIA DE BENVINGUDA -->
+<dialog id="nereu" aria-labelledby="nrT"><div class="nr-h"><span class="nr-ic">🌊</span><div><h2 id="nrT">Nereu</h2><span class="sub">T'ajuda a trobar les paraules</span></div><button class="linkb" id="nrX" aria-label="Tanca">✕</button></div><div class="nr-dots" id="nrDots"></div><div id="nrBody"></div><p class="sub nr-foot">Nereu no envia res: només et proposa paraules i les tries tu.</p></dialog>
 <dialog id="intro" aria-labelledby="inTitle">
   <div class="in-dots" id="inDots" aria-hidden="true"></div>
   <div id="inBody"></div>
