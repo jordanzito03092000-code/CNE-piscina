@@ -199,8 +199,8 @@ const FACES={energia:F5(['Molt baixa','Baixa','Normal','Bona','A tope']),son:F5(
  k_son:[['😣','Malament',1],['😐','Regular',3],['😊','Molt bé',5]],
  k_dur:[['🙂','Fàcil',3],['😐','Normal',5],['😅','Difícil',7],['🥵','Molt difícil',9]],
  k_setmana:[['😞','Malament',1],['😕','No gaire',2],['😐','Normal',3],['🙂','Bé',4],['😄','Genial',5]],
- musc:F5(['Gens','Poc','Una mica','Bastant','Molt']),ganes:F5(['Cap','Poques','Normal','Moltes','A tope']),estres:F5(['Gens','Poc','Una mica','Bastant','Molt']),
- k_pre:[['😌','No',1],['🤔','Una mica',3],['😟','Molt',5]],
+ musc:F5(['Molt durs','Durs','Normal','Bé','Frescos']),ganes:F5(['Cap','Poques','Normal','Moltes','A tope']),calma:F5(['Molt estressat','Estressat','Normal','Tranquil','Molt tranquil']),
+ k_pre:[['😟','Molt',1],['🤔','Una mica',3],['😌','No',5]],
  f_energia:NS(F5(['Molt baixa','Baixa','Normal','Bona','Molt bona'])),f_son:NS(F5(['Molt mal','Mal','Normal','Bé','Molt bé'])),f_anim:NS(F5(['Molt baix','Baix','Normal','Bo','Molt bo']))};
 // Paraules per aprendre a descriure com et sents: [emoji, paraula, què vol dir, cal vigilar-la]
 const WORDS={
@@ -244,18 +244,19 @@ buildScales();
 document.querySelectorAll('.chips.one').forEach(g=>g.onclick=e=>{const b=e.target.closest('button');if(!b)return;const on=b.getAttribute('aria-pressed')!=='true';g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b&&on));pick[g.dataset.one]=on?+b.dataset.v:undefined;if(g.dataset.one==='minuts'&&on)try{localStorage.setItem('cne-ned-min',b.dataset.v)}catch(x){}});
 function presetMin(){let m=null;try{m=localStorage.getItem('cne-ned-min')}catch(x){}if(!m)return;const b=document.querySelector(`[data-one=minuts] [data-v="${m}"]`);if(b){document.querySelectorAll('[data-one=minuts] button').forEach(x=>x.setAttribute('aria-pressed',x===b));pick.minuts=+m}}
 presetMin();
-$('rpe').oninput=e=>$('rpeV').textContent=e.target.value;
+const RPE_T=['','Molt fàcil','Fàcil','Moderat','Una mica dur','Dur','Dur','Molt dur','Molt dur','Gairebé al màxim','Màxim'];
+$('rpe').oninput=e=>{$('rpeV').textContent=e.target.value;$('rpeT').textContent=RPE_T[e.target.value]};
 function seg(day){$('fDay').setAttribute('aria-pressed',day);$('fWeek').setAttribute('aria-pressed',!day);$('dayForm').hidden=!day||!!S.kids;$('kidForm').hidden=!day||!S.kids;$('weekForm').hidden=day}
 $('fDay').onclick=()=>seg(true);$('fWeek').onclick=()=>seg(false);
-function resetForm(f){f.reset();f.querySelectorAll('.scale button').forEach(b=>b.setAttribute('aria-pressed',false));f.querySelectorAll('.scale').forEach(s=>delete pick[s.dataset.k]);$('rpeV').textContent=5;f.querySelectorAll('.words').forEach(g=>{wpick[g.dataset.w]=new Set();g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',false));const p=document.querySelector(`[data-wdef="${g.dataset.w}"]`);if(p&&g.dataset.w!=='cos'&&g.dataset.w!=='kcos')p.textContent=''});f.querySelectorAll('.chips.one').forEach(g=>{g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',false));delete pick[g.dataset.one]});presetMin();painReset();f.querySelectorAll('details').forEach(d=>d.open=false)}
+function resetForm(f){f.reset();f.querySelectorAll('.scale button').forEach(b=>b.setAttribute('aria-pressed',false));f.querySelectorAll('.scale').forEach(s=>delete pick[s.dataset.k]);$('rpeV').textContent=5;$('rpeT').textContent=RPE_T[5];f.querySelectorAll('.words').forEach(g=>{wpick[g.dataset.w]=new Set();g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',false));const p=document.querySelector(`[data-wdef="${g.dataset.w}"]`);if(p&&g.dataset.w!=='cos'&&g.dataset.w!=='kcos')p.textContent=''});f.querySelectorAll('.chips.one').forEach(g=>{g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',false));delete pick[g.dataset.one]});presetMin();painReset();f.querySelectorAll('details').forEach(d=>d.open=false)}
 async function sendFb(rec,form,msg){const btn=form.querySelector('[type=submit]');btn.disabled=true;
  const{data,error}=await sb.from('feedback').upsert({user_id:S.me.id,day:iso(new Date()),...rec},{onConflict:'user_id,day,kind'}).select().single();btn.disabled=false;
  if(error){toast(errMsg(error));return}S.fb=S.fb.filter(f=>!(f.day===data.day&&f.kind===data.kind)).concat(data).sort((a,b)=>a.day<b.day?-1:1);resetForm(form);renderSwimmer();toast(msg)}
-$('dayForm').onsubmit=e=>{e.preventDefault();if(!pick.energia||!pick.son||!pick.anim||!pick.musc||!pick.ganes||!pick.estres){toast('Respon les escales de l\'1 al 5 (cos i cap)');return}
- sendFb({kind:'dia',energia:pick.energia,son:pick.son,anim:pick.anim,musc:pick.musc,ganes:pick.ganes,estres:pick.estres,son_h:pick.son_h||null,minuts:pick.minuts||null,rpe:+$('rpe').value,...painOf('p',$('pain')),txt:$('dayTxt').value.trim()||null,words:wordsOf('cos','cap'),why:wordsOf('why')},e.target,'Enviat als entrenadors. Gràcies!')};
+$('dayForm').onsubmit=e=>{e.preventDefault();if(!pick.energia||!pick.son||!pick.anim||!pick.musc||!pick.ganes||!pick.calma){toast('Falten respostes: toca un número a cada escala de l\'1 al 5');return}
+ sendFb({kind:'dia',energia:pick.energia,son:pick.son,anim:pick.anim,musc:pick.musc,ganes:pick.ganes,calma:pick.calma,son_h:pick.son_h||null,minuts:pick.minuts||null,rpe:+$('rpe').value,...painOf('p',$('pain')),txt:$('dayTxt').value.trim()||null,words:wordsOf('cos','cap'),why:wordsOf('why')},e.target,'Enviat als entrenadors. Gràcies!')};
 $('kidForm').onsubmit=e=>{e.preventDefault();if(!pick.k_ganes||!pick.k_cos||!pick.k_son||!pick.k_dur){toast('Respon les 4 preguntes de les cares');return}
  const like=$('kLike').value.trim(),hard=$('kHard').value.trim();const txt=[like&&'M\'ha agradat: '+like,hard&&'Moment difícil: '+hard].filter(Boolean).join('\n')||null;
- sendFb({kind:'dia',kids:true,anim:pick.k_ganes,energia:pick.k_cos,son:pick.k_son,estres:pick.k_pre||null,rpe:pick.k_dur,...painOf('k',$('kPain')),txt,words:wordsOf('kcos','kcap'),
+ sendFb({kind:'dia',kids:true,anim:pick.k_ganes,energia:pick.k_cos,son:pick.k_son,calma:pick.k_pre||null,rpe:pick.k_dur,...painOf('k',$('kPain')),txt,words:wordsOf('kcos','kcap'),
   fam_energia:pick.f_energia||null,fam_son:pick.f_son||null,fam_anim:pick.f_anim||null,fam_nosap:['f_energia','f_son','f_anim'].filter(k=>pick[k]===0).map(k=>k.slice(2)),fam_txt:$('fTxt').value.trim()||null},e.target,'Enviat! Moltes gràcies 😊')};
 $('weekForm').onsubmit=e=>{e.preventDefault();if(!pick.setmana){toast('Digues com ha anat la setmana');return}
  sendFb({kind:'setmana',setmana:pick.setmana,good:$('wGood').value.trim()||null,better:$('wBetter').value.trim()||null,help:$('wHelp').value.trim()||null},e.target,'Resum setmanal enviat. Gràcies!')};
@@ -443,15 +444,15 @@ function wordScore(f,cat){const ws=(f.words||[]).filter(w=>wcat(w)===cat);if(!ws
 const LV5=['','Molt baix','Baix','Normal','Bo','Molt bo'],LVI=['','Gens','Poc','Una mica','Bastant','Molt'];
 // [clau, nom, índex, valor 0-100, text del valor]
 const BAL_PARTS=[
- ['energia','Energia','fis',f=>s5(f.energia),f=>f.kids?(FACES.k_cos.find(x=>x[2]===f.energia)||[])[1]:LV5[f.energia]],
- ['musc','Agulletes','fis',f=>inv5(f.musc),f=>LVI[f.musc]],
- ['son','Qualitat del son','fis',f=>s5(f.son),f=>LV5[f.son]],
+ ['energia','Energia','fis',f=>s5(f.energia),f=>f.kids?(FACES.k_cos.find(x=>x[2]===f.energia)||[])[1]:FACES.energia[f.energia-1]?.[1]],
+ ['musc','Músculs','fis',f=>s5(f.musc),f=>FACES.musc[f.musc-1]?.[1]],
+ ['son','Qualitat del son','fis',f=>s5(f.son),f=>f.kids?(FACES.k_son.find(x=>x[2]===f.son)||[])[1]:FACES.son[f.son-1]?.[1]],
  ['son_h','Hores de son','fis',f=>f.son_h?SON_H[f.son_h]??(f.son_h>=9?100:f.son_h>=8?85:f.son_h>=7?60:30):null,f=>f.son_h?(f.son_h<7?'menys de 7 h':f.son_h>10?'més de 10 h':Math.floor(f.son_h)+'-'+Math.ceil(f.son_h)+' h'):''],
  ['pain','Molèsties','fis',f=>f.pain?25:100,f=>f.pain?esc(f.pain):'cap'],
  ['wfis','Com nota el cos','fis',f=>wordScore(f,'fis'),f=>esc((f.words||[]).filter(w=>wcat(w)==='fis').join(', '))],
- ['anim','Ànim','psi',f=>f.kids?null:s5(f.anim),f=>LV5[f.anim]],
+ ['anim','Ànim','psi',f=>f.kids?null:s5(f.anim),f=>FACES.anim[f.anim-1]?.[1]],
  ['ganes','Ganes d\'entrenar','psi',f=>s5(f.kids?f.anim:f.ganes),f=>f.kids?(FACES.k_ganes.find(x=>x[2]===f.anim)||[])[1]:['','Cap','Poques','Normal','Moltes','A tope'][f.ganes]],
- ['estres','Estrès','psi',f=>inv5(f.estres),f=>LVI[f.estres]],
+ ['calma','Calma','psi',f=>s5(f.calma),f=>f.kids?({1:'Molt preocupat',3:'Una mica preocupat',5:'Gens preocupat'})[f.calma]:FACES.calma[f.calma-1]?.[1]],
  ['wpsi','Com està el cap','psi',f=>wordScore(f,'psi'),f=>esc((f.words||[]).filter(w=>wcat(w)==='psi').join(', '))]];
 const avgOf=a=>{a=a.filter(v=>v!=null);return a.length?a.reduce((x,y)=>x+y,0)/a.length:null};
 function balOf(f){const o={fis:[],psi:[]};BAL_PARTS.forEach(([k,,c,fn])=>{const v=fn(f);if(v!=null)o[c].push(v)});return{fis:avgOf(o.fis),psi:avgOf(o.psi)}}
@@ -496,9 +497,9 @@ const kEmo=(k,v)=>(FACES[k].find(x=>x[2]===v)||[])[0]||'';
 function gridHTML(fbAll,kids,id){const fb=fbAll.filter(f=>f.kind==='dia').sort((a,b)=>a.day<b.day?-1:1).slice(-8);
  if(!fb.length)return'<p class="empty">Encara no hi ha respostes.</p>';const P=Object.fromEntries(BAL_PARTS.map(p=>[p[0],p]));
  const rows=kids?[['g','💪 El cos'],['energia','Cos',f=>kEmo('k_cos',f.energia)],['son','Son',f=>kEmo('k_son',f.son)],['pain','Molèsties',f=>f.pain?'🤕':''],['fis','Resum'],
-   ['g','🧠 Per dins'],['ganes','Ganes',f=>kEmo('k_ganes',f.anim)],['estres','Preocupat',f=>f.estres?kEmo('k_pre',f.estres):''],['psi','Resum']]
-  :[['g','💪 El cos'],['energia','Energia'],['musc','Agulletes'],['son','Son'],['son_h','Hores son'],['pain','Molèsties'],['fis','Resum'],
-   ['g','🧠 El cap'],['anim','Ànim'],['ganes','Ganes'],['estres','Estrès'],['psi','Resum'],['g','🏊 Entrenament'],['rpe','Duresa']];
+   ['g','🧠 Per dins'],['ganes','Ganes',f=>kEmo('k_ganes',f.anim)],['calma','Preocupat',f=>f.calma?kEmo('k_pre',f.calma):''],['psi','Resum']]
+  :[['g','💪 El cos'],['energia','Energia'],['musc','Músculs'],['son','Son'],['son_h','Hores son'],['pain','Molèsties'],['fis','Resum'],
+   ['g','🧠 El cap'],['anim','Ànim'],['ganes','Ganes'],['calma','Calma'],['psi','Resum'],['g','🏊 Entrenament'],['rpe','Duresa']];
  const head=`<tr><th></th>${fb.map(f=>{const d=new Date(f.day+'T12:00');return`<th>${['dl','dt','dc','dj','dv','ds','dg'][(d.getDay()+6)%7]}<br>${d.getDate()}</th>`}).join('')}</tr>`;
  const body=rows.map(r=>{if(r[0]==='g')return`<tr class="gh"><td colspan="${fb.length+1}">${r[1]}</td></tr>`;
   const sum=r[0]==='fis'||r[0]==='psi';
