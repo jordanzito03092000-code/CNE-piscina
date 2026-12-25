@@ -59,17 +59,21 @@
     <div class="who"><strong>Club Natació Escaldes</strong><small id="cat"></small></div>
     <button class="out" id="logout">Surt</button>
   </div>
-  <div class="hello"><h1 id="hi"></h1><p id="hiSub"></p></div>
+  <div class="hello"><h1 id="hi"></h1><p id="hiSub"></p><button class="fx-obre" id="obreFitxa" hidden>La meva fitxa ›</button></div>
 </header>
 <main>
 
 <!-- NEDADOR: INICI -->
 <section class="view" id="v-inici">
   <div class="card" id="todayCard"></div>
+  <div class="card" id="triaCard" hidden></div>
   <div class="card" id="nextCard" hidden><h2>Properes competicions</h2><div id="nextComp"></div></div>
   <div class="card"><h2>La teva última competició</h2><div id="lastComp"></div></div>
   <div class="card"><h2>Objectiu més a prop</h2><div id="nearGoal"></div></div>
 </section>
+
+<!-- NEDADOR: LA FITXA -->
+<section class="view" id="v-perfil"></section>
 
 <!-- NEDADOR: MARQUES -->
 <section class="view" id="v-marques">
@@ -265,9 +269,10 @@
     <ul>
       <li>El nom del nedador, el correu del compte i qui ha donat el consentiment.</li>
       <li>El que el nedador envia a «Com estàs» (energia, son, ànim, duresa, molèsties i comentaris) i els seus objectius.</li>
+      <li>L'assistència als entrenaments, la valoració tècnica dels entrenadors, els assoliments i les proves que li agradaria nedar.</li>
       <li>Les notes anònimes, sense cap dada de qui les envia.</li>
     </ul>
-    <p>Les marques i resultats surten de les classificacions públiques de la Federació Andorrana de Natació.</p>
+    <p>Les marques surten dels resultats que publica la Federació Andorrana de Natació. Aquí cada nedador només veu les seves.</p>
     <p>Només els entrenadors del club poden veure el feedback. Els nedadors no es poden veure entre ells ni enviar-se missatges. Les dades es guarden a Supabase, en un servidor de la Unió Europea.</p>
     <p>Per veure, corregir o esborrar les dades, o retirar el consentiment, parla amb els entrenadors: esborren el compte i totes les dades.</p>
     <p class="sub">Text provisional: el club l'ha de revisar abans de fer servir l'app.</p>
@@ -306,8 +311,9 @@
 
 <script src="config.js"></script>
 <script src="lib/supabase.js"></script>
-<script src="../resultats-data.js"></script>
-<script src="../series-data.js"></script>
+<script src="../fan-data.js"></script>
+<script src="../minimes-data.js"></script>
+<script src="../shared/assist.js"></script>
 <script src="exercicis-base.js"></script>
 <script src="exanim.js"></script>
 <script src="app.js"></script>

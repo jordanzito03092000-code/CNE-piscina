@@ -15,7 +15,7 @@ function drawInici(){
   h+=`<section class="card"><h3>Propera competició</h3><div class="list-row"><div class="grow"><strong>${esc(next.title)}</strong><div class="muted small">${dmy(next.start)}${next.city?' · '+esc(next.city):''}</div></div><span class="pill${n<=3?' urgent':''}">${n<=0?'Avui':n===1?'Demà':'D-'+n}</span></div>
   <p class="muted small" style="margin:8px 0 10px">${sws?`${sws} nedadors previstos · ${proves} proves`:'Encara no has marcat cap prova prevista.'}</p><a class="btn ghost" href="#competicions" style="width:100%">Obre la competició</a></section>`}
  // 3. Últims resultats del club
- h+=lastResultsHTML();
+ h+=entraHTML()+lastResultsHTML();
  // 4. App dels nedadors
  const st=typeof nsState==='function'?nsState():{};
  h+=`<section class="card" id="iniNed"><h3>App dels nedadors</h3>${st.on?'<p class="muted small">Carregant…</p>':'<p class="muted small" style="margin:0">Connecta-la a Ajustos per veure aquí el feedback dels nedadors.</p>'}</section>`;

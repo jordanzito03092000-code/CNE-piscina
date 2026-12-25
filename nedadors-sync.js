@@ -38,10 +38,11 @@ if(typeof save==='function'){const _save=save;save=function(){const r=_save.appl
 
 function nsPaint(note,bad){const box=document.getElementById('nsBox');if(!box)return;const st=nsState();
  if(st.on){box.innerHTML=`<h3 style="margin-top:20px">App dels nedadors</h3><p class="muted small">Connectat com <strong>${esc(st.name||'entrenador')}</strong>. Les fitxes es pugen soles quan canvien${st.at?` · última: ${new Date(st.at).toLocaleString('ca',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} (${st.n} nedadors)`:''}. Cada nedador només veu el seu nom, les seves marques i les proves que nedarà.</p>
-  ${note?`<p id="nsMsg" class="small" role="status" style="font-weight:600;color:${bad?'#b42318':'var(--ok)'}">${esc(note)}</p>`:''}<div class="row"><button class="ghost" id="nsNow">Sincronitza ara</button><button class="ghost" id="nsOut">Desconnecta</button></div>`;
+  ${note?`<p id="nsMsg" class="small" role="status" style="font-weight:600;color:${bad?'#b42318':'var(--ok)'}">${esc(note)}</p>`:''}<div class="row"><button class="ghost" id="nsNow">Sincronitza ara</button><button class="ghost" id="nsPc">Resultats per al PC</button><button class="ghost" id="nsOut">Desconnecta</button></div>`;
+  $('#nsPc').onclick=()=>{if(!RD.marks.length){toast('Encara no hi ha resultats en aquest mòbil.');return}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(RD)],{type:'application/json'}));a.download='resultats-data.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
   $('#nsNow').onclick=()=>nsSync(true);
-  $('#nsOut').onclick=async()=>{try{await(await nsGet()).auth.signOut()}catch{}nsSetState({on:false,at:null});nsPaint()};return}
- box.innerHTML=`<h3 style="margin-top:20px">App dels nedadors</h3><p class="muted small">Entra amb el teu compte d'entrenador de l'app dels nedadors per enviar-hi les fitxes (marques a mà i proves previstes).</p>
+  $('#nsOut').onclick=async()=>{if(!confirm('Vols desconnectar aquest mòbil? S’esborraran els resultats que hi ha desats. Els pots recuperar tornant a entrar.'))return;try{await(await nsGet()).auth.signOut()}catch{}nsSetState({on:false,at:null});PRIVAT.oblida();aplicaPrivat();render();nsPaint()};return}
+ box.innerHTML=`<h3 style="margin-top:20px">App dels nedadors</h3><p class="muted small">Entra amb el teu compte d'entrenador de l'app dels nedadors per veure els resultats del club, passar llista i enviar-hi les fitxes (marques a mà i proves previstes).</p>
   <form id="nsForm"><div class="field"><label for="nsEmail">Correu</label><input id="nsEmail" type="email" autocomplete="email" required></div>
   <div class="field"><label for="nsPass">Contrasenya</label><input id="nsPass" type="password" autocomplete="current-password" required></div>
   <button style="width:100%">Connecta</button></form>`;
@@ -49,7 +50,7 @@ function nsPaint(note,bad){const box=document.getElementById('nsBox');if(!box)re
   const{data,error}=await sb.auth.signInWithPassword({email:$('#nsEmail').value.trim(),password:$('#nsPass').value});if(error)throw error;
   const{data:p}=await sb.from('profiles').select('name,role').eq('id',data.user.id).maybeSingle();
   if(!p||p.role!=='entrenador'){await sb.auth.signOut();toast('Aquest compte no és d’entrenador.');return}
-  nsSetState({on:true,name:p.name});nsPaint();nsSync(true)}catch(err){toast(/Invalid login/i.test(err.message||'')?'Correu o contrasenya incorrectes.':'No s’ha pogut connectar.')}}}
+  nsSetState({on:true,name:p.name});nsPaint();nsSync(true);refreshResults(true)}catch(err){toast(/Invalid login/i.test(err.message||'')?'Correu o contrasenya incorrectes.':'No s’ha pogut connectar.')}}}
 function nsMount(){nsPaint()}
 if(nsState().on)setTimeout(()=>nsSync(false),3000);
-if(typeof route==='function'&&route().tab==='inici')render();
+if(typeof route==='function'&&['inici','competicions'].includes(route().tab))render();

@@ -20,10 +20,6 @@ async function main(){
   if(que==='baixa'){
     const d=await call('GET','');fs.mkdirSync(PDF,{recursive:true});
     for(const n of ['resultats','series','baixes'])if(d[n])fs.writeFileSync(f(n),JSON.stringify(d[n]));
-    // Primera vegada: parteix dels fitxers que fins ara eren públics.
-    const js=(n,k)=>{try{const s=fs.readFileSync(path.join(ROOT,n),'utf8');fs.writeFileSync(f(k),s.slice(s.indexOf('{'),s.lastIndexOf('}')+1))}catch{}};
-    if(!d.resultats)js('resultats-data.js','resultats');if(!d.series)js('series-data.js','series');
-    if(!d.baixes)try{fs.writeFileSync(f('baixes'),JSON.stringify(require('./baixes.js')))}catch{}
     fs.writeFileSync(f('fitxers'),JSON.stringify(d.files||[]));
     console.log(`Baixat: ${d.resultats?.marks?.length||0} marques i ${d.files?.length||0} PDF desats.`);
   }else if(que==='puja'){
