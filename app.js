@@ -95,7 +95,7 @@ function route(){const h=location.hash.replace(/^#/,'')||'inici';const [tab,arg]
 function render(){const r=route();$('#title').textContent=r.arg&&r.tab==='entrenaments'?'Entrenament':TITLES[r.tab];
  $$('#tabs a').forEach(a=>{if(a.dataset.tab===(r.tab==='assistencia'?'inici':r.tab==='planificacio'?'entrenaments':r.tab))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  paintTabBadge();
- if(r.tab==='inici'&&typeof drawInici==='function')drawInici();else if(r.tab==='assistencia'){if(typeof drawAssist==='function')drawAssist()}else if(r.tab==='planificacio'){if(typeof drawPlan==='function')drawPlan()}else if(r.tab==='ritmes')drawRitmes();else if(r.tab==='competicions')drawComps();else if(r.tab==='resultats')drawResults();else if(r.arg)drawWorkout(r.arg);else drawLibrary();
+ if(r.tab==='inici'&&typeof drawInici==='function')drawInici();else if(r.tab==='assistencia'){if(typeof drawAssist==='function')drawAssist()}else if(r.tab==='planificacio'){if(typeof drawPlan==='function')drawPlan()}else if(r.tab==='ritmes')drawRitmes();else if(r.tab==='competicions')r.arg&&typeof drawTria==='function'?drawTria(r.arg):drawComps();else if(r.tab==='resultats')drawResults();else if(r.arg)drawWorkout(r.arg);else drawLibrary();
 }
 window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
 $('#tabs').addEventListener('click',e=>{const a=e.target.closest('a');if(a&&location.hash==='#'+a.dataset.tab){render();window.scrollTo({top:0,behavior:'smooth'})}});
@@ -195,7 +195,7 @@ function swimmersSheet(){
   $$('#swList [data-sex]').forEach(el=>el.onchange=()=>{swimmerById(el.dataset.sex).sex=el.value;save()})};
  sheet(`${sheetHead('Nedadors')}<form id="swAdd" style="margin-bottom:8px"><div class="row"><div><label for="swName">Nom</label><input id="swName" autocomplete="off" required></div><button style="flex:0 0 auto">Afegeix</button></div><div class="row sw-data"><select id="swYear" aria-label="Any de naixement">${yearOpts(null)}</select><select id="swSex" aria-label="Sexe">${sexOpts('')}</select></div></form><div id="swList"></div><p class="muted small" style="margin-top:12px">L’any de naixement i el sexe serveixen per saber quines proves pot nedar cada nedador a les competicions. Les referències es desen des de la pestanya Ritmes: tria el nedador, escriu el temps i toca «Desa».</p>`,d=>{
   draw();$('#swAdd').onsubmit=e=>{e.preventDefault();const n=$('#swName').value.trim();if(!n)return;const s={id:uid(),name:n,year:Number($('#swYear').value)||null,sex:$('#swSex').value,refs:{}};if(typeof officialCat==='function'&&officialCat(s.year))s.group=officialCat(s.year);S.swimmers.push(s);S.swimmer=s.id;S.time='';save();$('#swName').value='';$('#swYear').value='';$('#swSex').value='';draw();toast(`${n} afegit.`)};
-  d.onclose=()=>{const r=route().tab;if(r==='ritmes')drawRitmes();else if(r==='competicions')drawComps()};
+  d.onclose=()=>{const r=route().tab;if(r==='ritmes')drawRitmes();else if(r==='competicions')render()};
  });
 }
 
@@ -220,7 +220,7 @@ async function refreshFan(force){
  fanLoading=true;paintStatus();
  try{const ev=await fanFetchAll();if(ev.length){S.fan={at:Date.now(),events:ev};save()}if(force)toast('Calendari actualitzat.')}
  catch{if(force)toast('Sense connexió amb la FAN. Es mostra la darrera còpia.')}
- fanLoading=false;if(route().tab==='competicions')drawComps();paintTabBadge();
+ fanLoading=false;if(route().tab==='competicions')render();paintTabBadge();
 }
 function paintStatus(){const el=$('#fanStatus');if(!el)return;const when=S.fan?new Date(S.fan.at):D(FAN_SNAPSHOT.checked);
  el.textContent=fanLoading?'Actualitzant des de fan.ad…':`Dades de fan.ad · ${S.fan?'actualitzat '+when.toLocaleString('ca',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'còpia del '+when.toLocaleDateString('ca')}`}
@@ -249,7 +249,7 @@ function evCard(e,next){const d=D(e.start),multi=e.end&&e.end!==e.start,n=daysTo
  const when=ongoing?'<span class="badge gold">Avui</span>':next&&n>0?`<span class="badge gold">D’aquí a ${n===1?'1 dia':n+' dies'}</span>`:'';
  return `<article class="card ev${next?' next':''}"><div class="date"><b>${d.getDate()}</b><span>${MON3[d.getMonth()]}</span>${multi?`<small>al ${D(e.end).getDate()} ${MON3[D(e.end).getMonth()]}</small>`:''}</div>
  <div class="ev-body">${when}<h3>${esc(e.title)}</h3><div class="place">${esc([e.place,e.city].filter(Boolean).join(' · ')||'Lloc pendent')}</div>
- ${e.info.length?`<ul>${e.info.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>`:''}${deadlineLine(e)}${programHTML(e)}${typeof relaysHTML==='function'?relaysHTML(e):''}${typeof seriesHTML==='function'?seriesHTML(e):''}
+ ${e.info.length?`<ul>${e.info.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>`:''}${deadlineLine(e)}${!S.past&&e.program?.events?.length&&S.swimmers.length&&typeof trHref==='function'&&daysTo(e.start)>=0?`<a class="btn tr-go" href="${trHref(e.id)}">Proposta de proves ›</a>`:''}${programHTML(e)}${typeof relaysHTML==='function'?relaysHTML(e):''}${typeof seriesHTML==='function'?seriesHTML(e):''}
  <div class="links">${e.links.map(l=>`<a class="k-${l.kind}" href="${esc(l.url)}" target="_blank" rel="noopener" title="${esc(l.label)}">${esc(l.kindName)}</a>`).join('')}<a class="fan" href="${esc(e.url)}" target="_blank" rel="noopener">Fitxa FAN ›</a></div></div></article>`}
 function drawComps(){
  // Manté obertes les seccions desplegades quan es torna a pintar (p. ex. en marcar una prova prevista).
