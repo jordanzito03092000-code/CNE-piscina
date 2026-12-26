@@ -149,31 +149,35 @@ function buildIcs(events,stamp){
   // L'API del calendari de vegades falla des dels servidors de GitHub: es reintenta i, si continua fallant,
   // es fa servir la darrera còpia (fan-data.js) perquè la resta (normatives, resultats, sèries) s'actualitzi igualment.
   let events=null;
+  let abans={};try{const s=fs.readFileSync(path.join(OUT,'fan-data.js'),'utf8');abans=JSON.parse(s.slice(s.indexOf('{'),s.lastIndexOf('}')+1))}catch{}
   for(let k=0;k<4&&!events;k++){
     try{events=await fanFetchAll((u,o)=>fetch(u,{...o,...UA}),fanSeasonStart())}
     catch(err){console.warn(`Calendari FAN, intent ${k+1}: ${err.message}`);if(k<3)await new Promise(ok=>setTimeout(ok,[10,30,60][k]*1000))}
   }
   if(!events){
-    try{const s=fs.readFileSync(path.join(OUT,'fan-data.js'),'utf8');events=JSON.parse(s.slice(s.indexOf('{'),s.lastIndexOf('}')+1)).events.map(e=>{const {deadline,program,...rest}=e;return rest})}
-    catch{throw new Error('No s’ha pogut llegir el calendari de la FAN ni la còpia anterior')}
+    if(!abans.events?.length)throw new Error('No s’ha pogut llegir el calendari de la FAN ni la còpia anterior');
+    events=abans.events.map(e=>{const {deadline,program,...rest}=e;return rest});
     console.warn(`Es fa servir la còpia anterior del calendari (${events.length} competicions).`);
   }
-  const html=await (await fetch(NORM_PAGE,UA)).text();
-  const norms=normativeLinks(html);const deadlines=[],programs=[];
+  let html='';try{html=await (await fetch(NORM_PAGE,UA)).text()}catch(err){console.warn('Normatives: '+err.message)}
+  const norms=normativeLinks(html);const deadlines=[],programs=[];let falla=!norms.length;
   for(const n of norms){
     try{let buf;for(let k=0;k<3&&!buf;k++){const r=await fetch(n.url,UA);const b=r.ok?Buffer.from(await r.arrayBuffer()):null;if(b&&b.slice(0,5).toString()==='%PDF-')buf=b;else if(k<2)await new Promise(ok=>setTimeout(ok,3000));else throw new Error(r.ok?'no és un PDF':r.status)}const t=pdfText(buf);
       const ds=extractDeadlines(t);ds.forEach(d=>deadlines.push({...d,source:n}));
       const pr=extractProgram(t),lim=extractLimits(t);for(const [comp,evs] of pr)programs.push({comp,events:evs,limits:lim,source:n});
       console.log(`${n.label}: ${ds.length} terminis, ${pr.size} programes de proves`);}
-    catch(err){console.warn(`No s'ha pogut llegir ${n.label}: ${err.message}`)}
+    catch(err){falla=true;console.warn(`No s'ha pogut llegir ${n.label}: ${err.message}`)}
   }
   attach(events,deadlines,programs);
+  // De vegades la web de la FAN bloqueja els servidors de GitHub. Llavors es conserven els terminis i les proves que ja teníem.
+  if(falla){let n=0;for(const e of events){const v=abans.events?.find(x=>x.id===e.id);if(!v)continue;
+    if(!e.deadline&&v.deadline){e.deadline=v.deadline;n++}if(!e.program&&v.program){e.program=v.program;n++}}
+    console.warn(`No s'han pogut llegir totes les normatives: es conserven ${n} dades de l'última lectura.`)}
   // Calendari de tota la temporada (PDF). Si no es pot llegir bé, es conserva el que ja hi havia.
   let calendar=null;
   try{const pg=await (await fetch(CAL_PAGE,UA)).text(),u=[...pg.matchAll(/href="([^"]+\.pdf)"/gi)].map(m=>m[1]).find(x=>/calendari/i.test(x)&&!/art[ií]stica|waterpolo/i.test(x));if(!u)throw new Error('no hi ha cap PDF');
     const r=await fetch(u,UA);if(!r.ok)throw new Error(r.status);const c=calParse(pdfText(Buffer.from(await r.arrayBuffer())));if(c.rows.length<15)throw new Error(`només s'hi han llegit ${c.rows.length} competicions`);calendar={url:u,...c}}
-  catch(err){console.warn(`Calendari anual de la FAN: ${err.message}. Es conserva l'anterior.`);
-    try{const s=fs.readFileSync(path.join(OUT,'fan-data.js'),'utf8');calendar=JSON.parse(s.slice(s.indexOf('{'),s.lastIndexOf('}')+1)).calendar||null}catch{}}
+  catch(err){console.warn(`Calendari anual de la FAN: ${err.message}. Es conserva l'anterior.`);calendar=abans.calendar||null}
   const today=new Date().toISOString().slice(0,10);
   fs.writeFileSync(path.join(OUT,'fan-data.js'),`// Còpia del calendari de natació de la FAN, amb els terminis d'inscripció de les normatives.\n// Generat per scripts/update-fan.js el ${today}. No l'editis a mà.\nconst FAN_SNAPSHOT=${JSON.stringify({checked:today,events,calendar})};\n`);
   const stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
