@@ -237,16 +237,23 @@ main.addEventListener('change',e=>{if(route().tab!=='planificacio')return;const 
  else if(f==='start'&&v)canvi('Dates canviades',p=>{p.start=P.monday(v);U.mon=''})});
 
 // ——— Sincronització ———
+// Llicències FCN i RFEN de cada nedador: {nedador:{FCN:{v:'s'|'n'|'',at}}}. Van en una fila pròpia de train_plans, marcada com a esborrada
+// perquè cap pantalla la prengui per un pla. Si dos entrenadors en marquen alhora, no es pregunta: val l'última de cada nedador.
+const LIC='cne-llicencies',licJunta=(a={},b={})=>{const o=structuredClone(a);for(const[k,x]of Object.entries(b||{}))for(const[g,y]of Object.entries(x))if(!(o[k]?.[g]?.at>=y.at))(o[k]??={})[g]=y;return o};
+const licFila=()=>D.plans[LIC]??={id:LIC,deleted:true,lic:{},v:0};
+const lic={get:(k,g)=>D.plans[LIC]?.lic?.[k]?.[g]?.v||'',posa(k,g,v){const p=licFila();(p.lic[k]??={})[g]={v,at:Date.now()};toca(LIC)}};
+// Les que s'havien marcat abans només eren en aquest mòbil.
+if(S.lic){for(const[k,x]of Object.entries(S.lic))for(const[g,v]of Object.entries(x))if(v&&!lic.get(clClau(k),g)){const p=licFila();(p.lic[clClau(k)]??={})[g]={v,at:1};p.dirty=Date.now()}delete S.lic;desa();save()}
 const net=({dirty,srv,v,...x})=>x;
 async function sincronitza(){if(typeof nsState!=='function'||!nsState().on)return;if(busy){again=true;return}busy=true;let nou=false;
  try{const sb=await nsGet();const{data:{session}}=await sb.auth.getSession();if(!session)return;
   for(const x of Object.values(D.plans)){if(!x.dirty||x.srv)continue;const marca=x.dirty,{data,error}=await sb.rpc('plan_push',{p_id:x.id,p_plan:net(x),p_base:x.v||0});if(error)throw error;const y=D.plans[x.id];
-   if(data.result==='conflicte'){y.srv={...data.plan,v:data.v};nou=true}else{y.v=data.v;if(y.dirty===marca)delete y.dirty;else again=true}desa()}
+   if(data.result==='conflicte'&&x.id===LIC){y.lic=licJunta(y.lic,data.plan.lic);y.v=data.v;y.dirty=Date.now();again=true}else if(data.result==='conflicte'){y.srv={...data.plan,v:data.v};nou=true}else{y.v=data.v;if(y.dirty===marca)delete y.dirty;else again=true}desa()}
   const{data,error}=await sb.rpc('plan_pull');if(error)throw error;
   for(const r of data){const l=D.plans[r.id];if(l&&(l.dirty||l.srv||l.v===r.v))continue;D.plans[r.id]={...r.plan,v:r.v};nou=true}desa()}
  catch(e){if(!/PGRST202|plan_pu/.test((e&&(e.code+' '+e.message))||''))console.warn('Planificació: no s’ha pogut sincronitzar',e)}
  finally{busy=false;if(nou&&!document.activeElement?.matches('input,select'))pinta();if(again){again=false;clearTimeout(timer);timer=setTimeout(sincronitza,1500)}}}
-window.PLA={U,M,G,pla,canvi,edD,pinta,focusSetmana,curtNom,curt,met,href,DL,veDia,diaPendent,plans:()=>D.plans};
+window.PLA={U,M,G,pla,canvi,edD,pinta,focusSetmana,curtNom,curt,met,href,DL,veDia,diaPendent,plans:()=>D.plans,lic};
 addEventListener('online',sincronitza);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sincronitza()});setTimeout(sincronitza,3500);
 if(route().tab==='entrenaments')render();
 }

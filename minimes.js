@@ -39,7 +39,9 @@ const clMarques=()=>{const o=new Map();for(const m of allMarks()){const l=o.get(
 const clEstat=s=>(typeof MINIMES_ESTAT==='object'&&MINIMES_ESTAT.sets?.[s.id])||null;
 const clDia=d=>dmyY(d).replace(/ \d{4}$/,'');
 // Llicència: la marca l'entrenador (la FAN no la publica). Sense marcar, queda «per confirmar».
-const clLic=(sw,org)=>S.lic?.[sw]?.[org]||'';
+// Es desa al compte amb els plans (PLA.lic), i la veuen tots els entrenadors. Sense connexió queda al mòbil i s'envia després.
+const clClau=id=>{const s=S.swimmers.find(x=>x.id===id);return s?nsKey(s):id};// la mateixa a tots els mòbils
+const clLic=(sw,org)=>window.PLA?.lic?.get(clClau(sw),org)||'';
 const clProva=x=>evName(x.d,x.st);
 const clPct=r=>((r-1)*100).toFixed(1).replace('.',',')+' %';
 const CL_E={ok:['ok','✓','Té el temps'],data:['data','↻','Cal repetir-la'],prop:['prop','~','A prop'],lluny:['lluny','·','Encara lluny']};
@@ -90,7 +92,7 @@ function drawMinimes(){
  $('#mList').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.sw)swimmerSheet(d.sw);
   if(d.cltot){S.clTot=d.cltot;paintMinimes()}
-  if(d.cllic!=null){const[id,org,v]=d.cllic.split('|');S.lic=S.lic||{};S.lic[id]={...S.lic[id],[org]:v};if(!v)delete S.lic[id][org];save();paintMinimes()}};
+  if(d.cllic!=null){const[id,org,v]=d.cllic.split('|');PLA.lic.posa(clClau(id),org,v);paintMinimes()}};
  paintMinimes();
 }
 function paintMinimes(){const el=$('#mList'),avui=todayISO(),sws=allSwimmers(),mk=clMarques();
