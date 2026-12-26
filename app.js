@@ -283,9 +283,11 @@ function parseTraining(text){const blocks=[];let cur=null;
   const [body,...np]=line.split('|');const note=np.join('|').trim();const m=body.trim().match(/^(?:(\d+)\s*[x×]\s*)?(\d+)\s*(?:m\b)?\s*(.*)$/i);
   if(!m){cur.items.push({reps:0,dist:0,text:line,note:''});continue}
   let rest='',words=m[3];const r=words.match(/\br\s*([\d'":,.]+)/i);if(r){rest=r[1];words=words.replace(r[0],'')}
+  // Sortida cada: «cd/1:40» o, si hi ha diversos carrers, «cd/1:25·1:40·1:55».
+  let cd='';const c=words.match(/\bcd\/\s*([\d:'"·]+)/i);if(c){cd=c[1];words=words.replace(c[0],'')}
   const zm=words.match(/\b(REC|AEL|AEM|AEI|VO2(?:MAX)?|VO₂(?:MAX)?|RP|TEC|VEL)\b/i);let zone=null;if(zm){zone=zm[1].toUpperCase().replace('VO₂','VO2').replace('MAX','');words=words.replace(zm[0],'')}
   const low=words.toLowerCase(),kind=/peus|cames|kick/.test(low)?'peus':/pull/.test(low)?'pull':/tècnica|tecnica|exercici/.test(low)?'tècnica':/suau|calma|recup/.test(low)?'suau':'nedar';
-  cur.items.push({reps:Number(m[1]||1),dist:Number(m[2]),zone,kind,rest,desc:words.replace(/\s+/g,' ').trim(),note})}
+  cur.items.push({reps:Number(m[1]||1),dist:Number(m[2]),zone,kind,rest,...(cd?{cd}:{}),desc:words.replace(/\s+/g,' ').trim(),note})}
  return blocks}
 const metres=blocks=>blocks.reduce((n,b)=>n+b.items.reduce((k,i)=>k+i.reps*i.dist,0),0);
 const forCat=(l,c)=>!c||!l.cats||!l.cats.length||l.cats.includes(c);
@@ -316,7 +318,7 @@ function drawWorkout(id){
  $('#main').innerHTML=`<button class="link back" id="back">‹ Biblioteca</button>
  <section class="card"><span class="badge zc-${esc(l.type)}">${esc(zoneName(l.type))}</span><h2>${esc(l.name)}</h2><p class="muted" style="margin:0">${metres(blocks)} m · ${esc(strokeName(l.style)||'')}${l.cats?' · '+esc(l.cats.join(', ')):''}</p>
  ${hasZones&&opts.length>1?`<div class="field" style="margin-top:12px"><label for="wkRef">Mostra els ritmes de</label><select id="wkRef">${opts.map(([v,t])=>`<option value="${esc(v)}"${v===pick?' selected':''}>${esc(t)}</option>`).join('')}</select><div class="hint">Piscina de ${S.pool} (es canvia a Ritmes).</div></div>`:hasZones?`<p class="hint">Per veure els ritmes de cada sèrie, escriu un temps a la pestanya Ritmes o afegeix nedadors.</p>`:''}
- ${blocks.map(b=>`<div class="block"><h3>${esc(b.name)}</h3>${b.items.map(i=>{const p=paceFor(i);return `<div class="set"><div class="what">${i.dist?`<b>${i.reps>1?i.reps+'×':''}${i.dist}</b> ${i.zone?`<b class="zc-${i.zone}">${esc(zoneName(i.zone))}</b> `:''}${esc(i.desc)}${i.rest?` <span class="muted">· r${esc(i.rest)}</span>`:''}`:esc(i.text)}${i.note?`<span class="note">${esc(i.note)}</span>`:''}</div>${p?`<div class="pace zc-${i.zone}">${fmt(p)}<small>cada ${i.dist}</small></div>`:''}</div>`}).join('')}</div>`).join('')}
+ ${blocks.map(b=>`<div class="block"><h3>${esc(b.name)}</h3>${b.items.map(i=>{const p=paceFor(i);return `<div class="set"><div class="what">${i.dist?`<b>${i.reps>1?i.reps+'×':''}${i.dist}</b> ${i.zone?`<b class="zc-${i.zone}">${esc(zoneName(i.zone))}</b> `:''}${esc(i.desc)}${i.rest?` <span class="muted">· r${esc(i.rest)}</span>`:''}${i.cd?` <span class="muted">· cd/${esc(i.cd.replace(/·/g,' · '))}</span>`:''}`:esc(i.text)}${i.note?`<span class="note">${esc(i.note)}</span>`:''}</div>${p?`<div class="pace zc-${i.zone}">${fmt(p)}<small>cada ${i.dist}</small></div>`:''}</div>`}).join('')}</div>`).join('')}
  </section>
  <div class="actions">${l.source==='own'?`<button class="ghost" id="wkEdit">Edita</button><button class="ghost" id="wkDel">Esborra</button>`:`<button class="ghost" id="wkDup">Copia per editar</button>`}<button class="ghost" id="wkShare">Comparteix</button></div>`;
  $('#back').onclick=()=>{location.hash='#entrenaments'};

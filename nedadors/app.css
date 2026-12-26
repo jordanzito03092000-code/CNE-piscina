@@ -217,3 +217,9 @@ details.fam summary{font-weight:600}
 .fx-p3{display:flex;gap:4px;flex:none}.fx-p3 button{min-height:46px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:14px;font-weight:600;padding:0 9px;color:var(--ink)}.fx-p3 button:disabled{opacity:.6}
 .fx-p3 [aria-pressed=true].v{background:var(--gold);border-color:var(--gold);color:#0b2a5b}.fx-p3 [aria-pressed=true].i{background:var(--navy);border-color:var(--navy);color:#fff}.fx-p3 [aria-pressed=true].n{background:light-dark(#4b5a6c,#5b6b80);border-color:transparent;color:#fff}
 .fx-rs>div{margin-top:10px}.fx-rs strong{display:block;font-size:14px;margin-bottom:4px}.fx-ct{display:inline-block;margin:0 6px 6px 0;padding:6px 11px;border-radius:999px;background:var(--card2);font-size:15px}.fx-ct.v{background:var(--gold);color:#0b2a5b;font-weight:700}
+
+/* Entrenament que ensenya l'entrenador */
+.sesd+.sesd{border-top:1px solid var(--line);margin-top:12px;padding-top:4px}.sesd summary{display:block;list-style:none;cursor:pointer;min-height:44px}.sesd summary::-webkit-details-marker{display:none}.sesd h3{margin:14px 0 2px;font-size:15px}.sesd h3.on{font-size:18px}
+.sesh{border-left:4px solid var(--gold,#e0ab00);padding:8px 12px;margin:10px 0}.sesh b{display:block;font-size:14px}
+.sesl{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line)}.sesl p{margin:2px 0 0}.sesr{text-align:right;flex:none;font-variant-numeric:tabular-nums}.sesr b{display:block;font-size:20px}.sesr span{font-size:14px;opacity:.75}
+.sesd summary h2{margin:0}.sesd summary .sub{margin:2px 0 0}

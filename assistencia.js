@@ -30,6 +30,8 @@ const tocaAvui=s=>window.planDia?.(s.g.id,s.d)||null,previst=s=>tocaAvui(s)?.m??
 window.assistGrups=grups;
 window.assistNouGrup=name=>{const id='g-'+uid();D.groups[id]={id,name,sched:[],m:null,members:[],deleted:false,v:0,dirty:Date.now()};canvia();return id};
 window.assistFets=g=>{const o={};for(const s of Object.values(D.sess)){if(s.g!==g)continue;const x=o[s.d]??={m:0,no:true};if(s.done){x.no=false;x.m=x.m==null||s.m==null?null:x.m+s.m}}return o};
+// Qui hi és un dia, si ja s'ha passat llista.
+window.assistPresents=(g,d)=>{const l=Object.values(D.sess).filter(s=>s.g===g&&s.d===d&&s.done&&s.l);if(!l.length)return null;return new Set(l.flatMap(s=>Object.entries(s.l).filter(([,v])=>(v.s||v)==='p').map(([k])=>k)))};
 
 // ——— Inici ———
 window.assistHTML=()=>{

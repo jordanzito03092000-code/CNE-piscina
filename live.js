@@ -6,6 +6,7 @@
 const LKEY='cne-live-v1';
 let L;try{L=JSON.parse(localStorage.getItem(LKEY))||{}}catch{L={}}
 L={cur:null,history:[],lastPresent:{},stagger:5,...L};
+window.liveHist=()=>L.history;
 const lsave=()=>{try{localStorage.setItem(LKEY,JSON.stringify(L))}catch{toast('No s’ha pogut desar al mòbil.')}};
 const SER=self.CNE_SERIE;
 const now=()=>Date.now();
@@ -23,7 +24,7 @@ function liveSets(l){
   const timed=!!(i.zone&&zoneF(i.zone))&&!['peus','pull','tècnica'].includes(i.kind)&&!/\bep\b|estil propi/i.test(i.desc||'');
   const rest=parseClock(i.rest)||Number(String(i.rest||'').replace(/\D/g,''))||0;
   const dsc=(i.desc||'').replace(/(?:@|sortida\s*)\d+\s*[:'’]\s*\d{2}/i,'').trim();
-  out.push({block:b.name,label:`${i.reps>1?i.reps+'×':''}${i.dist}${i.zone?' '+i.zone.replace('VO2','VO₂'):''}${dsc?' '+dsc:''}`.trim(),reps:i.reps||1,dist:i.dist,zone:i.zone||null,stroke:st,kind:i.kind,timed,rest,sendOff:so?parseClock(so[1]):0,note:i.note||''})}));
+  out.push({block:b.name,label:`${i.reps>1?i.reps+'×':''}${i.dist}${i.zone?' '+i.zone.replace('VO2','VO₂'):''}${dsc?' '+dsc:''}`.trim(),reps:i.reps||1,dist:i.dist,zone:i.zone||null,stroke:st,kind:i.kind,timed,rest,sendOff:i.cd?parseClock(i.cd.split('·')[0])||parseInt(i.cd)||0:so?parseClock(so[1]):0,note:i.note||''})}));
  return out}
 function targetFor(sw,set,pool){if(!set.timed||!sw)return NaN;const r=refOf(sw,pool,set.stroke)||refOf(sw,pool,'Lliure');
  return r?paceAt(r,set.dist,set.zone,pool,set.stroke,catOfGroup(sw.group)||'Absolut'):NaN}
