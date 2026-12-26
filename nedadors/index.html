@@ -16,6 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="../shared/novetats.css">
 </head>
 <body>
 
@@ -57,6 +58,7 @@
   <div class="top">
     <div class="crest">CNE</div>
     <div class="who"><strong>Club Natació Escaldes</strong><small id="cat"></small></div>
+    <button class="out nv-camp" id="camp" aria-label="Novetats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9M10 20.5a2.2 2.2 0 0 0 4 0"/></svg></button>
     <button class="out" id="logout">Surt</button>
   </div>
   <div class="hello"><h1 id="hi"></h1><p id="hiSub"></p><button class="fx-obre" id="obreFitxa" hidden>La meva fitxa ›</button></div>
@@ -65,6 +67,7 @@
 
 <!-- NEDADOR: INICI -->
 <section class="view" id="v-inici">
+  <div class="card" id="nouCard" hidden></div>
   <div class="card" id="todayCard"></div>
   <div class="card" id="triaCard" hidden></div>
   <div class="card" id="nextCard" hidden><h2>Properes competicions</h2><div id="nextComp"></div></div>
@@ -316,6 +319,7 @@
 <script src="../shared/assist.js"></script>
 <script src="exercicis-base.js"></script>
 <script src="exanim.js"></script>
+<script src="../shared/novetats.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

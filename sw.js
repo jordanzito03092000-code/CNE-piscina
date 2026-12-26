@@ -1,6 +1,6 @@
 // Funcionament sense connexió: desa l'aplicació a la memòria del mòbil.
-const CACHE='cne-app-v43';
-const FILES=['./','index.html','app.css','app.js','inici.js','nedadors-sync.js','live.js','live.css','shared/serie.js','shared/assist.js','assistencia.js','shared/plan.js','planificacio.js','planificacio.css','fan.js','fan-data.js','library-data.js','privat.js','results.js','results-charts.js','minimes-data.js','minimes.js','series.js','relays.js','lib/pdfjs/pdf.min.mjs','lib/pdfjs/pdf.worker.min.mjs','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png'];
+const CACHE='cne-app-v44';
+const FILES=['./','index.html','app.css','app.js','inici.js','nedadors-sync.js','live.js','live.css','shared/serie.js','shared/assist.js','assistencia.js','shared/plan.js','planificacio.js','shared/novetats.js','shared/novetats.css','novetats.js','planificacio.css','fan.js','fan-data.js','library-data.js','privat.js','results.js','results-charts.js','minimes-data.js','minimes.js','series.js','relays.js','lib/pdfjs/pdf.min.mjs','lib/pdfjs/pdf.worker.min.mjs','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('cne-app')&&x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 // Només els fitxers de l'app (el calendari de la FAN el gestiona app.js). Xarxa primer i memòria si no hi ha cobertura.
