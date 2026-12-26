@@ -160,7 +160,7 @@ window.planCap=cap;
 window.drawPlan=()=>{const gs=grups(),g=G();let[v,x]=lloc();let t='Planificació',h;
  if(!g)h=`<section class="card"><h3>Primer, els grups</h3><p>Cada grup té el seu pla. Són els mateixos grups que fas servir per passar llista.</p><button type="button" class="as-w" data-dos>Crea Competició i Tecnificació 1</button><a class="btn ghost" style="margin-top:10px" href="#assistencia/grups">Crea’ls jo mateix</a></section>`;
  else{const p=D.plans[g.id];if(p?.srv)h=`<section class="card alert"><h3>Canvis de dos entrenadors</h3><p>Un altre entrenador ha canviat el pla de ${esc(g.name)} mentre tu també el canviaves. Quina versió és la bona?</p><div class="as-two"><button type="button" class="ghost" data-cf="meva">La teva</button><button type="button" class="ghost" data-cf="seva">La seva</button></div></section>`;
-  else{if(v==='dia'){if(/^\d{4}-\d\d-\d\d$/.test(x)){U.d=x;U.mon=P.monday(x)}v='set';history.replaceState(null,'',href('set'))}const m=M();if(!m)h=crea(g);else{[t,h]=V[v](m,x);duresa(m)}}}
+  else{if(v==='dia'){if(/^\d{4}-\d\d-\d\d$/.test(x)){U.d=x;U.mon=P.monday(x);triaCat()}v='set';try{history.replaceState(null,'',href('set'))}catch{return location.replace(href('set'))}}const m=M();if(!m)h=crea(g);else{[t,h]=V[v](m,x);duresa(m)}}}
  desaU();$('#title').textContent=t;const alt=['any','mes','set'].includes(v)||!pla(g);
  $('#main').innerHTML=`<div class="pl">${alt?cap():`<div class="as-top"><a class="as-back" href="${href('any')}">‹ Planificació</a></div>`}${gs.length>1?`<div class="chips" style="margin-bottom:12px">${gs.map(q=>`<button type="button" class="chip" data-g="${esc(q.id)}" aria-pressed="${q===g}">${esc(q.name)}</button>`).join('')}</div>`:''}${pla(g)&&alt&&!D.plans[g.id].srv?tria('v',[['any','Any'],['mes','Mes'],['set','Setmana']],v,'Vista'):''}${h}</div>`};
 const pinta=()=>{if(route().tab==='planificacio')drawPlan()};
@@ -176,7 +176,9 @@ async function duresa(m){const id=m.g.id;if(rpe[id]&&Date.now()-rpe[id].at<6e5||
 const main=document.getElementById('main'),edD=(p,k,v)=>{p.days[U.d]={...p.days[U.d],[k]:v}};
 const setW=(m,i)=>{U.mon=m.W[cl(i,0,m.W.length-1)].mon;U.d=m.now===m.W.findIndex(w=>w.mon===U.mon)?m.avui:U.mon;pinta()};
 // Obre un dia sense sortir de la setmana. Al mòbil baixa fins als entrenaments; a l'iPad ja es veuen.
-function veDia(d){U.d=d;U.mon=P.monday(d);pinta();main.querySelector(`[data-gd="${d}"]`)?.focus({preventScroll:true});const q=$('#gwDia'),c=q?.getBoundingClientRect();if(c&&c.top>innerHeight*.45)scrollTo({top:c.top+scrollY-(innerWidth>=760?innerHeight*.4:76),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+function veDia(d){U.d=d;U.mon=P.monday(d);triaCat();pinta();main.querySelector(`[data-gd="${d}"]`)?.focus({preventScroll:true});const q=$('#gwDia'),c=q?.getBoundingClientRect();if(c&&c.top>innerHeight*.45)scrollTo({top:c.top+scrollY-(innerWidth>=760?innerHeight*.4:76),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+// En obrir un dia, si la categoria triada ja té entrenament, es passa a la primera que encara no en té.
+function triaCat(){const m=M(),ses=m?.p.days[U.d]?.ses;if(!ses?.[U.sc])return;const q=(focusSetmana(m,m.i).W[U.d]||[]).find(g=>!ses[g.id]);if(q)U.sc=q.id}
 const diaPendent=(m,des)=>{const W=focusSetmana(m,m.i).W;return m.dies(m.i).find(x=>x.d>=des&&['pendent','mig'].includes(estat(m,x,W[x.d]||[])[0]))?.d||''};
 main.addEventListener('click',e=>{if(route().tab!=='planificacio')return;const y=e.target.closest('#plYr');
  if(y){const r=y.getBoundingClientRect(),m=M();setW(m,Math.floor((e.clientX-r.left)/r.width*m.W.length));$('#plYr')?.focus({preventScroll:true});return}
