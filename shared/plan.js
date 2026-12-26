@@ -32,7 +32,7 @@
   const base=ctx.min(d)||p.min||90;
   return{d,n,w,off:!!o.off,m:o.off?0:o.m??Math.round(w.km*10*pes(n)/T)*100,min:o.off?0:o.min??Math.round(base*Math.min(1,.62+.38*w.t)*(w.m.k==='transicio'?.6:1)/5)*5,z,r:o.r??ZR[z],t:o.t??t[0],dry:o.dry??t[2],lib:o.lib||null,ed:!!p.days[d]}}
  // Pla i fet. fets: {dia:{m,min,no}}; m null = llista sense metres. Els dies sense dades queden fora dels dos costats.
- function compare(ds,fets,avui){const pas=ds.filter(x=>x.d<avui&&!x.off),ok=pas.filter(x=>fets[x.d]&&fets[x.d].m!=null);
+ function compare(ds,fets,avui){const pas=ds.filter(x=>x.d<avui&&!x.off&&x.m!==0),ok=pas.filter(x=>fets[x.d]&&fets[x.d].m!=null);
   return{pm:ok.reduce((s,x)=>s+x.m,0),fm:ok.reduce((s,x)=>s+fets[x.d].m,0),n:ok.length,falten:pas.length-ok.length}}
  const zones=ds=>{const z=[0,0,0,0,0];for(const x of ds)if(!x.off)ZD[x.z].forEach((q,i)=>z[i]+=x.m*q/100);return z};
 

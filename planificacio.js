@@ -15,7 +15,7 @@ const pla=g=>{const p=g&&D.plans[g.id];return p&&!p.deleted&&p.m?.length?p:null}
 const curt=s=>+s.slice(8)+' '+MON3[+s.slice(5,7)-1],rang=(a,b)=>a===b?curt(a):a.slice(0,7)===b.slice(0,7)?+a.slice(8)+' a '+curt(b):curt(a)+' a '+curt(b);
 const n1=x=>x.toLocaleString('ca',{maximumFractionDigits:1}),met=x=>x.toLocaleString('ca')+' m',sum=(a,f)=>a.reduce((s,x)=>s+(f(x)||0),0),cl=(v,a,b)=>Math.min(b,Math.max(a,v));
 const href=(v,x)=>'#planificacio/'+v+(x?'/'+encodeURIComponent(x):'');
-const lloc=()=>{const[,v,x]=location.hash.replace(/^#/,'').split('/');return[v&&Object.hasOwn(V,v)?v:'any',x?decodeURIComponent(x):'']};
+const lloc=()=>{const[,v,x]=location.hash.replace(/^#/,'').split('/');return[v==='dia'||v&&Object.hasOwn(V,v)?v:'any',x?decodeURIComponent(x):'']};
 
 // ——— Dades ———
 // Calendari FAN de l'app, campionats FCN i RFEN amb data oficial, i les que afegeix l'entrenador.
@@ -44,7 +44,7 @@ function M(g=G()){const p=pla(g);if(!p)return null;const C=comps(p),W=P.weeks(p,
  const fi=A.addDays(p.start,7*W.length-1);if(!(U.d>=p.start&&U.d<=fi))U.d=avui>=p.start&&avui<=fi?avui:W[i].mon;
  return{g,p,C,W,F,avui,now,i,dia,dies,fi,cs:(a,b)=>C.filter(c=>veu(p,c)&&c.e>=a&&c.d<=b)}}
 // Per a l'assistència: què toca avui a aquest grup (metres repartits si hi ha dues sessions el mateix dia).
-window.planDia=(gid,d)=>{const g=grups().find(x=>x.id===gid),p=pla(g);if(!p||d<p.start)return null;const C=comps(p),x=P.day(p,P.weeks(p,C),C,d,ctx(g));if(!x||x.off)return null;const n=A.slotsOn(g,d).filter(s=>s.d===A.wd(d)).length||1;return{t:x.t,z:zn(x.z),dry:x.dry,m:Math.round(x.m/n/100)*100}};
+window.planDia=(gid,d)=>{const g=grups().find(x=>x.id===gid),p=pla(g);if(!p||d<p.start)return null;const C=comps(p),x=P.day(p,P.weeks(p,C),C,d,ctx(g));if(!x||x.off)return null;const n=A.slotsOn(g,d).filter(s=>s.d===A.wd(d)).length||1;return{t:x.t,z:p.days[d]?.ty==='FISIC'?'FÍSIC':p.days[d]?.ty?zn(p.days[d].ty):zn(x.z),dry:x.dry,m:Math.round(x.m/n/100)*100}};
 
 function canvi(msg,fn){const g=G(),abans=JSON.stringify(D.plans[g.id]);fn(D.plans[g.id]);toca(g.id);pinta();
  avis(msg,()=>{const v=D.plans[g.id]?.v||0;D.plans[g.id]={...JSON.parse(abans),v};toca(g.id);pinta()})}
@@ -87,6 +87,17 @@ function setmana(m,i){const{p,W}=m,w=W[i],ds=m.dies(i),end=A.addDays(w.mon,6),c=
 const filaC=(p,c)=>`<div class="list-row"><div class="grow"><strong>${esc(c.t)}</strong><div class="muted small">${quan(c)} · ${esc(c.f)}</div></div>${pill(p,c)}</div>`;
 const camp=(id,l,at)=>`<div class="field"><label for="${id}">${l}</label><input id="${id}" ${at}></div>`;
 
+// Estat de cada dia: pendent, a mitges (falten categories), assignat, realitzat o no fet.
+const EST={pendent:['○','Pendent'],mig:['◐','A mitges'],posat:['●','Assignat'],fet:['✓','Realitzat'],no:['✕','No es va fer'],desc:['','Descans']};
+function estat(m,x,L){if(!x||x.off)return['desc',''];const f=m.F[x.d];if(f?.no)return['no',''];if(f&&x.d<=m.avui)return['fet',''];if(sesNom(m.p,x)==='FISIC')return['posat',''];const k=L.filter(g=>m.p.days[x.d]?.ses?.[g.id]).length;return k&&k>=L.length?['posat','']:k?['mig',k+'/'+L.length]:['pendent','']}
+function diaHTML(m){const{p}=m,x=m.dia(U.d),cs=m.cs(U.d,U.d),f=m.F[U.d],l=x?.lib&&library().find(q=>q.id===x.lib),fis=x&&sesNom(p,x)==='FISIC',n=A.wd(U.d);
+ return`<div class="ses-col" id="gwDia"><div><section class="card"><div class="gw-h"><h3>${DL[n]} ${curt(U.d)}</h3>${x&&!x.off?`<span>${fis?esc(x.dry):`${met(x.m)} · ${x.min} min`}</span>`:''}</div>${cs.map(c=>`<p class="pl-cl">${pill(p,c)}<span>${esc(c.t)}</span></p>`).join('')}
+  ${!x?(cs.length?'':'<p style="margin:0">Dia de descans: el grup no té entrenament.</p>'):`${sesTipus(m,x)}${x.off?'<p class="muted" style="margin:0">Marcat com a descans. Toca un tipus per tornar-hi a posar entrenament.</p>':`<p class="gw-p"><strong>${esc(x.t)}</strong>${x.dry&&!fis?`<span>Físic: ${esc(x.dry)}</span>`:''}</p>
+  <details class="ses-c" data-edia${U.ed?' open':''}><summary>Metres, durada, físic i material</summary>${camp('plT','Sessió',`data-f="t" maxlength="80" value="${esc(x.t)}"`)}${fis?'':`<div class="field"><span class="lbl">Metres</span>${step('dm',met(x.m),'metres')}</div>`}
+  <div class="as-two field"><div><span class="lbl">Durada</span>${step('min',x.min,'minuts',' min')}</div><div><span class="lbl">Duresa</span>${step('r',x.r,'duresa',' / 10')}</div></div>${camp('plD','Treball físic',`data-f="dry" maxlength="80" placeholder="Sense treball físic" value="${esc(x.dry)}"`)}${sesMat(m)}
+  ${l?`<a class="btn ghost" style="margin-bottom:8px" href="#entrenaments/${encodeURIComponent(l.id)}">Obre «${esc(l.name)}»</a>`:''}${x.ed?'<button type="button" class="ghost as-w" data-dauto>Torna al pla del cicle</button>':''}</details>`}`}</section>
+  ${x&&!x.off&&f&&x.d<=m.avui?`<section class="card"><h3>Què es va fer</h3>${f.no?'<p>Aquesta sessió no es va fer.</p>':f.m==null?'<p class="muted">Llista passada, sense metres apuntats.</p>':cmp('Metres',x.m,f.m,met)}${carrega(m,[x])}</section>`:''}</div><div>${x&&!x.off&&!fis?sesHTML(m,x):''}</div></div>`}
+
 // ——— Pantalles ———
 const V={
  any(m){const{p,W}=m,mx=Math.max(...W.map(w=>w.km),1),tots=W.map(w=>m.dies(w.i)),fet=tots.map(ds=>P.compare(ds,m.F,m.avui));
@@ -106,18 +117,21 @@ const V={
   const c=P.compare(ds,m.F,m.avui),cs=m.cs(pre+'01',pre+nd),nom=MONTHS[mm-1];
   return ['Planificació',`<section class="card"><div class="pl-nav"><button type="button" class="ghost" data-mm="-1" aria-label="Mes anterior">‹</button><div><strong>${nom[0].toUpperCase()+nom.slice(1)} ${y}</strong><span class="muted small">${Math.round(sum(ds,x=>x.m)/1000)} km previstos${c.n?`, ${Math.round(c.fm/1000)} km fets`:''}</span></div><button type="button" class="ghost" data-mm="1" aria-label="Mes següent">›</button></div>
   <div class="pl-cal">${DN.map(x=>`<u>${x}</u>`).join('')}${h}</div><p class="muted small" style="margin:10px 0 0">Els números són els quilòmetres de cada dia.</p></section>${cs.length?`<section class="card"><h3>Competicions del mes</h3>${cs.map(c=>filaC(p,c)).join('')}<a class="btn ghost" style="margin-top:12px" href="${href('comps')}">Prioritats i afinament</a></section>`:''}`]},
- set(m){const{p,W,i}=m,w=W[i],ds=m.dies(i),a=sum(ds,x=>x.m),cats=[...new Set([...m.g.members.map(x=>S.swimmers.find(s=>nsKey(s)===x.k)?.group).filter(Boolean)])].sort((a,b)=>CATS.indexOf(a)-CATS.indexOf(b));
-  return ['Planificació',`<section class="card">${setmana(m,i)}<span class="lbl" style="margin-top:12px">Volum de la setmana</span>${step('wk',n1(w.km),'quilòmetres',' km')}${p.over[w.mon]!=null?`<button type="button" class="ghost as-w" data-auto style="margin-top:8px">Torna als ${n1(w.auto)} km del cicle</button>`:''}</section>
-  <section class="card"><h3>Dies</h3>${ds.map(x=>{const f=m.F[x.d];return `<a class="list-row as-link" href="${href('dia',x.d)}"><span class="pl-dd">${DN[x.n]}<b>${+x.d.slice(8)}</b></span><div class="grow"><strong>${x.off?'Sense entrenament':esc(x.t)}</strong>${x.off?'':`<div class="muted small">${met(x.m)} · ${zn(x.z)}${x.dry?' · físic':''}${sesPosades(p,x.d).length?'':x.ed?' · canviat':''}</div>${sesPosades(p,x.d).map(([k,s])=>`<div class="small ses-ok">✓ ${esc(k)}: ${esc(s.n)}</div>`).join('')}`}</div>${x.off?'':f?.no?'<span class="pill">No es va fer</span>':f?.m!=null?`<span class="pill as-ok">${n1(f.m/1000)} km fets</span>`:'<span class="pill">Obre</span>'}</a>`}).join('')||'<p class="muted">Aquesta setmana no hi ha entrenaments.</p>'}</section>
-  ${focusCard(m)}<section class="card"><h3>Zones d’intensitat</h3>${zbar(P.zones(ds))}</section>${realitat(m,ds,'Encara no hi ha metres apuntats aquesta setmana.')}
-  <section class="card"><h3>Per categoria</h3>${cats.length?`<p class="muted small">Mateix entrenament, amb menys metres per als més joves si cal.</p>${cats.map(n=>{const f=p.cats?.[n]??100;return `<div class="pl-ct"><div><strong>${esc(n)}</strong><div class="muted small">${n1(a*f/1e5)} km</div></div>${step('cat:'+esc(n),f,'percentatge de '+esc(n),' %')}</div>`}).join('')}`:`<p class="muted small">Quan el grup tingui nedadors, aquí podràs ajustar els metres de cada categoria.</p><a class="btn ghost" href="#assistencia/grup/${encodeURIComponent(m.g.id)}">Afegeix nedadors</a>`}</section>`]},
- dia(m){const{p}=m,x=m.dia(U.d),cs=m.cs(U.d,U.d),f=m.F[U.d],l=x?.lib&&library().find(q=>q.id===x.lib);
-  return ['Planificació',`<div class="ses-col"><div><section class="card"><div class="pl-nav"><button type="button" class="ghost" data-dd="-1" aria-label="Dia anterior">‹</button><div><strong>${DL[A.wd(U.d)]} ${curt(U.d)}</strong><span class="muted small">${x?esc(x.w.m.name):'Sense entrenament'}</span></div><button type="button" class="ghost" data-dd="1" aria-label="Dia següent">›</button></div>${cs.map(c=>`<p class="pl-cl">${pill(p,c)}<span>${esc(c.t)}</span></p>`).join('')}
-  ${!x?(cs.length?'':'<p>Dia de descans.</p>'):x.off?'<p>Has marcat que aquest dia no hi ha entrenament.</p><button type="button" class="ghost as-w" data-off="0">Torna-hi a posar l’entrenament</button>':`<p class="ses-r"><strong>${esc(x.t)}</strong><span>${met(x.m)} · ${x.min} min${x.dry?' · Físic: '+esc(x.dry):''}</span></p>${sesTipus(m,x)}
-  <details class="ses-c" data-edia${U.ed?' open':''}><summary>Metres, durada, físic i material</summary>${camp('plT','Sessió',`data-f="t" maxlength="80" value="${esc(x.t)}"`)}<div class="field"><span class="lbl">Metres</span>${step('dm',met(x.m),'metres')}</div>
-  <div class="as-two field"><div><span class="lbl">Durada</span>${step('min',x.min,'minuts',' min')}</div><div><span class="lbl">Duresa</span>${step('r',x.r,'duresa',' / 10')}</div></div>${camp('plD','Treball físic',`data-f="dry" maxlength="80" placeholder="Sense treball físic" value="${esc(x.dry)}"`)}${sesMat(m)}
-  ${l?`<a class="btn ghost" style="margin-bottom:8px" href="#entrenaments/${encodeURIComponent(l.id)}">Obre «${esc(l.name)}»</a>`:''}${x.ed?'<button type="button" class="ghost as-w" data-dauto style="margin-bottom:8px">Torna al pla del cicle</button>':''}<button type="button" class="ghost as-w" data-off="1">Aquest dia no hi ha entrenament</button></details>`}</section>
-  ${x&&!x.off&&f&&x.d<=m.avui?`<section class="card"><h3>Què es va fer</h3>${f.no?'<p>Aquesta sessió no es va fer.</p>':f.m==null?'<p class="muted">Llista passada, sense metres apuntats.</p>':cmp('Metres',x.m,f.m,met)}${carrega(m,[x])}</section>`:''}</div><div>${x&&!x.off?sesHTML(m,x):''}</div></div>`]},
+ // La setmana sencera i, a sota, el dia triat amb els seus entrenaments: de la graella a posar-ne un sense canviar de pantalla.
+ set(m){const{p,W,i}=m,w=W[i],ds=m.dies(i),a=sum(ds,x=>x.m),end=A.addDays(w.mon,6),cats=[...new Set([...m.g.members.map(x=>S.swimmers.find(s=>nsKey(s)===x.k)?.group).filter(Boolean)])].sort((a,b)=>CATS.indexOf(a)-CATS.indexOf(b));
+  const F=focusSetmana(m,i),D7=[0,1,2,3,4,5,6].map(n=>{const d=A.addDays(w.mon,n),x=ds.find(q=>q.d===d)||null;return{d,n,x,t:sesNom(p,x),e:estat(m,x,F.W[d]||[]),c:m.cs(d,d).sort((a,b)=>(pr(p,a)||'Z').localeCompare(pr(p,b)||'Z'))[0]}}),c=P.compare(ds,m.F,m.avui),pend=D7.filter(q=>['pendent','mig'].includes(q.e[0])&&q.d>=m.avui).length,fins=sum(ds.filter(x=>x.d<=U.d),x=>x.m);
+  const per=['AEL','TEC','AEM','AEI','MRP','VO2','RP','VEL'].map(z=>[z,sum(D7.filter(q=>q.t===z),q=>q.x.m)]).filter(q=>q[1]);
+  return ['Planificació',`<section class="card gw"><div class="pl-nav"><button type="button" class="ghost" data-w="-1" aria-label="Setmana anterior"${i?'':' disabled'}>‹</button><div><strong>${rang(w.mon,end)}</strong><span class="muted small"><i class="k ${w.m.k}"></i>${esc(w.m.name)}, setmana ${w.j+1} de ${w.m.w}</span></div><button type="button" class="ghost" data-w="1" aria-label="Setmana següent"${i<W.length-1?'':' disabled'}>›</button></div>
+  <div class="gw-g" role="group" aria-label="Dies de la setmana">${D7.map(q=>{const nt=sesNT(q.t),m0=q.x&&!q.x.off&&q.x.m;return `<button type="button" class="gz-${q.t}${q.d===U.d?' on':''}${q.d===m.avui?' av':''}" data-gd="${q.d}" aria-pressed="${q.d===U.d}" aria-label="${DL[q.n]} ${curt(q.d)}: ${nt}${m0?', '+met(q.x.m):''}, ${EST[q.e[0]][1]}${q.e[1]?' '+q.e[1]:''}${q.x?.dry&&q.t!=='FISIC'&&m0?', amb treball físic':''}${q.c?', '+esc(q.c.t):''}"><span class="gw-n">${DN[q.n]}<b>${+q.d.slice(8)}</b></span><span class="gw-z">${nt}</span><span class="gw-m">${m0?`${n1(q.x.m/1000)}<small> km</small>`:'–'}</span><span class="gw-e ${q.e[0]}"><i>${EST[q.e[0]][0]}</i><em>${EST[q.e[0]][1]}${q.e[1]?` ${q.e[1]}`:''}</em></span><span class="gw-x">${q.c?pill(p,q.c):q.x?.dry&&q.t!=='FISIC'&&m0?'<small>+ físic</small>':''}</span></button>`}).join('')}</div>
+  <p class="gw-l" aria-hidden="true">${['pendent','mig','posat','fet','no'].filter(k=>D7.some(q=>q.e[0]===k)).map(k=>`<span class="${k}"><i>${EST[k][0]}</i>${EST[k][1]}</span>`).join('')}</p>
+  <div class="gw-t"><span><b>${n1(a/1000)}</b> km previstos</span><span><b>${n1(fins/1000)}</b> km fins ${DL[A.wd(U.d)].toLowerCase()}</span>${c.n?`<span><b>${n1(c.fm/1000)}</b> km fets</span>`:''}${pend?`<button type="button" class="link" data-pend><b>${pend}</b> per preparar</button>`:D7.some(q=>q.d>=m.avui&&q.e[0]==='posat')?'<span class="ses-ok">✓ Tot preparat</span>':''}</div>
+  ${per.length?`<div class="gw-b" aria-hidden="true">${per.map(([z,v])=>`<i class="gz-${z}" style="flex:${v}"></i>`).join('')}</div><p class="gw-k">${per.map(([z,v])=>`<span class="gz-${z}"><i></i>${sesNT(z)} ${n1(v/1000)} km</span>`).join('')}</p>`:''}
+  ${w.t<1?`<p class="pl-note">Afinament per a ${esc(w.a.t)}: ${Math.round((1-w.t)*100)} % menys de metres, mateixa intensitat.</p>`:''}${m.cs(w.mon,end).map(c=>`<p class="pl-cl">${pill(p,c)}<span>${esc(c.t)}, ${quan(c)}</span></p>`).join('')}</section>
+  ${diaHTML(m)}
+  <details class="card gw-mes" data-gmes${U.gm?' open':''}><summary>Volum, zones i categories</summary><span class="lbl">Volum de la setmana</span>${step('wk',n1(w.km),'quilòmetres',' km')}${p.over[w.mon]!=null?`<button type="button" class="ghost as-w" data-auto style="margin-top:8px">Torna als ${n1(w.auto)} km del cicle</button>`:''}
+  <h3>Zones d’intensitat</h3>${zbar(P.zones(ds))}
+  <h3>Per categoria</h3>${cats.length?`<p class="muted small">Mateix entrenament, amb menys metres per als més joves si cal.</p>${cats.map(n=>{const f=p.cats?.[n]??100;return `<div class="pl-ct"><div><strong>${esc(n)}</strong><div class="muted small">${n1(a*f/1e5)} km</div></div>${step('cat:'+esc(n),f,'percentatge de '+esc(n),' %')}</div>`}).join('')}`:`<p class="muted small">Quan el grup tingui nedadors, aquí podràs ajustar els metres de cada categoria.</p><a class="btn ghost" href="#assistencia/grup/${encodeURIComponent(m.g.id)}">Afegeix nedadors</a>`}</details>
+  ${realitat(m,ds,'Encara no hi ha metres apuntats aquesta setmana.')}${focusCard(m)}`]},
  comps(m){const{p,C}=m,nA=C.some(c=>pr(p,c)==='A');
   return ['Competicions del pla',`<section class="card"><p style="margin:0"><b>A</b>: s’hi arriba afinat. <b>B</b>: important, sense afinar. <b>C</b>: s’hi va entrenant.</p>${FAN_SNAPSHOT.calendar?.date?`<p class="muted small" style="margin:8px 0 0">Dates del calendari provisional de la FAN (${dmy(FAN_SNAPSHOT.calendar.date)}) i de les normatives de la FCN i la RFEN.</p>`:''}${p.kind==='tec'?'<p class="pl-note">En un grup que està aprenent recomano no posar cap A. Els més joves milloren més amb tècnica i constància que buscant pics de forma.</p>':''}</section>
   <section class="card">${C.map(c=>{const x=p.pr[c.id]||['',0];return `<div class="pl-cp"><strong>${esc(c.t)}</strong><div class="muted small">${quan(c)} · ${esc(c.f)}</div>${tria('pr',[['A','A'],['B','B'],['C','C'],['X','No hi va']].map(([q,n])=>[esc(c.id)+','+q,n]),c.id+','+x[0],'Prioritat')}${x[0]==='A'?`<span class="lbl" style="margin-top:10px">Setmanes d’afinament</span>${tria('tp',[0,1,2,3].map(n=>[esc(c.id)+','+n,n||'Cap']),c.id+','+x[1],'Setmanes d’afinament')}<p class="muted small" style="margin:8px 0 0">${x[1]?P.FT[x[1]].map((f,i)=>`Setmana ${i+1}: ${Math.round((1-f)*100)} % menys`).join('. ')+'.':'Sense baixar el volum.'}</p>`:''}${c.own?`<button type="button" class="link" data-delc="${esc(c.id)}">Treu-la</button>`:''}</div>`}).join('')||'<p class="muted">No hi ha competicions dins d’aquestes dates.</p>'}</section>
@@ -143,12 +157,12 @@ function crea(g){const t=todayISO(),ho=A.current(g).length,q=nou.g===g.id?nou:no
  <button type="button" class="as-w" data-crea>Crea el pla</button></section>`}
 const cap=()=>`<nav class="seg big pl-top" aria-label="Entrenaments"><a href="#entrenaments"${route().tab==='entrenaments'?' aria-current="page"':''}>Biblioteca</a><a href="#planificacio"${route().tab==='planificacio'?' aria-current="page"':''}>Planificació</a></nav>`;
 window.planCap=cap;
-window.drawPlan=()=>{const gs=grups(),g=G(),[v,x]=lloc();let t='Planificació',h;
+window.drawPlan=()=>{const gs=grups(),g=G();let[v,x]=lloc();let t='Planificació',h;
  if(!g)h=`<section class="card"><h3>Primer, els grups</h3><p>Cada grup té el seu pla. Són els mateixos grups que fas servir per passar llista.</p><button type="button" class="as-w" data-dos>Crea Competició i Tecnificació 1</button><a class="btn ghost" style="margin-top:10px" href="#assistencia/grups">Crea’ls jo mateix</a></section>`;
  else{const p=D.plans[g.id];if(p?.srv)h=`<section class="card alert"><h3>Canvis de dos entrenadors</h3><p>Un altre entrenador ha canviat el pla de ${esc(g.name)} mentre tu també el canviaves. Quina versió és la bona?</p><div class="as-two"><button type="button" class="ghost" data-cf="meva">La teva</button><button type="button" class="ghost" data-cf="seva">La seva</button></div></section>`;
-  else{if(v==='dia'&&/^\d{4}-\d\d-\d\d$/.test(x))U.d=x;const m=M();if(!m)h=crea(g);else{[t,h]=V[v](m,x);duresa(m)}}}
- desaU();$('#title').textContent=t;const alt=['any','mes','set','dia'].includes(v)||!pla(g);
- $('#main').innerHTML=`<div class="pl">${alt?cap():`<div class="as-top"><a class="as-back" href="${href('any')}">‹ Planificació</a></div>`}${gs.length>1?`<div class="chips" style="margin-bottom:12px">${gs.map(q=>`<button type="button" class="chip" data-g="${esc(q.id)}" aria-pressed="${q===g}">${esc(q.name)}</button>`).join('')}</div>`:''}${pla(g)&&alt&&!D.plans[g.id].srv?tria('v',[['any','Any'],['mes','Mes'],['set','Setmana'],['dia','Dia']],v,'Vista'):''}${h}</div>`};
+  else{if(v==='dia'){if(/^\d{4}-\d\d-\d\d$/.test(x)){U.d=x;U.mon=P.monday(x)}v='set';history.replaceState(null,'',href('set'))}const m=M();if(!m)h=crea(g);else{[t,h]=V[v](m,x);duresa(m)}}}
+ desaU();$('#title').textContent=t;const alt=['any','mes','set'].includes(v)||!pla(g);
+ $('#main').innerHTML=`<div class="pl">${alt?cap():`<div class="as-top"><a class="as-back" href="${href('any')}">‹ Planificació</a></div>`}${gs.length>1?`<div class="chips" style="margin-bottom:12px">${gs.map(q=>`<button type="button" class="chip" data-g="${esc(q.id)}" aria-pressed="${q===g}">${esc(q.name)}</button>`).join('')}</div>`:''}${pla(g)&&alt&&!D.plans[g.id].srv?tria('v',[['any','Any'],['mes','Mes'],['set','Setmana']],v,'Vista'):''}${h}</div>`};
 const pinta=()=>{if(route().tab==='planificacio')drawPlan()};
 const vesA=(v,x)=>{const h=href(v,x);if(location.hash===h)pinta();else location.hash=h};
 
@@ -161,6 +175,9 @@ async function duresa(m){const id=m.g.id;if(rpe[id]&&Date.now()-rpe[id].at<6e5||
 // ——— Accions ———
 const main=document.getElementById('main'),edD=(p,k,v)=>{p.days[U.d]={...p.days[U.d],[k]:v}};
 const setW=(m,i)=>{U.mon=m.W[cl(i,0,m.W.length-1)].mon;U.d=m.now===m.W.findIndex(w=>w.mon===U.mon)?m.avui:U.mon;pinta()};
+// Obre un dia sense sortir de la setmana. Al mòbil baixa fins als entrenaments; a l'iPad ja es veuen.
+function veDia(d){U.d=d;U.mon=P.monday(d);pinta();main.querySelector(`[data-gd="${d}"]`)?.focus({preventScroll:true});const q=$('#gwDia'),c=q?.getBoundingClientRect();if(c&&c.top>innerHeight*.45)scrollTo({top:c.top+scrollY-(innerWidth>=760?innerHeight*.4:76),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+const diaPendent=(m,des)=>{const W=focusSetmana(m,m.i).W;return m.dies(m.i).find(x=>x.d>=des&&['pendent','mig'].includes(estat(m,x,W[x.d]||[])[0]))?.d||''};
 main.addEventListener('click',e=>{if(route().tab!=='planificacio')return;const y=e.target.closest('#plYr');
  if(y){const r=y.getBoundingClientRect(),m=M();setW(m,Math.floor((e.clientX-r.left)/r.width*m.W.length));$('#plYr')?.focus({preventScroll:true});return}
  const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset,g=G();
@@ -172,12 +189,13 @@ main.addEventListener('click',e=>{if(route().tab!=='planificacio')return;const y
   if(!(nou.start&&nou.end>nou.start))return toast('La data final ha de ser després de la d’inici.');if(P.diff(nou.start,nou.end)>420)return toast('El pla pot durar com a màxim 60 setmanes.');if(!(km>=1&&km<=80))return toast('Escriu els quilòmetres d’una setmana normal, entre 1 i 80.');if(!ho&&!(min>=15&&min<=240))return toast('Escriu els minuts per sessió, entre 15 i 240.');
   const p={id:g.id,start:P.monday(nou.start),end:nou.end,km,min,kind:nou.kind,pr:{},own:[],over:{},days:{},cats:{},deleted:false,v:D.plans[g.id]?.v||0};Object.assign(p,P.propose(p,[],uid));D.plans[g.id]=p;U.mon='';toca(g.id);toast('Pla creat. Ara marca les competicions importants.');return vesA('comps')}
  const m=M();if(!m)return;const p=m.p,me=p.m.find(x=>x.id===lloc()[1]);
- if(d.v){if(d.v==='set'&&['dia','mes'].includes(lloc()[0]))U.mon=P.monday(U.d);vesA(d.v,d.v==='dia'?U.d:'')}
+ if(d.v){if(d.v==='set'&&lloc()[0]==='mes')U.mon=P.monday(U.d);vesA(d.v)}
  else if(d.w){setW(m,m.i+ +d.w);main.querySelector(`[data-w="${d.w}"]`)?.focus({preventScroll:true})}
  else if(d.mm){const[a,c]=U.d.split('-').map(Number),t=A.iso(new Date(a,c-1+ +d.mm,1,12));if(A.addDays(t,31)<p.start||t.slice(0,7)<p.start.slice(0,7)||t>m.fi)return toast('És fora del pla.');U.d=t<p.start?p.start:t;pinta()}
- else if(d.dd){const t=A.addDays(U.d,+d.dd);if(t<p.start||t>m.fi)return toast('És fora del pla.');location.replace(href('dia',t))}
+ else if(d.gd)veDia(d.gd)
+ else if('pend'in d){const t=diaPendent(m,m.avui);if(t)veDia(t)}
  else if(d.d){if(d.d<p.start||d.d>m.fi)return toast('És fora del pla.');U.mon=P.monday(d.d);vesA('dia',d.d)}
- else if(d.st){const j=d.st.lastIndexOf(','),k=d.st.slice(0,j),n=+d.st.slice(j+1),x=lloc()[0]==='dia'?m.dia(U.d):null,w=m.W[m.i];
+ else if(d.st){const j=d.st.lastIndexOf(','),k=d.st.slice(0,j),n=+d.st.slice(j+1),x=lloc()[0]==='set'?m.dia(U.d):null,w=m.W[m.i];
   canvi('Canvi desat',p=>{if(k==='wk')p.over[w.mon]=cl(w.km+n,0,100);else if(k==='dm')edD(p,'m',cl(x.m+n*100,0,15000));else if(k==='min')edD(p,'min',cl(x.min+n*5,0,300));else if(k==='r')edD(p,'r',cl(x.r+n,1,10));else if(k==='mw')me.w=cl(me.w+n,1,16);else if(k==='mk')me.km=cl(me.km+n,0,100);else if(k==='pmin')p.min=cl((p.min||90)+n*5,15,240);else if(k.startsWith('cat:')){const c=k.slice(4);(p.cats??={})[c]=cl((p.cats[c]??100)+n*5,30,130)}});
   main.querySelector(`[data-st="${CSS.escape(d.st)}"]`)?.focus({preventScroll:true})}
  else if('mespv'in d){U.pvn=(U.pvn||3)+3;pinta()}
@@ -200,7 +218,7 @@ main.addEventListener('click',e=>{if(route().tab!=='planificacio')return;const y
 });
 main.addEventListener('keydown',e=>{if(e.target.id!=='plYr')return;const k={ArrowLeft:-1,ArrowRight:1,ArrowDown:-1,ArrowUp:1}[e.key];if(k){e.preventDefault();const m=M();setW(m,m.i+k);$('#plYr').focus({preventScroll:true})}});
 main.addEventListener('input',e=>{const n=e.target.dataset?.n;if(n&&route().tab==='planificacio')nou[n]=e.target.value});
-main.addEventListener('toggle',e=>{if(e.target.dataset?.edia!=null){U.ed=e.target.open?1:0;desaU()}const k=e.target.dataset?.pv;if(k&&e.target.open){U.pv=U.d+k;desaU()}},true);
+main.addEventListener('toggle',e=>{if(e.target.dataset?.edia!=null){U.ed=e.target.open?1:0;desaU()}if(e.target.dataset?.gmes!=null){U.gm=e.target.open?1:0;desaU()}const k=e.target.dataset?.pv;if(k&&e.target.open){U.pv=U.d+k;desaU()}},true);
 main.addEventListener('change',e=>{if(route().tab!=='planificacio')return;const fo=e.target.dataset?.fo;if(fo){const v=e.target.value;U.pv=U.d+fo;canvi('Prova canviada',p=>edD(p,'fo',{...p.days[U.d]?.fo,[fo]:v}));return}const f=e.target.dataset?.f;if(!f)return;const v=e.target.value.trim(),me=pla(G())?.m.find(x=>x.id===lloc()[1]);
  if(f==='t'||f==='dry')canvi('Canvi desat',p=>edD(p,f,v||(f==='t'?'Sessió':'')));
  else if(f==='lib'){const l=library().find(x=>x.id===v);canvi(l?'Entrenament posat al dia':'Entrenament tret',p=>{if(!l){delete p.days[U.d].lib;return}edD(p,'lib',l.id);edD(p,'t',l.name.slice(0,80));const k=metres(parseTraining(l.text));if(k)edD(p,'m',k)})}
@@ -219,7 +237,7 @@ async function sincronitza(){if(typeof nsState!=='function'||!nsState().on)retur
   for(const r of data){const l=D.plans[r.id];if(l&&(l.dirty||l.srv||l.v===r.v))continue;D.plans[r.id]={...r.plan,v:r.v};nou=true}desa()}
  catch(e){if(!/PGRST202|plan_pu/.test((e&&(e.code+' '+e.message))||''))console.warn('Planificació: no s’ha pogut sincronitzar',e)}
  finally{busy=false;if(nou&&!document.activeElement?.matches('input,select'))pinta();if(again){again=false;clearTimeout(timer);timer=setTimeout(sincronitza,1500)}}}
-window.PLA={U,M,G,pla,canvi,edD,pinta,focusSetmana,curtNom,curt,met,href,DL};
+window.PLA={U,M,G,pla,canvi,edD,pinta,focusSetmana,curtNom,curt,met,href,DL,veDia,diaPendent,plans:()=>D.plans};
 addEventListener('online',sincronitza);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sincronitza()});setTimeout(sincronitza,3500);
 if(route().tab==='entrenaments')render();
 }

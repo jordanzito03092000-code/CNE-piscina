@@ -273,16 +273,19 @@ function drawComps(){
 }
 
 // ——— Pestanya Entrenaments ———
-const LIB_TYPES=[['','Tots'],['AEL','AEL'],['AEM','AEM'],['AEI','AEI'],['VO2','VO₂'],['RP','RP'],['TEC','Tècnica'],['VEL','Velocitat']];
+const LIB_TYPES=[['','Tots'],['AEL','AEL'],['AEM','AEM'],['AEI','AEI'],['VO2','VO₂'],['RP','RP'],['MRP','MRP'],['TEC','Tècnica'],['VEL','Velocitat'],['REC','Recuperació']];
 const CATS=['Prebenjamí','Benjamí','Aleví','Infantil','Júnior','Absolut','Màster'];
-const library=()=>[...S.own.map(l=>({...l,source:'own'})),...(typeof CLUB_LIBRARY!=='undefined'?CLUB_LIBRARY:[]).map(l=>({...l,source:'club'})),...S.club.map(l=>({...l,source:'club'})),...BASE_LIBRARY.map(l=>({...l,source:'base'}))];
+// Entrenaments nous amb font: queden «per validar» fins que un entrenador els accepta. La decisió es desa amb els plans i arriba a tots els entrenadors.
+const libVal=id=>{const v=[S.val?.[id],...Object.values(window.PLA?.plans?.()||{}).map(p=>p.val?.[id])].filter(Boolean).sort((a,b)=>b.at-a.at)[0];return v?.t!=null?v:null};
+const libMRP=l=>/\bMRP\b/.test(l.text),libTipus=(l,t)=>!t||(t==='MRP'?libMRP(l):l.type===t);
+const library=()=>[...S.own.map(l=>({...l,source:'own'})),...(typeof CLUB_LIBRARY!=='undefined'?CLUB_LIBRARY:[]).map(l=>({...l,source:'club'})),...S.club.map(l=>({...l,source:'club'})),...(typeof NEW_LIBRARY!=='undefined'?NEW_LIBRARY:[]).map(l=>({...l,source:'nou',val:libVal(l.id)})),...BASE_LIBRARY.map(l=>({...l,source:'base'}))];
 function parseTraining(text){const blocks=[];let cur=null;
  for(const raw of String(text||'').split(/\r?\n/)){const line=raw.trim();if(!line)continue;
   if(line.startsWith('#')){cur={name:line.replace(/^#+\s*/,'')||'Bloc',items:[]};blocks.push(cur);continue}
   if(!cur){cur={name:'Sessió',items:[]};blocks.push(cur)}
   const [body,...np]=line.split('|');const note=np.join('|').trim();const m=body.trim().match(/^(?:(\d+)\s*[x×]\s*)?(\d+)\s*(?:m\b)?\s*(.*)$/i);
   if(!m){cur.items.push({reps:0,dist:0,text:line,note:''});continue}
-  let rest='',words=m[3];const r=words.match(/\br\s*([\d'":,.]+)/i);if(r){rest=r[1];words=words.replace(r[0],'')}
+  let rest='',words=m[3];const r=words.match(/\br\s*([\d,.]*['":][\d'":,.]*)/i)||words.match(/\br\s*(\d+)\b/);if(r){rest=r[1];words=words.replace(r[0],'')}
   // Sortida cada: «cd/1:40» o, si hi ha diversos carrers, «cd/1:25·1:40·1:55».
   let cd='';const c=words.match(/\bcd\/\s*([\d:'"·]+)/i);if(c){cd=c[1];words=words.replace(c[0],'')}
   const zm=words.match(/\b(REC|AEL|AEM|AEI|VO2(?:MAX)?|VO₂(?:MAX)?|RP|TEC|VEL)\b/i);let zone=null;if(zm){zone=zm[1].toUpperCase().replace('VO₂','VO2').replace('MAX','');words=words.replace(zm[0],'')}
@@ -296,9 +299,10 @@ function drawLibrary(){
  $('#main').innerHTML=`${typeof planCap==='function'?planCap():''}<input type="search" class="search" id="libQ" placeholder="Cerca: 100, braça, viratges…" value="${esc(S.libQ||'')}" aria-label="Cerca entrenaments">
  <div class="chips" id="libTypes" style="margin-bottom:10px">${LIB_TYPES.map(([v,l])=>`<button class="chip" data-v="${v}" aria-pressed="${v===S.libType}">${l}</button>`).join('')}</div>
  <div class="field"><select id="libCat" aria-label="Categoria"><option value="">Totes les categories</option>${CATS.map(c=>`<option${c===S.libCat?' selected':''}>${c}</option>`).join('')}</select></div>
- <div id="libList"></div><button class="fab" id="libNew">＋ Nou</button>`;
- const paint=()=>{const q=fold(S.libQ||'');const items=library().filter(l=>(!S.libType||l.type===S.libType)&&forCat(l,S.libCat)&&(!q||q.split(/\s+/).every(w=>fold(`${l.name} ${l.style} ${l.type} ${l.text} ${(l.cats||[]).join(' ')}`).includes(w))));
-  $('#libList').innerHTML=items.length?`<p class="muted small" style="margin:0 4px 8px">${items.length} entrenaments</p>`+items.map(l=>`<button class="lib-item" data-id="${esc(l.id)}"><span class="tag zc-${esc(l.type)}">${esc(l.type==='VO2'?'VO₂':l.type)}</span><span><strong>${esc(l.name)}</strong><span class="meta">${metres(parseTraining(l.text))} m · ${esc(strokeName(l.style)||'')}${l.cats?' · '+esc(l.cats.join(', ')):''}${l.source==='own'?' · Meu':l.source==='club'?' · Club':''}</span></span><span class="chev" aria-hidden="true">›</span></button>`).join(''):'<p class="empty">Cap entrenament amb aquests filtres.</p>';
+ <div id="libPend" class="field"></div><div id="libList"></div><button class="fab" id="libNew">＋ Nou</button>`;
+ const paint=()=>{const q=fold(S.libQ||'');const tots=library(),pend=tots.filter(l=>l.source==='nou'&&!l.val),items=tots.filter(l=>libTipus(l,S.libType)&&(!S.libPend||pend.includes(l))&&forCat(l,S.libCat)&&(!q||q.split(/\s+/).every(w=>fold(`${l.name} ${l.style} ${l.type} ${l.text} ${(l.cats||[]).join(' ')}`).includes(w))));
+  $('#libPend').innerHTML=pend.length||S.libPend?`<button type="button" class="chip" aria-pressed="${!!S.libPend}">Per validar <b>${pend.length}</b></button>`:'';$('#libPend').onclick=e=>{if(!e.target.closest('button'))return;S.libPend=S.libPend?0:1;if(S.libPend){S.libType=S.libCat='';S.libQ=''}save();drawLibrary()};
+  $('#libList').innerHTML=items.length?`<p class="muted small" style="margin:0 4px 8px">${items.length} entrenaments</p>`+items.map(l=>`<button class="lib-item" data-id="${esc(l.id)}"><span class="tag zc-${esc(l.type)}">${esc(l.type==='VO2'?'VO₂':l.type)}</span><span><strong>${esc(l.name)}</strong><span class="meta">${metres(parseTraining(l.text))} m · ${esc(strokeName(l.style)||'')}${l.cats?' · '+esc(l.cats.join(', ')):''}${l.source==='own'?' · Meu':l.source==='club'?' · Club':''}</span>${l.source==='nou'?`<span class="lib-v ${l.val?l.val.t?'ok':'no':''}">${l.val?l.val.t?'✓ Validat':'Descartat':'Per validar'}</span>`:''}</span><span class="chev" aria-hidden="true">›</span></button>`).join(''):'<p class="empty">Cap entrenament amb aquests filtres.</p>';
   $$('#libList [data-id]').forEach(b=>b.onclick=()=>{location.hash='#entrenaments/'+encodeURIComponent(b.dataset.id)})};
  $('#libQ').oninput=e=>{S.libQ=e.target.value;save();paint()};
  $('#libTypes').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.libType=b.dataset.v;$$('#libTypes button').forEach(x=>x.setAttribute('aria-pressed',x===b));save();paint()};
@@ -319,7 +323,7 @@ function drawWorkout(id){
  <section class="card"><span class="badge zc-${esc(l.type)}">${esc(zoneName(l.type))}</span><h2>${esc(l.name)}</h2><p class="muted" style="margin:0">${metres(blocks)} m · ${esc(strokeName(l.style)||'')}${l.cats?' · '+esc(l.cats.join(', ')):''}</p>
  ${hasZones&&opts.length>1?`<div class="field" style="margin-top:12px"><label for="wkRef">Mostra els ritmes de</label><select id="wkRef">${opts.map(([v,t])=>`<option value="${esc(v)}"${v===pick?' selected':''}>${esc(t)}</option>`).join('')}</select><div class="hint">Piscina de ${S.pool} (es canvia a Ritmes).</div></div>`:hasZones?`<p class="hint">Per veure els ritmes de cada sèrie, escriu un temps a la pestanya Ritmes o afegeix nedadors.</p>`:''}
  ${blocks.map(b=>`<div class="block"><h3>${esc(b.name)}</h3>${b.items.map(i=>{const p=paceFor(i);return `<div class="set"><div class="what">${i.dist?`<b>${i.reps>1?i.reps+'×':''}${i.dist}</b> ${i.zone?`<b class="zc-${i.zone}">${esc(zoneName(i.zone))}</b> `:''}${esc(i.desc)}${i.rest?` <span class="muted">· r${esc(i.rest)}</span>`:''}${i.cd?` <span class="muted">· cd/${esc(i.cd.replace(/·/g,' · '))}</span>`:''}`:esc(i.text)}${i.note?`<span class="note">${esc(i.note)}</span>`:''}</div>${p?`<div class="pace zc-${i.zone}">${fmt(p)}<small>cada ${i.dist}</small></div>`:''}</div>`}).join('')}</div>`).join('')}
- </section>
+ </section>${window.libFitxa?libFitxa(l):''}
  <div class="actions">${l.source==='own'?`<button class="ghost" id="wkEdit">Edita</button><button class="ghost" id="wkDel">Esborra</button>`:`<button class="ghost" id="wkDup">Copia per editar</button>`}<button class="ghost" id="wkShare">Comparteix</button></div>`;
  $('#back').onclick=()=>{location.hash='#entrenaments'};
  if($('#wkRef'))$('#wkRef').onchange=e=>{S.wkRef=e.target.value;save();drawWorkout(id)};
@@ -331,7 +335,7 @@ function drawWorkout(id){
 function editWorkout(l={}){
  sheet(`${sheetHead(l.id?'Edita l’entrenament':'Nou entrenament')}<form id="wkForm">
  <div class="field"><label for="wName">Nom</label><input id="wName" required value="${esc(l.name||'')}"></div>
- <div class="row field"><div><label for="wType">Tipus</label><select id="wType">${LIB_TYPES.slice(1).map(([v,t])=>`<option value="${v}"${v===(l.type||'AEL')?' selected':''}>${t}</option>`).join('')}</select></div><div><label for="wStyle">Estil</label><select id="wStyle">${STROKES.map(([v,t])=>`<option value="${v}"${v===(l.style||'Lliure')?' selected':''}>${t}</option>`).join('')}</select></div></div>
+ <div class="row field"><div><label for="wType">Tipus</label><select id="wType">${LIB_TYPES.slice(1).filter(x=>x[0]!=='MRP').map(([v,t])=>`<option value="${v}"${v===(l.type||'AEL')?' selected':''}>${t}</option>`).join('')}</select></div><div><label for="wStyle">Estil</label><select id="wStyle">${STROKES.map(([v,t])=>`<option value="${v}"${v===(l.style||'Lliure')?' selected':''}>${t}</option>`).join('')}</select></div></div>
  <div class="field"><label for="wText">Sèries (una per línia)</label><textarea id="wText" required spellcheck="false" placeholder="# Escalfament&#10;400 suau&#10;# Principal&#10;8x100 AEI r20&quot; | nota">${esc(l.text||'')}</textarea><div class="hint">Blocs amb <b># Nom</b>. Sèrie: <b>8x100 AEI r20"</b>. Nota després de <b>|</b>. Tipus: AEL, AEM, AEI, VO2, RP.</div></div>
  <button style="width:100%">Desa</button></form>`,d=>{
   $('#wkForm').onsubmit=e=>{e.preventDefault();const item={id:l.id&&l.source==='own'?l.id:'own-'+uid(),name:$('#wName').value.trim(),type:$('#wType').value,style:$('#wStyle').value,text:$('#wText').value.trim(),cats:l.cats||null};
