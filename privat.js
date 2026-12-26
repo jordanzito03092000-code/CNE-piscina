@@ -13,11 +13,13 @@ const PRIVAT=(()=>{
  // Torna 'entra' (cal el compte), 'nou' o 'igual'. Si no hi ha connexió, falla.
  async function actualitza(){
   const sb=await client();if(!sb)return 'entra';
-  const[v,p]=await Promise.all([sb.from('club_data').select('id,updated_at').in('id',['resultats','series']),sb.from('event_prefs').select('swimmer_key,ev,prefs')]);if(v.error)throw v.error;
+  const[v,p,g,q]=await Promise.all([sb.from('club_data').select('id,updated_at').in('id',['resultats','series']),sb.from('event_prefs').select('swimmer_key,ev,prefs'),sb.from('goals').select('user_id,event,time'),sb.from('profiles').select('id,swimmer_id').eq('role','nedador')]);if(v.error)throw v.error;
   let nou=false;const ids=v.data.filter(x=>d.at?.[x.id]!==x.updated_at).map(x=>x.id);
   if(ids.length){const r=await sb.from('club_data').select('id,data,updated_at').in('id',ids);if(r.error)throw r.error;
    for(const x of r.data){d[x.id]=x.data;(d.at=d.at||{})[x.id]=x.updated_at}nou=true}
   if(!p.error&&JSON.stringify(p.data)!==JSON.stringify(d.prefs||[])){d.prefs=p.data;nou=true}
+  // Objectius que s'han posat els nedadors a CNE Nedadors, per a Classificacions.
+  if(!g.error&&!q.error){const m=new Map(q.data.map(x=>[x.id,x.swimmer_id])),l=g.data.filter(x=>m.get(x.user_id)).map(x=>({k:m.get(x.user_id),ev:x.event,t:+x.time}));if(JSON.stringify(l)!==JSON.stringify(d.objectius||[])){d.objectius=l;nou=true}}
   if(!connectat())return 'entra';
   if(nou)desa();return nou?'nou':'igual'}
  async function pdf(file){const name=String(file).split('/').pop(),clau='/privat/'+encodeURIComponent(name)+'?h='+(d.series?.docs.find(x=>x.file===file)?.hash||'');let c=null;
@@ -28,5 +30,7 @@ const PRIVAT=(()=>{
  function oblida(){d={};try{localStorage.removeItem(K);caches.delete(CN)}catch{}}
  // Preferències que ha marcat el nedador per a una competició: {'100|Lliure':'v'|'i'|'n'}
  const prefs=(ev,key)=>d.prefs?.find(x=>x.ev===ev&&x.swimmer_key===key)?.prefs||{};
- return{actualitza,pdf,oblida,prefs,connectat,get resultats(){return d.resultats},get preferencies(){return d.prefs||[]},get series(){return d.series}}})();
+ const OBJ={Lliure:'lliures',Esquena:'esquena','Braça':'braça',Papallona:'papallona',Estils:'estils'};
+ const objectiu=(key,dist,st,pool)=>d.objectius?.find(x=>x.k===key&&x.ev===`${dist} ${OBJ[st]||st}${String(pool).startsWith('50')?' (P50)':''}`)?.t||null;
+ return{actualitza,pdf,oblida,prefs,objectiu,connectat,get resultats(){return d.resultats},get preferencies(){return d.prefs||[]},get series(){return d.series}}})();
 const prefKey=ev=>ev.dist+'|'+(ev.stroke||ev.name);

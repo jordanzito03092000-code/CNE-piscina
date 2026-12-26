@@ -34,19 +34,24 @@ def tables(lines,kind):
                 if prevd is None or d<=prevd: blk+=1
                 prevd=d;cur['rows'][f"{d}|{ORDER[blk]}"]=[secs(x) for x in ts]
     return [t for t in out if t['rows']]
+def taules(nom,url,tria,kind,n,tmp):
+    tb=tables(text(url,tmp),kind);pools={}
+    if tria: tb=[tb[i] for i in tria]
+    for t in tb:
+        bad=[k for k,v in t['rows'].items() if len(v)!=n]
+        if bad: sys.exit(f"{nom}: files amb columnes que no quadren {bad}")
+        pools.setdefault(t['pool'],t['rows'])
+    if set(pools)!={'25','50'}: sys.exit(f"{nom}: no trobo les taules de 25 i 50 m")
+    return pools
 def main():
     src=json.load(open(os.path.join(HERE,'minimes-sources.json')));res=[]
     with tempfile.TemporaryDirectory() as tmp:
         for d in src:
-            tb=tables(text(d['url'],tmp),d['kind'])
-            if d.get('tables'): tb=[tb[i] for i in d['tables']]
-            n=len(d['cols']);pools={}
-            for t in tb:
-                bad=[k for k,v in t['rows'].items() if len(v)!=n]
-                if bad: sys.exit(f"{d['id']}: files amb columnes que no quadren {bad}")
-                pools.setdefault(t['pool'],t['rows'])
-            if set(pools)!={'25','50'}: sys.exit(f"{d['id']}: no trobo les taules de 25 i 50 m")
-            e={k:v for k,v in d.items() if k not in('kind','tables')};e['times']=pools;res.append(e)
+            pools=taules(d['id'],d['url'],d.get('tables'),d['kind'],len(d['cols']),tmp)
+            e={k:v for k,v in d.items() if k not in('kind','tables','prev')};e['times']=pools
+            # Temporada anterior, amb les mateixes columnes per edat (la referència lila, només orientativa).
+            if d.get('prev'): e['prev']={'season':'2025-26','url':d['prev']['url'],'times':taules(d['id']+' 25-26',d['prev']['url'],d['prev'].get('tables'),d['kind'],len(d['cols']),tmp)}
+            res.append(e)
             print(d['id'],{p:len(r) for p,r in pools.items()})
     js=('// Mínimes oficials 2026-27 de la Federació Catalana (FCN) i de la Federación Española (RFEN), llegides de les normatives.\n'
         f'// Generat per scripts/minimes-extract.py el {datetime.date.today().isoformat()}. No l\'editis a mà.\n'

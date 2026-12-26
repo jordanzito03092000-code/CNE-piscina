@@ -1,0 +1,2 @@
+// Estat de cada normativa (scripts/minimes-check.py). rev = motiu per revisar-la; si no n'hi ha, és vigent.
+const MINIMES_ESTAT={"sets":{"fcn-inf-h":{"h":"ee1d604e17ec9903"},"fcn-jun-h":{"h":"683ef47c1445c9d3"},"fcn-abs":{"h":"4e843792b7c2f3a9"},"fcn-inf-e":{"h":"212142d993eab16e"},"fcn-jun-e":{"h":"95d2700a3c791437"},"rfen-ale":{"h":"9ebc92a988ce5c97"},"rfen-inf-h":{"h":"6b7a64d8d662c7a1"},"rfen-inf-e":{"h":"575f6496e7c26e25"},"rfen-jun":{"h":"bee8a2774e92f2e4"},"rfen-jun-e":{"h":"99c3ab56b986380e"},"rfen-abs":{"h":"bee8a2774e92f2e4"}}};

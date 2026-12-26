@@ -1,5 +1,6 @@
-// Mínimes de Catalunya (FCN) i d'Espanya (RFEN) per categoria: taules i qui del club les té.
-// Dades a minimes-data.js (scripts/minimes-extract.py). minimaFor() també la fa servir la fitxa del nedador.
+// Classificacions: accés als campionats de Catalunya (FCN) i d'Espanya (RFEN). Qui té el temps, què falta i fins quan.
+// Dades a minimes-data.js (scripts/minimes-extract.py), estat de cada normativa a minimes-estat.js i càlculs a shared/classif.js.
+// minimaFor() també la fa servir la fitxa del nedador.
 const MIN_CATS=['Aleví','Infantil','Júnior','Absolut'];
 const minSets=()=>(typeof MINIMES_DATA==='object'&&MINIMES_DATA.sets)||[];
 const minPast=s=>!!s.date&&s.date<todayISO();
@@ -31,53 +32,68 @@ function minimaFor(sw,d,st,pool='25 m'){
  return out.filter(x=>x.diff!=null);
 }
 
-// Estat d'un nedador davant d'una competició: proves fetes i la que té més a prop.
-function minStatus(set,sw){
- const c=minCol(set,sw);if(c<0)return null;const done=[],near=[];
- for(const b of minBestMap().values()){if(b.sw.id!==sw.id)continue;const t=minTime(set,c,b.d,b.st,b.pool);const best=minBestT(b);if(t==null||best==null)continue;
-  const diff=best-t;(diff<=0?done:near).push({d:b.d,st:b.st,diff,best,t})}
- near.sort((a,b)=>a.diff/a.t-b.diff/b.t);done.sort((a,b)=>minEvOrder(`${a.d}|${a.st}`)-minEvOrder(`${b.d}|${b.st}`));
- return {done,near,col:c};
-}
-
+// ——— Classificacions ———
+const CL=CLASSIF,CL_ORG={FCN:'Catalunya',RFEN:'Espanya'};
+const clObert=new Set();// nedadors desplegats: 'campionat|nedador'
+const clMarques=()=>{const o=new Map();for(const m of allMarks()){const l=o.get(m.sw.id)||o.set(m.sw.id,[]).get(m.sw.id);if(m.t)l.push({d:m.d,st:m.st,pool:m.pool,t:m.t,date:m.comp.date});if(m.entry)l.push({d:m.d,st:m.st,pool:m.pool,t:m.entry,date:''})}return o};
+const clEstat=s=>(typeof MINIMES_ESTAT==='object'&&MINIMES_ESTAT.sets?.[s.id])||null;
+const clDia=d=>dmyY(d).replace(/ \d{4}$/,'');
+// Llicència: la marca l'entrenador (la FAN no la publica). Sense marcar, queda «per confirmar».
+const clLic=(sw,org)=>S.lic?.[sw]?.[org]||'';
+const clProva=x=>evName(x.d,x.st);
+const clPct=r=>((r-1)*100).toFixed(1).replace('.',',')+' %';
+const CL_E={ok:['ok','✓','Té el temps'],data:['data','↻','Cal repetir-la'],prop:['prop','~','A prop'],lluny:['lluny','·','Encara lluny']};
+// Les quatre referències en una línia: com més a la dreta, més ràpid. Cada una té color, forma i text.
+const clForma={marca:(x,y)=>`<circle cx="${x}" cy="${y}" r="7" class="cl-b"/>`,obj:(x,y)=>`<path d="M${x} ${y-8}l8 8-8 8-8-8z" class="cl-g"/>`,prev:(x,y)=>`<path d="M${x} ${y-7}l8 14h-16z" class="cl-l"/>`,min:(x,y)=>`<rect x="${x-3}" y="${y-13}" width="6" height="26" rx="3" class="cl-v"/>`};
+const clIco=k=>`<svg class="cl-i" viewBox="0 0 28 28" aria-hidden="true">${clForma[k](14,14)}</svg>`;
+function clProvaHTML(x,obj,set){const P=[['prev',x.prev],['min',x.min],['obj',obj],['marca',x.t]].filter(p=>p[1]),ts=P.map(p=>p[1]),lo=Math.min(...ts),hi=Math.max(...ts),pd=(hi-lo)*.06||.5,W=320,X=t=>14+(hi+pd-t)/(hi-lo+2*pd)*(W-28),e=CL_E[x.estat];
+ const val=(k,n,t)=>`<div>${clIco(k)}<span><b>${t?fmtC(t):'—'}</b><small>${n}</small></span></div>`;
+ return`<div class="cl-p"><div class="cl-ph"><strong>${esc(clProva(x))}</strong><span class="mm ${e[0]}">${e[1]} ${e[2]}</span></div>
+ <svg class="cl-t" viewBox="0 0 ${W} 32" role="img" aria-label="${esc(clProva(x))}: marca ${fmtC(x.t)}, mínima ${fmtC(x.min)}"><line x1="6" x2="${W-6}" y1="16" y2="16"/>${P.map(([k,t])=>clForma[k](X(t).toFixed(1),16)).join('')}</svg>
+ <div class="cl-vs">${val('marca','Millor marca',x.t)}${val('min','Mínima',x.min)}${val('obj',obj?'Objectiu':'Sense objectiu',obj)}${val('prev',x.prev?'Mínima 25-26':set.prev?'No hi era':'Sense dada',x.prev)}</div>
+ <p class="muted small">${x.estat==='ok'?`Compta: feta el ${dmyY(x.date)}, ${fmtC(-x.falta)} s per sota.`:x.estat==='data'?`${x.date?`La va fer el ${dmyY(x.date)}, fora de les dates que compten (del ${dmyY(set.from)} al ${dmyY(set.to)}).`:'És el temps d’una inscripció i no en sabem la data. Cal comprovar-la.'}${x.val2?` La millor dins de dates: ${fmtC(x.val2.t)} en piscina de ${x.val2.pool} m, a ${fmtC(Math.max(0,x.val2.t-x.val2.min))} s de la mínima.`:''}`:`Li falten ${fmtC(x.falta)} s (un ${clPct(x.r)}).${x.val?'':' Aquesta marca és fora de dates.'}${x.millor?` Té ${fmtC(x.millor.t)}, però fora de dates.`:''}`} Piscina de ${x.pool} m.</p></div>`}
+function clNedador(set,sw,r){const k=set.id+'|'+sw.id,ok=r.files.filter(x=>x.estat==='ok'),l=clLic(sw.id,set.org),e=CL_E[r.estat],p=r.files[0],tot=S.clTot===k,F=tot?r.files:r.files.filter((x,i)=>i<3||x.estat==='ok');
+ const G=typeof PRIVAT==='object'&&PRIVAT.objectiu||(()=>null);
+ return`<details class="cl-n" data-cl="${esc(k)}"${clObert.has(k)?' open':''}><summary><span class="cl-s ${e[0]}">${e[1]}</span><span class="cl-nm"><strong>${esc(sw.name)}</strong><small>${ok.length?ok.map(x=>esc(clProva(x))).join(', '):r.estat==='data'?`${esc(clProva(p))}: temps fet, però ${p.date?'fora de dates':'sense data'}`:`${esc(clProva(p))}, a ${fmtC(p.falta)} s`}</small>${ok.length?`<small class="cl-lic ${l}">${l==='s'?'✓ Pot participar':l==='n'?'✕ Li falta la llicència':'? Llicència per confirmar'}</small>`:''}</span></summary>
+ <div class="cl-b0">${F.map(x=>clProvaHTML(x,G(sw.id,x.d,x.st,x.pool),set)).join('')}${r.files.length>F.length?`<button class="ghost" data-cltot="${esc(k)}">Totes les proves (${r.files.length})</button>`:''}
+ <div class="cl-ll"><span>Té llicència ${set.org}?</span><div class="seg" role="group" aria-label="Llicència ${set.org}">${[['s','Sí'],['n','No'],['','No ho sé']].map(([v,n])=>`<button type="button" data-cllic="${esc(sw.id)}|${set.org}|${v}" aria-pressed="${l===v}">${n}</button>`).join('')}</div></div><button class="link" data-sw="${esc(sw.id)}">Totes les marques de ${esc(sw.name.split(' ')[0])}</button></div></details>`}
+function clTaula(s){const f=k=>s.cols.map((c,i)=>({c,i})).filter(x=>x.c.sex===k),cap=x=>x.c.ranges.map(([a,b])=>a===b?a:a<=0?`≤${b}`:b>=9999?`${a}+`:`${a}-${String(b).slice(2)}`).join(', ');
+ const keys=Object.keys(s.times['50']).sort((a,b)=>minEvOrder(a)-minEvOrder(b));
+ return ['F','M'].map(sx=>`<h4>${sx==='F'?'Noies':'Nois'}</h4><table class="mtable"><thead><tr><th class="mpool">50 m<small>25 m</small></th>${f(sx).map(x=>`<th>${esc(x.c.label)}<small>${cap(x)}</small></th>`).join('')}</tr></thead><tbody>${keys.map(k=>{const[d,st]=k.split('|');return`<tr><td>${esc(evName(d,st))}</td>${f(sx).map(x=>`<td>${fmtC(s.times['50'][k][x.i])}<small>${fmtC(s.times['25'][k]?.[x.i])}</small></td>`).join('')}</tr>`}).join('')}</tbody></table>`).join('')}
+function clCampionat(s,sws,mk,avui){const fs=CL.fase(s,avui),R=sws.map(sw=>({sw,r:CL.mira(s,sw,mk.get(sw.id)||[])})).filter(x=>x.r&&x.r.files.length&&(officialCat(x.sw.year)===s.cat||['ok','data','prop'].includes(x.r.estat)));
+ const sense=sws.filter(w=>officialCat(w.year)===s.cat&&w.sex&&!R.some(x=>x.sw===w)),falten=sws.filter(w=>officialCat(w.year)===s.cat&&!w.sex);
+ const n=k=>R.filter(x=>x.r.estat===k),O=['ok','data','prop','lluny'],est=clEstat(s),q=s.to?CL.dies(avui,s.to):null;
+ R.sort((a,b)=>O.indexOf(a.r.estat)-O.indexOf(b.r.estat)||b.r.files.filter(x=>x.estat==='ok').length-a.r.files.filter(x=>x.estat==='ok').length||a.r.files[0].r-b.r.files[0].r);
+ const veu=R.filter(x=>x.r.estat!=='lluny'),lluny=n('lluny');
+ return`<section class="card cl-c"><h3>${esc(s.name)}</h3><div class="muted small">${s.date?dmyY(s.date):'Sense data'}${s.place?' · '+esc(s.place):''} · ${esc(s.cat)}</div>
+ ${fs==='obert'?`<div class="cl-q${q<=30?' ara':''}"><b>${q===0?'Últim dia':q===1?'Queda 1 dia':`Queden ${q} dies`}</b> per fer la marca, fins al ${clDia(s.to)}</div>`:`<div class="cl-q fet"><b>${fs==='fet'?'Ja s’ha nedat':'Ja no compten marques noves'}</b>${fs==='tancat'?`. Inscripcions fins al ${clDia(s.close)}`:''}</div>`}
+ ${est?.rev?`<div class="cl-q ara"><b>Pendent de revisar:</b> ${esc(est.rev)} Es mostra l’última dada bona.</div>`:''}
+ <div class="cl-3">${[['ok','Tenen el temps'],['data','Cal repetir'],['prop','A prop']].map(([k,l])=>`<div class="${k}"><b>${n(k).length}</b><span>${CL_E[k][1]} ${l}</span></div>`).join('')}</div>
+ ${veu.length?veu.map(x=>clNedador(s,x.sw,x.r)).join(''):'<p class="muted" style="margin:12px 0 0">Ara mateix cap nedador del club hi és a prop.</p>'}
+ ${sense.length?`<p class="muted small"><b>Encara sense marca:</b> ${sense.map(w=>esc(w.name)).join(', ')}.</p>`:''}${falten.length?`<p class="muted small"><b>Falta saber si són nois o noies:</b> ${falten.map(w=>esc(w.name)).join(', ')}.</p>`:''}
+ ${lluny.length?`<details class="prog" data-clx="l|${s.id}"${clObert.has('l|'+s.id)?' open':''}><summary>Encara lluny (${lluny.length})</summary>${lluny.map(x=>clNedador(s,x.sw,x.r)).join('')}</details>`:''}
+ <details class="prog" data-clx="i|${s.id}"${clObert.has('i|'+s.id)?' open':''}><summary>Com s’hi entra</summary><ul class="cl-u"><li>${esc(s.crit||'')}</li><li>Compten les marques del ${dmyY(s.from)} al ${dmyY(s.to)}, amb cronometratge electrònic${s.org==='RFEN'?' o semiautomàtic':''}.</li><li>Inscripcions fins al ${dmyY(s.close)}.</li><li>${esc(s.lic||'')}</li></ul><p class="muted small">${est?.rev?'Pendent de revisar':fs==='fet'?'Caducada':'Verificada'}. Llegida de la <a href="${esc(s.url)}" target="_blank" rel="noopener">normativa ${esc(s.org)} 2026-27</a> el ${dmyY(MINIMES_DATA.checked)}. ${s.prev?`Mínima anterior: <a href="${esc(s.prev.url)}" target="_blank" rel="noopener">normativa 2025-26</a>, mateixa edat, només orientativa.`:'De la temporada 2025-26 no hi ha cap referència verificada.'}</p></details>
+ <details class="prog" data-clx="t|${s.id}"${clObert.has('t|'+s.id)?' open':''}><summary>Taula de mínimes</summary>${clTaula(s)}</details></section>`}
 function drawMinimes(){
- S.mOrg=S.mOrg||'FCN';S.mSex=S.mSex||'F';S.mPool=S.mPool||'25';
- if(!MIN_CATS.includes(S.mCat)){const counts=MIN_CATS.map(c=>allSwimmers().filter(s=>officialCat(s.year)===c).length);S.mCat=MIN_CATS[counts.indexOf(Math.max(...counts))]||'Infantil'}
+ S.mOrg=S.mOrg||'FCN';const avui=todayISO(),sws=allSwimmers();
+ if(!MIN_CATS.includes(S.mCat)){const n=MIN_CATS.map(c=>sws.filter(s=>officialCat(s.year)===c).length);S.mCat=MIN_CATS[n.indexOf(Math.max(...n))]||'Infantil'}
  $('#main').innerHTML=`
- ${segHTML('rView',[['marques','Marques'],['millors','Millors marques'],['minimes','Mínimes']],'minimes').replace('class="seg"','class="seg big"')}
+ ${segHTML('rView',[['marques','Marques'],['millors','Millors'],['minimes','Classificacions']],'minimes').replace('class="seg"','class="seg big"')}
  ${segHTML('mOrg',[['FCN','Catalunya'],['RFEN','Espanya']],S.mOrg)}
  <div class="chips" id="mCat" style="margin:10px 0">${MIN_CATS.map(c=>`<button class="chip" data-v="${c}" aria-pressed="${c===S.mCat}">${c}</button>`).join('')}</div>
- <div class="row field"><div>${segHTML('mSex',[['F','Noies'],['M','Nois']],S.mSex)}</div><div>${segHTML('mPool',[['25','25 m'],['50','50 m']],S.mPool)}</div></div>
- <div id="mList" style="margin-top:14px"></div>
- <p class="muted small" style="margin:14px 4px">Normatives oficials 2026-27 de la FCN i de la RFEN. A cada temps, a sota en petit, la mínima equivalent de l’altra piscina. Cada marca del club es compara amb la taula de la seva piscina.</p>`;
+ <div class="cl-ley">${[['marca','Millor marca'],['obj','Objectiu'],['prev','Mínima 25-26 (orientativa)'],['min','Mínima']].map(([k,n])=>`<span>${clIco(k)}${n}</span>`).join('')}</div>
+ <div id="mList"></div>`;
  bindSeg('rView',v=>{S.rView=v;save();drawResults()});
  bindSeg('mOrg',v=>{S.mOrg=v;save();paintMinimes()});
- bindSeg('mSex',v=>{S.mSex=v;save();paintMinimes()});
- bindSeg('mPool',v=>{S.mPool=v;save();paintMinimes()});
  $('#mCat').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.mCat=b.dataset.v;$$('#mCat button').forEach(x=>x.setAttribute('aria-pressed',x===b));save();paintMinimes()};
+ $('#mList').addEventListener('toggle',e=>{const k=e.target.dataset?.cl||e.target.dataset?.clx;if(k)e.target.open?clObert.add(k):clObert.delete(k)},true);
+ $('#mList').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.sw)swimmerSheet(d.sw);
+  if(d.cltot){S.clTot=d.cltot;paintMinimes()}
+  if(d.cllic!=null){const[id,org,v]=d.cllic.split('|');S.lic=S.lic||{};S.lic[id]={...S.lic[id],[org]:v};if(!v)delete S.lic[id][org];save();paintMinimes()}};
  paintMinimes();
 }
-
-function paintMinimes(){
- const el=$('#mList');
- const sets=minSets().filter(s=>s.org===S.mOrg&&s.cat===S.mCat).sort((a,b)=>minPast(a)-minPast(b)||(a.date||'9').localeCompare(b.date||'9'));
- if(!sets.length){el.innerHTML=`<p class="empty">${S.mOrg==='FCN'&&S.mCat==='Aleví'?'A Catalunya els alevins no tenen mínimes: entren per rànquing.':'No hi ha mínimes per a aquesta categoria.'}</p>`;return}
- const sws=allSwimmers().filter(s=>s.sex===S.mSex);
- el.innerHTML=sets.map(s=>{
-  const past=minPast(s);
-  const st=sws.map(sw=>({sw,r:minStatus(s,sw)})).filter(x=>x.r&&(x.r.done.length||(officialCat(x.sw.year)===S.mCat&&x.r.near.length)))
-   .sort((a,b)=>b.r.done.length-a.r.done.length||(a.r.near[0]?a.r.near[0].diff/a.r.near[0].t:9)-(b.r.near[0]?b.r.near[0].diff/b.r.near[0].t:9));
-  const who=st.length?st.map(({sw,r})=>`<div class="mmrow"><button class="link rname" data-sw="${esc(sw.id)}">${esc(sw.name)}</button>
-    <div class="mmchips">${r.done.map(x=>`<span class="mm ok">✓ ${esc(evName(x.d,x.st))}</span>`).join('')}${!r.done.length&&r.near[0]?`<span class="mm near">${esc(evName(r.near[0].d,r.near[0].st))} · a ${fmtC(r.near[0].diff)} s</span>`:''}</div></div>`).join('')
-   :'<p class="muted small" style="margin:4px 0">Cap nedador del club amb marques per comparar.</p>';
-  const cols=s.cols.map((c,i)=>({c,i})).filter(x=>x.c.sex===S.mSex);
-  const P=S.mPool==='50'?'50':'25',O=P==='50'?'25':'50';
-  const keys=Object.keys(s.times[P]).sort((a,b)=>minEvOrder(a)-minEvOrder(b));
-  const table=`<table class="mtable"><thead><tr><th class="mpool">${P} m<small>${O} m</small></th>${cols.map(x=>`<th>${esc(x.c.label)}<small>${x.c.ranges.map(([a,b])=>a===b?a:a<=0?`≤${b}`:b>=9999?`${a}+`:`${a}-${String(b).slice(2)}`).join(', ')}</small></th>`).join('')}</tr></thead>
-   <tbody>${keys.map(k=>{const [d,stl]=k.split('|');return `<tr><td>${esc(evName(d,stl))}</td>${cols.map(x=>`<td>${fmtC(s.times[P][k][x.i])}${s.times[O]?.[k]?`<small>${fmtC(s.times[O][k][x.i])}</small>`:''}</td>`).join('')}</tr>`}).join('')}</tbody></table>`;
-  return `<section class="card${past?' mpast':''}"><div class="rhead"><div><h3>${esc(s.name)}</h3><div class="muted small">${s.date?dmyY(s.date):''}${s.place?' · '+esc(s.place):''}${past?' · <b>ja s’ha fet</b>':''}</div></div><a class="pdf" href="${esc(s.url)}" target="_blank" rel="noopener">PDF</a></div>
-   ${who}
-   <details class="prog" data-set="${esc(s.id)}"${(S.mOpen||[]).includes(s.id)?' open':''}><summary>Taula de mínimes</summary>${table}</details></section>`}).join('');
- $$('#mList [data-sw]').forEach(b=>b.onclick=()=>swimmerSheet(b.dataset.sw));
- $$('#mList details[data-set]').forEach(d=>d.ontoggle=()=>{const o=new Set(S.mOpen||[]);d.open?o.add(d.dataset.set):o.delete(d.dataset.set);S.mOpen=[...o];save()});
-}
+function paintMinimes(){const el=$('#mList'),avui=todayISO(),sws=allSwimmers(),mk=clMarques();
+ const sets=minSets().filter(s=>s.org===S.mOrg&&s.cat===S.mCat).sort((a,b)=>(a.date||'9').localeCompare(b.date||'9')),ara=sets.filter(s=>CL.fase(s,avui)!=='fet'),fets=sets.filter(s=>CL.fase(s,avui)==='fet');
+ if(!sets.length){el.innerHTML=`<p class="empty">${S.mOrg==='FCN'&&S.mCat==='Aleví'?'A Catalunya els alevins no tenen mínimes: s’hi entra per rànquing. Encara no tenim cap font oficial per calcular-lo.':'No hi ha mínimes per a aquesta categoria.'}</p>`;return}
+ el.innerHTML=(sws.length?'':'<p class="empty">Entra amb el teu compte d’entrenador a Ajustos per veure qui té les mínimes.</p>')+ara.map(s=>clCampionat(s,sws,mk,avui)).join('')+(fets.length?`<details class="prog cl-fets" data-clx="fets"${clObert.has('fets')?' open':''}><summary>Campionats ja nedats (${fets.length})</summary>${fets.map(s=>clCampionat(s,sws,mk,avui)).join('')}</details>`:'')}

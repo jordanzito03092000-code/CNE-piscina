@@ -51,7 +51,12 @@
     ]
    }
   ],
-  "short": "Cat. Infantil hivern"
+  "short": "Cat. Infantil hivern",
+  "from": "2025-10-01",
+  "to": "2026-11-15",
+  "close": "2026-11-19",
+  "crit": "Mínima en piscina de 50 m o de 25 m. Als 800 i 1500, 20 places per edat.",
+  "lic": "La normativa no diu si n’hi ha prou amb la llicència FAN: cal confirmar-ho amb la FCN."
  },
  {
   "id": "fcn-jun-h",
@@ -125,7 +130,12 @@
     ]
    }
   ],
-  "short": "Cat. Júnior hivern"
+  "short": "Cat. Júnior hivern",
+  "from": "2025-10-01",
+  "to": "2026-11-22",
+  "close": "2026-11-26",
+  "crit": "Mínima en piscina de 50 m o de 25 m.",
+  "lic": "Només clubs afiliats a la FCN."
  },
  {
   "id": "fcn-abs",
@@ -179,7 +189,12 @@
   ],
   "date": "2027-03-19",
   "place": "Terrassa",
-  "short": "Cat. Open Absolut"
+  "short": "Cat. Open Absolut",
+  "from": "2025-10-01",
+  "to": "2027-02-28",
+  "close": "2027-03-04",
+  "crit": "Mínima, amb places limitades: de 30 a 60 per prova.",
+  "lic": "És obert a clubs d’altres federacions. Les places reservades als «Menors» són per a llicències FCN."
  },
  {
   "id": "fcn-inf-e",
@@ -233,7 +248,12 @@
     ]
    }
   ],
-  "short": "Cat. Infantil estiu"
+  "short": "Cat. Infantil estiu",
+  "from": "2025-10-01",
+  "to": "2027-06-06",
+  "close": "2027-06-09",
+  "crit": "Mínima en piscina de 50 m o de 25 m. Als 800 i 1500, 15 places per edat.",
+  "lic": "La normativa no diu si n’hi ha prou amb la llicència FAN: cal confirmar-ho amb la FCN."
  },
  {
   "id": "fcn-jun-e",
@@ -307,7 +327,12 @@
     ]
    }
   ],
-  "short": "Cat. Júnior estiu"
+  "short": "Cat. Júnior estiu",
+  "from": "2025-10-01",
+  "to": "2027-06-13",
+  "close": "2027-06-16",
+  "crit": "Mínima, amb places limitades: de 20 a 40 per prova.",
+  "lic": "Només clubs afiliats a la FCN. Els altres poden nedar el Circuit, que es fa alhora."
  },
  {
   "id": "rfen-ale",
@@ -361,7 +386,15 @@
    }
   ],
   "place": "",
-  "short": "Esp. Aleví"
+  "short": "Esp. Aleví",
+  "from": "2026-05-08",
+  "to": "2027-06-20",
+  "close": "2027-06-23",
+  "crit": "Mínima, o bé per rànquing d’aproximació a la mínima (també amb proves de la Lliga Aleví).",
+  "lic": "Cal la quota estatal de la RFEN.",
+  "prev": {
+   "url": "https://cdn.rfen.es/sectionFiles/1774339401_2072.pdf"
+  }
  },
  {
   "id": "rfen-inf-h",
@@ -415,7 +448,15 @@
    }
   ],
   "place": "Cadis",
-  "short": "Esp. Infantil hivern"
+  "short": "Esp. Infantil hivern",
+  "from": "2026-01-12",
+  "to": "2027-02-21",
+  "close": "2027-02-24",
+  "crit": "Mínima obligatòria. Màxim 5 proves.",
+  "lic": "Cal la quota estatal de la RFEN.",
+  "prev": {
+   "url": "https://cdn.rfen.es/sectionFiles/1771848246_8682.pdf"
+  }
  },
  {
   "id": "rfen-inf-e",
@@ -469,7 +510,15 @@
   ],
   "date": "2027-07-15",
   "place": "Sabadell",
-  "short": "Esp. Infantil estiu"
+  "short": "Esp. Infantil estiu",
+  "from": "2026-05-15",
+  "to": "2027-06-27",
+  "close": "2027-06-30",
+  "crit": "Mínima.",
+  "lic": "Cal la quota estatal de la RFEN.",
+  "prev": {
+   "url": "https://cdn.rfen.es/sectionFiles/1771848391_9201.pdf"
+  }
  },
  {
   "id": "rfen-jun",
@@ -547,7 +596,19 @@
     ]
    }
   ],
-  "short": "Esp. Júnior hivern"
+  "short": "Esp. Júnior hivern",
+  "from": "2026-01-05",
+  "to": "2027-02-14",
+  "close": "2027-02-17",
+  "crit": "Mínima obligatòria. Màxim 5 proves.",
+  "lic": "Cal la quota estatal de la RFEN.",
+  "prev": {
+   "url": "https://cdn.rfen.es/sectionFiles/1771848116_1426.pdf",
+   "tables": [
+    2,
+    3
+   ]
+  }
  },
  {
   "id": "rfen-jun-e",
@@ -621,7 +682,15 @@
   ],
   "date": "2027-07-22",
   "place": "Sabadell",
-  "short": "Esp. Júnior estiu"
+  "short": "Esp. Júnior estiu",
+  "from": "2026-05-22",
+  "to": "2027-07-04",
+  "close": "2027-07-07",
+  "crit": "Mínima.",
+  "lic": "Cal la quota estatal de la RFEN.",
+  "prev": {
+   "url": "https://cdn.rfen.es/sectionFiles/1771848465_1408.pdf"
+  }
  },
  {
   "id": "rfen-abs",
@@ -687,6 +756,18 @@
     ]
    }
   ],
-  "short": "Esp. Absolut Open"
+  "short": "Esp. Absolut Open",
+  "from": "2026-01-05",
+  "to": "2027-02-14",
+  "close": "2027-02-17",
+  "crit": "Mínima obligatòria.",
+  "lic": "Cal la quota estatal de la RFEN. Els estrangers hi poden anar amb llicència de la seva federació nacional.",
+  "prev": {
+   "url": "https://cdn.rfen.es/sectionFiles/1771848116_1426.pdf",
+   "tables": [
+    0,
+    1
+   ]
+  }
  }
 ]
