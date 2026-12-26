@@ -4,8 +4,8 @@ const Zf={AEL:.75,AEM:.825,AEI:.85,VO2:.95,RP:1},K={Lliure:1,Esquena:1.1,Braça:
 // Nedadors inventats: temps de 100 crol en segons.
 const grup=(...t)=>t.map((x,i)=>({k:'n'+i,n:'N'+i,t:x}));
 const motor=(sw,nv)=>s=>S.graella(s,sw,{nv,base:x=>x.t?x.t/.75:null,ritme:(x,i)=>{if(!x.t||nv<2)return null;const D=i.ref||i.d,T=x.t*K[i.st]*Math.pow(D/100,1.08);return{t:i.ref?T*i.d/D:T/Zf[i.z],mmp:T,dm:D}}});
-const G=[grup(130,142),grup(98,110,121),grup(78,84,90,93),grup(64,68,71,76,83),grup(57,60,62,66,70,74),grup(54,56,58,63)];let n=0,pocs=[];
-for(let nv=0;nv<6;nv++)for(const z of['AEL','AEM','AEI','VO2','RP','VEL','TEC','REC','MIX'])for(const st of Object.keys(S.NOM))for(const[m,min]of[[1200,60],[2500,75],[3500,90],[4500,105],[5500,105]])for(const sw of[G[nv],[]])for(const mat of[[],['pull','planxa','aletes'],['pull','pales','aletes','planxa','tub']]){
+const G0=nv=>G[nv];const G=[grup(130,142),grup(98,110,121),grup(78,84,90,93),grup(64,68,71,76,83),grup(57,60,62,66,70,74),grup(54,56,58,63)];let n=0,pocs=[];
+for(let nv=0;nv<6;nv++)for(const z of['AEL','AEM','AEI','VO2','RP','VEL','TEC','REC','MIX','MRP'])for(const st of Object.keys(S.NOM))for(const[m,min]of[[1200,60],[2500,75],[3500,90],[4500,105],[5500,105]])for(const sw of[G[nv],[]])for(const mat of[[],['pull','planxa','aletes'],['pull','pales','aletes','planxa','tub']]){
  const c={z,nv,st,ref:st==='Lliure'?400:200,fam:'m',ph:1,m,min,mat:new Set(mat)},gr=motor(sw,nv),P=S.proposa(c,gr,{llavor:n%3}),id=[nv,z,st,m,min,sw.length,mat].join(' ');
  if(P.length<3)pocs.push(id);as(P.length<=5,id);as.equal(new Set(P.map(p=>p.s.e)).size,P.length,'repetides '+id);
  for(const{s,G:g,v}of P){n++;as(s.why&&s.b.some(b=>b.p),id);as(g.dur<=min*60,'durada '+id+s.e);for(const i of s.b.flatMap(b=>b.i)){as(i.r>=1&&i.d>=25&&Number.isInteger(i.r)&&i.d%25===0,id+s.e+JSON.stringify(i));if(nv<2)as(!['AEI','VO2','RP'].includes(i.z),id+s.e);if(nv===2)as(i.z!=='VO2',id+s.e)}
@@ -28,4 +28,13 @@ as(pocs.length===0,'menys de 3 propostes: '+pocs.length+' '+pocs.slice(0,6).join
  const w=S.copia(s);for(const i of w.b.filter(b=>b.p).flatMap(b=>b.i))i.dcd=-60;as(!S.comprova(w,c,gr(w)).find(x=>x.n==='Sortides').ok);
  const h=S.comprova(s,{...c,fetes:[{e:s.e,dia:'dilluns'}]},gr(s));as(!h.find(x=>x.n==='Varietat').ok);
  as(!S.comprova({...s,z:'VO2'},{...c,ahir:{z:'VO2'}},gr(s)).find(x=>x.n==='Setmana').ok)}
+// Biblioteca: tot es classifica, els nous tenen font i cap no s'ofereix fora de la seva edat.
+{const fs=require('fs'),p=f=>fs.readFileSync(__dirname+'/../'+f,'utf8'),a=p('app.js'),i=a.indexOf('function parseTraining'),{L,N,F,parse}=new Function(p('library-data.js')+a.slice(i,a.indexOf('const metres=blocks'))+';return{L:[...BASE_LIBRARY,...CLUB_LIBRARY,...NEW_LIBRARY],N:NEW_LIBRARY,F:LIB_FONTS,parse:parseTraining}')();
+ const it=x=>parse('# Principal\n'+x)[0].items[0];as.equal(it('20x25 RP R100 crol r35"').rest,'35"');as.equal(it("12x50 RP R200 crol r1'").rest,"1'");as.equal(it('8x100 AEI r20').rest,'20');as.equal(it('12x50 RP R200 crol cd/1:40').rest,'');
+ as.equal(new Set(L.map(l=>l.id)).size,L.length);const CT=['Prebenjamí','Benjamí','Aleví','Infantil','Júnior','Absolut'];
+ for(const l of L){const s=S.deText(parse(l.text),l),f=S.classifica(s);as(l.why&&f.pm>0&&f.int,l.id);as.equal(Object.values(f.zones).reduce((a,b)=>a+b),f.m,l.id);as.equal(Object.values(f.estils).reduce((a,b)=>a+b),f.m,l.id)}
+ for(const l of N){as(l.src.length&&l.src.every(k=>F[k]?.diu)&&l.cats.length,l.id);for(const ct of l.cats){const nv=CT.indexOf(ct),c={z:l.type,nv,st:'Lliure',ref:100,ph:1,m:9e3,min:105,mat:new Set(Object.keys(S.MAT))},s=S.deText(parse(l.text),l),G=motor(G0(nv),nv)(s),v=S.comprova(s,{...c,m:S.metres(s)},G);for(const q of v)as(q.ok||['Setmana'].includes(q.n),l.id+' '+ct+' '+q.n+' '+q.t);as(!l.src.includes('jin')||nv>2);as(!l.src.includes('lopezplaza')||nv>3)}}
+ // Primer la biblioteca; Nereu només omple.
+ const c={z:'AEM',nv:4,st:'Lliure',ref:200,ph:1,m:4000,min:105,mat:new Set(Object.keys(S.MAT))},ex=L.filter(l=>l.type==='AEM'&&(!l.cats||l.cats.includes('Júnior'))).map(l=>({...S.escala(S.deText(parse(l.text),l),4000,1),o:{font:'base'}})),P=S.proposa(c,motor(G0(4),4),{extra:ex});as.equal(P.length,4);as(P.every(p=>p.s.bib));as(new Set(P.map(p=>p.f.sig)).size>=3);
+ const P2=S.proposa({...c,z:'RP',st:'Braça'},motor(G0(4),4),{extra:L.filter(l=>l.type==='RP').map(l=>({...S.deText(parse(l.text),l),o:{font:'base'}}))});as(P2.length>=3&&P2.every(p=>!p.s.bib),'ritme de prova de crol per a un bracista')}
 console.log('OK',n,'sessions');
