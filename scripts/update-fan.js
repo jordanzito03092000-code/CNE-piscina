@@ -7,7 +7,7 @@
 // Ús: node scripts/update-fan.js [carpeta-sortida]
 const fs=require('fs'),path=require('path'),os=require('os'),{execFileSync}=require('child_process');
 const OUT=path.resolve(process.argv[2]||path.join(__dirname,'..'));
-const {calParse,fanFetchAll,fanDecode,fanSeasonStart}=require(path.join(OUT,'fan.js'));
+const {calParse,calMateixa,fanFetchAll,fanDecode,fanSeasonStart}=require(path.join(OUT,'fan.js'));
 const CAL_PAGE='https://fan.ad/calendari/';
 const NORM_PAGE='https://fan.ad/normatives-i-circulars/';
 const UA={headers:{'User-Agent':'CNE-app-calendari/1.0'}};
@@ -77,7 +77,7 @@ function extractProgram(txt){
   const lines=txt.split(/\r?\n/),byComp=new Map();
   const dataLine=lines.find(l=>/^\s*data\s*:/i.test(l)&&datesIn(l).length);const single=dataLine?datesIn(dataLine)[0]:'';
   const add=(comp,ev)=>{if(!comp)return;if(!byComp.has(comp))byComp.set(comp,[]);const a=byComp.get(comp);if(!a.some(x=>x.n===ev.n&&x.name===ev.name&&x.sex===ev.sex))a.push(ev)};
-  let cols=null;// capçalera de columnes amb X
+  let cols=null;const taula=[];// capçalera de columnes amb X
   lines.forEach((l,i)=>{
     // a) Format llista: nº  Prova  Sexe  Categoria  Any naixement  Tipus
     let m=l.match(/^\s*(\d{1,2})\s+((?:\d+\s*x\s*)?\d+\s*m\.?\s*[A-Za-zÀ-ÿ]+)\s+(Femen\S*|Mascul\S*|Conjunt\S*|Mixt\S*|MIX)\s+(.+?)\s{2,}(.+?)\s{2,}(\S.*)$/i);
@@ -92,10 +92,15 @@ function extractProgram(txt){
     if(!m)return;const ev=parseEvent(m[2]);if(!ev)return;
     const comp=lastJornadaDate(lines,i)||single;if(!comp)return;const Y=seasonY(comp);
     const xs=[...l.matchAll(/X/g)].map(x=>x.index).filter(p=>p>l.indexOf(m[4])-1);
-    const picked=[...new Set(xs.map(p=>cols.reduce((b,c)=>Math.abs(c.c-p)<Math.abs(b.c-p)?c:b).label))];
-    const years=picked.map(lb=>/^\d{4}$/.test(lb)?[Number(lb),Number(lb)]:catYears(lb,Y)).filter(Boolean);
-    add(comp,{n:Number(m[1]),...ev,sex:sexOf(m[3]),cats:picked.join(', '),years,kind:ev.relay?'Relleu':''});
+    taula.push({cols,comp,Y,xs,ev:{n:Number(m[1]),...ev,sex:sexOf(m[3]),kind:ev.relay?'Relleu':''}});
   });
+  // En una taula per anys les X no queden sempre sota l'any (el PDF les desplaça). Si les files amb una sola X formen tantes columnes
+  // com la capçalera, manen les X; una fila plena va a tots els anys. Si no, compta la capçalera més propera.
+  for(const cs of new Set(taula.map(t=>t.cols))){const T=taula.filter(t=>t.cols===cs),pos=[];
+    if(cs.every(c=>/^\d{4}$/.test(c.label)))for(const p of T.filter(t=>t.xs.length===1).map(t=>t.xs[0]).sort((a,b)=>a-b))if(!pos.length||p-pos.at(-1)>2)pos.push(p);
+    const prop=(l,p)=>l.reduce((b,c)=>Math.abs(c.c-p)<Math.abs(b.c-p)?c:b).label,guia=pos.length===cs.length?cs.map((c,i)=>({label:c.label,c:pos[i]})):cs;
+    for(const t of T){const picked=t.xs.length===cs.length?cs.map(c=>c.label):[...new Set(t.xs.map(p=>prop(guia,p)))];
+      const years=picked.map(lb=>/^\d{4}$/.test(lb)?[Number(lb),Number(lb)]:catYears(lb,t.Y)).filter(Boolean);add(t.comp,{...t.ev,cats:picked.join(', '),years})}}
   return byComp;
 }
 // Límits de proves per nedador (frases de la normativa).
@@ -178,6 +183,10 @@ function buildIcs(events,stamp){
   try{const pg=await (await fetch(CAL_PAGE,UA)).text(),u=[...pg.matchAll(/href="([^"]+\.pdf)"/gi)].map(m=>m[1]).find(x=>/calendari/i.test(x)&&!/art[ií]stica|waterpolo/i.test(x));if(!u)throw new Error('no hi ha cap PDF');
     const r=await fetch(u,UA);if(!r.ok)throw new Error(r.status);const c=calParse(pdfText(Buffer.from(await r.arrayBuffer())));if(c.rows.length<15)throw new Error(`només s'hi han llegit ${c.rows.length} competicions`);calendar={url:u,...c}}
   catch(err){console.warn(`Calendari anual de la FAN: ${err.message}. Es conserva l'anterior.`);calendar=abans.calendar||null}
+  // Jornades que tenen normativa però encara no són al calendari web (p. ex. la Lliga Base): el programa va a la fila del calendari anual.
+  for(const c of calendar?.rows||[]){delete c.program;const es=l=>l.find(x=>!x.done&&Math.abs(Date.parse(x.comp)-Date.parse(c.d))<=864e5&&/base/i.test(c.t)===/base/i.test(x.source.label)&&/lliga/i.test(c.t)===/lliga/i.test(x.source.label));
+    const p=es(programs);if(p){p.done=1;c.program={events:p.events,limits:p.limits,source:p.source.label,sourceUrl:p.source.url}}
+    else if(falla){const v=(abans.calendar?.rows||[]).find(x=>x.id===c.id&&x.program);if(v&&!events.some(e=>calMateixa(c,e)))c.program=v.program}}
   const today=new Date().toISOString().slice(0,10);
   fs.writeFileSync(path.join(OUT,'fan-data.js'),`// Còpia del calendari de natació de la FAN, amb els terminis d'inscripció de les normatives.\n// Generat per scripts/update-fan.js el ${today}. No l'editis a mà.\nconst FAN_SNAPSHOT=${JSON.stringify({checked:today,events,calendar})};\n`);
   const stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
