@@ -1,0 +1,7 @@
+const a=require('assert'),F=require('../fan.js');
+const c=F.calParse(`   CALENDARI\n     15/12/2026     - provisional\n09/09/26   01/08/27   Principi activitats FAN     CE X\n16/01/27   16/01/27     LL. CATALANA 4à jda      Comp. AND      CES Encamp\n05/02/27   05/02/27   LL. BASE 2à jda_ESQUENA    Comp. AND   Sant Julià\n12/02/27   14/02/27   C. ESP FF.AA INFANTIL ???   Comp. ESP   Pontevedra\n12/03/27   14/03/27   C. ESP INFANTIL HIVERN   Comp. ESP   Cádiz\n09/02/27   13/02/27   ENTRENAMENTS FAN   Stage FAN   CE X\n24/07/27   01/08/27   EYOF    Comp. INTERNAC Lignano, ITA`);
+a.equal(c.date,'2026-12-15');a.deepEqual(c.rows.map(r=>r.t),['4a jornada Lliga','Lliga Base, 2a jornada: esquena','Campionat d’Espanya FF.AA Infantil','Campionat d’Espanya Infantil Hivern','Eyof']);
+const[l,b,f,i,x]=c.rows;a.equal(f.dubte,1);a.equal(x.org,'INT');a.equal(l.place,'CES Encamp');a.equal(i.e,'2027-03-14');
+a(F.calMateixa(l,{start:'2027-01-16',title:'4ª J LLIGA FCN 2026/2027'}));a(!F.calMateixa(b,{start:'2027-02-06',title:'5ª J LLIGA FCN 2026/2027'}),'la Lliga Base no és la Lliga de l’endemà');a(F.calMateixa(b,{start:'2027-02-05',title:'2027 LLIGA BASE ESQUENA'}));
+a(F.calCampionat(i,{org:'RFEN',cat:'Infantil',date:'2027-03-12'}));a(!F.calCampionat(i,{org:'FCN',cat:'Infantil',date:'2027-03-12'}));a(!F.calCampionat(f,{org:'RFEN',cat:'Infantil',date:'2027-02-12'}));
+console.log('calendari: proves correctes');

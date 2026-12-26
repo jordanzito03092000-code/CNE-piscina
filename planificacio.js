@@ -20,9 +20,16 @@ const lloc=()=>{const[,v,x]=location.hash.replace(/^#/,'').split('/');return[v&&
 // ——— Dades ———
 // Calendari FAN de l'app, campionats FCN i RFEN amb data oficial, i les que afegeix l'entrenador.
 const titol=t=>t.replace(/^(\d+)ª\s*J\s+LLIGA\s+FCN.*$/i,'$1a jornada Lliga').replace(/^Ct\. /,'Campionat ');
+const orgWeb=e=>{const c=(e.cats||[]).join(' ');return /FCN|de Catalunya/i.test(c)?'FCN':/Espanya/i.test(c)?'RFEN':'FAN'};
 function comps(p){const o=[],fi=A.addDays(p.start,7*sum(p.m,m=>m.w)-1);
- for(const e of fanEvents())if(!(e.cats||[]).some(c=>/internacional/i.test(c)))o.push({id:e.id,d:e.start,e:e.end||e.start,t:titol(e.title),f:'calendari FAN',auto:1});
- for(const s of minSets())if(s.date&&!o.some(c=>c.d===s.date&&/catal|espa/i.test(c.t)))o.push({id:'min-'+s.id,d:s.date,e:s.date,t:s.name,f:'normativa '+s.org,ini:1});
+ for(const e of fanEvents())if(!(e.cats||[]).some(c=>/internacional/i.test(c)))o.push({id:e.id,d:e.start,e:e.end||e.start,t:titol(e.title),f:orgWeb(e),auto:1});
+ // Calendari anual de la FAN: les que encara no són al calendari web. Les d'Andorra surten soles; les de fora, quan se'ls posa prioritat.
+ const cal=FAN_SNAPSHOT.calendar?.rows||[],sets=minSets();
+ for(const r of cal){if(r.org==='INT')continue;const ev=fanEvents().find(e=>calMateixa(r,e));
+  if(ev){const x=o.find(c=>c.id===ev.id);if(x){if(p.pr[r.id]&&!p.pr[x.id])x.id=r.id;x.f+=' · '+r.place}continue}
+  if(sets.some(s=>calCampionat(r,s)))continue;
+  o.push({id:r.id,d:r.d,e:r.e,t:r.t,f:r.org+' · '+r.place+(r.dubte?' · per confirmar':''),auto:r.org==='FAN'&&P.diff(r.d,r.e)<7?1:0})}
+ for(const s of minSets())if(s.date&&!o.some(c=>/^fan-/.test(c.id)&&c.d===s.date&&/catal|espa/i.test(c.t))){const r=cal.find(r=>calCampionat(r,s)&&r.e>=s.date);o.push({id:'min-'+s.id,d:s.date,e:r?r.e:s.date,t:s.name,f:s.org+(r?' · '+r.place:''),ini:r?0:1})};
  for(const c of p.own||[])o.push({...c,f:'afegida',own:1,auto:1});
  // Si el calendari deixa de publicar una competició ja marcada, el pla la conserva.
  for(const[id,x]of Object.entries(p.pr))if(x[2]&&!o.some(c=>c.id===id))o.push({id,...x[2],f:'ja no és al calendari',auto:1});
@@ -95,7 +102,7 @@ const V={
   ${x.ed?'<button type="button" class="ghost as-w" data-dauto style="margin-bottom:8px">Torna al pla del cicle</button>':''}<button type="button" class="ghost as-w" data-off="1">Aquest dia no hi ha entrenament</button>`}</section>
   ${x&&!x.off?`<section class="card"><h3>Metres per zona</h3>${zbar(P.zones([x]))}</section>${f&&x.d<=m.avui?`<section class="card"><h3>Què es va fer</h3>${f.no?'<p>Aquesta sessió no es va fer.</p>':f.m==null?'<p class="muted">Llista passada, sense metres apuntats.</p>':cmp('Metres',x.m,f.m,met)}${carrega(m,[x])}</section>`:''}`:''}`]},
  comps(m){const{p,C}=m,nA=C.some(c=>pr(p,c)==='A');
-  return ['Competicions del pla',`<section class="card"><p style="margin:0"><b>A</b>: s’hi arriba afinat. <b>B</b>: important, sense afinar. <b>C</b>: s’hi va entrenant.</p>${p.kind==='tec'?'<p class="pl-note">En un grup que està aprenent recomano no posar cap A. Els més joves milloren més amb tècnica i constància que buscant pics de forma.</p>':''}</section>
+  return ['Competicions del pla',`<section class="card"><p style="margin:0"><b>A</b>: s’hi arriba afinat. <b>B</b>: important, sense afinar. <b>C</b>: s’hi va entrenant.</p>${FAN_SNAPSHOT.calendar?.date?`<p class="muted small" style="margin:8px 0 0">Dates del calendari provisional de la FAN (${dmy(FAN_SNAPSHOT.calendar.date)}) i de les normatives de la FCN i la RFEN.</p>`:''}${p.kind==='tec'?'<p class="pl-note">En un grup que està aprenent recomano no posar cap A. Els més joves milloren més amb tècnica i constància que buscant pics de forma.</p>':''}</section>
   <section class="card">${C.map(c=>{const x=p.pr[c.id]||['',0];return `<div class="pl-cp"><strong>${esc(c.t)}</strong><div class="muted small">${quan(c)} · ${esc(c.f)}</div>${tria('pr',[['A','A'],['B','B'],['C','C'],['X','No hi va']].map(([q,n])=>[esc(c.id)+','+q,n]),c.id+','+x[0],'Prioritat')}${x[0]==='A'?`<span class="lbl" style="margin-top:10px">Setmanes d’afinament</span>${tria('tp',[0,1,2,3].map(n=>[esc(c.id)+','+n,n||'Cap']),c.id+','+x[1],'Setmanes d’afinament')}<p class="muted small" style="margin:8px 0 0">${x[1]?P.FT[x[1]].map((f,i)=>`Setmana ${i+1}: ${Math.round((1-f)*100)} % menys`).join('. ')+'.':'Sense baixar el volum.'}</p>`:''}${c.own?`<button type="button" class="link" data-delc="${esc(c.id)}">Treu-la</button>`:''}</div>`}).join('')||'<p class="muted">No hi ha competicions dins d’aquestes dates.</p>'}</section>
   <section class="card"><h3>Afegeix una competició</h3>${camp('plCn','Nom','maxlength="60" autocomplete="off"')}<div class="as-two"><div><label for="plC1">Primer dia</label><input id="plC1" type="date" min="${p.start}" max="${m.fi}"></div><div><label for="plC2">Últim dia</label><input id="plC2" type="date" min="${p.start}" max="${m.fi}"></div></div><button type="button" class="ghost as-w" data-addc style="margin-top:12px">Afegeix-la</button></section>
   <section class="card"><h3>Refés els cicles</h3><p class="muted small">${nA?'Torna a repartir base, específic i competició perquè el grup arribi afinat a les A.':'Reparteix els cicles de nou, sense pics de forma. Si marques una A, els cicles s’hi orienten.'} Els canvis que hagis fet als cicles i als volums de setmana es perden, i ho pots desfer.</p><button type="button" class="as-w" data-refes>Refés els cicles</button></section>

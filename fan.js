@@ -35,4 +35,27 @@ async function fanFetchAll(fetchFn=fetch,start=fanSeasonStart()){
  }
  return out.sort((a,b)=>a.start.localeCompare(b.start));
 }
-if(typeof module!=='undefined')module.exports={fanNormalize,fanFetchAll,fanIsSwimming,fanDecode,fanSeasonStart};
+// ——— Calendari anual en PDF (fan.ad/calendari): té tota la temporada, també el que encara no és al calendari web ———
+const calFold=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const CAL_ORG={AND:'FAN',FCN:'FCN',ESP:'RFEN',INTERNAC:'INT'};
+// «TRF SANT JORDI» → «Trofeu Sant Jordi». Només s'escriuen senceres les abreviatures; el nom és el de la FAN.
+function calTitle(n){const cap=s=>s.toLowerCase().replace(/(^|[\s(«"-])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase()).replace(/\b(D|L)'(\p{L})/gu,(m,a,b)=>a.toLowerCase()+"’"+b.toUpperCase()).replace(/\b(De|Del|I|La|Resta|Pdt|Pre)\b/g,x=>x.toLowerCase()).replace(/\b(Cn|Pb|P25|P50|Vii|Viii|Vi|Iv|Iii|Ii|Ix|Xx[vi]*)\b/g,x=>x.toUpperCase());
+ const s=n.replace(/\s+/g,' ').trim();let m;
+ if(m=s.match(/^LL\. CATALANA (\d+)/i))return m[1]+'a jornada Lliga';
+ if(m=s.match(/^LL\. BASE (\d+)\S* jda_?\s*(.*)$/i))return `Lliga Base, ${m[1]}a jornada${m[2]?': '+m[2].toLowerCase():''}`;
+ if(m=s.match(/^COPA VIRTUAL PB (\d+)/i))return `Copa Virtual Prebenjamí, ${m[1]}a jornada`;
+ let r=s.replace(/^CCT? (TROFEUS - )?(?=TRF)/i,'').replace(/\s*-\s*(CCT?( TROFEUS)?.*?)?\d+[àa] et\.?\s*$/i,'').replace(/\s*\?+\s*$/,'').replace(/\bTRF\b/gi,'Trofeu').replace(/^C\. CAT\b/i,'Campionat de Catalunya').replace(/^C\. ESP\b/i,"Campionat d'Espanya").replace(/\s*-?\s*Grup A, resta pdt\s*-?\s*$/i,'').replace(/\bCATALUNYA ABS\b/i,'Catalunya Absolut');
+ return cap(r).replace(/Junior/g,'Júnior').replace(/Alevi\b/g,'Aleví').replace(/Canolich/g,'Canòlich').replace(/Distancia/g,'Distància').replace(/Ff\.aa/gi,'FF.AA').replace(/(\S)- P/,'$1 P')}
+function calParse(txt){const iso=s=>{const[d,m,y]=s.split('/');return `20${y}-${m}-${d}`},rows=[];
+ for(const l of String(txt).split(/\r?\n/)){const m=l.match(/^\s*(\d\d\/\d\d\/\d\d)\s+(\d\d\/\d\d\/\d\d)\s+(\S.*?)\s{2,}Comp\. (AND|FCN|ESP|INTERNAC)\s+(\S.*?)\s*$/);if(!m)continue;
+  const d=iso(m[1]),e=iso(m[2]),name=m[3].replace(/\s+/g,' ');if(e<d)continue;const y=+d.slice(5,7)>=8?+d.slice(0,4):d.slice(0,4)-1;
+  // L'id surt del nom, no de la data: si la FAN mou la competició, la prioritat que hi ha posat l'entrenador es conserva.
+  rows.push({id:`cal-${y}-${calFold(name).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}`,d,e,t:calTitle(name),org:CAL_ORG[m[4]],place:m[5].replace(/_/g,', ').replace(/^per determinar$/i,'lloc per determinar').replace(/^ANDORRA$/,'Andorra'),...(/\?/.test(name)?{dubte:1}:{})})}
+ const v=String(txt).match(/^\s*(\d\d)\/(\d\d)\/(\d{4})\b/m);return{date:v?`${v[3]}-${v[2]}-${v[1]}`:'',rows}}
+const calDies=(a,b)=>Math.abs(Date.parse(a)-Date.parse(b))/864e5;
+const calMots=s=>new Set(calFold(s).replace(/absoluto/g,'absolut').replace(/alevin\b/g,'alevi').replace(/\d+[ªaº]?\s*j(ornada)?\b/g,' ').split(/[^a-z]+/).filter(w=>w.length>3&&!/^(trofeu|campionat|campeonato|circuit|jornada|natacio|natacion|catalunya|espanya|espana|hivern|estiu|open|internacional|memorial)$/.test(w)));
+// És la mateixa competició que una del calendari web? Mateix dia (o un de diferència) i alguna paraula pròpia en comú.
+const calMateixa=(r,ev)=>calDies(r.d,ev.start)<=1&&/base/i.test(r.t)===/base/i.test(ev.title)&&[...calMots(r.t)].some(w=>calMots(ev.title).has(w));
+// I que un campionat amb normativa FCN/RFEN? Mateixa federació i categoria, i dates que gairebé coincideixen.
+const calCampionat=(r,s)=>!!s.date&&r.org===s.org&&calDies(r.d,s.date)<=3&&!/copa|combinat|ff\.?aa/i.test(r.t)&&calFold(r.t).includes(calFold(s.cat).slice(0,3));
+if(typeof module!=='undefined')module.exports={calParse,calTitle,calMateixa,calCampionat,fanNormalize,fanFetchAll,fanIsSwimming,fanDecode,fanSeasonStart};
