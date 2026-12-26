@@ -308,26 +308,90 @@ async function loadCoach(){const since=daysAgo(30);
  S.coach={profiles:p.data||[],fb:f.data||[],goals:g.data||[],notes:n.data||[],invites:i.data||[],sync:y.data||[]};
  renderCoach()}
 const swimmersC=()=>S.coach.profiles.filter(p=>p.role==='nedador');
-function renderCoach(){const C=S.coach,td=iso(new Date()),sws=swimmersC();const today=C.fb.filter(f=>f.day===td&&f.kind==='dia');
- const avg=k=>today.length?(today.reduce((a,f)=>a+(f[k]||0),0)/today.length).toFixed(1).replace('.',','):'—';
+// ── Lectura ràpida de «Com estàs»: qui necessita que hi parlis (3), qui cal vigilar (2) i qui està bé (1) ──
+const coU={dia:null,vista:'dia',oberts:new Set()},COF='cne-co-fet',DS=['dl','dt','dc','dj','dv','ds','dg'];
+const coFets=()=>{try{return JSON.parse(localStorage.getItem(COF))||{}}catch(e){return{}}};
+const coMou=(d,n)=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()+n);return iso(x)};
+const coNomDia=d=>d===iso(new Date())?'Avui':d===daysAgo(1)?'Ahir':new Date(d+'T12:00').toLocaleDateString('ca',{weekday:'long',day:'numeric',month:'short'});
+const NIV={3:['low','!','Parla-hi'],2:['mid','~','Vigila'],1:['ok','✓','Bé'],0:['none','·','Sense resposta']};
+const cGc=n=>`<span class="gc ${NIV[n][0]}" aria-label="${NIV[n][2]}">${NIV[n][1]}</span>`;
+// Què diu una resposta, en poques paraules. Primer el més important.
+function coEstat(id,day){const mine=S.coach.fb.filter(f=>f.user_id===id&&f.day<=day),dies=mine.filter(f=>f.kind==='dia'),f=dies.find(x=>x.day===day)||null,set=mine.find(x=>x.kind==='setmana'&&x.day===day)||null,R=[];let n=f?1:0;
+ const posa=(k,ic,tx)=>{n=Math.max(n,k);R.push([k,ic,tx])};
+ const flag=[f,set].filter(x=>x&&flagged(x));if(flag.length)posa(3,'⚠','Revisa-ho amb calma');
+ if(f){if(f.pain)posa(3,'🤕',esc(f.pain)+(f.pain_since&&f.pain_since!=='Avui'?', '+esc(f.pain_since.toLowerCase()):''));
+  const b=balOf(f),ant=dies.filter(x=>x.day<day).at(-1),dos=ant&&ant.day>=coMou(day,-7)?[balance(dies,ant.day),balance(dies,day)]:null;
+  if(ant&&dos&&f.energia<=2&&ant.energia<=2)posa(3,'⚡','Energia baixa 2 respostes seguides');
+  [['fis','💪','El cos'],['psi','🧠','El cap']].forEach(([k,ic,nm])=>{if(dos&&dos.every(B=>B&&B.norm&&B.b[k]!=null&&B.norm[k]!=null&&B.b[k]<B.norm[k]-15))posa(3,ic,nm+', per sota del seu normal 2 respostes seguides');else if(b[k]!=null&&b[k]<30)posa(3,ic,nm+', molt baix')});
+  const neg=c=>(f.words||[]).filter(w=>WNEG.has(w)&&wcat(w)===c).map(esc).join(', '),baix=(FACES.energia[f.energia-1]?.[1]||'').toLowerCase();
+  const T={energia:['⚡',f.kids?'Cos: '+BAL_PARTS[0][4](f).toLowerCase():'Energia '+baix],musc:['💪','Músculs '+(FACES.musc[f.musc-1]?.[1]||'').toLowerCase()],son:['😴',(f.son===1&&!f.kids?'Ha dormit molt malament':'Ha dormit malament')+(f.son_h&&f.son_h<7?', menys de 7 h':'')],son_h:['😴','Menys de 7 h de son'],wfis:['💪',neg('fis')],anim:['🙂','Ànim '+(FACES.anim[f.anim-1]?.[1]||'').toLowerCase()],ganes:['🔥',(f.kids?f.anim:f.ganes)===1?'Cap gana d’entrenar':'Poques ganes d’entrenar'],calma:['💭',f.kids?'Molt preocupat':FACES.calma[f.calma-1]?.[1]],wpsi:['🧠',neg('psi')]};
+  const P={son:f=>s5(f.son)??100};BAL_PARTS.map(([k,,,fn])=>[k,fn(f)]).filter(([k,v])=>T[k]&&v!=null&&v<=30).sort((a,b)=>a[1]-b[1]).forEach(([k])=>{if(k==='energia'&&R.some(x=>x[1]==='⚡')||k==='son_h'&&P.son(f)<=30)return;if(T[k][1])posa(2,...T[k])});
+  const rep=topWords(dies.filter(x=>x.day>=coMou(day,-7)),20).filter(([w,q])=>WNEG.has(w)&&q>=3);if(rep.length)posa(2,'🔁',rep.map(([w,q])=>`«${esc(w)}» ${q} dies`).join(', '))}
+ return{id,day,f,set,n,R:R.sort((a,b)=>b[0]-a[0]),nota:!!(f&&(f.txt||f.fam_txt||f.pain_how)||set)}}
+// Una resposta sencera: cada pregunta amb la seva icona, el color i la paraula.
+const coCela=(ic,nm,v,tx)=>{const g=GLV(v);return`<div class="co-q ${g?g[0]:''}"><span aria-hidden="true">${ic}</span><b>${tx||'—'}</b><small>${nm}</small></div>`};
+const coDiu=(t,q)=>t?`<p class="co-diu"><small>${q}</small>«${esc(t)}»</p>`:'';
+function coDetall(x){const f=x.f,w=x.set,P=Object.fromEntries(BAL_PARTS.map(p=>[p[0],p]));let o='';
+ if([f,w].some(y=>y&&flagged(y)))o+=`<div class="note co-av"><b>⚠ Revisa-ho amb calma.</b> Ha escrit alguna cosa que parla d’un cop o d’una situació que potser no és normal.<br>«${esc([f,w].filter(Boolean).flatMap(FLAGF).join(' · '))}»<br><span class="sub">No en parlis davant del grup. Escolta’l sense insistir ni fer preguntes que suggereixin la resposta, anota exactament el que digui i segueix el protocol de protecció d’infants del club.</span></div>`;
+ if(f){const c=(k,ic,nm)=>P[k][3](f)==null?'':coCela(ic,nm,P[k][3](f),P[k][4](f));
+  o+=`<div class="co-qs">${c('energia','⚡',f.kids?'Cos':'Energia')}${c('musc','💪','Músculs')}${c('son','😴','Son')}${c('son_h','⏰','Hores de son')}${c('anim','🙂','Ànim')}${c('ganes','🔥','Ganes')}${c('calma','💭','Calma')}${f.rpe?`<div class="co-q"><span aria-hidden="true">🏊</span><b>${RPE_T[f.rpe]}</b><small>Duresa ${f.rpe}/10${f.minuts?', '+f.minuts+' min':''}</small></div>`:''}</div>`;
+  if(f.pain)o+=`<p class="co-diu"><small>🤕 Molèstia</small><b>${esc(f.pain)}</b>${f.pain_since?', '+esc(f.pain_since.toLowerCase()):''}${f.pain_how?`<br>«${esc(f.pain_how)}»`:''}</p>`;
+  if((f.words||[]).length)o+=`<div class="wl">${f.words.map(q=>`<span class="chip wtag${WNEG.has(q)?' neg':''}">${esc(q)}</span>`).join('')}</div>`;
+  if((f.why||[]).length)o+=`<p class="sub">Per què: ${esc(f.why.join(', '))}</p>`;
+  o+=coDiu(f.txt,'Diu');const ns=f.fam_nosap||[],fm=(k,ic,F)=>f['fam_'+k]?ic+' '+(FACES[F][f['fam_'+k]-1]?.[1]||''):ns.includes(k)?ic+' No ho sap':'',l=[fm('energia','⚡','f_energia'),fm('son','😴','f_son'),fm('anim','🙂','f_anim')].filter(Boolean);
+  if(l.length||f.fam_txt)o+=`<p class="co-diu"><small>La família</small>${l.join(' · ')}${f.fam_txt?`${l.length?'<br>':''}«${esc(f.fam_txt)}»`:''}</p>`}
+ if(w)o+=`<p class="co-diu"><small>La setmana</small><b>${FACES.setmana[w.setmana-1]?.[1]||''}</b></p>`+coDiu(w.good,'Ha anat bé')+coDiu(w.better,'Li ha costat')+coDiu(w.help,'Vol treballar');
+ return o||'<p class="empty">No va respondre aquest dia.</p>'}
+const coTira=(id,fi)=>`<div class="co-tira" aria-label="Últims 7 dies">${[6,5,4,3,2,1,0].map(i=>{const d=coMou(fi,-i);return`<span><small>${DS[(new Date(d+'T12:00').getDay()+6)%7]}</small>${cGc(coEstat(id,d).n)}</span>`}).join('')}</div>`;
+const coClau=x=>x.id+'|'+x.day;
+const coPersona=(x,fet,altre,ara)=>{const p=S.coach.profiles.find(q=>q.id===x.id),k=coClau(x);return`<details class="co-p n${x.n}${fet?' fet':''}" data-cok="${k}"${coU.oberts.has(k)?' open':''}><summary>${cGc(x.n)}<span class="co-n"><strong>${esc(p?.name||'?')}</strong>${altre?`<small class="co-d">${coNomDia(x.day)}</small>`:''}${x.R.length?x.R.slice(0,3).map(q=>`<span>${q[1]} ${q[2]}</span>`).join(''):''}${ara?`<small>${ara}</small>`:''}</span>${x.nota?'<span class="co-c" aria-label="Té un comentari">💬</span>':''}</summary><div class="co-b">${coDetall(x)}${coTira(x.id,x.day)}<div class="row">${x.n>1?`<button class="btn${fet?'':' main'}" data-cofet="${k}">${fet?'Torna-ho a posar pendent':'✓ Ja està parlat'}</button>`:''}<button class="btn" data-cosw="${x.id}">Tota la fitxa</button></div></div></details>`};
+// El grup d'un cop d'ull: quantes persones hi ha a cada color, i el que es repeteix.
+function coGrup(L){const fs=L.map(x=>x.f).filter(Boolean),N=fs.length;if(N<2)return'';const P=Object.fromEntries(BAL_PARTS.map(p=>[p[0],p])),mira=[['⚡','Energia',P.energia[3],'amb poca energia'],['😴','Son',f=>{const a=[P.son[3](f),P.son_h[3](f)].filter(v=>v!=null);return a.length?Math.min(...a):null},'han dormit malament o poc'],['🔥','Ganes',P.ganes[3],'amb poques ganes'],['💭','Calma',P.calma[3],'preocupats o estressats']];
+ const pes=[];const h=mira.map(([ic,nm,fn,q])=>{const c={ok:0,mid:0,low:0};let T=0;fs.forEach(f=>{const g=GLV(fn(f));if(g){c[g[0]]++;T++}});if(!T)return'';if(c.low>=2&&c.low>=T/3)pes.push(`${ic} <b>${c.low} de ${T}</b> ${q}`);
+  return`<div class="co-g"><span>${ic} ${nm}</span><div>${['low','mid','ok'].map(k=>c[k]?`<i class="gc ${k}" style="flex:${c[k]}">${c[k]}</i>`:'').join('')}</div></div>`}).join('');
+ const du=avgOf(fs.map(f=>f.rpe||null));return`<div class="card"><h2>El grup</h2>${pes.length?`<div class="note co-pes">${pes.map(x=>`<div>${x}</div>`).join('')}</div>`:''}${h}${du?`<p class="sub" style="margin-top:10px">🏊 L’entrenament els ha semblat <b>${RPE_T[Math.round(du)].toLowerCase()}</b> (${Math.round(du)} de 10).</p>`:''}<div class="glegend"><span><i class="gc low">!</i>Baix</span><span><i class="gc mid">~</i>Regular</span><span><i class="gc ok">✓</i>Bé</span></div></div>`}
+function coAvui(){const C=S.coach,td=iso(new Date()),sws=swimmersC(),el=$('coAvui'),min=daysAgo(29),ds=C.fb.filter(f=>f.day<=td&&f.day>=min).map(f=>f.day).sort();
+ // Si avui encara no ha respost ningú, obre l'últim dia amb respostes.
+ const ini=ds.includes(td)?td:ds.at(-1)||td,dia=coU.dia||ini,fets=coFets(),un=C.notes.filter(n=>!n.seen).length;
+ el.dataset.dia=dia;if(!sws.length){el.innerHTML='<div class="card"><p class="empty">Encara no hi ha cap nedador amb compte. Crea un codi a «Codis».</p></div>';return}
+ const cap=`<div class="seg" role="group" aria-label="Vista"><button data-cov="dia" aria-pressed="${coU.vista==='dia'}">Dia</button><button data-cov="set" aria-pressed="${coU.vista==='set'}">Setmana</button></div>`,nota=un?`<button class="btn co-nt" data-go="cNotes">✉ ${un===1?'1 nota anònima nova':un+' notes anònimes noves'} ›</button>`:'';
+ const gravetat=(a,b)=>b.n-a.n||(b.R[0]?.[1]==='⚠')-(a.R[0]?.[1]==='⚠')||b.R.length-a.R.length;
+ if(coU.vista==='set'){const dd=[6,5,4,3,2,1,0].map(i=>coMou(td,-i)),F=sws.map(p=>({p,l:dd.map(d=>coEstat(p.id,d))})).map(x=>({...x,s:x.l.reduce((a,e)=>a+(e.n===3?10:e.n===2?3:0),0),r:x.l.filter(e=>e.n).length})).sort((a,b)=>b.s-a.s||b.r-a.r);
+  const cm=F.flatMap(({p,l})=>l.filter(e=>e.nota).map(e=>({p,e}))).sort((a,b)=>a.e.day<b.e.day?1:-1);
+  el.innerHTML=cap+nota+`<div class="card"><h2>Últims 7 dies</h2><div class="gridw"><table class="fgrid co-s"><tr><th></th>${dd.map(d=>`<th>${DS[(new Date(d+'T12:00').getDay()+6)%7]}<br>${+d.slice(8)}</th>`).join('')}</tr>${F.map(({p,l})=>`<tr><td><button class="linkb" data-cosw="${p.id}">${esc(coCurt(p))}</button></td>${l.map(e=>`<td>${e.n?`<button class="gc ${NIV[e.n][0]}" data-codia="${e.id}|${e.day}" aria-label="${esc(p.name)}, ${coNomDia(e.day)}: ${NIV[e.n][2]}">${NIV[e.n][1]}</button>`:'<span class="gc none">·</span>'}</td>`).join('')}</tr>`).join('')}</table></div><p class="sub" style="margin-top:6px">Toca una casella per llegir aquell dia.</p><div class="glegend">${[3,2,1].map(n=>`<span>${cGc(n)}${NIV[n][2]}</span>`).join('')}</div></div>
+  <div class="card"><h2>Què han escrit</h2>${cm.length?cm.map(({p,e})=>coEscrit(p,e,1)).join(''):'<p class="empty">Cap comentari aquesta setmana.</p>'}</div>`;return}
+ const L=sws.map(p=>coEstat(p.id,dia)),G=n=>L.filter(x=>x.n===n),pend=x=>x.n<2||!fets[coClau(x)];
+ // Les molèsties i els avisos dels últims 7 dies no desapareixen fins que algú els marca com a parlats.
+ const vells=dia===ini?sws.flatMap(p=>{for(let i=1;i<=7;i++){const x=coEstat(p.id,coMou(dia,-i)),greu=x.R[0]?.[1]==='⚠';if(x.n===3&&(greu||x.f?.pain)&&!fets[coClau(x)]){const ara=L.find(y=>y.id===p.id);if(greu||!(ara.n===3||fets[coClau(ara)]))return[x]}}return[]}):[];
+ const par=G(3).filter(pend).concat(vells).sort(gravetat),vig=G(2).filter(x=>pend(x)&&!vells.some(v=>v.id===x.id)).sort(gravetat),be=G(1).filter(x=>!vells.some(v=>v.id===x.id)),no=G(0).filter(x=>!x.set),fet=L.filter(x=>!pend(x)),resp=L.filter(x=>x.f).length;
+ const ara=x=>{const y=x.day!==dia&&L.find(q=>q.id===x.id);return y&&y.n?`${coNomDia(dia)}: ${NIV[y.n][2].toLowerCase()}`:''},bloc=(n,l,buit)=>l.length||buit?`<div class="card co-l"><h2>${cGc(n)}${NIV[n][2]}<span class="co-k">${l.length}</span></h2>${l.length?l.map(x=>coPersona(x,false,x.day!==dia,ara(x))).join(''):`<p class="empty">${buit}</p>`}</div>`:'';
+ el.innerHTML=cap+`<div class="co-nav"><button class="btn" data-comou="-1" aria-label="Dia anterior"${dia<=min?' disabled':''}>‹</button><div><strong>${coNomDia(dia)}</strong><small>${resp} de ${sws.length} ${resp===1?'ha':'han'} respost</small></div><button class="btn" data-comou="1" aria-label="Dia següent"${dia>=td?' disabled':''}>›</button></div>${nota}
+ <div class="co-3">${[[3,par],[2,vig],[1,be]].map(([n,l])=>`<div class="gc ${NIV[n][0]}"><b>${l.length}</b><span>${NIV[n][1]} ${NIV[n][2]}</span></div>`).join('')}</div>
+ ${resp||par.length||L.some(x=>x.set)?bloc(3,par,resp?'Ningú. Bona notícia.':'')+bloc(2,vig,''):'<div class="card"><p class="empty">Encara no ha respost ningú aquest dia.</p></div>'}
+ ${be.length?`<div class="card co-l"><h2>${cGc(1)}Bé<span class="co-k">${be.length}</span></h2><div class="chips wrap">${be.map(x=>`<button class="chip" data-cobe="${coClau(x)}" aria-pressed="${coU.oberts.has(coClau(x))}">${esc(coCurt(S.coach.profiles.find(p=>p.id===x.id)))}${x.nota?' 💬':''}</button>`).join('')}</div>${be.filter(x=>coU.oberts.has(coClau(x))).map(x=>coPersona(x)).join('')}</div>`:''}
+ ${coGrup(L)}
+ ${L.some(x=>x.nota)?`<div class="card"><h2>Què han escrit</h2>${L.filter(x=>x.nota).map(x=>coEscrit(S.coach.profiles.find(p=>p.id===x.id),x)).join('')}</div>`:''}
+ ${fet.length?`<div class="card co-l"><h2>✓ Ja parlat<span class="co-k">${fet.length}</span></h2>${fet.map(x=>coPersona(x,true)).join('')}</div>`:''}
+ ${no.length?`<p class="sub co-no"><b>Sense resposta (${no.length}):</b> ${no.map(x=>esc(coCurt(S.coach.profiles.find(p=>p.id===x.id)))).join(', ')}</p>`:''}`}
+const coCurt=p=>{const[n,...r]=(p?.name||'?').split(' ');return swimmersC().some(q=>q.id!==p?.id&&q.name.split(' ')[0]===n)&&r[0]?n+' '+r[0][0]+'.':n};
+const coEscrit=(p,x,dia)=>`<div class="co-e"><strong>${esc(coCurt(p))}</strong>${dia?` <small>${coNomDia(x.day)}</small>`:''}${x.f?coDiu(x.f.txt,'')+(x.f.pain_how?coDiu(x.f.pain_how,'🤕 '+esc(x.f.pain)):'')+coDiu(x.f.fam_txt,'La família'):''}${x.set?`<p class="co-diu"><small>La setmana</small>${FACES.setmana[x.set.setmana-1]?.[1]||''}</p>`+coDiu(x.set.good,'Ha anat bé')+coDiu(x.set.better,'Li ha costat')+coDiu(x.set.help,'Vol treballar'):''}</div>`;
+document.addEventListener('toggle',e=>{const k=e.target.dataset?.cok;if(k)e.target.open?coU.oberts.add(k):coU.oberts.delete(k)},true);
+$('coAvui').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.cov){coU.vista=d.cov;coAvui()}
+ if(d.comou){const ara=coU.dia||$('coAvui').dataset.dia;coU.dia=coMou(ara,+d.comou);coAvui()}
+ if(d.cobe){coU.oberts.has(d.cobe)?coU.oberts.delete(d.cobe):coU.oberts.add(d.cobe);coAvui()}
+ if(d.codia){const[id,dia]=d.codia.split('|');coU.vista='dia';coU.dia=dia;coU.oberts.add(d.codia);coAvui();const x=[...document.querySelectorAll('#coAvui [data-cok]')].find(q=>q.dataset.cok===d.codia);if(x){x.open=true;x.scrollIntoView({block:'center'})}}
+ if(d.cofet){const F=coFets(),k=d.cofet,ja=F[k];if(ja)delete F[k];else F[k]=Date.now();for(const q in F)if(q.split('|')[1]<daysAgo(40))delete F[q];try{localStorage.setItem(COF,JSON.stringify(F))}catch(x){}coU.oberts.delete(k);coAvui();toast(ja?'Torna a estar pendent':'Fet. El trobaràs a «Ja parlat»')}
+ if(d.cosw){go('cNed');openSwimmer(d.cosw)}});
+// L'iPhone deixa l'app oberta: en tornar-hi, es llegeixen les respostes noves.
+let coUlt=Date.now();document.addEventListener('visibilitychange',async()=>{if(document.hidden||S.me?.role!=='entrenador'||S.view!=='cAvui'||Date.now()-coUlt<6e4)return;coUlt=Date.now();
+ const[f,n]=await Promise.all([sb.from('feedback').select('*').gte('day',daysAgo(30)).order('day'),sb.from('anon_notes').select('*').order('id',{ascending:false}).limit(200)]);if(f.error||n.error||!S.coach)return;S.coach.fb=f.data||[];S.coach.notes=n.data||[];renderCoach()});
+
+function renderCoach(){const C=S.coach,sws=swimmersC();
  $('hiSub').textContent=sws.length===1?'1 nedador amb compte':`${sws.length} nedadors amb compte`;
- $('teamStat').innerHTML=`<div><b>${today.length}/${sws.length}</b><span>han respost</span></div><div><b>${today.length?Math.round(avgOf(today.map(f=>balOf(f).fis))):'—'}</b><span>físic mitjà</span></div><div><b>${today.length?Math.round(avgOf(today.map(f=>balOf(f).psi))):'—'}</b><span>psicològic mitjà</span></div><div><b>${avg('rpe')}</b><span>duresa mitjana</span></div>`;
- const name=id=>esc((C.profiles.find(p=>p.id===id)||{}).name||'?');const wk=daysAgo(7);const al=[];
- sws.forEach(p=>{const mine=C.fb.filter(f=>f.user_id===p.id&&f.day>=wk);const days=mine.filter(f=>f.kind==='dia');const last3=days.slice(-3);
-  days.filter(f=>f.pain).slice(-1).forEach(f=>al.push([f.day,'var(--bad)',`<strong>${name(p.id)}</strong> té molèsties a: ${esc(f.pain)}${f.pain_since?' ('+esc(f.pain_since.toLowerCase())+')':''}${f.pain_how?`<br>«${esc(f.pain_how)}»`:''}`]));
-  mine.filter(flagged).forEach(f=>al.push([f.day,'var(--bad)',`<strong>⚠ Revisa-ho amb calma: ${name(p.id)}</strong> ha escrit alguna cosa que parla d'un cop o d'una situació que potser no és normal.<br>«${esc(FLAGF(f).join(' · '))}»<br><span class="sub">No en parlis davant del grup. Escolta'l sense insistir ni fer preguntes que suggereixin la resposta, anota exactament el que digui i segueix el protocol de protecció d'infants del club.</span>`,1]));
-  {const mineAll=C.fb.filter(f=>f.user_id===p.id),l2=days.slice(-2).map(f=>balance(mineAll,f.day));
-   [['fis','físic'],['psi','psicològic']].forEach(([k,n])=>{if(l2.length===2&&l2.every(B=>B&&B.norm&&B.b[k]!=null&&B.b[k]<B.norm[k]-15))al.push([l2[1].f.day,'var(--warn)',`<strong>${name(p.id)}</strong>: balanç ${n} per sota del seu normal 2 respostes seguides`])})}
-  if(last3.length>=2&&last3.every(f=>f.energia<=2))al.push([last3.at(-1).day,'var(--warn)',`<strong>${name(p.id)}</strong> porta ${last3.length} respostes seguides amb energia baixa`]);
-  {const rep=topWords(days,20).filter(([w,n])=>WNEG.has(w)&&n>=3);if(rep.length){const wy={};days.forEach(f=>(f.why||[]).forEach(w=>wy[w]=(wy[w]||0)+1));const why=Object.entries(wy).sort((a,b)=>b[1]-a[1]).slice(0,2).map(x=>x[0]);
-   al.push([days.at(-1).day,'var(--warn)',`<strong>${name(p.id)}</strong> repeteix aquesta setmana: ${rep.map(([w,n])=>`«${esc(w)}» ${n} dies`).join(', ')}${why.length?`<br><span class="sub">Motiu que indica: ${esc(why.join(', '))}</span>`:''}`])}}
-  days.filter(f=>f.txt).forEach(f=>al.push([f.day,'var(--s1)',`<strong>${name(p.id)}</strong>: «${esc(f.txt)}»`]));
-  days.filter(f=>f.fam_txt).forEach(f=>al.push([f.day,'var(--s1)',`<strong>${name(p.id)}</strong> · família: «${esc(f.fam_txt)}»`]));
-  mine.filter(f=>f.kind==='setmana').forEach(f=>al.push([f.day,'var(--s1)',`<strong>${name(p.id)}</strong> · setmana ${f.setmana}/5${f.good?`<br>Bé: «${esc(f.good)}»`:''}${f.better?`<br>Costa: «${esc(f.better)}»`:''}${f.help?`<br>Vol treballar: «${esc(f.help)}»`:''}`]))});
- al.sort((a,b)=>(b[3]||0)-(a[3]||0)||(a[0]<b[0]?1:-1));
- $('alerts').innerHTML=al.length?al.map(([d,c,t])=>`<div class="alert"><span class="dot" style="background:${c}"></span><span><span class="sub">${dShort(d)}</span><br>${t}</span></div>`).join(''):'<p class="empty">Res a revisar aquesta setmana.</p>';
+ coAvui();
  // nedadors
- $('swList').innerHTML=sws.length?sws.map(p=>{const last=C.fb.filter(f=>f.user_id===p.id&&f.kind==='dia').at(-1);return`<li data-sw="${p.id}"><span><strong>${esc(p.name)}</strong><br><span class="sub">${last?'Última resposta: '+dShort(last.day)+` · energia ${last.energia}/5`:'Sense respostes'}</span></span><span class="sub">›</span></li>`}).join(''):'<li class="empty">Encara no hi ha cap nedador amb compte. Crea un codi a «Codis».</li>';
+ $('swList').innerHTML=sws.length?sws.map(p=>{const last=C.fb.filter(f=>f.user_id===p.id&&f.kind==='dia').at(-1);return`<li data-sw="${p.id}"><span><strong>${esc(p.name)}</strong><br><span class="sub">${last?'Última resposta: '+coNomDia(last.day).toLowerCase():'Sense respostes'}</span></span><span class="co-u">${last?cGc(coEstat(p.id,last.day).n):''}<span class="sub">›</span></span></li>`}).join(''):'<li class="empty">Encara no hi ha cap nedador amb compte. Crea un codi a «Codis».</li>';
  // notes
  const un=C.notes.filter(n=>!n.seen).length;$('unread').textContent=un;$('unread').hidden=!un;
  $('anonList').innerHTML=C.notes.length?C.notes.map(n=>`<div class="alert"><span class="dot" style="background:${n.seen?'var(--line)':'var(--gold)'}"></span><span style="flex:1"><span class="sub">${dLabel(n.day)} · ${esc(n.cat)}</span><br>${esc(n.txt)}</span><button class="linkb" data-delnote="${n.id}">Esborra</button></div>`).join(''):'<p class="empty">No hi ha notes.</p>';
@@ -356,17 +420,18 @@ document.addEventListener('click',async e=>{
 function openSwimmer(id){const C=S.coach,p=C.profiles.find(x=>x.id===id);if(!p)return;const fb=C.fb.filter(f=>f.user_id===id);const sy=(C.sync||[]).find(x=>x.swimmer_key===p.swimmer_id);const sw=SWIM[p.swimmer_id]||(sy&&{year:sy.year});
  const marks=p.swimmer_id?marksOf(p.swimmer_id,sy):[];const best={};marks.forEach(m=>{if(!best[m.ev]||m.t<best[m.ev].t)best[m.ev]=m});
  const goals=C.goals.filter(g=>g.user_id===id);
- const notes=fb.filter(f=>f.txt||(f.words||[]).length||(f.why||[]).length||f.pain||f.kind==='setmana'||f.fam_txt||f.fam_energia||(f.fam_nosap||[]).length).slice(-10).reverse();
+ const ult=fb.filter(f=>f.kind==='dia').at(-1),E=ult&&coEstat(id,ult.day),esc7=[...new Set(fb.map(f=>f.day))].reverse().map(d=>coEstat(id,d)).filter(e=>e.nota).slice(0,8);
  $('swDetail').innerHTML=`<div class="card"><button class="linkb" data-swback>‹ Tots els nedadors</button><h2>${esc(p.name)}</h2><p class="sub">${sw&&sw.year?esc(category(sw.year)+' · '+sw.year):'Sense any de naixement'} · consentiment: ${esc(p.consent_by||'—')}${p.consent_at?' ('+dLabel(p.consent_at.slice(0,10))+')':''}</p>
-  <h2 style="margin-top:12px">Últimes respostes</h2>${gridHTML(fb,false,'gtC')}</div>
-  ${(()=>{const B=balance(fb);return B?`<div class="card">${balHTML(B,'coach')}</div>`:''})()}
-  <div class="card"><h2>Càrrega d'entrenament</h2>${loadHTML(fb)}</div>
+  </div>
+  ${E?`<div class="card"><h2>${cGc(E.n)} ${coNomDia(E.day)}: ${NIV[E.n][2].toLowerCase()}</h2>${E.R.length?`<p class="co-n">${E.R.map(q=>`<span>${q[1]} ${q[2]}</span>`).join('')}</p>`:''}${coDetall(E)}</div>`:''}
+  <div class="card"><h2>Últimes respostes</h2>${gridHTML(fb,false,'gtC')}</div>
+  ${esc7.length?`<div class="card"><h2>Què ha escrit</h2>${esc7.map(e=>coEscrit(p,e,1)).join('')}</div>`:''}
   ${(()=>{const t=topWords(fb.filter(f=>f.day>=daysAgo(21)),8);return t.length?`<div class="card"><h2>Com diu que se sent</h2><p class="sub">Paraules de les últimes 3 setmanes.</p><div class="chips wrap">${t.map(([w,n])=>`<span class="chip wtag${WNEG.has(w)?' neg':''}">${esc(w)} · ${n}</span>`).join('')}</div></div>`:''})()}
-  <div class="card"><h2>Comentaris</h2>${notes.length?notes.map(f=>`<div class="alert"><span class="dot" style="background:${f.pain?'var(--bad)':'var(--s1)'}"></span><span><span class="sub">${dShort(f.day)}${f.kind==='setmana'?' · setmana '+f.setmana+'/5':''}</span><br>${f.pain?'Molèstia: '+esc(f.pain)+(f.pain_since?' · '+esc(f.pain_since.toLowerCase()):'')+'<br>'+(f.pain_how?'«'+esc(f.pain_how)+'»<br>':''):''}${flagged(f)?'<strong style="color:var(--bad)">⚠ Revisa-ho amb calma</strong><br>':''}${(f.words||[]).length?`<span class="wl">${f.words.map(w=>`<span class="chip wtag${WNEG.has(w)?' neg':''}">${esc(w)}</span>`).join('')}</span>`:''}${(f.why||[]).length?`<span class="sub">Per què: ${esc(f.why.join(', '))}</span><br>`:''}${f.fam_energia||f.fam_son||f.fam_anim||f.fam_txt||(f.fam_nosap||[]).length?`<span class="sub">Família: energia ${f.fam_energia||((f.fam_nosap||[]).includes('energia')?'no ho sap':'—')} · son ${f.fam_son||((f.fam_nosap||[]).includes('son')?'no ho sap':'—')} · ànim ${f.fam_anim||((f.fam_nosap||[]).includes('anim')?'no ho sap':'—')}</span>${f.fam_txt?' «'+esc(f.fam_txt)+'»':''}<br>`:''}${esc(f.txt||'')}${f.good?'Bé: «'+esc(f.good)+'» ':''}${f.better?'Costa: «'+esc(f.better)+'» ':''}${f.help?'Vol treballar: «'+esc(f.help)+'»':''}</span></div>`).join(''):'<p class="empty">Cap comentari.</p>'}</div>
+  ${loadWeeks(fb).some(w=>w.n)?`<div class="card"><h2>Càrrega d'entrenament</h2>${loadHTML(fb)}</div>`:''}
   <h2 class="fx-tit" style="margin:22px 4px 0">La fitxa de ${esc(p.name.split(' ')[0])}</h2><div id="swFitxa"></div>
   <div class="card"><h2>Millors marques i objectius</h2>${Object.keys(best).length?`<table><thead><tr><th>Prova</th><th class="n">Millor</th><th class="n">Objectiu</th></tr></thead><tbody>${Object.values(best).map(m=>{const g=goals.find(x=>x.event===m.ev);return`<tr><td>${esc(m.ev)}</td><td class="n">${fmt(m.t)}</td><td class="n">${g?fmt(g.time):'—'}</td></tr>`}).join('')}</tbody></table>`:'<p class="empty">Sense marques.</p>'}</div>
   <div class="card"><h2>Compte</h2><div class="row"><button class="btn" data-reset="${p.id}">Canvia la contrasenya</button><button class="btn" data-deluser="${p.id}" style="color:var(--bad)">Esborra el compte</button></div></div>`;
- $('swDetail').hidden=false;$('swListCard').hidden=true;scrollTo(0,0);fxObreCoach(p,sy,marks,Object.fromEntries(goals.map(g=>[g.event,+g.time])));requestAnimationFrame(()=>drawFb($('cFb'),fb,$('cFbTip')))}
+ $('swDetail').hidden=false;$('swListCard').hidden=true;scrollTo(0,0);fxObreCoach(p,sy,marks,Object.fromEntries(goals.map(g=>[g.event,+g.time])))}
 
 
 // ── Guia de benvinguda (només nedadors; surt la primera vegada i es pot tornar a obrir) ──
