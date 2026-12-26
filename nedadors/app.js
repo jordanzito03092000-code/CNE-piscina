@@ -88,8 +88,8 @@ async function start(){
  if(error&&senseXarxa(error)){if(cp&&cp.me.id===session.user.id)return obreCopia(cp);show('auth');toast('No hi ha connexió. Torna-ho a provar quan en tinguis.');return}
  if(error||!p){toast(error?errMsg(error):'Aquest compte no té perfil.');await sb.auth.signOut();show('auth');return}
  S.me=p;show('app');
- if(p.role==='entrenador'){$('introAgain').hidden=true;$('obreFitxa').hidden=true;$('navSw').hidden=true;$('navCo').hidden=false;$('cat').textContent='Entrenador';$('hi').textContent='Hola, '+p.name+'!';await loadCoach();go('cAvui')}
- else{$('navSw').hidden=false;$('navCo').hidden=true;await loadSwimmer();go('inici');maybeIntro()}
+ if(p.role==='entrenador'){$('introAgain').hidden=true;$('obreFitxa').hidden=true;$('navSw').hidden=true;$('navCo').hidden=false;$('cat').textContent='Entrenador';$('hi').textContent='Hola, '+p.name+'!';await loadCoach();go('cAvui');avisa()}
+ else{$('navSw').hidden=false;$('navCo').hidden=true;await loadSwimmer();go('inici');let vista=false;try{vista=!!localStorage.getItem('cne-ned-intro-'+p.id)}catch(e){}maybeIntro();avisa(!vista)}
 }
 
 function obreCopia(c){S.me=c.me;S.sense=true;show('app');$('navSw').hidden=false;$('navCo').hidden=true;posaNedador(c.sync,c.prof);S.goals=c.goals||{};S.fb=[];renderSwimmer();go('inici');toast('Sense connexió: veus l\'última còpia de la teva fitxa.')}
@@ -128,7 +128,7 @@ function renderNext(){const td=iso(new Date()),comps=new Map();
   const c=comps.get(doc.ev)||{title:doc.title,date:doc.date,city:doc.city||'',planned:[],rows:[]};c.rows=doc.rows.map(r=>({name:r.name||'Prova '+r.n,heat:r.heat,lane:r.lane,entry:r.entry}));comps.set(doc.ev,c)}
  const list=[...comps.values()].sort((a,b)=>a.date<b.date?-1:1);$('nextCard').hidden=!list.length;
  $('nextComp').innerHTML=list.map(c=>`<div class="comp" style="padding:8px 0;border-top:1px solid var(--line)"><h3>${esc(c.title)}</h3><p class="meta">${dLabel(c.date)}${c.city?' · '+esc(c.city):''}</p>${c.rows.length?c.rows.map(r=>`<div class="res"><span>${esc(r.name)}</span><span class="pill">Sèrie ${esc(r.heat)} · Carril ${esc(r.lane)}</span><span class="t">${esc(r.entry||'')}</span></div>`).join(''):c.planned.map(n=>`<div class="res"><span>${esc(n)}</span><span></span><span class="sub">Sèries pendents</span></div>`).join('')}</div>`).join('')}
-function renderInici(){{const x=S.me&&FX&&!FX.coach?fxProximes(FX).find(({e})=>(!e.deadline?.close||e.deadline.close>=iso(new Date()))&&!Object.keys((S.prof.prefs||{})[e.id]||{}).length):null;$('triaCard').hidden=!x;if(x)$('triaCard').innerHTML=`<h2>Què t’agradaria nedar?</h2><p class="sub">${esc(x.e.title)}, ${dLlarg(x.e.start)}. Digues quines proves vols nedar per sobre de tot i quines no.</p><div class="row" style="margin-top:10px"><button class="btn goldb" data-tria>Tria les proves</button></div>`}const done=S.fb.some(f=>f.day===iso(new Date())&&f.kind==='dia');
+function renderInici(){renderNou();{const x=S.me&&FX&&!FX.coach?fxProximes(FX).find(({e})=>(!e.deadline?.close||e.deadline.close>=iso(new Date()))&&!Object.keys((S.prof.prefs||{})[e.id]||{}).length):null;$('triaCard').hidden=!x;if(x)$('triaCard').innerHTML=`<h2>Què t’agradaria nedar?</h2><p class="sub">${esc(x.e.title)}, ${dLlarg(x.e.start)}. Digues quines proves vols nedar per sobre de tot i quines no.</p><div class="row" style="margin-top:10px"><button class="btn goldb" data-tria>Tria les proves</button></div>`}const done=S.fb.some(f=>f.day===iso(new Date())&&f.kind==='dia');
  $('todayCard').innerHTML=done?`<h2>Gràcies per avui ✓</h2><p class="sub">Els entrenadors ja tenen el teu feedback.</p>`:`<h2>Com estàs avui?</h2><p class="sub">Trigues 20 segons i ens ajuda a ajustar els entrenaments.</p><div class="row" style="margin-top:10px"><button class="btn main" data-go="feedback">Respon ara</button></div>`;
  const lastD=S.marks.reduce((a,m)=>m.d>a?m.d:a,'');const last=S.marks.filter(m=>m.d===lastD);
  $('lastComp').innerHTML=last.length?`<p class="sub">${esc(last[0].comp)} · ${dLabel(lastD)}</p>`+last.map(m=>`<div class="res"><span>${esc(m.ev)}${m.rank?` <span class="sub">· ${m.rank}a</span>`:''}</span>${isPB(m)?'<span class="pill gold">MMP</span>':'<span></span>'}<span class="t">${fmt(m.t)}</span></div>`).join(''):'<p class="empty">Encara no hi ha resultats.</p>';
@@ -697,6 +697,29 @@ document.addEventListener('change',async e=>{const F=FX,d=e.target.dataset||{};i
  if(d.fxfo){const txt=e.target.value.trim(),{error}=await(txt?sb.from('comp_focus').upsert({swimmer_key:F.k,ev:d.fxfo,txt,updated_at:new Date().toISOString()}):sb.from('comp_focus').delete().eq('swimmer_key',F.k).eq('ev',d.fxfo));if(error)return toast(errMsg(error));F.prof.focus[d.fxfo]=txt;toast('Objectiu desat')}});
 document.addEventListener('toggle',e=>{const o=e.target.dataset?.fxo;if(o)fxObert[o]=e.target.open},true);
 $('obreFitxa').onclick=()=>go('perfil');$('triaCard').onclick=e=>{if(e.target.closest('[data-tria]')){go('perfil');$('fxComp').scrollIntoView()}};
+
+// ══ NOVETATS ══
+const nvQui=()=>S.me?.role==='entrenador'?'coach':S.kids?'petit':'gran';
+function avisa(estrena){NOVETATS.comprova({qui:nvQui(),clau:'ned-'+S.me.id,estrena,vesA:go})}
+$('camp').onclick=()=>{if(S.me)NOVETATS.obre(NOVETATS.per(nvQui()),{vesA:go})};
+NOVETATS.versio();
+// «Nou per a tu»: què ha canviat a la seva fitxa des de l'última vegada que ho va veure en aquest mòbil.
+// Al mòbil només es guarda una empremta (un número), no el text.
+const petja=t=>{let h=7;for(const c of String(t))h=(h*31+c.charCodeAt(0))|0;return String(h)};
+function nouEstat(){const P=S.prof||{},o={};if(P.tecnica)o.tec=petja(JSON.stringify(P.tecnica));
+ for(const a of P.assoliments||[])o['ass|'+petja(a.t+a.d)]='1';for(const[e,t]of Object.entries(P.focus||{}))o['fo|'+e]=petja(t);
+ for(const m of P.resultats?.marks||[])o['res|'+m.c]=String(+(o['res|'+m.c]||0)+1);for(const d of P.series||[])o['ser|'+d.ev]=petja(JSON.stringify(d.rows));return o}
+const nouClau=()=>'cne-ned-vist-'+S.me.id;
+function renderNou(){const el=$('nouCard');if(!S.me||S.me.role!=='nedador'||!S.prof?.resultats){el.hidden=true;return}const ara=nouEstat(),abans=NOVETATS.llegeix(nouClau());if(!abans){NOVETATS.desa(nouClau(),ara);el.hidden=true;return}
+ const td=iso(new Date()),nom=e=>FAN.find(x=>x.id===e)?.title||S.prof.series?.find(x=>x.ev===e)?.title||'una competició',c=NOVETATS.canvis(abans,ara),L=[];
+ for(const k of c){const[t,v]=k.split('|');if(t==='res')L.push(['resultats',`Ja hi ha els teus resultats: ${COMP[v]?.title||'última competició'}`]);
+  else if(t==='ser'){const d=S.prof.series.find(x=>x.ev===v);if(d&&d.date>=td)L.push(['inici',`Ja saps la teva sèrie i el carril: ${nom(v)}`])}
+  else if(t==='tec')L.push(['perfil',S.kids?'L’entrenador t’ha explicat què has de practicar ara':'L’entrenador ha valorat la teva tècnica']);
+  else if(t==='fo')L.push(['perfil',`Tens un objectiu nou: ${nom(v)}`])}
+ const na=c.filter(k=>k.startsWith('ass|')).length;if(na)L.unshift(['perfil',na===1?'Tens un assoliment nou!':`Tens ${na} assoliments nous!`]);
+ el.hidden=!L.length;if(!L.length){NOVETATS.desa(nouClau(),ara);return}
+ el.innerHTML=`<h2>Nou per a tu</h2><ul class="list">${L.slice(0,6).map(([v,t])=>`<li><span>${esc(t)}</span>${v==='inici'?'':`<button class="btn" data-go="${v}">Mira-ho</button>`}</li>`).join('')}</ul><button class="btn goldb" id="nouOk" style="width:100%;margin-top:8px">D’acord, ja ho he vist</button>`;
+ $('nouOk').onclick=()=>{NOVETATS.desa(nouClau(),nouEstat());el.hidden=true}}
 
 start();
 }

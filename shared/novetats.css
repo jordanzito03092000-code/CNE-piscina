@@ -1,0 +1,15 @@
+/* Novetats: iguals a CNE Piscina i a CNE Nedadors. */
+#novetats{--nv-b:light-dark(#fff,#131f30);--nv-i:light-dark(#10223a,#eef3f8);--nv-m:light-dark(#5b6878,#a3b1c2);--nv-l:light-dark(#d9e1eb,#26364c);border:0;border-radius:22px;padding:22px 20px 18px;margin:auto;width:min(92vw,420px);max-height:86vh;background:var(--nv-b);color:var(--nv-i);box-shadow:0 20px 60px #0006;text-align:left}
+#novetats[open]{display:flex;flex-direction:column}
+#novetats::backdrop{background:#0b2a5bcc}
+#novetats h2{font-size:24px;margin:0 0 6px}
+.nv-l{overflow-y:auto;min-height:0}
+.nv{padding:14px 0;border-top:1px solid var(--nv-l)}.nv:first-child{border-top:0}
+.nv h3{font-size:18px;margin:0 0 4px;color:inherit}.nv p{margin:0;font-size:16px;line-height:1.45}.nv small{display:block;margin-top:8px;color:var(--nv-m);font-size:13px}
+#novetats button{font:inherit;font-weight:600;min-height:46px;border-radius:12px;padding:0 16px;cursor:pointer;text-transform:none;letter-spacing:0}
+.nv button{margin-top:10px;border:1px solid var(--nv-l);background:transparent;color:inherit}
+#novetats .nv-ok{border:0;background:#e0ab00;color:#1b1400;width:100%;margin-top:12px;flex:none}
+.nv-camp{position:relative}.nv-camp svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
+#nvVersio{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:40;max-width:536px;margin:auto;display:flex;align-items:center;gap:12px;padding:10px 10px 10px 16px;border-radius:14px;background:#0b2a5b;color:#fff;border:1px solid #ffffff40;font-weight:600}
+#nvVersio span{flex:1}#nvVersio button{font:inherit;font-weight:600;min-height:44px;border:0;border-radius:10px;padding:0 14px;background:#e0ab00;color:#1b1400;cursor:pointer}
+.nv-l:focus:not(:focus-visible),#novetats .nv-ok:focus:not(:focus-visible){outline:0}
