@@ -1,5 +1,5 @@
 // App dels nedadors: funciona sense connexió amb l'última versió desada. Les dades (Supabase) sempre van per xarxa.
-const CACHE='cne-nedadors-v14';
+const CACHE='cne-nedadors-v15';
 const FILES=['./','index.html','app.css','app.js','exercicis-base.js','exanim.js','config.js','lib/supabase.js','manifest.webmanifest','../fan-data.js','../minimes-data.js','../shared/assist.js','../shared/novetats.js','../shared/novetats.css','../icon-192.png','../apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('cne-nedadors')&&x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
