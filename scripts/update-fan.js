@@ -7,7 +7,8 @@
 // Ús: node scripts/update-fan.js [carpeta-sortida]
 const fs=require('fs'),path=require('path'),os=require('os'),{execFileSync}=require('child_process');
 const OUT=path.resolve(process.argv[2]||path.join(__dirname,'..'));
-const {fanFetchAll,fanDecode,fanSeasonStart}=require(path.join(OUT,'fan.js'));
+const {calParse,fanFetchAll,fanDecode,fanSeasonStart}=require(path.join(OUT,'fan.js'));
+const CAL_PAGE='https://fan.ad/calendari/';
 const NORM_PAGE='https://fan.ad/normatives-i-circulars/';
 const UA={headers:{'User-Agent':'CNE-app-calendari/1.0'}};
 
@@ -167,8 +168,14 @@ function buildIcs(events,stamp){
     catch(err){console.warn(`No s'ha pogut llegir ${n.label}: ${err.message}`)}
   }
   attach(events,deadlines,programs);
+  // Calendari de tota la temporada (PDF). Si no es pot llegir bé, es conserva el que ja hi havia.
+  let calendar=null;
+  try{const pg=await (await fetch(CAL_PAGE,UA)).text(),u=[...pg.matchAll(/href="([^"]+\.pdf)"/gi)].map(m=>m[1]).find(x=>/calendari/i.test(x)&&!/art[ií]stica|waterpolo/i.test(x));if(!u)throw new Error('no hi ha cap PDF');
+    const r=await fetch(u,UA);if(!r.ok)throw new Error(r.status);const c=calParse(pdfText(Buffer.from(await r.arrayBuffer())));if(c.rows.length<15)throw new Error(`només s'hi han llegit ${c.rows.length} competicions`);calendar={url:u,...c}}
+  catch(err){console.warn(`Calendari anual de la FAN: ${err.message}. Es conserva l'anterior.`);
+    try{const s=fs.readFileSync(path.join(OUT,'fan-data.js'),'utf8');calendar=JSON.parse(s.slice(s.indexOf('{'),s.lastIndexOf('}')+1)).calendar||null}catch{}}
   const today=new Date().toISOString().slice(0,10);
-  fs.writeFileSync(path.join(OUT,'fan-data.js'),`// Còpia del calendari de natació de la FAN, amb els terminis d'inscripció de les normatives.\n// Generat per scripts/update-fan.js el ${today}. No l'editis a mà.\nconst FAN_SNAPSHOT=${JSON.stringify({checked:today,events})};\n`);
+  fs.writeFileSync(path.join(OUT,'fan-data.js'),`// Còpia del calendari de natació de la FAN, amb els terminis d'inscripció de les normatives.\n// Generat per scripts/update-fan.js el ${today}. No l'editis a mà.\nconst FAN_SNAPSHOT=${JSON.stringify({checked:today,events,calendar})};\n`);
   const stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
   fs.writeFileSync(path.join(OUT,'inscripcions.ics'),buildIcs(events,stamp));
   console.log(`${events.length} competicions, ${events.filter(e=>e.deadline).length} amb termini d'inscripció, ${events.filter(e=>e.program).length} amb programa de proves.`);
