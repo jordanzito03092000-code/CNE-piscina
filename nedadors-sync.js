@@ -1,7 +1,7 @@
 // Sincronització amb l'app dels nedadors (carpeta nedadors/, Supabase).
 // L'entrenador entra amb el seu compte d'entrenador a Ajustos. A partir d'aquí, cada canvi de les fitxes
 // es puja sol: per a cada nedador només el nom, l'any, les marques afegides a mà i les proves previstes
-// de les properes competicions. No es pugen ritmes de referència, sexe ni res dels altres nedadors.
+// de les properes competicions, i el calendari de competicions del seu grup. No es pugen ritmes de referència, sexe ni res dels altres nedadors.
 let nsClient=null,nsTimer=null,nsLast='';
 const NS_KEY='cne-nedadors-sync';
 const nsState=()=>{try{return JSON.parse(localStorage.getItem(NS_KEY))||{}}catch{return{}}};
@@ -24,8 +24,8 @@ function nsPayload(){const today=todayISO();const rows=new Map();
   for(const[swId,ns]of Object.entries(bySw||{})){const s=(S.swimmers||[]).find(x=>x.id===swId);if(!s||!ns?.length)continue;
    const names=ns.map(n=>(e.program?.events||[]).find(p=>p.n===n)).filter(Boolean).map(p=>({n:p.n,name:p.name}));
    if(names.length)row(nsKey(s),s.name,s.year).plan.push({ev:e.id,title:e.title,date:e.start,city:e.city||'',events:names})}}
- // Entrenaments que l'entrenador ha decidit ensenyar (sessions.js).
- if(window.planNedadors)for(const[k,l]of planNedadors())if(rows.has(k))rows.get(k).plan.push(...l);
+ // Calendari de competicions del pla del grup (planificacio.js). Si ja hi té proves previstes, s'ajunten.
+ if(window.compsNedadors)for(const[k,l]of compsNedadors()){const r=rows.get(k);if(!r)continue;for(const c of l){const x=r.plan.find(p=>p.ev===c.ev);if(x){const{events,title,city,...q}=c;Object.assign(x,q)}else r.plan.push(c)}}
  const gone=new Set((typeof RD!=='undefined'&&RD.gone)||[]);
  return[...rows.values()].filter(r=>r.name&&!gone.has(r.swimmer_key))}
 async function nsSync(force){const st=nsState();if(!st.on)return;const btn=document.getElementById('nsNow'),msg=document.getElementById('nsMsg');if(force&&btn){btn.disabled=true;btn.textContent='Enviant…'}
@@ -39,7 +39,7 @@ function nsSoon(){clearTimeout(nsTimer);nsTimer=setTimeout(()=>nsSync(false),400
 if(typeof save==='function'){const _save=save;save=function(){const r=_save.apply(this,arguments);nsSoon();return r}}
 
 function nsPaint(note,bad){const box=document.getElementById('nsBox');if(!box)return;const st=nsState();
- if(st.on){box.innerHTML=`<h3 style="margin-top:20px">App dels nedadors</h3><p class="muted small">Connectat com <strong>${esc(st.name||'entrenador')}</strong>. Les fitxes es pugen soles quan canvien${st.at?` · última: ${new Date(st.at).toLocaleString('ca',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} (${st.n} nedadors)`:''}. Cada nedador només veu el seu nom, les seves marques i les proves que nedarà.</p>
+ if(st.on){box.innerHTML=`<h3 style="margin-top:20px">App dels nedadors</h3><p class="muted small">Connectat com <strong>${esc(st.name||'entrenador')}</strong>. Les fitxes es pugen soles quan canvien${st.at?` · última: ${new Date(st.at).toLocaleString('ca',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} (${st.n} nedadors)`:''}. Cada nedador només veu el seu nom, les seves marques les proves que nedarà i el calendari de competicions. Els entrenaments no es comparteixen.</p>
   ${note?`<p id="nsMsg" class="small" role="status" style="font-weight:600;color:${bad?'#b42318':'var(--ok)'}">${esc(note)}</p>`:''}<div class="row"><button class="ghost" id="nsNow">Sincronitza ara</button><button class="ghost" id="nsPc">Resultats per al PC</button><button class="ghost" id="nsOut">Desconnecta</button></div>`;
   $('#nsPc').onclick=()=>{if(!RD.marks.length){toast('Encara no hi ha resultats en aquest mòbil.');return}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(RD)],{type:'application/json'}));a.download='resultats-data.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
   $('#nsNow').onclick=()=>nsSync(true);
