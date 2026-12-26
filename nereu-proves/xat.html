@@ -99,6 +99,9 @@ form.peu{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px s
 const URL_SB = 'https://vbmkvcllazfxojpftgyd.supabase.co'
 const SB = supabase.createClient(URL_SB, 'sb_publishable_pTHUtrYR8z5kO5HlC6LOHQ_VkDpNmiq', { auth: { storageKey: 'nereu-proves-xat' } })
 const $ = (s) => document.querySelector(s)
+// Veu (Jarvis) suspesa el 26/12/2026: a peu de piscina no és prou fiable. El codi es conserva; per reactivar-la, posar true.
+const VEU_ACTIVA = false
+if (!VEU_ACTIVA) for (const q of ['.veu', '#conv', '#mic', '.ajuda']) $(q).classList.add('amaga')
 let conversa = null, alies = {}
 
 const ERRORS = {
@@ -237,6 +240,7 @@ async function seguent() {
 let parlant = 0
 const perDir = []   // respostes que esperen que l'entrenador acabi de parlar
 function parla(text) {
+  if (!VEU_ACTIVA) return
   if (escoltant && (veuDetectada || !conv)) { perDir.push(text); return }   // no el tallem mentre parla
   parlant++; estat()
   pausaEscolta()
@@ -323,6 +327,7 @@ async function revisa(blob, jo) {
 
 // 🎤 Nota de veu manual
 async function micToc() {
+  if (!VEU_ACTIVA) return
   if (conv) return aturaConv()
   if (rec && rec.state === 'recording') { clearTimeout(limit); rec.stop(); return }
   try { await obreMic() } catch { ajuda('Cal permetre el micròfon a Safari per poder parlar.'); return }
@@ -341,6 +346,7 @@ async function micToc() {
 const INACTIU_MS = 120000
 let ultimaParaula = 0
 async function iniciaConv() {
+  if (!VEU_ACTIVA) return
   try { await obreMic() } catch { ajuda('Cal permetre el micròfon a Safari per poder parlar.'); return }
   conv = true; ultimaParaula = performance.now(); $('#conv').classList.add('on')
   speechSynthesis.speak(new SpeechSynthesisUtterance(' '))   // l'iPhone només deixa parlar si s'ha començat amb un toc
