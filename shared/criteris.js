@@ -4,14 +4,15 @@
 (function(root){
  const L={
   // ——— Ritmes i intensitat ———
-  'zones.factors':{n:'Percentatge de velocitat de cada zona',v:{AEL:.75,AEM:.825,AEI:.85,VO2:.95,RP:1},font:'configuració de l’app des de la primera versió'},
-  'zones.tolerancia':{n:'Marge per donar per bo un ritme',v:{RP:.02,VEL:.02,altres:.03},font:'proposta de l’app'},
+  'zones.factors':{n:'Percentatge de velocitat de cada zona',v:{AEL:.75,AEM:.825,AEI:.85,VO2:.95,RP:1},font:'configuració de l’app des de la primera versió',entrenador:'2026-12-28'},
+  'zones.curtes':{n:'Repeticions curtes d’aeròbic: es neden al ritme d’una marca més llarga',v:{zones:['AEL','AEM','AEI'],d:200},font:'decisió de l’entrenador: amb la marca de 50 o de 100 sortien més ràpides que la velocitat crítica',entrenador:'2026-12-28'},
+  'zones.tolerancia':{n:'Marge per donar per bo un ritme',v:{RP:.02,VEL:.02,altres:.03},font:'proposta de l’app',entrenador:'2026-12-28'},
   'zones.critica':{n:'Marge respecte a la velocitat crítica',v:{alt:1.05,baix:.9},font:'proposta de l’app'},
   'serie.perdua':{n:'Pèrdua de ritme que fa saltar l’avís',v:{RP:.02,altres:.03},font:'decisió de l’entrenador, provisional fins a revisar-la amb dades reals',nereu:'v1.1, documents 04 i 05',entrenador:'2026-12-24'},
-  'serie.regularitat':{n:'Variació a partir de la qual el ritme és poc regular',v:.02,font:'proposta de l’app',nereu:'v1.1, document 05'},
+  'serie.regularitat':{n:'Variació a partir de la qual el ritme és poc regular',v:.02,font:'proposta de l’app',nereu:'v1.1, document 05',entrenador:'2026-12-28'},
   // ——— Sessió ———
   'sessio.metres_minut':{n:'Metres per minut segons l’edat',v:[16,22,30,38,42,42],font:'proposta de l’app'},
-  'sessio.recuperacio':{n:'Recuperació mínima i màxima de cada zona, en proporció al temps nedat',v:{AEL:[.05,.45],AEM:[.05,.4],AEI:[.08,.5],VO2:[.3,1.6],RP:[.1,8],VEL:[2,14]},font:'proposta de l’app'},
+  'sessio.recuperacio':{n:'Recuperació mínima i màxima de cada zona, en proporció al temps nedat',v:{AEL:[.05,.45],AEM:[.05,.4],AEI:[.08,.5],VO2:[.3,1.6],RP:[.1,8],VEL:[4,14]},font:'proposta de l’app; el mínim de velocitat, decisió de l’entrenador',entrenador:'2026-12-28'},
   'sessio.topalls':{n:'Metres intensos màxims per sessió i edat',v:{RP:[0,0,500,800,1000,1000],VO2:[0,0,0,900,1200,1200],VEL:[250,300,400,500,500,500],AEI:[0,0,900,1500,2000,2000]},font:'proposta de l’app'},
   'sessio.carrils':{n:'Diferència de ritme màxima dins d’un carril',v:1.07,font:'proposta de l’app'},
   'sessio.minuts':{n:'Durada de referència de la sessió segons l’edat',v:[60,60,75,105,105,105],font:'proposta de l’app'},
@@ -34,7 +35,7 @@
   // ——— Seguiment ———
   'nereu.lectura':{n:'Quan Nereu parla de millora, estabilitat o caiguda al final',v:{estable:.005,caiguda:.04,sortida:.88},font:'proposta de l’app'}};
  // Quins criteris hi ha darrere de cada recomanació que surt a la pantalla.
- const US={sessio:['zones.factors','sessio.metres_minut','sessio.recuperacio','sessio.topalls','sessio.carrils','sessio.prova'],pla:['pla.progressio','pla.afinament','pla.zones','pla.duresa','pla.cicles'],
+ const US={sessio:['zones.factors','zones.curtes','sessio.metres_minut','sessio.recuperacio','sessio.topalls','sessio.carrils','sessio.prova'],pla:['pla.progressio','pla.afinament','pla.zones','pla.duresa','pla.cicles'],
   tests:['tests.marge','tests.repeticio','tests.cicle','tests.sortides'],proves:['comp.aprop','comp.cami','comp.proves'],nereu:['nereu.lectura','sessio.prova']};
  const fixa=o=>{if(o&&typeof o==='object'){Object.values(o).forEach(fixa);Object.freeze(o)}return o};fixa(L);fixa(US);
  const cal=id=>{if(!Object.hasOwn(L,id))throw new Error('criteri desconegut: '+id);return L[id]};

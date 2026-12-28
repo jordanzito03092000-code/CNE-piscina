@@ -18,5 +18,11 @@ as.deepEqual(R.sortida(30.6,60),{cd:95,rec:95-30.6});a(R.sortida(40,20).rec,20);
 // Velocitat crítica
 let c=R.critica([{d:200,t:130},{d:400,t:276}]);a(c.v,200/146,.0001);a(c.per100,73,.01);as.equal(R.critica([{d:200,t:130}]),null);as.equal(R.critica([{d:100,t:60},{d:200,t:130}]),null);as.equal(R.critica([{d:200,t:130},{d:400,t:250}]),null);as.equal(R.critica([{d:200,t:130},{d:400,t:400}]),null);
 as(R.contrast('AEI',50,32.6,c).n);as.equal(R.contrast('AEI',100,72,c).n,'');as(R.contrast('AEM',50,33,c).n);as.equal(R.contrast('AEL',200,170,c).n,'');as(R.contrast('VO2',100,80,c).n);as.equal(R.contrast('AEI',100,72,null),null);
+// Aeròbic curt: per sota de 200 m mana la marca de 200, a ritme constant. VO₂ i ritme de prova continuen amb la seva distància.
+for(const z of['AEL','AEM','AEI']){for(const d of[25,50,100,150])as.equal(R.marcaDe(z,d),200);as.equal(R.marcaDe(z,200),200);as.equal(R.marcaDe(z,400),400)}
+for(const z of['VO2','RP']){as.equal(R.marcaDe(z,25),50);as.equal(R.marcaDe(z,100),100)}
+a(R.zona(145,200,100,.85),85.29,.01);a(R.zona(145,200,50,.85),42.65,.01);a(R.zona(145,200,200,.75),193.33,.01);a(R.zona(30,50,25,.95),15.79,.01);as(Number.isNaN(R.zona(145,200,100,0)));as(Number.isNaN(R.zona(NaN,200,100,.85)));
+// Amb 200 en 2:25 i 400 en 5:08,8, l'AEI curt queda per sota de la velocitat crítica i dins del marge.
+{const c=R.critica([{d:200,t:145},{d:400,t:308.8}]);for(const d of[50,100]){const x=R.contrast('AEI',d,R.zona(145,200,d,.85),c);as(x.r<1&&x.r>.9&&!x.n);as(R.contrast('AEM',d,R.zona(145,200,d,.825),c).n==='')}}
 as.equal(R.desDe('Des del podi, amb arribada de cursa'),'podi');as.equal(R.desDe('Ritme de la segona meitat del 200, no el de la sortida'),'paret');
 console.log('OK ritmes');

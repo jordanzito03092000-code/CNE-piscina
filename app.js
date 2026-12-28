@@ -67,7 +67,7 @@ function digitsToTime(v){const d=String(v||'').replace(/\D/g,'').replace(/^0+(?=
  const cc=d.slice(-2),rest=d.slice(0,-2);if(rest.length<=2)return `${rest},${cc}`;return `${rest.slice(0,-2)}:${rest.slice(-2)},${cc}`}
 const mmss=s=>{s=Math.round(s);return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
 const roundUp5=s=>Math.ceil(s/5)*5;
-const paceAt=(ref,dist,z,pool=S.pool,stroke=S.stroke,cat=S.paceCat)=>ref&&zoneF(z)?ref.t*distRatio(pool,stroke,dist,ref.d,cat)/zoneF(z):NaN;
+const paceAt=(ref,dist,z,pool=S.pool,stroke=S.stroke,cat=S.paceCat)=>{const D=RITMES.marcaDe(z,dist);return ref&&zoneF(z)?RITMES.zona(ref.t*distRatio(pool,stroke,D,ref.d,cat),D,dist,zoneF(z)):NaN};
 // Ritme d'una sèrie de la biblioteca. «RP R200» és el ritme d'un tram del 200, no el temps d'una cursa de la distància de la sèrie.
 const refDe=t=>Number((String(t||'').match(/\bR(\d{2,4})\b/)||[])[1])||0;
 function paceSet(ref,i,pool,stroke,cat){const D=i.ref||refDe(i.desc);if(!ref||i.zone!=='RP'||!D)return paceAt(ref,i.dist,i.zone,pool,stroke,cat);
@@ -171,7 +171,7 @@ function paintOut(){
  const saved=refOf(sw,S.pool,S.stroke);
  $('#saveRef').innerHTML=sw&&ref&&!(saved&&saved.d===ref.d&&Math.abs(saved.t-ref.t)<.005)?`<button class="link" id="saveRefBtn">Desa ${fmt(ref.t)} com a referència de ${esc(sw.name)}</button>`:'';
  if($('#saveRefBtn'))$('#saveRefBtn').onclick=()=>{sw.refs=sw.refs||{};sw.refs[S.pool]={...(sw.refs[S.pool]||{}),[S.stroke]:{t:ref.t,d:ref.d}};save();paintOut();toast('Referència desada.')};
- if(S.mode==='serie'){const z=ZONES.find(x=>x[0]===S.zone);$('#zoneHint').textContent=`${z[3]} · ${pct(z[2])} de la velocitat de referència`}
+ if(S.mode==='serie'){const z=ZONES.find(x=>x[0]===S.zone);$('#zoneHint').textContent=`${z[3]} · ${pct(z[2])} de la velocitat de referència${RITMES.marcaDe(S.zone,S.sdist)>Math.max(50,S.sdist)?', al ritme del 200':''}`}
  if(!ref&&!(S.mode==='serie'&&groupRows().length)){out.innerHTML=`<p class="empty">Escriu un temps per veure els ritmes.</p>`;return}
  const who=sw?sw.name:'Referència',refTxt=ref?`${ref.d} m ${strokeName(S.stroke).toLowerCase()} en ${fmt(ref.t)} · piscina de ${S.pool} · ${(PACE_CATS.find(x=>x[0]===S.paceCat)||[])[1]||''}`:'';
  if(S.mode==='taula'){
@@ -180,7 +180,7 @@ function paintOut(){
   <table class="ptable"><thead><tr><th scope="col">Dist.</th>${ZONES.map(([z,l,f])=>`<th scope="col" class="zc-${z}">${l}<small>${pct(f)}</small></th>`).join('')}</tr></thead>
   <tbody>${rows.map(d=>`<tr${d===ref.d?' class="ref"':''}><td>${d}</td>${ZONES.map(([z])=>`<td>${fmt(paceAt(ref,d,z))}</td>`).join('')}</tr>`).join('')}</tbody></table>
   ${provaHTML(ref)}
-  <p class="muted small">Temps de nedar sense descans. La columna RP és el temps equivalent en una cursa de cada distància. Les distàncies no són proporcionals: exponents de cada categoria i estil calculats amb el rànquing per edats de la Federació Catalana de Natació (com més llarga, més lent el ritme). Després es divideix pel percentatge de la zona.</p>
+  <p class="muted small">Temps de nedar sense descans. La columna RP és el temps equivalent en una cursa de cada distància. Les distàncies no són proporcionals: exponents de cada categoria i estil calculats amb el rànquing per edats de la Federació Catalana de Natació (com més llarga, més lent el ritme). Després es divideix pel percentatge de la zona. En AEL, AEM i AEI, per sota de 200 m es fa servir el ritme del 200: amb la marca de 50 o de 100 sortirien massa ràpids.</p>
   <div class="actions"><button class="ghost" id="share">Comparteix la taula</button></div>`;
   $('#share').onclick=()=>share(`Ritmes ${who} · ${refTxt}\n`+rows.map(d=>`${d} m: `+ZONES.map(([z,l])=>`${l} ${fmt(paceAt(ref,d,z))}`).join(' · ')).join('\n'));
   return;

@@ -97,7 +97,7 @@
 
  // ——— Ritmes, recuperació i sortides ———
  const LIM=CR.v('sessio.recuperacio');
- function descans(i,t){if(i.rest)return i.rest;if(i.z==='VEL')return Math.max(45,t*4);if(i.k==='peus'||i.k==='tècnica'||i.z==='TEC')return i.d<=25?20:15;
+ function descans(i,t){if(i.rest)return i.rest;if(i.z==='VEL')return Math.max(45,t*LIM.VEL[0]);if(i.k==='peus'||i.k==='tècnica'||i.z==='TEC')return i.d<=25?20:15;
   switch(i.z){case'AEL':return cl(t*.12,10,30);case'AEM':return cl(t*.15,10,40);case'AEI':return cl(t*.18,10,45);case'VO2':return cl(t*.6,25,120);case'RP':return i.ref<=50?Math.max(45,t*3.5):i.ref<=100?Math.max(30,t*1.2):i.ref<=200?Math.max(15,t*.5):Math.max(10,t*.25)}
   return i.r>1?15:0}
  // Temps orientatiu per 100 m aeròbic lleuger segons categoria. Només serveix per calcular la durada quan no hi ha cap marca.
@@ -124,8 +124,8 @@
  function comprova(s,c,G){const o=[],put=(ok,n,t)=>o.push({ok,n,t}),m=metres(s),its=s.b.flatMap(b=>b.i),pet=c.nv<2,z=k=>sum(its.filter(i=>i.z===k&&(!i.k||i.k==='nedar')),i=>i.r*i.d);
   const max=Math.round(c.min*RIT[c.nv]/50)*50,obj=Math.min(c.m,max);put(Math.abs(m-obj)<=Math.max(150,obj*.1),'Volum',`${m.toLocaleString('ca')} m, amb un objectiu de ${obj.toLocaleString('ca')}${c.m>max?' (limitat per edat i minuts)':''}`);
   const mi=Math.round(G.dur/60);put(G.dur<=c.min*60,'Durada',`${mi} de ${c.min} minuts${c.min-mi>=10?`: en queden ${c.min-mi} de marge`:''}${G.estimada?', estimada sense marques':''}`);
-  const curtes=[],llargues=[],inv=[];for(const[i,g]of G.it){if(i.r<2)continue;const L=LIM[i.z];for(const f of g.fila.length?g.fila:[{cd:g.cd,t:g.t0,q:[]}]){const ra=(f.cd-f.t)/f.t;if(f.cd-f.t<4.9){const q=f.q.filter(x=>x.rec<4.9);inv.push(q.length?`${q.map(x=>x.x.n).join(', ')} a ${i.r}×${i.d}`:`${i.r}×${i.d}`)}else if(L&&(!i.k||i.k==='nedar')&&!(i.rest)&&ra<L[0]&&f.cd-f.t<9.9)curtes.push(`${i.r}×${i.d} ${i.z}`);else if(L&&(!i.k||i.k==='nedar')&&ra>L[1]&&f.cd-f.t>25)llargues.push(`${i.r}×${i.d} ${i.z}`)}
-    if(i.z==='VEL'&&g.fila.concat(g.fila.length?[]:[{cd:g.cd,t:g.t0}]).some(f=>f.cd-f.t<30))curtes.push(`${i.r}×${i.d} velocitat`)}
+  const curtes=[],llargues=[],inv=[];for(const[i,g]of G.it){if(i.r<2)continue;const L=LIM[i.z];for(const f of g.fila.length?g.fila:[{cd:g.cd,t:g.t0,q:[]}]){const ra=(f.cd-f.t)/f.t;if(f.cd-f.t<4.9){const q=f.q.filter(x=>x.rec<4.9);inv.push(q.length?`${q.map(x=>x.x.n).join(', ')} a ${i.r}×${i.d}`:`${i.r}×${i.d}`)}else if(L&&i.z!=='VEL'&&(!i.k||i.k==='nedar')&&!(i.rest)&&ra<L[0]&&f.cd-f.t<9.9)curtes.push(`${i.r}×${i.d} ${i.z}`);else if(L&&(!i.k||i.k==='nedar')&&ra>L[1]&&f.cd-f.t>25)llargues.push(`${i.r}×${i.d} ${i.z}`)}
+    if(i.z==='VEL'&&g.fila.concat(g.fila.length?[]:[{cd:g.cd,t:g.t0}]).some(f=>f.cd-f.t<(!i.k||i.k==='nedar'?f.t*L[0]-.01:30)))curtes.push(`${i.r}×${i.d} velocitat`)}
   const u=l=>[...new Set(l)].slice(0,2).join(' i ');put(!inv.length,'Sortides',inv.length?`No hi ha temps per descansar: ${u(inv)}`:'Tothom arriba amb temps de sortir');
   put(!curtes.length&&!llargues.length,'Recuperació',curtes.length?`Massa curta per a la intensitat: ${u(curtes)}`:llargues.length?`Massa llarga per a la intensitat: ${u(llargues)}`:'Adequada a cada intensitat');
   const cat=[];if(pet&&(z('AEI')||z('VO2')||z('RP')))cat.push('hi ha intensitat alta per a prebenjamí o benjamí');if(c.nv===2&&z('VO2'))cat.push('el VO₂ encara no toca a aleví');for(const k of['RP','VO2','AEI'])if(TOPE[k][c.nv]&&z(k)>TOPE[k][c.nv]*1.15)cat.push(`massa metres de ${k}: ${z(k)}`);if(c.nv<4&&its.some(i=>i.st==='Papallona'&&i.d>(pet?25:50)&&i.k!=='peus'&&i.z!=='RP'))cat.push('papallona massa llarga');put(!cat.length,'Categoria',cat.length?cat.join('; '):'Adequada a l’edat');

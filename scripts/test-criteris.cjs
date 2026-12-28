@@ -12,5 +12,10 @@ for(const[f,us]of[['seguiment.js','nereu'],['seguiment.js','tests'],['sessions.j
 const S=m('sessions'),T=m('calendari-tests'),V=m('serie');as.equal(S.RIT,C.v('sessio.metres_minut'));as.equal(S.LIM,C.v('sessio.recuperacio'));as.equal(m('proves').RIT,S.RIT);as.equal(T.LIM,C.v('tests.marge'));as.equal(T.PER,C.v('tests.cicle'));
 as.equal(V.maxDrop('RP'),.02);as.equal(V.maxDrop('AEM'),.03);as.equal(V.FLAGS.cv,C.v('serie.regularitat'));
 as(p('app.js').includes("CRITERIS.v('zones.factors')"));
+// Signats per l'entrenador el 28 de desembre de 2026. Només és validat el que Nereu també ha contrastat.
+for(const id of['zones.factors','zones.curtes','zones.tolerancia','serie.regularitat','sessio.recuperacio'])as.equal(C.L[id].entrenador,'2026-12-28',id);
+as.deepEqual(Object.keys(C.L).filter(id=>C.estat(id)==='validat'),['serie.perdua','serie.regularitat']);
+// Les dues pantalles que calculen ritmes i el revisor passen per la mateixa funció.
+for(const f of['app.js','sessions.js','shared/valida.js'])as(/marcaDe\(/.test(p(f))&&/\.zona\(/.test(p(f)),f+': calcula ritmes pel seu compte');as.equal(m('sessions').LIM.VEL[0],4);
 as(p('ARCHITECTURE.md').includes(`Avui n'hi ha ${Object.keys(C.L).length}`),'ARCHITECTURE.md no diu el nombre de criteris actual');
 console.log(`criteris: proves correctes (${Object.keys(C.L).length} criteris, ${C.pendents().length} pendents de validar)`);

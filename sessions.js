@@ -25,10 +25,10 @@ function mmp(s,st,D,cat){const all=marques(),M=all[s.k]||all[s.sw?.id]||all[s.sw
 function critica(s,st){const all=marques(),M=all[s.k]||all[s.sw?.id]||all[s.sw?.fanId]||{};return RITMES.critica(Object.entries(M[S.pool==='50 m'?'50 m':'25 m']||{}).map(([k,v])=>({d:+k.split('|')[0],e:k.split('|')[1],...v})).filter(v=>v.e===st&&(!v.date||PLAN.diff(v.date,todayISO())<=365)))}
 // Ritme que ja ha demostrat a «Entrenament en directe» amb la mateixa sèrie, si n'hi ha 3 repeticions o més en 6 setmanes.
 function demostrat(s,i){let l=[],dia='';for(const h of window.liveHist?.()||[]){if(h.discarded||PLAN.diff(h.date,todayISO())>42||(h.pool||'25 m')!==(S.pool||'25 m'))continue;const v=h.logs.filter(g=>{const q=h.sets[g.si];return g.sw===s.sw.id&&q&&q.dist===i.d&&q.zone===i.z&&q.stroke===i.st&&q.kind==='nedar'}).map(g=>g.t);if(v.length>=3){l=v;dia=h.date;break}}return l.length?{t:l.reduce((a,b)=>a+b,0)/l.length,dia}:null}
-const ritmeDe=cat=>(s,i)=>{if(['Prebenjamí','Benjamí'].includes(cat))return null;const D=i.ref||Math.max(50,i.d),q=mmp(s,i.st,D,cat);if(!q)return null;if(!i.ref&&!zoneF(i.z))return null;
+const ritmeDe=cat=>(s,i)=>{if(['Prebenjamí','Benjamí'].includes(cat))return null;const D=i.ref||RITMES.marcaDe(i.z,i.d),q=mmp(s,i.st,D,cat);if(!q)return null;if(!i.ref&&!zoneF(i.z))return null;
  // Ritme de prova: el tram de la cursa que s'assaja, sense l'avantatge de la sortida si no es surt del podi.
  if(i.ref){const r=RITMES.prova({t:q.t,d:D,sp:q.sp},i.d,RITMES.desDe(i.t+' '+i.nota));return r&&{t:r.t,mmp:q.t,dm:D,est:q.est||r.font==='estimat',tram:r.font}}
- const t=q.t/zoneF(i.z),h=demostrat(s,i),av=RITMES.contrast(i.z,i.d,t,critica(s,i.st))?.n||'';return h&&h.t>t*1.03?{t:h.t,mmp:q.t,dm:D,est:q.est,fet:h.dia}:{t,mmp:q.t,dm:D,est:q.est,av}};
+ const t=RITMES.zona(q.t,D,i.d,zoneF(i.z)),h=demostrat(s,i),av=RITMES.contrast(i.z,i.d,t,critica(s,i.st))?.n||'';return h&&h.t>t*1.03?{t:h.t,mmp:q.t,dm:D,est:q.est,fet:h.dia}:{t,mmp:q.t,dm:D,est:q.est,av}};
 const baseDe=cat=>s=>{const q=mmp(s,'Lliure',100,cat);return q?q.t/zoneF('AEL'):null};
 const nivell=c=>PROVES.CATS.indexOf(c);
 const motor=(g,abs=[],carr=0)=>{const sws=g.qui.filter(s=>!abs.includes(s.k)).map(s=>Object.assign(s,{n:Q.curtNom(s)}));return s=>X.graella(s,sws,{ritme:ritmeDe(g.cat),base:baseDe(g.cat),nv:nivell(g.cat),carrers:carr})};

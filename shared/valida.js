@@ -2,7 +2,7 @@
 // i «avisos» (criteri esportiu, ho decideix l'entrenador). «notes» són recordatoris de piscina i material. Mai aprova res. Provat a scripts/test-valida.cjs.
 (function(root){
  const CR=typeof module!=='undefined'&&module.exports?require('./criteris.js'):root.CRITERIS,ZF=CR.v('zones.factors');
- const X=typeof module!=='undefined'&&module.exports?require('./sessions.js'):root.SESSIONS,CAT=['Prebenjamí','Benjamí','Aleví','Infantil','Júnior','Absolut'],nom=z=>X.ZN[z]||z,de=z=>(/^[aeiou]/i.test(nom(z))?'d’':'de ')+nom(z),m=v=>v.toLocaleString('ca')+' m';
+ const R=typeof module!=='undefined'&&module.exports?require('./ritmes.js'):root.RITMES,X=typeof module!=='undefined'&&module.exports?require('./sessions.js'):root.SESSIONS,CAT=['Prebenjamí','Benjamí','Aleví','Infantil','Júnior','Absolut'],nom=z=>X.ZN[z]||z,de=z=>(/^[aeiou]/i.test(nom(z))?'d’':'de ')+nom(z),m=v=>v.toLocaleString('ca')+' m';
  const PROVA={Lliure:[50,100,200,400,800,1500],Esquena:[50,100,200],Braça:[50,100,200],Papallona:[50,100,200],Estils:[100,200,400]};
  // Marques de mostra per edat (100 crol, segons): només per calcular durades i si una sortida és possible. No són de cap nedador.
  const MOSTRA=[130,110,88,72,64,60];
@@ -39,12 +39,12 @@
    if(/sense respirar|apnea/i.test(t)&&i.d>=25)a('Seguretat',`${i.r}×${i.d}: contenir la respiració, només amb vigilància i mai fins al límit`);const su=t.match(/(\d+)(?:\s*[-a]\s*(\d+))?\s*m\s+(?:sota|subaqu)/i);if(su&&+(su[2]||su[1])>=15)a('Seguretat',`${i.r}×${i.d}: ${su[2]||su[1]} m subaquàtics repetits demanen descans complet i vigilància`)}
   // ——— Per edat: durada, sortides, descans, topalls i material ———
   const per=new Map(),posa=(k,t,c)=>{const x=k+'|'+t;(per.get(x)||per.set(x,[]).get(x)).push(c)};let dades=null;
-  for(const nv of cats){const B=MOSTRA[nv],ritme=(x,i)=>{const D=i.ref||Math.max(50,i.d),T=B*({Lliure:1,Esquena:1.1,Braça:1.28,Papallona:1.15,Estils:1.14})[i.st]*Math.pow(D/100,1.09);return{t:i.ref?T*i.d/D*1.02:T/ZF[i.z],mmp:T,dm:D}},G=X.graella(s,[{k:'x',n:'mostra'}],{nv,base:()=>B/ZF.AEL,ritme,carrers:1}),min=o.min?.[CAT[nv]]||MIN[nv],mi=Math.round(G.dur/60),c=CAT[nv];
+  for(const nv of cats){const B=MOSTRA[nv],ritme=(x,i)=>{const D=i.ref||R.marcaDe(i.z,i.d),T=B*({Lliure:1,Esquena:1.1,Braça:1.28,Papallona:1.15,Estils:1.14})[i.st]*Math.pow(D/100,1.09);return{t:i.ref?T*i.d/D*1.02:R.zona(T,D,i.d,ZF[i.z]),mmp:T,dm:D}},G=X.graella(s,[{k:'x',n:'mostra'}],{nv,base:()=>B/ZF.AEL,ritme,carrers:1}),min=o.min?.[CAT[nv]]||MIN[nv],mi=Math.round(G.dur/60),c=CAT[nv];
    dades={m:tot,min:mi,...(dades?{min:Math.max(dades.min,mi),min0:Math.min(dades.min0??dades.min,mi)}:{})};
    if(mi>min)posa('Durada',`no cap en ${min} minuts`,`${c} (${mi})`);if(tot>min*X.RIT[nv]*1.05)posa('Volum',`${m(tot)} són massa per als minuts que té`,c);
    for(const[i,g]of G.it){if(i.r<2)continue;const t=g.t0,q=`${i.r}×${i.d}${i.z?' '+nom(i.z):''}`,L=X.LIM[i.z],ned=!i.k||i.k==='nedar';
     const cm=i.cdL&&Math.max(...i.cdL);if(i.cdL&&ned&&L&&cm-t<3)posa(cm<t*.9?'Sortides!':'Sortides',`${q}: la sortida cada ${X.rel(cm)} no deixa descansar`,c);
-    else if(i.rest&&L&&ned){const r=i.rest/t;if(i.z==='VEL'?i.rest<Math.max(30,t*2):r<L[0])posa('Descans',`${q}: ${X.rel(i.rest)} de descans és curt per a aquesta intensitat`,c);else if(i.z!=='VEL'&&r>L[1]*1.15&&i.rest>25)posa('Descans',`${q}: ${X.rel(i.rest)} de descans és llarg i baixa l’estímul`,c)}}
+    else if(i.rest&&L&&ned){const r=i.rest/t;if(r<L[0])posa('Descans',`${q}: ${X.rel(i.rest)} de descans és curt per a aquesta intensitat`,c);else if(i.z!=='VEL'&&r>L[1]*1.15&&i.rest>25)posa('Descans',`${q}: ${X.rel(i.rest)} de descans és llarg i baixa l’estímul`,c)}}
    for(const z of['AEI','VO2','RP','VEL']){const v=its.filter(i=>i.z===z&&(!i.k||i.k==='nedar')).reduce((n,i)=>n+i.r*i.d,0),T=X.TOPE[z][nv];if(!v)continue;if(T===0)posa('Categoria',`${nom(z)} no toca encara a aquesta edat`,c);else if(v>T*1.15)posa('Categoria',`${m(v)} ${de(z)} superen el topall orientatiu de ${m(T)}`,c)}
    if(nv<3&&f.mat.includes('pales'))posa('Material','les pales, només a partir d’infantil',c);if(nv<4&&its.some(i=>i.st==='Papallona'&&i.d>(nv<2?25:50)&&i.k!=='peus'))posa('Categoria','papallona massa llarga per mantenir la tècnica',c)}
   for(const[x,cs]of per){const[k,t]=x.split('|');(k.endsWith('!')?e:a)(k.replace('!',''),`${cs.join(', ')}: ${t}`)}

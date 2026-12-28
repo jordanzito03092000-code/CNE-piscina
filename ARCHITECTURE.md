@@ -52,7 +52,7 @@ Cada entrada de `shared/criteris.js` té nom, valor (`v`) o lloc on és (`a`), f
 - `nereu`: versió i document de la base de coneixement que l'ha contrastat.
 - `entrenador`: data en què l'entrenador responsable l'ha aprovat.
 
-Només és **validat** si hi són tots dos. `US` diu quins criteris hi ha darrere de cada recomanació, i `senseValidar()` escriu l'avís a la pantalla mentre en falti algun. Avui n'hi ha 24 i un de validat: la pèrdua de ritme (3 %, i 2 % a ritme de prova).
+Només és **validat** si hi són tots dos. `US` diu quins criteris hi ha darrere de cada recomanació, i `senseValidar()` escriu l'avís a la pantalla mentre en falti algun. Avui n'hi ha 25 i dos de validats: la pèrdua de ritme (3 %, i 2 % a ritme de prova) i la regularitat (2 %). Quatre més porten la signatura de l'entrenador i esperen el contrast de Nereu: percentatges de zona, repeticions curtes d'aeròbic, marge de ritme i recuperacions.
 
 Per incorporar coneixement de Nereu:
 
