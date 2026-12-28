@@ -2,7 +2,7 @@
 
 Els canvis que veuen els usuaris també són a `shared/novetats.js`.
 
-## Sense publicar (branca `consolidacio`)
+## 2026-12-28
 
 ### Seguretat i privacitat
 - Els noms i les marques només es carreguen amb compte i s'esborren del mòbil en sortir.

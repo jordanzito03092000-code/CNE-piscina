@@ -2,14 +2,15 @@
 
 Cada fase acaba amb proves i amb el vistiplau de l'entrenador responsable. No hi ha dates: l'ordre el marca el que cal per a la següent.
 
-## 1. Consolidar (feta a la branca, pendent de publicar)
+## 1. Consolidar
 
 - [x] Dades personals només amb compte
 - [x] Permisos per entrenador i grup, amb marxa enrere
 - [x] Sincronització amb versions
 - [x] Proves de càlculs, permisos i navegador a cada canvi
 - [x] Criteris separats dels càlculs, amb estat de validació
-- [ ] Aplicar el SQL a producció, fusionar a `main` i comprovar-ho **(cal aprovació)**
+- [x] Fusionar a `main`
+- [ ] Aplicar el SQL a producció i comprovar-ho
 - [ ] Font de Pages a «GitHub Actions», perquè una prova fallida aturi la publicació **(cal aprovació)**
 - [ ] Protegir `main` **(cal aprovació)**
 - [ ] Activar la protecció de contrasenyes filtrades a Supabase, si el pla ho permet **(cal aprovació)**

@@ -1,6 +1,6 @@
 # Arquitectura
 
-Estat a la branca `consolidacio`, 28 de desembre de 2026. El que encara no és a producció hi està indicat.
+Estat del 28 de desembre de 2026. El que encara no és a producció hi està indicat.
 
 ## Vista general
 
