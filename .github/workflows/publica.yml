@@ -51,7 +51,7 @@ jobs:
         if: steps.font.outputs.tipus == 'workflow'
         run: |
           mkdir -p /tmp/web && git archive HEAD | tar -x -C /tmp/web
-          rm -rf /tmp/web/.github /tmp/web/scripts /tmp/web/nedadors/*.sql /tmp/web/nedadors/functions
+          rm -rf /tmp/web/*.md /tmp/web/.github /tmp/web/scripts /tmp/web/nedadors/*.sql /tmp/web/nedadors/functions
           printf '{"commit":"%s","at":"%s"}\n' "$(git rev-parse HEAD)" "$(date -u +%FT%TZ)" > /tmp/web/versio.json
       - uses: actions/upload-pages-artifact@v3
         if: steps.font.outputs.tipus == 'workflow'

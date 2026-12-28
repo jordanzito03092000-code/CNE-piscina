@@ -1,6 +1,7 @@
 // Nereu escrit: llegeix les dades que l'entrenador ja té autoritzades i les separa en fets, inferències i hipòtesis.
 // Tot es calcula al mòbil: cap nom ni cap dada surt a cap model extern. No canvia mai res: només proposa. Provat a scripts/test-nereu.cjs.
 (function(root){
+ const LE=(typeof module!=='undefined'&&module.exports?require('./criteris.js'):root.CRITERIS).v('nereu.lectura');
  const R=typeof module!=='undefined'&&module.exports?require('./ritmes.js'):root.RITMES,K=typeof module!=='undefined'&&module.exports?require('./control.js'):root.CONTROL;
  const dies=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5),n1=(v,d=1)=>(Math.round(v*10**d)/10**d).toFixed(d).replace('.',','),pc=v=>n1(Math.abs(v)*100)+' %';
  const tm=s=>{const c=Math.round(s*100),m=Math.floor(c/6000),x=Math.floor(c%6000/100),y=String(c%100).padStart(2,'0');return m?`${m}:${String(x).padStart(2,'0')},${y}`:`${x},${y}`};
@@ -11,9 +12,9 @@
   const proves=[...G.values()].map(l=>l.sort((a,b)=>a.date.localeCompare(b.date))).sort((a,b)=>b.length-a.length);
   if(!any.length)X.push('No hi ha cap marca de l’últim any');
   for(const l of proves.slice(0,3)){const a=l[0],z=l.at(-1),b=l.reduce((x,m)=>m.t<x.t?m:x);F.push(l.length===1?`${a.nom}: ${tm(a.t)}, una sola marca en un any`:`${a.nom}: de ${tm(a.t)} a ${tm(z.t)} en ${l.length} curses. La millor, ${tm(b.t)}`);
-   if(l.length>=3){const mig=q=>q.reduce((s,m)=>s+m.t,0)/q.length,k=Math.floor(l.length/2),c=mig(l.slice(-k))/mig(l.slice(0,k))-1;if(Math.abs(c)<.005){I.push(`${a.nom}: temps estables (${pc(c)} de canvi entre les primeres curses i les últimes)`);senyals.estable=1}else{I.push(`${a.nom}: ${c<0?'millora':'és més lent'} (${pc(c)} entre les primeres curses i les últimes)`);senyals[c<0?'millora':'pitjor']=1}}
+   if(l.length>=3){const mig=q=>q.reduce((s,m)=>s+m.t,0)/q.length,k=Math.floor(l.length/2),c=mig(l.slice(-k))/mig(l.slice(0,k))-1;if(Math.abs(c)<LE.estable){I.push(`${a.nom}: temps estables (${pc(c)} de canvi entre les primeres curses i les últimes)`);senyals.estable=1}else{I.push(`${a.nom}: ${c<0?'millora':'és més lent'} (${pc(c)} entre les primeres curses i les últimes)`);senyals[c<0?'millora':'pitjor']=1}}
    const p=[...l].reverse().find(m=>R.trams(m)&&m.d>=100),q=p&&R.trams(p);if(q&&q.pas===50&&q.l.length>=3){const r=q.l.slice(1),cai=r.at(-1)/r[0]-1,so=q.l[0]/(r.reduce((s,x)=>s+x,0)/r.length);F.push(`${p.nom} del ${p.date.split('-').reverse().join('/')}: ${q.l.map(x=>n1(x)).join(' · ')}`);
-    if(cai>.04){I.push(`Al ${p.nom} perd ${pc(cai)} entre el segon 50 i l’últim`);senyals.cau=1;if(so<.88){H.push('Potser surt massa ràpid i ho paga al final. Es pot provar amb una sortida més controlada i comparar els parcials');senyals.surt=1}}}}
+    if(cai>LE.caiguda){I.push(`Al ${p.nom} perd ${pc(cai)} entre el segon 50 i l’últim`);senyals.cau=1;if(so<LE.sortida){H.push('Potser surt massa ràpid i ho paga al final. Es pot provar amb una sortida més controlada i comparar els parcials');senyals.surt=1}}}}
   if(proves.length&&proves.every(l=>l.length<3))X.push('Calen tres curses de la mateixa prova per parlar de tendència');
   const as=d.assist;if(!as||as.n<8)X.push('Falten llistes d’assistència per valorar-la'+(as?.n?` (n’hi ha ${as.n})`:''));else{F.push(`Assistència: ${as.pc} % (${as.p} de ${as.n} sessions)`);if(as.pc<60&&(senyals.estable||senyals.pitjor))H.push('Amb aquesta assistència, l’estancament pot venir de les hores d’aigua i no del tipus d’entrenament')}
   const se=(d.sessions||[]).filter(s=>s.pct!=null);if(se.length>=3)F.push(`Ha fet ${se.length} sessions cronometrades, amb un ${Math.round(se.reduce((n,s)=>n+s.pct,0)/se.length)} % dels metres amb dada`);

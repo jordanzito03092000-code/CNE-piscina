@@ -1,7 +1,7 @@
 // Accés als campionats de Catalunya (FCN) i d'Espanya (RFEN): qui té el temps, a qui li falta poc i fins quan compta.
 // Càlculs purs (sense pantalla ni xarxa). Dades a minimes-data.js. Provats a scripts/test-classif.cjs.
 (function(root){
- const APROP=1.03;// «A prop»: fins a un 3 % per sobre de la mínima
+ const CR=typeof module!=='undefined'&&module.exports?require('./criteris.js'):root.CRITERIS,APROP=CR.v('comp.aprop');// «A prop»: fins a un 3 % per sobre de la mínima
  const dies=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5),p2=p=>String(p||'25').startsWith('50')?'50':'25';
  // Columna de la taula segons sexe i any. Si n'hi ha més d'una (Absolut i Sub-20), la més fàcil.
  function col(set,sw){if(!sw?.year||!sw.sex)return-1;const y=+sw.year,f=Object.values(set.times['25'])[0];let r=-1;

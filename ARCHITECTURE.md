@@ -1,0 +1,132 @@
+# Arquitectura
+
+Estat a la branca `consolidacio`, 28 de desembre de 2026. El que encara no és a producció hi està indicat.
+
+## Vista general
+
+```
+fan.ad (calendari, PDF) ──► GitHub Actions ──► fan-data.js, inscripcions.ics ──► GitHub Pages
+                                   │
+                                   └─ resultats i sèries (OIDC) ──► fan-import ──► Supabase
+                                                                                     ▲  ▲
+                            CNE Piscina (entrenadors) ── compte + RLS ───────────────┘  │
+                            CNE Nedadors (nedadors i famílies) ── compte + RLS ─────────┘
+```
+
+El codi és públic i les dades personals no. La protecció és al servidor (RLS). El que fa el mòbil només evita que hi quedin còpies.
+
+## Capes
+
+| Capa | On és | Què fa | Què no pot fer |
+|---|---|---|---|
+| Criteris | `shared/criteris.js` | Els números que són una decisió d'entrenador, amb font i estat de validació | Calcular |
+| Càlculs | `shared/*.js` | Funcions pures: reben dades i tornen resultats | Tocar la pantalla, la xarxa o el mòbil |
+| Dades | `boveda.js`, `nuvol.js`, `privat.js`, `nedadors-sync.js` | Desar al mòbil i sincronitzar | Decidir |
+| Pantalles | la resta de l'arrel i `nedadors/app.js` | Ensenyar, preguntar i confirmar | Portar criteris propis nous |
+
+Els mòduls de `shared/` funcionen igual al navegador i a Node. Per això es proven sense obrir l'app.
+
+### Mòduls de càlcul
+
+| Mòdul | Per a què |
+|---|---|
+| `ritmes` | Ritme de prova amb parcials o estimat, sortida i recuperació, velocitat crítica |
+| `serie` | Mitjana, variació, % de la marca i pèrdua d'una sèrie |
+| `compliment` | Previst i fet, sèrie a sèrie |
+| `control` | Protocols de test i evolució, només entre tests fets en les mateixes condicions |
+| `calendari-tests` | Quin test i quin dia, segons els cicles i les competicions |
+| `plan` | Cicles, setmanes, afinament, previst i fet |
+| `sessions`, `proves`, `propostes` | Munten i comproven sessions, per dia o per prova |
+| `valida` | Errors de càlcul i avisos d'un entrenament |
+| `classif`, `tria` | Mínimes i proposta de proves |
+| `assist` | Horaris, llistes i percentatges |
+| `nereu`, `pregunta` | Nereu escrit: entén la pregunta i separa fets, deduccions, hipòtesis i dades que falten |
+| `junta` | Unió de canvis de dos mòbils |
+
+`app.js` encara porta dues taules de referència, que són dades i no criteris: conversió entre distàncies per categoria (rànquings de la FCN) i la corba de World Aquatics.
+
+## Criteris i validació
+
+Cada entrada de `shared/criteris.js` té nom, valor (`v`) o lloc on és (`a`), font i dos camps:
+
+- `nereu`: versió i document de la base de coneixement que l'ha contrastat.
+- `entrenador`: data en què l'entrenador responsable l'ha aprovat.
+
+Només és **validat** si hi són tots dos. `US` diu quins criteris hi ha darrere de cada recomanació, i `senseValidar()` escriu l'avís a la pantalla mentre en falti algun. Avui n'hi ha 24 i un de validat: la pèrdua de ritme (3 %, i 2 % a ritme de prova).
+
+Per incorporar coneixement de Nereu:
+
+1. Nereu contrasta un criteri i en diu el document i la versió.
+2. L'entrenador responsable l'aprova.
+3. Un commit omple els dos camps i, si cal, canvia el valor. Si canvia el valor sense contrast nou, els camps es buiden.
+4. Les proves passen i la pantalla deixa de dir que és una proposta quan tots els criteris d'aquell ús estan validats.
+
+La base de coneixement és privada: aquí només s'hi cita el document, mai el text.
+
+## Dades
+
+Tot gira al voltant de la **clau del nedador**: l'identificador de la FAN o `man-…` si la fitxa s'ha fet a mà. L'uneix `nsKey()`.
+
+| Àmbit | On es desa | Clau | Qui hi escriu |
+|---|---|---|---|
+| Fitxa, marques a mà, proves previstes | `sync_docs` tipus `ned` * | nedador | Entrenadors |
+| Tests, debriefings, objectius de l'entrenador | dins de la mateixa fitxa * | nedador | Entrenadors |
+| Marques oficials, sèries | `club_data` | nedador | `fan-import` |
+| Assistència | `assist_groups`, `assist_sessions`, `assist_marks` | grup, dia, hora + nedador | Entrenadors |
+| Planificació, tests confirmats, sessions del dia | `train_plans` | grup | Entrenadors |
+| Sessions en directe, entrenaments propis | `sync_docs` tipus `live` i `own` * | compte | El mateix entrenador |
+| Tècnica, assoliments, objectiu de competició | `tech_reviews`, `swimmer_awards`, `comp_focus` | nedador | Entrenadors |
+| Preferències de proves | `event_prefs` | nedador + competició | El nedador |
+| Com estàs, objectius propis | `feedback`, `goals` | compte del nedador | El nedador |
+| Notes anònimes | `anon_notes` | cap | El nedador, sense identificar |
+
+\* Encara no és a producció: arriba amb `nuvol.sql`.
+
+Com es relaciona:
+
+```
+nedador ─┬─ marques ──► ritmes ──► sessió del dia ◄── pla del grup ◄── competicions
+         ├─ tests ────► evolució ──► Nereu            │
+         ├─ assistència ─► metres fets ◄──────────────┘
+         ├─ sessions en directe ─► compliment ─► càrrega
+         └─ debriefings ─► prioritats ─► propostes
+```
+
+La duresa de «Com estàs» només arriba a la planificació com a mitjana de grup i amb tres respostes o més.
+
+## Sincronització
+
+1. Tot es desa primer al mòbil. Sense xarxa, l'app funciona.
+2. El pendent és la diferència entre el que hi ha i l'última versió que el servidor va confirmar. Reenviar no duplica res.
+3. Cada document té versió. Si dos mòbils han canviat el mateix, `junta` uneix el que és compatible i pregunta la resta.
+4. Sense compte no es carrega cap nom. En sortir, s'esborren del mòbil. Si el servidor retira l'accés, també.
+
+## Permisos
+
+- Totes les taules tenen RLS i `anon` no en llegeix cap fila.
+- Un nedador veu només les seves dades.
+- Avui a producció, qualsevol entrenador ho veu tot. Amb `nedadors/acces.sql`, el coordinador ho veu tot i la resta només els seus grups.
+- Els comptes es creen només amb un codi d'invitació.
+- `fan-import` accepta només la identitat signada (OIDC) d'aquest repositori, `main` i el seu workflow.
+
+El 28 de desembre es va comparar l'esquema de producció amb el que surt dels fitxers d'aquí: columnes, funcions, polítiques i disparadors de `public`. Coincideix, i s'hi han afegit les polítiques d'exercicis, que només eren a producció.
+
+Ordre dels fitxers SQL: `supabase` → `exercicis-prod` → `assistencia` → `planificacio` → `perfil` → `acces` → `nuvol`. Els dos últims no estan aplicats.
+
+## Publicació
+
+`publica.yml` passa totes les proves. Si la font de GitHub Pages és «GitHub Actions», publica només el que les ha superat i en treu els SQL, els scripts i aquests documents. Si és «Deploy from a branch», com ara, GitHub publica pel seu compte i les proves només avisen.
+
+`update-fan.yml` actualitza calendari i resultats cada hora.
+
+## Proves
+
+| Tipus | On | Què protegeix |
+|---|---|---|
+| Càlculs | `scripts/test-*.cjs` | Cada motor, els criteris i que no hi hagi dades de nedadors |
+| Permisos | `scripts/test-*.sql` | Qui pot llegir i escriure cada taula, aplicar i desfer |
+| Navegador | `scripts/e2e/` | Privacitat, sincronització, seguiment i text maliciós, amb les dues apps |
+
+## Nereu amb model extern
+
+Viu a la branca `nereu/fase-1` i en un projecte de proves separat. No està connectat a aquestes apps. El Nereu de CNE Piscina calcula al mòbil i no envia res. Quan s'uneixin, el model ha de fer servir els mòduls de `shared/` i no fórmules pròpies.

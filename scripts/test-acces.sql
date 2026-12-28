@@ -81,5 +81,12 @@ select pg_temp.falla($q$insert into auth.users(raw_user_meta_data) values('{"cod
 insert into auth.sessions(user_id) values('00000000-0000-0000-0000-0000000000a1');set local role authenticated;select pg_temp.com('f1');
 select public.coach_reset_password('00000000-0000-0000-0000-0000000000a1','contrasenya-nova');select pg_temp.falla($q$select public.coach_reset_password('00000000-0000-0000-0000-0000000000c3','contrasenya-nova')$q$);
 reset role;do $$ begin assert (select count(*) from auth.sessions)=0; end $$;
+-- Exercicis: tothom amb compte els llegeix, només un entrenador els crea o els canvia, i sense compte no es veu res.
+insert into public.exercises(cat,title) values('mobilitat','Prova');
+set local role authenticated;select pg_temp.com('a1');
+do $$ begin assert pg_temp.n('select 1 from public.exercises')=1;assert pg_temp.toca($q$update public.exercises set title='x'$q$)=0,'un nedador canvia un exercici'; end $$;
+select pg_temp.falla($q$insert into public.exercises(cat,title) values('mobilitat','x')$q$);select pg_temp.falla($q$insert into storage.objects(bucket_id,name) values('exercicis','x')$q$);
+select pg_temp.com('f1');do $$ begin assert pg_temp.toca($q$update public.exercises set title='y'$q$)=1; end $$;insert into storage.objects(bucket_id,name) values('exercicis','x');
+set local role anon;select set_config('request.jwt.claims','',false);select pg_temp.falla('select 1 from public.exercises');
 rollback;
 \echo permisos OK

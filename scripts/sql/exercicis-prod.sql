@@ -19,3 +19,9 @@ create table if not exists public.exercises (
 );
 alter table public.exercises enable row level security;
 insert into storage.buckets (id, name, public) values ('exercicis','exercicis',false) on conflict do nothing;
+-- Permisos comprovats a producció el 2026-12-28.
+create policy "exercicis: llegir" on public.exercises for select to authenticated using (true);
+create policy "exercicis: entrenadors creen" on public.exercises for insert to authenticated with check (public.is_coach());
+create policy "exercicis: entrenadors editen" on public.exercises for update to authenticated using (public.is_coach()) with check (public.is_coach());
+create policy "videos exercicis: llegir" on storage.objects for select to authenticated using (bucket_id = 'exercicis');
+create policy "videos exercicis: pujar" on storage.objects for insert to authenticated with check (bucket_id = 'exercicis' and public.is_coach());

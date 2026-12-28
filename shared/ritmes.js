@@ -5,6 +5,7 @@
 //  · sortida (cd/): temps de repetició + recuperació.         · marca (MMP): temps de cursa, amb sortida des del podi.
 //  · ritme de prova: el temps que tocaria a cada tram d'una cursa. Amb sortida només val per al primer tram; des de paret és més lent.
 (function(root){
+ const C=typeof module!=='undefined'&&module.exports?require('./criteris.js'):root.CRITERIS,VC=C.v('zones.critica');
  const sum=l=>l.reduce((a,b)=>a+b,0),up5=s=>Math.ceil((s-1e-6)/5)*5,bo=t=>Number.isFinite(t)&&t>0;
  // Quant més ràpid és el primer 50 (amb sortida) que els altres. Surt de l'exemple publicat de 200 crol en 2:00 amb 30,6 de mitjana
  // als tres últims 50 (Papadimitriou, 2024): 28,2 contra 30,6. Per a altres proves i estils és una estimació: els parcials del nedador sempre manen.
@@ -32,9 +33,9 @@
   const v=(y.d-x.d)/(y.t-x.t);if(!bo(v)||v>=x.d/x.t||v<y.d/y.t*.85)return null;return{v,per100:100/v,de:[x.d,y.d]}}
  // El percentatge d'una zona s'aplica a la marca de la distància. En repeticions curtes surt més ràpid del que és aeròbic: això ho detecta.
  function contrast(z,d,t,vc){if(!vc||!bo(t)||!bo(d))return null;const r=d/t/vc.v,txt=Math.round(Math.abs(r-1)*100)+' %';
-  if(z==='AEI'&&r>1.05)return{r,n:`Surt un ${txt} més ràpid que la velocitat crítica: en repeticions de ${d} deixa de ser aeròbic intens`};
+  if(z==='AEI'&&r>VC.alt)return{r,n:`Surt un ${txt} més ràpid que la velocitat crítica: en repeticions de ${d} deixa de ser aeròbic intens`};
   if(['AEL','AEM'].includes(z)&&r>1)return{r,n:`Surt més ràpid que la velocitat crítica: no és ${z==='AEL'?'lleuger':'mitjà'}`};
-  if(z==='AEI'&&r<.9)return{r,n:`Surt un ${txt} més lent que la velocitat crítica: es queda curt per ser intens`};
+  if(z==='AEI'&&r<VC.baix)return{r,n:`Surt un ${txt} més lent que la velocitat crítica: es queda curt per ser intens`};
   if(z==='VO2'&&r<1)return{r,n:'Surt per sota de la velocitat crítica: no arriba a VO₂màx'};return{r,n:''}}
  // Des d'on se surt: «podi» o «sortida de cursa» a la nota o a la descripció.
  const desDe=txt=>/podi|poyet|sortida (de|des del) (cursa|podi)/i.test(txt||'')?'podi':'paret';

@@ -1,0 +1,48 @@
+// Criteris esportius del club, en un sol lloc i separats dels càlculs. Els mòduls de shared/ fan les operacions; aquí hi ha els números que són una decisió d'entrenador.
+// Un criteri només està VALIDAT quan l'han contrastat Nereu (`nereu`: versió i document) i l'entrenador responsable (`entrenador`: data). Si en falta un, l'app ho diu.
+// Per validar-ne un: s'omplen els dos camps en un commit. Per canviar-ne el valor: es canvia `v` i es tornen a buidar els dos camps. Provat a scripts/test-criteris.cjs.
+(function(root){
+ const L={
+  // ——— Ritmes i intensitat ———
+  'zones.factors':{n:'Percentatge de velocitat de cada zona',v:{AEL:.75,AEM:.825,AEI:.85,VO2:.95,RP:1},font:'configuració de l’app des de la primera versió'},
+  'zones.tolerancia':{n:'Marge per donar per bo un ritme',v:{RP:.02,VEL:.02,altres:.03},font:'proposta de l’app'},
+  'zones.critica':{n:'Marge respecte a la velocitat crítica',v:{alt:1.05,baix:.9},font:'proposta de l’app'},
+  'serie.perdua':{n:'Pèrdua de ritme que fa saltar l’avís',v:{RP:.02,altres:.03},font:'decisió de l’entrenador, provisional fins a revisar-la amb dades reals',nereu:'v1.1, documents 04 i 05',entrenador:'2026-12-24'},
+  'serie.regularitat':{n:'Variació a partir de la qual el ritme és poc regular',v:.02,font:'proposta de l’app',nereu:'v1.1, document 05'},
+  // ——— Sessió ———
+  'sessio.metres_minut':{n:'Metres per minut segons l’edat',v:[16,22,30,38,42,42],font:'proposta de l’app'},
+  'sessio.recuperacio':{n:'Recuperació mínima i màxima de cada zona, en proporció al temps nedat',v:{AEL:[.05,.45],AEM:[.05,.4],AEI:[.08,.5],VO2:[.3,1.6],RP:[.1,8],VEL:[2,14]},font:'proposta de l’app'},
+  'sessio.topalls':{n:'Metres intensos màxims per sessió i edat',v:{RP:[0,0,500,800,1000,1000],VO2:[0,0,0,900,1200,1200],VEL:[250,300,400,500,500,500],AEI:[0,0,900,1500,2000,2000]},font:'proposta de l’app'},
+  'sessio.carrils':{n:'Diferència de ritme màxima dins d’un carril',v:1.07,font:'proposta de l’app'},
+  'sessio.minuts':{n:'Durada de referència de la sessió segons l’edat',v:[60,60,75,105,105,105],font:'proposta de l’app'},
+  'sessio.prova':{n:'Quines sessions van bé per a cada prova',a:['shared/propostes.js','PLA'],font:'proposta de l’app'},
+  // ——— Planificació ———
+  'pla.progressio':{n:'Com puja i baixa la càrrega dins d’un cicle',v:{estable:[1],p21:[1,1.05,.7],p31:[.95,1,1.05,.7]},font:'proposta de l’app'},
+  'pla.afinament':{n:'Part del volum que queda a l’afinament',v:{0:[],1:[.6],2:[.75,.5],3:[.8,.65,.5]},font:'proposta de l’app'},
+  'pla.zones':{n:'Repartiment de metres per zona segons el tipus de sessió',v:{AEL:[85,15,0,0,0],AEM:[48,45,7,0,0],AEI:[45,20,35,0,0],VO2:[60,15,5,20,0],RP:[72,14,4,0,10]},font:'proposta de l’app'},
+  'pla.duresa':{n:'Duresa prevista de cada tipus de sessió',v:{AEL:3,AEM:4,AEI:6,VO2:8,RP:7},font:'proposta de l’app'},
+  'pla.cicles':{n:'Ordre i durada dels cicles',a:['shared/plan.js','propose'],font:'proposta de l’app'},
+  // ——— Tests de control ———
+  'tests.marge':{n:'Dies sense test abans i després d’una competició',v:{A:[10,3],B:[4,3],C:[2,1]},font:'proposta de l’app'},
+  'tests.repeticio':{n:'Setmanes entre dos tests iguals',v:{min:4,max:6},font:'proposta de l’app'},
+  'tests.cicle':{n:'Quin test va amb cada cicle',v:{base:['regular-10x100','control-400','vel-12x25'],especific:['mrp-16x50','estil-8x50','max-6x100'],competicio:['vel-12x25','estil-8x50'],tecnica:['estil-8x50','vel-12x25']},font:'proposta de l’app'},
+  'tests.sortides':{n:'Sortides dels protocols de test',a:['shared/control.js','PROTOCOLS'],font:'proposta de l’app'},
+  // ——— Competició ———
+  'comp.aprop':{n:'Quan una marca és a prop de la mínima',v:1.03,font:'proposta de l’app'},
+  'comp.cami':{n:'Fins on es mira una mínima per proposar una prova',v:1.06,font:'proposta de l’app'},
+  'comp.proves':{n:'Proves per nedador si la normativa no posa límit',v:3,font:'proposta de l’app'},
+  // ——— Seguiment ———
+  'nereu.lectura':{n:'Quan Nereu parla de millora, estabilitat o caiguda al final',v:{estable:.005,caiguda:.04,sortida:.88},font:'proposta de l’app'}};
+ // Quins criteris hi ha darrere de cada recomanació que surt a la pantalla.
+ const US={sessio:['zones.factors','sessio.metres_minut','sessio.recuperacio','sessio.topalls','sessio.carrils','sessio.prova'],pla:['pla.progressio','pla.afinament','pla.zones','pla.duresa','pla.cicles'],
+  tests:['tests.marge','tests.repeticio','tests.cicle','tests.sortides'],proves:['comp.aprop','comp.cami','comp.proves'],nereu:['nereu.lectura','sessio.prova']};
+ const fixa=o=>{if(o&&typeof o==='object'){Object.values(o).forEach(fixa);Object.freeze(o)}return o};fixa(L);fixa(US);
+ const cal=id=>{if(!Object.hasOwn(L,id))throw new Error('criteri desconegut: '+id);return L[id]};
+ const v=id=>cal(id).v;
+ // 'validat' (tots dos) · 'nereu' o 'entrenador' (només un) · 'pendent' (cap)
+ const estat=id=>{const c=cal(id);return c.nereu&&c.entrenador?'validat':c.nereu?'nereu':c.entrenador?'entrenador':'pendent'};
+ const pendents=us=>(us?US[us]:Object.keys(L)).filter(id=>estat(id)!=='validat');
+ // Què s'ha de dir al costat d'una recomanació. '' només si tots els seus criteris estan validats.
+ const avis=us=>pendents(us).length?'Proposta sense validar: els criteris encara els han de contrastar Nereu i l’entrenador.':'';
+ const api={L,US,v,estat,pendents,avis};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.CRITERIS=api;
+})(typeof self!=='undefined'?self:this);

@@ -1,0 +1,52 @@
+# Full de ruta
+
+Cada fase acaba amb proves i amb el vistiplau de l'entrenador responsable. No hi ha dates: l'ordre el marca el que cal per a la següent.
+
+## 1. Consolidar (feta a la branca, pendent de publicar)
+
+- [x] Dades personals només amb compte
+- [x] Permisos per entrenador i grup, amb marxa enrere
+- [x] Sincronització amb versions
+- [x] Proves de càlculs, permisos i navegador a cada canvi
+- [x] Criteris separats dels càlculs, amb estat de validació
+- [ ] Aplicar el SQL a producció, fusionar a `main` i comprovar-ho **(cal aprovació)**
+- [ ] Font de Pages a «GitHub Actions», perquè una prova fallida aturi la publicació **(cal aprovació)**
+- [ ] Protegir `main` **(cal aprovació)**
+- [ ] Activar la protecció de contrasenyes filtrades a Supabase, si el pla ho permet **(cal aprovació)**
+- [ ] Commits antics amb dades: resposta de GitHub Support
+
+## 2. Validar criteris
+
+Nereu contrasta i l'entrenador responsable aprova, en aquest ordre:
+
+1. Zones, marges i recuperacions, perquè tot el que es proposa en depèn.
+2. Metres per edat i topalls d'intensitat, sobretot de benjamí a infantil.
+3. Afinament, cicles i calendari de tests.
+4. Proves per competició i quines sessions van bé per a cada prova.
+
+També els 16 entrenaments de la biblioteca marcats «per validar».
+
+## 3. Unir la feina i el rendiment
+
+- Càrrega real per nedador: metres i duresa del que ha fet, no del que estava previst.
+- Veure junts, per nedador, assistència, càrrega, tests i marques.
+- Revisar els llindars amb dades reals del club.
+
+Condició: prou setmanes de llistes, sessions en directe i tests. Sense dades no se'n treuen conclusions.
+
+## 4. Nereu amb la base de coneixement
+
+- Seccions aprovades, amb versió, a disposició de les propostes.
+- Cada resposta diu de quin document i de quins fets surt.
+- Permisos mínims, sense dades de benestar i sense escriure res sense confirmació.
+
+## Deute tècnic
+
+- Els fitxers SQL s'apliquen a mà. Cal passar-los a migracions numerades quan `acces` i `nuvol` siguin a producció.
+- `nedadors/app.js` és un sol fitxer. Es partirà per pantalles quan s'hi hagi de tocar, no abans.
+- `propostes`, `control` i els cicles de `plan` encara porten criteris a dins. Són al registre, però el valor no s'hi ha mogut.
+- Branques antigues ja fusionades, per esborrar quan s'aprovi.
+
+## Fora d'abast
+
+Veu, contingut per a màsters i qualsevol decisió esportiva automàtica.

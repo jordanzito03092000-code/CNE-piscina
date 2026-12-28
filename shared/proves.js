@@ -49,7 +49,7 @@
  const relleus=(g,d)=>{const c=g.o?.c;if(!c||dies(d,c.d)>28)return[];const M=new Map();for(const ev of c.prog)if(ev.relay&&g.qui.some(s=>pot(ev,s))){const f=focus(ev);if(f)M.set(f.k,f)}return[...M.values()]};
 
  // Metres per minut de sessió, comptant pauses i explicacions: sostre orientatiu perquè els petits no facin el volum dels grans.
- const RIT=[16,22,30,38,42,42];
+ const RIT=(typeof module!=='undefined'&&module.exports?require('./criteris.js'):root.CRITERIS).v('sessio.metres_minut');
  const fase=(d,c)=>{const w=dies(d,c)/7;return w<=2?2:w<=5?1:0},FASE=['Crear l’hàbit','Acostar-lo a la prova','Assajar la prova'];
  // Sessió en el format de la biblioteca. x: dia del pla (z, m, min). f: focus. nv: 0 prebenjamí ... 5 absolut.
  function sessio({cat:ct,f,ph,z,m,min,rel=[]}){const nv=nivell(ct),pet=nv<2,al=nv===2,M=Math.max(400,Math.round(Math.min(m,min*RIT[nv])/50)*50),B=[],g=M>=2600;let tot=0;

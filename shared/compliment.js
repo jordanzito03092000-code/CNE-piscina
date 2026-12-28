@@ -1,8 +1,9 @@
 // Què estava previst i què s'ha fet, sèrie a sèrie. Càlculs purs, provats a scripts/test-compliment.cjs.
 // Una adaptació que l'entrenador ha decidit no és un incompliment: es compta a part. I sense temps apuntats no es diu res.
 (function(root){
+ const C=typeof module!=='undefined'&&module.exports?require('./criteris.js'):root.CRITERIS,TL=C.v('zones.tolerancia');
  const X=typeof module!=='undefined'&&module.exports?require('./serie.js'):root.CNE_SERIE,bo=t=>Number.isFinite(t)&&t>0;
- const TOL=z=>z==='RP'||z==='VEL'?.02:.03;
+ const TOL=z=>TL[z]??TL.altres;
  // set: {reps,dist,zone,kind,timed,rest,sendOff}. fet: {so,dur} de la sèrie. nedadors: [{id,ts:[],t}] amb t = ritme objectiu.
  // manual: 'fet'|'mig'|'no' per a les sèries que no es cronometren. mot: {m:'adaptat'|'incident',t}
  function serie(set,{fet,nedadors=[],manual,mot}={}){const prev=set.reps*set.dist,o={prev,fet:null,reps:null,dev:null,rit:null,desc:null,int:'',dur:fet?.dur||null,durPrev:null,notes:[],mot:mot||null};

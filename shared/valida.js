@@ -1,12 +1,13 @@
 // Revisió automàtica d'un entrenament escrit. Dues coses que no es barregen: «errors» (un càlcul que no quadra, objectiu)
 // i «avisos» (criteri esportiu, ho decideix l'entrenador). «notes» són recordatoris de piscina i material. Mai aprova res. Provat a scripts/test-valida.cjs.
 (function(root){
+ const CR=typeof module!=='undefined'&&module.exports?require('./criteris.js'):root.CRITERIS,ZF=CR.v('zones.factors');
  const X=typeof module!=='undefined'&&module.exports?require('./sessions.js'):root.SESSIONS,CAT=['Prebenjamí','Benjamí','Aleví','Infantil','Júnior','Absolut'],nom=z=>X.ZN[z]||z,de=z=>(/^[aeiou]/i.test(nom(z))?'d’':'de ')+nom(z),m=v=>v.toLocaleString('ca')+' m';
  const PROVA={Lliure:[50,100,200,400,800,1500],Esquena:[50,100,200],Braça:[50,100,200],Papallona:[50,100,200],Estils:[100,200,400]};
  // Marques de mostra per edat (100 crol, segons): només per calcular durades i si una sortida és possible. No són de cap nedador.
  const MOSTRA=[130,110,88,72,64,60];
  // Minuts reals d'aigua del club: Competició 105, Tecnificació 75.
- const MIN=[60,60,75,105,105,105];
+ const MIN=CR.v('sessio.minuts');
  // l: {name,type,cats,text}. blocs: sortida de parseTraining(l.text).
  function revisa(l,blocs,o={}){const errors=[],avisos=[],notes=[],e=(k,t)=>errors.push({k,t}),a=(k,t)=>avisos.push({k,t});const s=X.deText(blocs,l),its=s.b.flatMap(b=>b.i.map(i=>({...i,b}))),tot=X.metres(s);
   // ——— Text ———
@@ -38,7 +39,7 @@
    if(/sense respirar|apnea/i.test(t)&&i.d>=25)a('Seguretat',`${i.r}×${i.d}: contenir la respiració, només amb vigilància i mai fins al límit`);const su=t.match(/(\d+)(?:\s*[-a]\s*(\d+))?\s*m\s+(?:sota|subaqu)/i);if(su&&+(su[2]||su[1])>=15)a('Seguretat',`${i.r}×${i.d}: ${su[2]||su[1]} m subaquàtics repetits demanen descans complet i vigilància`)}
   // ——— Per edat: durada, sortides, descans, topalls i material ———
   const per=new Map(),posa=(k,t,c)=>{const x=k+'|'+t;(per.get(x)||per.set(x,[]).get(x)).push(c)};let dades=null;
-  for(const nv of cats){const B=MOSTRA[nv],ritme=(x,i)=>{const D=i.ref||Math.max(50,i.d),T=B*({Lliure:1,Esquena:1.1,Braça:1.28,Papallona:1.15,Estils:1.14})[i.st]*Math.pow(D/100,1.09);return{t:i.ref?T*i.d/D*1.02:T/({AEL:.75,AEM:.825,AEI:.85,VO2:.95,RP:1})[i.z],mmp:T,dm:D}},G=X.graella(s,[{k:'x',n:'mostra'}],{nv,base:()=>B/.75,ritme,carrers:1}),min=o.min?.[CAT[nv]]||MIN[nv],mi=Math.round(G.dur/60),c=CAT[nv];
+  for(const nv of cats){const B=MOSTRA[nv],ritme=(x,i)=>{const D=i.ref||Math.max(50,i.d),T=B*({Lliure:1,Esquena:1.1,Braça:1.28,Papallona:1.15,Estils:1.14})[i.st]*Math.pow(D/100,1.09);return{t:i.ref?T*i.d/D*1.02:T/ZF[i.z],mmp:T,dm:D}},G=X.graella(s,[{k:'x',n:'mostra'}],{nv,base:()=>B/ZF.AEL,ritme,carrers:1}),min=o.min?.[CAT[nv]]||MIN[nv],mi=Math.round(G.dur/60),c=CAT[nv];
    dades={m:tot,min:mi,...(dades?{min:Math.max(dades.min,mi),min0:Math.min(dades.min0??dades.min,mi)}:{})};
    if(mi>min)posa('Durada',`no cap en ${min} minuts`,`${c} (${mi})`);if(tot>min*X.RIT[nv]*1.05)posa('Volum',`${m(tot)} són massa per als minuts que té`,c);
    for(const[i,g]of G.it){if(i.r<2)continue;const t=g.t0,q=`${i.r}×${i.d}${i.z?' '+nom(i.z):''}`,L=X.LIM[i.z],ned=!i.k||i.k==='nedar';

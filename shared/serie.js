@@ -1,6 +1,7 @@
 // Estadístiques d'una sèrie (mateixes per a CNE Piscina i Nereu). Temps en segons.
 (function(root){
 'use strict';
+const C=typeof module==='object'&&module.exports?require('./criteris.js'):root.CRITERIS;
 const ok=a=>(a||[]).filter(t=>Number.isFinite(t)&&t>0);
 // Mitjana de les repeticions.
 function mean(times){const a=ok(times);return a.length?a.reduce((s,t)=>s+t,0)/a.length:NaN}
@@ -14,7 +15,9 @@ function pctMMP(times,mmpAtDist){const m=mean(times);return Number.isFinite(m)&&
 function drop(times){const a=ok(times);if(a.length<3)return NaN;const n=a.length>=4?2:1;return mean(a.slice(-n))/mean(a.slice(0,n))-1}
 function stats(times,mmpAtDist){return {n:ok(times).length,mean:mean(times),cv:cv(times),pct:pctMMP(times,mmpAtDist),drop:drop(times),best:Math.min(...ok(times)),worst:Math.max(...ok(times))}}
 // Llindars per pintar: verd / taronja.
-const FLAGS={cv:0.02,drop:0.03};
-const api={mean,cv,pctMMP,drop,stats,FLAGS};
+const P=C.v('serie.perdua'),FLAGS={cv:C.v('serie.regularitat'),drop:P.altres};
+// La pèrdua que es tolera depèn de la zona: a ritme de prova, menys.
+const maxDrop=z=>P[z]??P.altres;
+const api={mean,cv,pctMMP,drop,stats,FLAGS,maxDrop};
 if(typeof module==='object'&&module.exports)module.exports=api;else root.CNE_SERIE=api;
 })(typeof self!=='undefined'?self:this);

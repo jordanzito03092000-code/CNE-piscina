@@ -1,14 +1,15 @@
 // Planificació de temporada: càlculs purs (sense pantalla ni xarxa). Provats a scripts/test-plan.cjs.
 (function(root){
+ const CR=typeof module!=='undefined'&&module.exports?require('./criteris.js'):root.CRITERIS,PR=CR.v('pla.progressio');
  const A=typeof module!=='undefined'&&module.exports?require('./assist.js'):root.ASSIST,{addDays:add,wd}=A;
  const num=s=>{const[y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)/864e5},diff=(a,b)=>num(b)-num(a);
  const monday=s=>add(s,-wd(s));
  // Com es reparteix el volum dins d'un cicle. Res obliga a fer 3+1: es tria a cada cicle.
- const PT={estable:['Estable',[1]],prog:['Puja a poc a poc',null],p21:['2 de càrrega i 1 suau',[1,1.05,.7]],p31:['3 de càrrega i 1 suau',[.95,1,1.05,.7]]};
+ const PT={estable:['Estable',PR.estable],prog:['Puja a poc a poc',null],p21:['2 de càrrega i 1 suau',PR.p21],p31:['3 de càrrega i 1 suau',PR.p31]};
  // Afinament: part del volum que queda cada setmana. La intensitat es manté.
- const FT={0:[],1:[.6],2:[.75,.5],3:[.8,.65,.5]};
+ const FT=CR.v('pla.afinament');
  // Percentatge de metres per zona (AEL, AEM, AEI, VO2, RP) segons el tipus principal de la sessió, i duresa prevista.
- const ZD={AEL:[85,15,0,0,0],AEM:[48,45,7,0,0],AEI:[45,20,35,0,0],VO2:[60,15,5,20,0],RP:[72,14,4,0,10]},ZR={AEL:3,AEM:4,AEI:6,VO2:8,RP:7};
+ const ZD=CR.v('pla.zones'),ZR=CR.v('pla.duresa');
  const SH=[.19,.21,.2,.21,.19,.2,.19];
  const TD={base:[['Tècnica i aeròbic lleuger','AEL','Mobilitat i tronc, 15 min'],['Aeròbic mitjà, sèries de 200 i 400','AEM',''],['Cames i tècnica d’estils','AEL','Mobilitat i tronc, 15 min'],['Aeròbic intens, sèries de 100','AEI',''],['Velocitat curta i viratges','RP','Salts i coordinació, 10 min']],
   especific:[['Tècnica i aeròbic lleuger','AEL','Força amb el pes del cos, 20 min'],['VO₂, sèries de 100 i 200','VO2',''],['Estils i cames','AEM','Mobilitat, 10 min'],['Ritme de prova trencat','RP',''],['Aeròbic mitjà i subaquàtic','AEM','Salts i coordinació, 10 min']],

@@ -2,6 +2,7 @@
 // que tanqui el termini, el que vol nedar, proves sense marca i descans entre proves. És una proposta: decideix l'entrenador.
 // Càlculs purs (sense pantalla ni xarxa). Provats a scripts/test-tria.cjs.
 (function(root){
+ const CR=typeof module!=='undefined'&&module.exports?require('./criteris.js'):root.CRITERIS,CAMI=CR.v('comp.cami');
  const C=typeof module!=='undefined'&&module.exports?require('./classif.js'):root.CLASSIF;
  const fold=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),clau=ev=>ev.dist+'|'+(ev.stroke||ev.name);
  const pot=(ev,s)=>!ev.relay&&(ev.sex==='X'||!s.sex||ev.sex===s.sex)&&ev.years.some(([a,b])=>(a==null||s.year>=a)&&s.year<=b);
@@ -10,7 +11,7 @@
  function limit(e,cat){const c=fold(cat),j=(e.title.match(/^(\d+)\s*ª/)||[])[1];
   for(const l of e.program?.limits||[]){const[cap,...r]=l.split(':'),t=fold(r.join(':'));if(!c||fold(cap).slice(0,5)!==c.slice(0,5))continue;const m=t.match(/maxim de (\d+) proves/);if(!m)continue;
    const js=t.match(/jornad(?:a|es) ([\d, i]+)/);if(js&&!(js[1].match(/\d+/g)||[]).includes(j))continue;return{n:+m[1],norma:true}}
-  return{n:3,norma:false}}
+  return{n:CR.v('comp.proves'),norma:false}}
  // Blocs del programa: noies i nois de la mateixa prova van junts. Entre dues proves, com més blocs, més descans.
  function blocs(e){let i=-1,ant='';const o={};for(const v of e.program?.events||[]){const k=clau(v)+v.relay;if(k!==ant){i++;ant=k}o[v.n]={i,llarg:!v.relay&&v.dist>=400}}return o}
  function entremig(B,a,b){const x=B[a].i,y=B[b].i,lo=Math.min(x,y),hi=Math.max(x,y),vist=new Set();let n=0;for(const q of Object.values(B))if(q.i>lo&&q.i<hi&&!vist.has(q.i)){vist.add(q.i);n+=q.llarg?2:1}return n}
@@ -25,7 +26,7 @@
    const pf=o.prefs?.[k];let millor=null;
    for(const{t,c}of mira){const min=t.times[pool]?.[k]?.[c];if(min==null)continue;const propia=t.cat===s.cat?1:.6;
     const r=C.mira(t,s,ms).files.find(x=>x.k===k);if(!r)continue;if(r.estat==='ok'){if(!millor)millor={q:0,k:'ok',t,min};continue}
-    const b=aqui.length?Math.min(...aqui.map(m=>m.t)):null,ra=b?b/min:null,fet=r.estat==='data';if(!fet&&(ra==null||ra>(propia===1?1.06:C.APROP)))continue;
+    const b=aqui.length?Math.min(...aqui.map(m=>m.t)):null,ra=b?b/min:null,fet=r.estat==='data';if(!fet&&(ra==null||ra>(propia===1?CAMI:C.APROP)))continue;
     const ultima=!(o.properes||[]).some(p=>p.start>e.start&&p.start<=t.to&&individuals(p,s).some(w=>clau(w)===k));
     const q=propia*((fet?3.4:ra<=C.APROP?3:1.2)+(ultima?1.4:0));if(!millor||q>millor.q)millor={q,k:fet?'data':ra<=C.APROP?'prop':'cami',t,min,b,ultima,falta:b?Math.max(0,Math.round((b-min)*100)/100):null,vell:fet?{t:r.t,date:r.date,pool:r.pool}:null}}
    if(millor){punts+=millor.q;motius.push({k:millor.k,set:millor.t,min:millor.min,falta:millor.falta,vell:millor.vell,b:millor.b});if(millor.q&&millor.ultima)motius.push({k:'ultima',set:millor.t})}

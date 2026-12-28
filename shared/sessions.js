@@ -8,7 +8,7 @@
  const MRPS=['aem-mrp','aei-control','vo2-cents','rp-mrp50'];
  const MAT={planxa:'Planxa',pull:'Pull',pales:'Pales',aletes:'Aletes',tub:'Tub frontal',elastic:'Elàstic'};
  // Metres per minut de sessió amb pauses i explicacions (0 prebenjamí ... 5 absolut). Sostre orientatiu del club.
- const RIT=[16,22,30,38,42,42];
+ const CR=typeof module!=='undefined'&&module.exports?require('./criteris.js'):root.CRITERIS,RIT=CR.v('sessio.metres_minut'),TL=CR.v('zones.tolerancia');
  const metres=s=>sum(s.b,b=>sum(b.i,i=>i.r*i.d));
 
  // ——— Estructures del bloc principal ———
@@ -68,7 +68,7 @@
  function pir(c,M,z,L){const t=sum(L,x=>x),v=n(M,t,1,3),k=M<t*.75?2:1;return Array.from({length:v},()=>L.map(d=>I(1,d/k,z,curt(c)||d/k>200?'Lliure':c.st,{nota:d===300?'La part alta: no perdis llargada':''}))).flat()}
  // Material que Jordan ha dit que té cada grup (2 = per a tothom, 1 = només alguns).
  const matGrup=nom=>/compet/i.test(nom)?{aletes:2,pull:2,pales:2,planxa:2,tub:2}:/tecnif/i.test(nom)?{planxa:2,pull:2,aletes:1}:{};
- const TROS={AEL:.45,AEM:.5,AEI:.42,MRP:.42,VO2:.24,RP:.18,VEL:.12,TEC:.4,REC:.45,MIX:.45},TOPE={RP:[0,0,500,800,1000,1000],VO2:[0,0,0,900,1200,1200],VEL:[250,300,400,500,500,500],AEI:[0,0,900,1500,2000,2000]};
+ const TROS={AEL:.45,AEM:.5,AEI:.42,MRP:.42,VO2:.24,RP:.18,VEL:.12,TEC:.4,REC:.45,MIX:.45},TOPE=CR.v('sessio.topalls');
 
  // ——— Muntatge ———
  const esc3=[(c,g)=>[I(1,g?c.nv>2?400:300:200,'',"Lliure",{k:'suau',t:'i esquena'}),I(4,50,'','Lliure',{t:'progressius',nota:'Cada 50, una mica més ràpid'})],
@@ -96,14 +96,14 @@
   return{n:e.nom,z:pet?c.z:c.z==='MRP'&&MRPS.includes(e.id)?'MRP':e.z,e:e.id,why:e.why+(pot&&!pet?' Hi ha treball de força avui: menys metres intensos i una activació curta per transferir-lo.':''),b:B}}
 
  // ——— Ritmes, recuperació i sortides ———
- const LIM={AEL:[.05,.45],AEM:[.05,.4],AEI:[.08,.5],VO2:[.3,1.6],RP:[.1,8],VEL:[2,14]};
+ const LIM=CR.v('sessio.recuperacio');
  function descans(i,t){if(i.rest)return i.rest;if(i.z==='VEL')return Math.max(45,t*4);if(i.k==='peus'||i.k==='tècnica'||i.z==='TEC')return i.d<=25?20:15;
   switch(i.z){case'AEL':return cl(t*.12,10,30);case'AEM':return cl(t*.15,10,40);case'AEI':return cl(t*.18,10,45);case'VO2':return cl(t*.6,25,120);case'RP':return i.ref<=50?Math.max(45,t*3.5):i.ref<=100?Math.max(30,t*1.2):i.ref<=200?Math.max(15,t*.5):Math.max(10,t*.25)}
   return i.r>1?15:0}
  // Temps orientatiu per 100 m aeròbic lleuger segons categoria. Només serveix per calcular la durada quan no hi ha cap marca.
  const BASE=[165,140,118,102,94,90],FK={peus:1.5,'tècnica':1.3,pull:1.02,suau:1.08,nedar:1},FS={Lliure:1,Esquena:1.1,Braça:1.28,Papallona:1.15,Estils:1.14},FZ={VEL:.72,RP:.76,VO2:.8,AEI:.9,AEM:.93};
  const aprox=(i,base)=>base*i.d/100*FK[i.k||'nedar']*FS[i.st||'Lliure']*(i.k==='nedar'||!i.k?FZ[i.z]||1:1);
- const tol=(i,t)=>Math.max(.3,t*(i.z==='RP'||i.z==='VEL'?.02:.03));
+ const tol=(i,t)=>Math.max(.3,t*(TL[i.z]??TL.altres));
  const ambRitme=i=>!!i.z&&!['TEC','REC','VEL'].includes(i.z)&&(!i.k||i.k==='nedar')&&!i.mat;
  // Reparteix nedadors ordenats per ritme en k carrers fent que cada carrer sigui tan homogeni com es pugui.
  function reparteix(L,k){const N=L.length;k=Math.min(k,N);if(!k)return[];const c=(a,b)=>(L[b].t-L[a].t)**2+((b-a+1)-N/k)**2*.15*(L[N-1].t-L[0].t+.5)/N,D=[],Q=[];
@@ -113,7 +113,7 @@
  function graella(s,sws,o){const {ritme,base,nv}=o,bs=sws.map(x=>base(x)).filter(Boolean),B0=bs.length?Math.max(...bs):BASE[nv],pr=s.b.filter(b=>b.p).flatMap(b=>b.i),clau=[...pr].filter(ambRitme).sort((a,b)=>b.r*b.d-a.r*a.d)[0];
   // Qui no té marca a l'estil del dia va al carrer que li toca pel seu crol, però no se li posa cap ritme.
   const L=[],sense=[];for(const x of sws){const t=(clau&&ritme(x,clau)?.t)||(base(x)&&(clau?aprox(clau,base(x)):base(x)));t?L.push({x,t}):sense.push(x)}
-  L.sort((a,b)=>a.t-b.t);let C;if(o.carrers)C=reparteix(L,o.carrers);else for(let k=Math.max(1,Math.ceil(L.length/6));;k++){C=reparteix(L,k);if(k>=Math.min(o.maxim||5,L.length)||C.every(g=>g.at(-1).t/g[0].t<=1.07))break}
+  L.sort((a,b)=>a.t-b.t);let C;if(o.carrers)C=reparteix(L,o.carrers);else for(let k=Math.max(1,Math.ceil(L.length/6));;k++){C=reparteix(L,k);if(k>=Math.min(o.maxim||5,L.length)||C.every(g=>g.at(-1).t/g[0].t<=CR.v('sessio.carrils')))break}
   const it=new Map();for(const b of s.b)for(const i of b.i){const ls=b.p?C:[],fila=ls.map((g,ci)=>{const q=g.map(({x})=>({x,...(ambRitme(i)?ritme(x,i):null)})),ts=q.map(y=>y.t||aprox(i,base(y.x)||B0)),t=Math.max(...ts),d=descans(i,t),cd=Math.max(5,(i.cdL?.slice().sort((a,b)=>a-b).find(q=>q-t>=Math.max(5,d*.6))||up5(t+d))+(i.dcd||0));return{q:q.map((y,k)=>({...y,te:ts[k],rec:cd-ts[k],tol:y.t?tol(i,y.t):0})),cd,t}});
    // Tots els carrers acaben alhora: els més lents fan menys repeticions.
    if(fila.length>1&&i.r>=4){const caixa=i.r*fila[0].cd;for(const f of fila)f.r=Math.max(2,Math.min(i.r,Math.round(caixa/f.cd)))}else for(const f of fila)f.r=i.r;

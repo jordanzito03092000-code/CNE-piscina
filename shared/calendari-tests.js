@@ -1,13 +1,13 @@
 // Calendari de tests de control: quin test i quin dia, segons els cicles del pla i les competicions que queden. Només proposa; l'entrenador confirma.
 // Càlculs purs, provats a scripts/test-calendari-tests.cjs.
-// Criteris (editables aquí): se'n fa un al començament d'un cicle i un altre d'igual cap al final o de 4 a 6 setmanes després, per poder comparar.
+// Criteris (a shared/criteris.js): se'n fa un al començament d'un cicle i un altre d'igual cap al final o de 4 a 6 setmanes després, per poder comparar.
 // Mai en afinament, transició ni setmana de competició A o B; ni a menys de 10 dies abans d'una A, 4 d'una B o 2 d'una altra; ni els 3 dies de després d'una A o B (1, si és una altra).
 // Fonts: coachsci.sdsu.edu/swim/physiol/anderson.htm (els tests de mitja temporada serveixen per seguir l'entrenament, no per predir la marca final) i PMC10875687 (48 h entre esforços màxims, mateixa hora i mateix escalfament; un canvi petit pot ser soroll). Els dies i les setmanes són criteri d'entrenador, per validar.
 (function(root){
- const mod=typeof module!=='undefined'&&module.exports,K=mod?require('./control.js'):root.CONTROL,P=mod?require('./plan.js'):root.PLAN,A=mod?require('./assist.js'):root.ASSIST,add=A.addDays;
- const LIM={A:[10,3],B:[4,3],C:[2,1]},MIN=4,MAX=6;
+ const mod=typeof module!=='undefined'&&module.exports,K=mod?require('./control.js'):root.CONTROL,P=mod?require('./plan.js'):root.PLAN,A=mod?require('./assist.js'):root.ASSIST,add=A.addDays,CR=mod?require('./criteris.js'):root.CRITERIS;
+ const LIM=CR.v('tests.marge'),{min:MIN,max:MAX}=CR.v('tests.repeticio');
  // Quin test mira el que treballa cada cicle, per ordre de preferència. nv: l'edat del grup hi té l'última paraula.
- const PER={base:['regular-10x100','control-400','vel-12x25'],especific:['mrp-16x50','estil-8x50','max-6x100'],competicio:['vel-12x25','estil-8x50'],tecnica:['estil-8x50','vel-12x25']};
+ const PER=CR.v('tests.cicle');
  const QUE={'regular-10x100':'si la base aeròbica millora: mateix temps mitjà amb menys variació, o més ràpid','control-400':'el fons general, amb un sol esforç','mrp-16x50':'el ritme de prova que es pot repetir','max-6x100':'quant s’aguanta a alta intensitat','vel-12x25':'si es manté la velocitat','estil-8x50':'l’estil principal: temps i braçades'};
  const n4=(a,b)=>Math.round(P.diff(a,b)/7);
 

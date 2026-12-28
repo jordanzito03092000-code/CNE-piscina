@@ -44,7 +44,7 @@ function catLogT(pool,stroke,cat,d){const x=Math.log(d),L=SEG.map(Math.log);if(x
 const distRatio=(pool,stroke,d,dref,cat='Absolut')=>Math.exp(catLogT(pool,stroke,cat,d)-catLogT(pool,stroke,cat,dref));
 // Exponent equivalent (per explicar-ho): T2 = T1 × (D2/D1)^k
 const localExp=(pool,stroke,d1,d2)=>(logTime(pool,stroke,d2)-logTime(pool,stroke,d1))/Math.log(d2/d1);
-const ZONES=[['AEL','AEL',.75,'Aeròbic lleuger'],['AEM','AEM',.825,'Aeròbic mitjà'],['AEI','AEI',.85,'Aeròbic intens'],['VO2','VO₂',.95,'VO₂max'],['RP','RP',1,'Ritme de prova']];
+const ZF=CRITERIS.v('zones.factors'),ZONES=[['AEL','AEL',ZF.AEL,'Aeròbic lleuger'],['AEM','AEM',ZF.AEM,'Aeròbic mitjà'],['AEI','AEI',ZF.AEI,'Aeròbic intens'],['VO2','VO₂',ZF.VO2,'VO₂max'],['RP','RP',ZF.RP,'Ritme de prova']];
 const zoneF=z=>(ZONES.find(x=>x[0]===z)||[])[2]||0;
 const zoneName=z=>z==='VO2'?'VO₂max':z==='TEC'?'Tècnica':z==='VEL'?'Velocitat':z==='REC'?'Recuperació':z;
 const pct=f=>String(Math.round(f*1000)/10).replace('.',',')+'%';
@@ -104,6 +104,9 @@ const refOf=(sw,pool,stroke)=>sw?.refs?.[pool]?.[stroke]||null;
 const swimmerById=id=>S.swimmers.find(s=>s.id===id);
 const sexCode=v=>{const f=String(v||'').trim().toLowerCase();return /^(f|dona|fem|noia)/.test(f)?'F':/^(m|h|home|masc|noi)/.test(f)?'M':''};
 function currentRef(){const t=parseTime(S.time);return Number.isFinite(t)?{t,d:Number(S.dist)}:null}
+
+// Al costat de cada recomanació: diu que és una proposta mentre algun dels seus criteris no estigui validat (shared/criteris.js).
+const senseValidar=us=>{const t=CRITERIS.avis(us);return t?`<p class="muted small" data-criteri="${us}">${t}</p>`:''};
 
 // ——— Navegació ———
 const TITLES={inici:'Inici',ritmes:'Ritmes',competicions:'Competicions',resultats:'Resultats',entrenaments:'Entrenaments',assistencia:'Assistència',planificacio:'Planificació',tests:'Tests de control',nereu:'Nereu'};
