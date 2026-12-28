@@ -41,7 +41,9 @@ function nsSoon(){clearTimeout(nsTimer);nsTimer=setTimeout(()=>nsSync(false),400
 // Cada vegada que l'app desa, es programa una sincronització.
 if(typeof save==='function'){const _save=save;save=function(){const r=_save.apply(this,arguments);nsSoon();return r}}
 
-function nsPaint(note,bad){const box=document.getElementById('nsBox');if(!box)return;const st=nsState();
+// Mentre es demana què fer amb els canvis sense enviar, cap repintat de fons no pot treure la pregunta de la pantalla.
+let nsPregunta=false;
+function nsPaint(note,bad){const box=document.getElementById('nsBox');if(!box||nsPregunta)return;const st=nsState();
  if(st.on){box.innerHTML=`<h3 style="margin-top:20px">El teu compte</h3>${NUVOL.html()}<p class="muted small">Connectat com <strong>${esc(st.name||'entrenador')}</strong>. Les fitxes es pugen soles quan canvien${st.at?` · última: ${new Date(st.at).toLocaleString('ca',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} (${st.n} nedadors)`:''}. Cada nedador només veu el seu nom, les seves marques, les proves que nedarà i el calendari de competicions. Els entrenaments no es comparteixen.</p>
   ${note?`<p id="nsMsg" class="small" role="status" style="font-weight:600;color:${bad?'#b42318':'var(--ok)'}">${esc(note)}</p>`:''}<div class="ns-bts"><button class="ghost" id="nsNow">Sincronitza ara</button><button class="ghost" id="nsPc">Resultats per al PC</button><button class="ghost" id="nsCopia">Desa una còpia</button><button class="ghost" id="nsOut">Desconnecta</button></div><p style="margin:10px 0 0"><label class="link" for="nsRec">Recupera una còpia</label><input type="file" id="nsRec" accept=".json,application/json" class="sr"></p>`;
   $('#nsPc').onclick=()=>{if(!RD.marks.length){toast('Encara no hi ha resultats en aquest mòbil.');return}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(RD)],{type:'application/json'}));a.download='resultats-data.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
@@ -61,8 +63,8 @@ function nsPaint(note,bad){const box=document.getElementById('nsBox');if(!box)re
 async function nsSurt(){const b=$('#nsOut');b.disabled=true;b.textContent='Enviant el que falta…';
  await Promise.race([Promise.allSettled([nsSync(true),NUVOL.tot()]),new Promise(ok=>setTimeout(ok,12000))]);
  const n=NUVOL.totalPendents();if(!n){if(confirm('Tot està desat al compte. S’esborraran les dades dels nedadors d’aquest mòbil i les tornaràs a tenir quan entris. Vols sortir?'))await nsTanca();else nsPaint();return}
- const box=$('#nsBox');box.innerHTML=`<h3 style="margin-top:20px">Encara no pots sortir tranquil</h3><p>${n===1?'Hi ha <strong>1 canvi</strong> que només és':`Hi ha <strong>${n} canvis</strong> que només són`} en aquest mòbil. Si surts ara, es perden. Desa’n una còpia abans: la podràs recuperar des d’aquí mateix.</p><button id="nsC1" style="width:100%">1. Desa una còpia</button><button class="ghost" id="nsC2" disabled style="width:100%;margin-top:8px">2. Ja la tinc desada: surt i esborra</button><button class="ghost" id="nsC3" style="width:100%;margin-top:8px">Torna enrere</button>`;
- $('#nsC1').onclick=()=>{nsCopia();$('#nsC2').disabled=false};$('#nsC2').onclick=nsTanca;$('#nsC3').onclick=()=>nsPaint()}
+ const box=$('#nsBox');if(!box)return;nsPregunta=true;box.innerHTML=`<h3 style="margin-top:20px">Encara no pots sortir tranquil</h3><p>${n===1?'Hi ha <strong>1 canvi</strong> que només és':`Hi ha <strong>${n} canvis</strong> que només són`} en aquest mòbil. Si surts ara, es perden. Desa’n una còpia abans: la podràs recuperar des d’aquí mateix.</p><button id="nsC1" style="width:100%">1. Desa una còpia</button><button class="ghost" id="nsC2" disabled style="width:100%;margin-top:8px">2. Ja la tinc desada: surt i esborra</button><button class="ghost" id="nsC3" style="width:100%;margin-top:8px">Torna enrere</button>`;
+ $('#nsC1').onclick=()=>{nsCopia();$('#nsC2').disabled=false};$('#nsC2').onclick=nsTanca;$('#nsC3').onclick=()=>{nsPregunta=false;nsPaint()}}
 async function nsTanca(){nsSortint=true;try{await(await nsGet()).auth.signOut({scope:'local'})}catch{}try{localStorage.removeItem('cne-entrenadors-auth')}catch{}nsSetState({on:false,at:null,n:null,name:null});await BOVEDA.esborra();BOVEDA.recarrega()}
 function nsCopia(){const dades={};for(const k of BOVEDA.CLAUS)if(!['cne-privat-v1','cne-piscina-vist'].includes(k)){const v=BOVEDA.get(k);if(v)dades[k]=v}
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({type:'cne-copia',v:1,de:BOVEDA.compte(),at:new Date().toISOString(),dades})],{type:'application/json'}));a.download=`cne-copia-${todayISO()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
@@ -70,7 +72,7 @@ function nsRecupera(e){const f=e.target.files[0];if(!f)return;const rd=new FileR
  if(o?.type!=='cne-copia'||!o.dades)return toast('Aquest fitxer no és una còpia de l’app.');if(o.de!==BOVEDA.compte())return toast('Aquesta còpia és d’un altre compte.');
  if(!confirm(`Còpia del ${new Date(o.at).toLocaleString('ca')}. Substituirà les fitxes, les llistes i els plans d’aquest mòbil. Vols continuar?`))return;
  for(const[k,v]of Object.entries(o.dades))if(BOVEDA.CLAUS.includes(k)&&!BOVEDA.set(k,v))return toast('No hi ha prou espai al mòbil.');BOVEDA.recarrega()};rd.readAsText(f)}
-function nsMount(){nsPaint()}
+function nsMount(){nsPregunta=false;nsPaint()}
 {let t='';try{t=sessionStorage.getItem('cne-avis')||'';sessionStorage.removeItem('cne-avis')}catch{}if(t)setTimeout(()=>alert(t),300)}
 if(nsState().on)setTimeout(()=>nsSync(false),3000);
 if(typeof route==='function'&&['inici','competicions'].includes(route().tab))render();
