@@ -30,6 +30,7 @@ main:focus{outline:none}
 .small{font-size:13px}
 .row{display:flex;gap:10px;align-items:flex-end}
 .row>*{flex:1 1 0;min-width:0}
+.ns-bts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ns-bts button{padding-inline:8px}
 .field{margin-bottom:14px}.field:last-child{margin-bottom:0}
 /* Control segmentat (tipus iOS) */
 .seg{display:flex;background:var(--surface-2);border-radius:12px;padding:3px;gap:3px}

@@ -3,7 +3,7 @@ name: Proves i publicació
 # Si la font encara és «Deploy from a branch», GitHub publica pel seu compte i aquest workflow només prova.
 on:
   push:
-    branches: [main]
+    branches: [main, consolidacio]
   pull_request:
   workflow_dispatch:
   workflow_call:
