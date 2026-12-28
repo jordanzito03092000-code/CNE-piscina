@@ -53,7 +53,7 @@ Cada entrada de `shared/criteris.js` té nom, valor (`v`) o lloc on és (`a`), f
 - `nereu`: versió i document de la base de coneixement que l'ha contrastat.
 - `entrenador`: data en què l'entrenador responsable l'ha aprovat.
 
-Només és **validat** si hi són tots dos. `US` diu quins criteris hi ha darrere de cada recomanació, i `senseValidar()` escriu l'avís a la pantalla mentre en falti algun. Avui n'hi ha 27 i sis de validats: percentatges de zona, repeticions curtes d'aeròbic, marge de ritme, recuperacions, pèrdua i regularitat. El descans de velocitat porta la signatura de l'entrenador i espera el contrast de Nereu.
+Només és **validat** si hi són tots dos. `US` diu quins criteris hi ha darrere de cada recomanació, i `senseValidar()` escriu l'avís a la pantalla mentre en falti algun. Avui n'hi ha 27 i sis de validats: percentatges de zona, repeticions curtes d'aeròbic, marge de ritme, recuperacions, pèrdua i regularitat. El descans de velocitat va per metres al màxim (`esprint` i `descVel` a `shared/sessions.js`). El va proposar Nereu com a provisional i l'entrenador el va aprovar com a avís; no compta com a validat fins que Nereu en porti les fonts.
 
 Tres ritmes, sempre separats: el **teòric** (`shared/ritmes.js`), el **calibrat** (`shared/calibra.js`, el desa l'entrenador a `S.fit[clau].cal`, amb un historial que només creix) i l'**executat** (els temps de cada sessió). El calibrat mana sobre el teòric només a la mateixa zona, distància, estil i piscina.
 

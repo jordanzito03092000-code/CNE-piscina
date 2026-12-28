@@ -4,7 +4,8 @@ Els canvis que veuen els usuaris també són a `shared/novetats.js`.
 
 ## Pendent de publicar
 
-- Nereu ha contrastat els criteris signats: sis de validats. El descans de velocitat espera una revisió i continua com estava.
+- Nereu ha contrastat els criteris signats: sis de validats.
+- Velocitat: l'avís de descans va segons els metres al màxim (fins a 15, 25 i 50) i no segons el temps nedat. L'entrenador els pot marcar a cada sèrie, o escriure «màx 15 m» a la biblioteca. Més de 50 m, com abans.
 - Ritme teòric, calibrat i executat, separats. El calibrat el desa l'entrenador, amb font, data i historial, i no toca cap marca.
 - El ritme executat ja no canvia sol el de la planificació quan és més lent: s'ensenya i es pot calibrar.
 - L'objectiu de cada sèrie en directe queda desat: un canvi posterior no canvia el que ja s'ha nedat.

@@ -20,7 +20,7 @@ Cada fase acaba amb proves i amb el vistiplau de l'entrenador responsable. No hi
 
 Nereu contrasta i l'entrenador responsable aprova, en aquest ordre:
 
-1. Zones, marges i recuperacions, perquè tot el que es proposa en depèn. **Fet el 28 de desembre, menys el descans de velocitat: Nereu proposa intervals per metres d'esprint i els ha de validar l'entrenador.**
+1. Zones, marges i recuperacions, perquè tot el que es proposa en depèn. **Fet el 28 de desembre, menys el descans de velocitat: els intervals per metres al màxim estan aprovats com a avís i falten les fonts de Nereu.** Pendent de decidir: separar velocitat pura i velocitat amb fatiga.
 2. Metres per edat i topalls d'intensitat, sobretot de benjamí a infantil.
 3. Afinament, cicles i calendari de tests.
 4. Proves per competició i quines sessions van bé per a cada prova.

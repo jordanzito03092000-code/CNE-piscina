@@ -14,8 +14,9 @@
   // ——— Sessió ———
   'sessio.metres_minut':{n:'Metres per minut segons l’edat',v:[16,22,30,38,42,42],font:'proposta de l’app'},
   'sessio.recuperacio':{n:'Recuperació mínima i màxima de cada zona, en proporció al temps nedat',v:{AEL:[.05,.45],AEM:[.05,.4],AEI:[.08,.5],VO2:[.3,1.6],RP:[.1,8]},font:'proposta de l’app',nereu:'v1.1, documents 02 a 05, dictamen del 28/12/2026',entrenador:'2026-12-28'},
-  // Nereu no el veu prou bo per a totes les distàncies i proposa intervals per metres d'esprint. No s'activen fins que l'entrenador els validi.
-  'sessio.velocitat':{n:'Recuperació mínima i màxima de velocitat, en proporció al temps nedat',v:{VEL:[4,14]},font:'decisió de l’entrenador; Nereu en demana una revisió per distància d’esprint',entrenador:'2026-12-28'},
+  // Per metres nedats al màxim: [fins a, descans mínim, descans màxim] en segons. `llarg` és per a més de 50 m, on Nereu no diu res: en proporció al temps nedat, com ja estava signat.
+  // Nereu els dona com a provisionals i sense fonts: el camp `nereu` queda buit fins que les porti. Només fan sortir un avís.
+  'sessio.velocitat':{n:'Descans de velocitat segons els metres al màxim',v:{trams:[[15,30,60],[25,60,180],[50,120,300]],llarg:[4,14]},font:'proposta provisional de Nereu del 28/12/2026, sense fonts citades',entrenador:'2026-12-28'},
   'sessio.topalls':{n:'Metres intensos màxims per sessió i edat',v:{RP:[0,0,500,800,1000,1000],VO2:[0,0,0,900,1200,1200],VEL:[250,300,400,500,500,500],AEI:[0,0,900,1500,2000,2000]},font:'proposta de l’app'},
   'sessio.carrils':{n:'Diferència de ritme màxima dins d’un carril',v:1.07,font:'proposta de l’app'},
   'sessio.minuts':{n:'Durada de referència de la sessió segons l’edat',v:[60,60,75,105,105,105],font:'proposta de l’app'},
