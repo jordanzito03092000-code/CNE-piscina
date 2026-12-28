@@ -1,5 +1,7 @@
 // Postgres temporal amb les migracions del repositori, un traductor mínim de PostgREST i les dues apps servides en local. Nedadors inventats.
 const{execFileSync,execFile}=require('child_process'),fs=require('fs'),path=require('path'),os=require('os'),http=require('http');
+// LENT=300: cada crida al servidor triga fins a 300 ms, com una màquina carregada. Serveix per trobar proves que depenen del temps.
+const LENT=+process.env.LENT||0;
 const ARREL=path.join(__dirname,'../..'),root=process.getuid()===0;
 const lit=v=>v===null||v===undefined?'null':"'"+(typeof v==='object'?JSON.stringify(v):String(v)).replace(/'/g,"''")+"'",ide=c=>{if(!/^[a-z_][a-z0-9_]*$/.test(c))throw new Error('columna '+c);return '"'+c+'"'};
 async function engega({fins='nuvol'}={}){
@@ -14,7 +16,7 @@ async function engega({fins='nuvol'}={}){
  const sessio=async uid=>{const t=await sql(`insert into auth.sessions(user_id) values(${lit(uid)}) returning id`);return{access_token:t,user:{id:uid}}};
  const on=f=>f.length?' where '+f.map(([o,c,v,w])=>o==='in'?`${ide(c)} in (${v.length?v.map(lit).join():'null'})`:o==='is'?`${ide(c)} is ${v===null?'null':v}`:o==='not'?`${ide(c)} is not null`:`${ide(c)} ${({eq:'=',neq:'<>',gte:'>=',lte:'<=',gt:'>',lt:'<'})[o]} ${lit(v)}`).join(' and '):'';
  const crides=[];
- const est={talla:false};async function atén(txt){const r=JSON.parse(txt);if(est.talla)return{data:null,error:{message:'Failed to fetch'}};
+ const est={talla:false};async function atén(txt){const r=JSON.parse(txt);if(LENT)await new Promise(f=>setTimeout(f,LENT*Math.random()));if(est.talla)return{data:null,error:{message:'Failed to fetch'}};
   try{const u=r.ses?await sql(`select user_id from auth.sessions where id=${lit(r.ses)}`):'';crides.push(r.rpc||r.q?.t||Object.keys(r)[0]);
    if(r.login){const id=await sql(`select id from auth.users where email=${lit(r.login.email)} and encrypted_password=extensions.crypt(${lit(r.login.password)},encrypted_password)`);return id?{data:await sessio(id),error:null}:{data:null,error:{message:'Invalid login credentials'}}}
    if('viu'in r)return{data:!!u,error:null};if(r.qui)return u?{data:{id:u},error:null}:{data:null,error:{code:'session_not_found',message:'x',status:403}};if(r.surt){await sql(`delete from auth.sessions where id=${lit(r.ses)}`);return{error:null}}
