@@ -80,3 +80,19 @@ body.live-on{overflow:hidden}
 #sheet:has(.lv-kp) .lv-chips button[aria-pressed="true"]{background:#fff;color:#05090f}
 @media (min-width:900px){.lv:has(#lvList) .lv-t.small{font-size:18px}}
 .lv-pres .lv-go{position:sticky;bottom:calc(10px + var(--safe-b));box-shadow:0 -8px 20px #05090f}
+
+/* A peu de piscina: connexió, navegació entre sèries, bloqueig i compliment. */
+.lv-tr{display:flex;align-items:center;gap:10px}.lv-net{font-size:13px;color:#5fd08a;text-align:right;max-width:110px}.lv-net.off{color:#f2c94c;font-weight:700}
+.lv:has(#lvClock) .lv-top,.lv:has(#lvClock) .lv-title{min-width:0}
+.lv:has(#lvClock) .lv-bar{grid-template-columns:repeat(4,1fr);position:sticky;bottom:0;background:#05090f;padding:8px 0 calc(4px + var(--safe-b));z-index:2}.lv:has(#lvClock) .lv-btn2{font-size:15px;padding:0 4px;min-width:0}
+.lv:has(#lvClock) .lv-clock{position:sticky;top:var(--safe-t);z-index:2}
+.lv-nav{display:grid;grid-template-columns:1fr 1fr;gap:8px}.lv-nav button{display:flex;flex-direction:column;justify-content:center;align-items:center;min-width:0;gap:2px}.lv-nav small{font-size:13px;color:#a3b1c2;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lv-nav button:disabled{opacity:.35}
+.lv-lock{position:sticky;bottom:calc(8px + var(--safe-b));min-height:72px;border-radius:16px;border:2px solid #f2c94c;background:#05090f;color:#f2c94c;font-size:18px;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:none;user-select:none;-webkit-user-select:none;z-index:2}.lv-lock small{font-weight:400;font-size:14px;color:#fff}.lv-lock.va{background:#f2c94c;color:#05090f;transition:background .9s}.lv-lock.va small{color:#05090f}.blocat .lv-list{opacity:.55;pointer-events:none}
+.lv-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}.lv-tiles div{background:#151f2d;border-radius:14px;padding:10px;display:flex;flex-direction:column}.lv-tiles b{font-size:21px;font-variant-numeric:tabular-nums}.lv-tiles span{font-size:13px;color:#a3b1c2}
+.lv-cp section h2{font-size:16px;margin:18px 0 6px;display:flex;justify-content:space-between;color:#a3b1c2}
+.lv-cs{background:#151f2d;border-radius:14px;padding:12px;margin-bottom:6px;border-left:6px solid #3a4d66}.lv-cs.complert{border-color:#5fd08a}.lv-cs.adaptat{border-color:#5cc8ec}.lv-cs.desviat,.lv-cs.incident{border-color:#ff9f5a}
+.lv-cl{display:flex;gap:10px}.lv-cl i{font-style:normal;font-size:20px;font-weight:800;width:20px;text-align:center}.lv-cl span{display:flex;flex-direction:column;gap:2px;min-width:0}.lv-cl small{font-size:14px;color:#c9d4e0}
+.lv-mini{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.lv-mini button{flex:1 1 auto;min-height:44px;border-radius:12px;border:2px solid #3a4d66;background:transparent;color:#fff;font-size:15px;padding:0 10px}.lv-mini button[aria-pressed="true"]{background:#fff;color:#05090f;border-color:#fff;font-weight:700}
+.lv-in{width:100%;box-sizing:border-box;margin-top:8px;min-height:46px;border-radius:12px;border:2px solid #3a4d66;background:#0d1a26;color:#fff;font-size:16px;padding:0 12px}
+@media (min-width:900px){.lv:has(#lvClock) .lv-clock,.lv:has(#lvClock) .lv-bar{position:static}}
+@media (max-width:420px){.lv-cfg{grid-template-columns:1fr}.lv-cfg>div{flex-direction:row;align-items:center;justify-content:space-between}.lv-cfg .lv-step{flex:0 0 190px}}

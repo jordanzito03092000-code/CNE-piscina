@@ -28,6 +28,8 @@ const fila=s=>{const c=s.r&&s.r.done?A.count(s.r.l):null;
 const tocaAvui=s=>window.planDia?.(s.g.id,s.d)||null,previst=s=>tocaAvui(s)?.m??s.g.m;
 // Per a la planificació: grups, i metres fets per dia (m null = hi ha llista però algun dia sense metres).
 window.assistGrups=grups;
+// Recompte d'un nedador: vingudes, faltes, justificades i dies extra, de les llistes ja passades.
+window.assistDe=k=>{const c={p:0,a:0,j:0},r={ex:0};for(const s of Object.values(D.sess)){const x=s.done&&s.l?.[k];if(!x)continue;if(x.x)r.ex++;else if(x.s in c)c[x.s]++}return{...c,...r,n:c.p+c.a+c.j,pc:ASSIST.pct(c,JUST_BAIXA)}};
 window.assistNouGrup=name=>{const id='g-'+uid();D.groups[id]={id,name,sched:[],m:null,members:[],deleted:false,v:0,dirty:Date.now()};canvia();return id};
 window.assistFets=g=>{const o={};for(const s of Object.values(D.sess)){if(s.g!==g)continue;const x=o[s.d]??={m:0,no:true};if(s.done){x.no=false;x.m=x.m==null||s.m==null?null:x.m+s.m}}return o};
 // Qui hi és un dia, si ja s'ha passat llista.

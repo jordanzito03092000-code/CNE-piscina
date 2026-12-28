@@ -6,7 +6,7 @@
 const LKEY='cne-live-v1';
 let L=BOVEDA.get(LKEY)||{};
 L={cur:null,history:[],lastPresent:{},stagger:5,...L};
-window.liveHist=()=>L.history;
+window.liveHist=()=>L.history;window.liveComenca=l=>{if(!BOVEDA.obert())return demanaCompte();if(L.cur&&!confirm(`Hi ha una sessió a mig fer (${L.cur.name}). Vols descartar-la i començar-ne una de nova?`))return openLive();if(L.cur){L.cur=null;lsave()}presenceScreen(l)};
 window.livePosa=c=>{const i=L.history.findIndex(x=>x.id===c.id);if(i>=0)L.history[i]=c;else{L.history.push(c);L.history.sort((a,b)=>b.startedAt-a.startedAt);L.history.splice(30)}BOVEDA.set(LKEY,L)};
 const lsave=()=>{if(!BOVEDA.set(LKEY,L))toast('No s’ha pogut desar al mòbil.');else if(typeof NUVOL!=='undefined')NUVOL.aviat()};
 const SER=self.CNE_SERIE;
@@ -25,19 +25,22 @@ function liveSets(l){
   const timed=!!(i.zone&&zoneF(i.zone))&&!['peus','pull','tècnica'].includes(i.kind)&&!/\bep\b|estil propi/i.test(i.desc||'');
   const rest=parseClock(i.rest)||Number(String(i.rest||'').replace(/\D/g,''))||0;
   const dsc=(i.desc||'').replace(/(?:@|sortida\s*)\d+\s*[:'’]\s*\d{2}/i,'').trim();
-  out.push({block:b.name,label:`${i.reps>1?i.reps+'×':''}${i.dist}${i.zone?' '+i.zone.replace('VO2','VO₂'):''}${dsc?' '+dsc:''}`.trim(),reps:i.reps||1,dist:i.dist,zone:i.zone||null,stroke:st,kind:i.kind,timed,rest,sendOff:i.cd?parseClock(i.cd.split('·')[0])||parseInt(i.cd)||0:so?parseClock(so[1]):0,note:i.note||''})}));
+  out.push({block:b.name,label:`${i.reps>1?i.reps+'×':''}${i.dist}${i.zone?' '+i.zone.replace('VO2','VO₂'):''}${dsc?' '+dsc:''}`.trim(),reps:i.reps||1,dist:i.dist,zone:i.zone||null,stroke:st,kind:i.kind,ref:refDe(i.desc),desc:i.desc||'',timed,rest,sendOff:i.cd?parseClock(i.cd.split('·')[0])||parseInt(i.cd)||0:so?parseClock(so[1]):0,note:i.note||''})}));
  return out}
-function targetFor(sw,set,pool){if(!set.timed||!sw)return NaN;const r=refOf(sw,pool,set.stroke)||refOf(sw,pool,'Lliure');
- return r?paceAt(r,set.dist,set.zone,pool,set.stroke,catOfGroup(sw.group)||'Absolut'):NaN}
+function targetFor(sw,set,pool){if(!set.timed||!sw)return NaN;
+ // En un test, l'objectiu és la mitjana de l'últim test idèntic. Si no n'hi ha cap, no hi ha objectiu.
+ if(C()?.test||set.test)return window.testObjectiu?.(sw.id,set.test||C().test)??NaN;const r=refOf(sw,pool,set.stroke)||refOf(sw,pool,'Lliure');
+ return r?paceSet(r,set,pool,set.stroke,catOfGroup(sw.group)||'Absolut'):NaN}
 function mmpAt(sw,set,pool){const r=sw&&(refOf(sw,pool,set.stroke)||null);return r?paceAt(r,set.dist,'RP',pool,set.stroke,catOfGroup(sw.group)||'Absolut'):NaN}
 // Sortida per defecte: la que diu l'entrenament (@1:40); si no, el més lent + descans, arrodonit a 5 s.
-function defaultSendOff(c,set){if(set.sendOff)return set.sendOff;const ts=c.present.map(id=>targetFor(swimmerById(id),set,c.pool)).filter(Number.isFinite);
+function defaultSendOff(c,set){if(set.sendOff)return set.sendOff;if(set.reps===1&&c.test)return 900;const ts=c.present.map(id=>targetFor(swimmerById(id),set,c.pool)).filter(Number.isFinite);
  return roundUp5((ts.length?Math.max(...ts):set.dist*0.9)+(set.rest||0))}
 
 // ——— Sessió ———
 const C=()=>L.cur;const curSet=()=>C().sets[C().si];
+let blocat=false;
 function startSession(l,present){
- const c={id:uid(),date:todayISO(),startedAt:now(),workoutId:l.id,name:l.name,pool:S.pool||'25 m',present,sets:liveSets(l),si:0,run:null,logs:[],undo:[],done:[]};
+ const c={id:uid(),date:todayISO(),startedAt:now(),workoutId:l.id,name:l.name,pool:S.pool||'25 m',present,sets:liveSets(l).map(s=>l.test?{...s,timed:true,test:l.test}:s),si:0,run:null,logs:[],undo:[],done:[],...(l.test?{test:l.test}:{})};
  c.si=Math.max(0,c.sets.findIndex(s=>s.timed));L.cur=c;lsave();openLive()}
 // Temps de sortida de la rep k (0..) del nedador en posició i.
 const repStart=(run,i,k)=>run.t0+(k*run.sendOff+i*run.stagger)*1000;
@@ -46,13 +49,15 @@ function logOf(id,k){const c=C();return c.logs.find(x=>x.si===c.si&&x.sw===id&&x
 function repFor(id){const c=C(),r=c.run;if(!r)return -1;const i=c.present.indexOf(id),set=curSet();const t=now();
  let k=Math.floor((t-repStart(r,i,0))/1000/(r.sendOff||1e9));if(k<0)return -1;k=Math.min(k,set.reps-1);
  for(let j=Math.max(0,k-1);j<=k;j++)if(!logOf(id,j)&&(j===k||(t-repStart(r,i,j))/1000<r.sendOff*1.6))return j;return -2}
-function tapArrive(id){const c=C(),r=c.run;if(!r)return;const k=repFor(id);if(k===-1){toast('Encara no ha sortit.');return}if(k===-2){toast('Ja té el temps d’aquesta rep.');return}
- const i=c.present.indexOf(id),t=(now()-repStart(r,i,k))/1000;
+// Un temps més ràpid que això és un toc sense voler (ni el rècord del món hi arriba).
+const MINIM=d=>d*.38;
+function tapArrive(id){const c=C(),r=c.run;if(!r||blocat)return;const k=repFor(id);if(k===-1){toast('Encara no ha sortit.');return}if(k===-2){toast('Ja té el temps d’aquesta rep.');return}
+ const i=c.present.indexOf(id),t=(now()-repStart(r,i,k))/1000;if(t<MINIM(curSet().dist)){toast('Massa aviat: no s’ha apuntat.');return}
  const sp=(r.splits[id]||[]).filter(x=>x.k===k).map(x=>({d:x.d,t:x.t}));
  const lg={id:uid(),si:c.si,sw:id,rep:k+1,t:Math.round(t*100)/100,splits:sp.length?sp:null,entry:'crono',at:now()};
  c.logs.push(lg);c.undo.push({type:'log',id:lg.id});if(r.splits[id])r.splits[id]=r.splits[id].filter(x=>x.k!==k);lsave();beep(880,.06);
  if(setComplete())finishSet();else paintLive()}
-function tapSplit(id){const c=C(),r=c.run;if(!r)return;const k=repFor(id);if(k<0)return;const set=curSet(),i=c.present.indexOf(id);
+function tapSplit(id){const c=C(),r=c.run;if(!r||blocat)return;const k=repFor(id);if(k<0)return;const set=curSet(),i=c.present.indexOf(id);
  r.splits[id]=r.splits[id]||[];const n=r.splits[id].filter(x=>x.k===k).length;const step=set.dist>=100?50:25;const d=step*(n+1);if(d>=set.dist){toast('Ja té tots els parcials.');return}
  const t=Math.round((now()-repStart(r,i,k))/10)/100;r.splits[id].push({k,d,t});c.undo.push({type:'split',sw:id,k,d});lsave();paintLive()}
 function undo(){const c=C(),u=c.undo.pop();if(!u){toast('Res a desfer.');return}
@@ -61,10 +66,10 @@ function undo(){const c=C(),u=c.undo.pop();if(!u){toast('Res a desfer.');return}
 const setComplete=()=>{const c=C(),set=curSet();return c.present.every(id=>c.logs.filter(x=>x.si===c.si&&x.sw===id).length>=set.reps)};
 function startRun(){const c=C(),set=curSet();const so=c.pendingSendOff??defaultSendOff(c,set);if(!so){toast('Posa la sortida (+5).');return}
  c.run={t0:now()+5000,sendOff:so,stagger:L.stagger,splits:{}};c.pendingSendOff=null;c.undo=[];lsave();wake();paintLive()}
-function finishSet(){const c=C();c.run=null;if(!c.done.includes(c.si))c.done.push(c.si);c.view='resum';lsave();paintLive()}
+function finishSet(){const c=C();if(c.run)(c.fet??={})[c.si]={so:c.run.sendOff,dur:Math.max(0,Math.round((now()-c.run.t0)/1000))};blocat=false;c.run=null;if(!c.done.includes(c.si))c.done.push(c.si);c.view='resum';lsave();paintLive()}
 function nextSet(){const c=C();let j=c.si+1;while(j<c.sets.length&&!c.sets[j].timed)j++;
  if(j>=c.sets.length){c.view='final';lsave();paintLive();return}c.si=j;c.view=null;lsave();paintLive()}
-function endSession(){const c=C();c.endedAt=now();L.history=[c,...L.history].slice(0,30);L.cur=null;lsave();closeLive();toast('Sessió desada al mòbil.')}
+function endSession(){const c=C();c.endedAt=c.endedAt||now();if(c.test)window.desaTest?.(c);L.history=[c,...L.history].slice(0,30);L.cur=null;lsave();closeLive();toast(c.test?'Test desat a la fitxa de cada nedador.':'Sessió desada.')}
 
 // ——— So i pantalla encesa ———
 let AC;function beep(f=880,d=.15){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.value=.25;o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch{}}
@@ -100,8 +105,12 @@ function presenceScreen(l){
  paint()}
 const OFF_ORDER=['Prebenjamí','Benjamí','Aleví','Infantil','Júnior','Absolut','Màster'];
 
+// Connexió: el rellotge i els temps no en depenen. Tot es desa primer al mòbil.
+const lvXarxa=()=>`<span class="lv-net${navigator.onLine?'':' off'}">${navigator.onLine?'En línia':'Sense xarxa · es desa aquí'}</span>`;
+addEventListener('online',()=>{const x=$('.lv-net');if(x)x.outerHTML=lvXarxa()});addEventListener('offline',()=>{const x=$('.lv-net');if(x)x.outerHTML=lvXarxa()});
+const veins=c=>{const t=c.sets.map((s,i)=>s.timed?i:-1).filter(i=>i>=0),k=t.indexOf(c.si);return[t[k-1],t[k+1]]};
 function setHead(c,set){const timedIdx=c.sets.map((s,i)=>s.timed?i:-1).filter(i=>i>=0);
- return `<div class="lv-top"><span class="lv-mut">${esc(set.block)} · sèrie ${timedIdx.indexOf(c.si)+1} de ${timedIdx.length}</span><span><button class="lv-btn" id="lvMenu">Menú</button></span></div>
+ return `<div class="lv-top"><span class="lv-mut">${esc(set.block)} · sèrie ${timedIdx.indexOf(c.si)+1} de ${timedIdx.length}</span><span class="lv-tr">${lvXarxa()}<button class="lv-btn" id="lvMenu">Sèries</button></span></div>
  <div class="lv-title"><h1 class="lv-h1">${esc(set.label)}</h1>${c.run?`<span class="lv-rep" id="lvRep"></span>`:''}</div>`}
 function rowHTML(c,id,i){const sw=swimmerById(id),set=curSet(),tg=targetFor(sw,set,c.pool);
  return `<div class="lv-sw" data-id="${esc(id)}"><button class="lv-hit" data-arr="${esc(id)}"><span class="lv-off">+${i*(c.run?c.run.stagger:L.stagger)}"</span><span class="lv-nm"><b>${esc(firstName(sw?.name))}</b><small>${Number.isFinite(tg)?'obj. '+fmt(tg):'sense objectiu'}<span class="lv-sp"></span></small></span><span class="lv-t"></span><span class="lv-d"></span></button>${set.dist>50?`<button class="lv-split" data-sp="${esc(id)}" aria-label="Parcial de ${esc(firstName(sw?.name))}">Parc.</button>`:''}</div>`}
@@ -114,13 +123,14 @@ function liveScreen(){const c=C(),set=curSet();
   ${set.note?`<p class="lv-note">${esc(set.note)}</p>`:''}
   <div class="lv-list">${c.present.map((id,i)=>rowHTML(c,id,i)).join('')}</div>
   <div class="lv-grow"></div>
+  <div class="lv-nav">${[['‹ Anterior',veins(c)[0]],['Següent ›',veins(c)[1]]].map(([t,i])=>`<button class="lv-btn2" data-ves="${i??''}"${i==null?' disabled':''}>${t}<small>${i==null?'':esc(c.sets[i].label)}</small></button>`).join('')}</div>
   <div class="lv-bar2"><button class="lv-btn2" id="lvSkip">Salta-la</button><button class="lv-go" id="lvStart">Comença</button></div></div>`}
  return `<div class="lv">${setHead(c,set)}
  <div class="lv-clock" id="lvClock"><div class="lv-time" id="lvTime">0:00,0</div><div class="lv-sub"><span class="lv-mut">Sortida cada ${mmss(c.run.sendOff)}</span><span class="lv-next" id="lvNext"></span></div></div>
  <div class="lv-row lv-small lv-mut"><span>Nedador · objectiu</span><span>Toca la fila en arribar</span></div>
  <div class="lv-list" id="lvList">${c.present.map((id,i)=>rowHTML(c,id,i)).join('')}</div>
  <div class="lv-grow"></div>
- <div class="lv-bar"><button class="lv-btn2" id="lvUndo">Desfés</button><button class="lv-btn2" id="lvKeys">Teclat</button><button class="lv-btn2" id="lvEnd">Acaba</button></div></div>`}
+ ${blocat?`<button class="lv-lock" id="lvLock">Pantalla bloquejada<small>Mantén premut per desbloquejar</small></button>`:`<div class="lv-bar"><button class="lv-btn2" id="lvUndo">Desfés</button><button class="lv-btn2" id="lvKeys">Teclat</button><button class="lv-btn2" id="lvLock">Bloqueja</button><button class="lv-btn2" id="lvEnd">Acaba</button></div>`}</div>`}
 function resumScreen(){const c=C(),set=curSet();
  const rows=c.present.map(id=>{const sw=swimmerById(id);const ts=[];for(let k=1;k<=set.reps;k++)ts.push(c.logs.find(x=>x.si===c.si&&x.sw===id&&x.rep===k)?.t);
   return {id,sw,ts,st:SER.stats(ts,mmpAt(sw,set,c.pool))}});
@@ -130,18 +140,37 @@ function resumScreen(){const c=C(),set=curSet();
  <h1 class="lv-h1">${esc(set.label)}</h1>
  <div class="lv-sum"><div class="lv-sumh"><span>Nedador</span><span>Mitjana</span><span>Variab.</span><span>% MMP</span><span>Pèrdua</span></div>
  ${rows.map(r=>{const warn=r.st.cv>SER.FLAGS.cv||r.st.drop>SER.FLAGS.drop;return `<button class="lv-sumr${warn?' warn':''}" data-fix="${esc(r.id)}"><span class="lv-sumg"><b>${esc(firstName(r.sw?.name))}</b><b>${fmt(r.st.mean)}</b><span class="${r.st.cv>SER.FLAGS.cv?'o':'g'}">${pctTxt(r.st.cv)}</span><span>${pctTxt(r.st.pct,0)}</span><span class="${r.st.drop>SER.FLAGS.drop?'o':'g'}">${Number.isFinite(r.st.drop)?(r.st.drop>=0?'+':'')+pctTxt(r.st.drop):'—'}</span></span><span class="lv-bars" aria-hidden="true">${bars(r.ts)}</span>${r.st.n<set.reps?`<small class="lv-mut">${r.st.n} de ${set.reps} temps · toca per afegir-ne</small>`:''}</button>`}).join('')}</div>
- <details class="lv-help"><summary>Què vol dir cada xifra</summary><p><b>Variabilitat:</b> com d’iguals són les reps. En aeròbic, menys del 2% és bo.</p><p><b>% MMP:</b> velocitat respecte a la millor marca portada a aquesta distància. AEL 75 · AEM 82,5 · AEI 85 · VO₂ 95 · RP 100.</p><p><b>Pèrdua:</b> 2 últimes reps contra les 2 primeres. Més d’un 3% vol dir fatiga o sortida massa ràpida.</p></details>
+ <details class="lv-help"><summary>Què vol dir cada xifra</summary><p><b>Variabilitat:</b> com d’iguals són les reps. En aeròbic, menys del 2% és bo.</p><p><b>% MMP:</b> velocitat respecte a la millor marca portada a aquesta distància. AEL 75 · AEM 82,5 · AEI 85 · VO₂ 95.</p><p><b>Pèrdua:</b> 2 últimes reps contra les 2 primeres. Més d’un 3% vol dir fatiga o sortida massa ràpida.</p></details>
  <div class="lv-grow"></div>
  <div class="lv-bar2"><button class="lv-btn2" id="lvAgain">Torna-la a fer</button><button class="lv-go" id="lvNextSet">${nxt?'Següent: '+esc(nxt.label):'Acaba l’entrenament'}</button></div></div>`}
-function finalScreen(){const c=C();const sets=c.done.map(i=>({set:c.sets[i],n:c.logs.filter(x=>x.si===i).length}));
- return `<div class="lv"><div class="lv-top"><span class="lv-mut">${esc(c.name)}</span></div><h1 class="lv-h1">Entrenament acabat</h1>
- <div class="lv-sum">${sets.map(x=>`<div class="lv-sumr"><span><b>${esc(x.set.label)}</b> · ${x.n} temps</span></div>`).join('')||'<p class="lv-mut">Cap sèrie cronometrada.</p>'}</div>
- <p class="lv-mut">Es desa al mòbil. Quan s’aprovi la connexió amb el núvol, pujarà sola.</p><div class="lv-grow"></div>
- <button class="lv-go" id="lvClose">Tanca i desa</button></div>`}
+// Compliment: previst i fet, bloc a bloc. L'entrenador pot dir que un canvi era una adaptació; llavors no compta com a incompliment.
+const EST={complert:['✓','Com estava previst'],adaptat:['~','Adaptat'],incident:['!','Incidència'],desviat:['≠','Diferent del previst'],sense:['·','Sense dades']};
+const compliment=c=>COMPLIMENT.sessio(c,{objectiu:(id,set)=>targetFor(swimmerById(id),set,c.pool)});
+window.liveCompliment=compliment;
+function complHTML(c,edit=true){const r=compliment(c),mt=v=>v.toLocaleString('ca')+' m';
+ return `<div class="lv-cp"><div class="lv-tiles"><div><b>${r.pct==null?'—':r.pct+' %'}</b><span>dels metres amb dada</span></div><div><b>${mt(r.fet)}</b><span>de ${mt(r.prev)} previstos</span></div>${r.dur!=null?`<div><b>${r.dur} min</b><span>de durada</span></div>`:''}</div>
+ ${r.cobert<100?`<p class="lv-mut lv-small">Hi ha dada del ${r.cobert} % de la sessió. La resta no es dona per feta ni per perduda.</p>`:''}
+ ${r.blocs.map(b=>`<section><h2>${esc(b.n)}<span>${b.pct==null?'':b.pct+' %'}</span></h2>${b.series.map(s=>`<div class="lv-cs ${s.estat}"><div class="lv-cl"><i aria-hidden="true">${EST[s.estat][0]}</i><span><b>${esc(s.set.label)}</b><small>${EST[s.estat][1]}${s.fet!=null&&s.pct!==100?` · ${mt(s.fet)}`:''}${s.mot?.t?' · '+esc(s.mot.t):''}</small>${s.notes.map(n=>`<small>${esc(n)}</small>`).join('')}</span></div>
+ ${edit&&!(s.set.timed&&s.reps!=null)?`<div class="lv-mini" role="group" aria-label="${esc(s.set.label)}">${[['fet','Feta'],['mig','A mitges'],['no','No feta']].map(([v,t])=>`<button data-man="${s.i}|${v}" aria-pressed="${c.manual?.[s.i]===v}">${t}</button>`).join('')}</div>`:''}
+ ${edit&&['desviat','adaptat','incident'].includes(s.estat)?`<div class="lv-mini" role="group" aria-label="Motiu">${[['adaptat','Ho he adaptat jo'],['incident','Ha passat alguna cosa']].map(([v,t])=>`<button data-mot="${s.i}|${v}" aria-pressed="${s.mot?.m===v}">${t}</button>`).join('')}</div>${s.mot?`<input class="lv-in" data-mott="${s.i}" maxlength="140" placeholder="Per què? (opcional)" aria-label="Per què s’ha canviat" value="${esc(s.mot.t||'')}">`:''}`:''}</div>`).join('')}</section>`).join('')}</div>`}
+window.complimentHTML=c=>complHTML(c,false);
+function bindFinal(c){const re=()=>{const y=$('#live').scrollTop;lsave();paintLive();$('#live').scrollTop=y};
+ $$('#live [data-man]').forEach(b=>b.onclick=()=>{const[i,v]=b.dataset.man.split('|');const m=c.manual??={};if(m[i]===v)delete m[i];else m[i]=v;re()});
+ $$('#live [data-mot]').forEach(b=>b.onclick=()=>{const[i,v]=b.dataset.mot.split('|');const m=c.mot??={};if(m[i]?.m===v)delete m[i];else m[i]={m:v,t:m[i]?.t||''};re()});
+ $$('#live [data-mott]').forEach(b=>b.onchange=()=>{const m=c.mot?.[b.dataset.mott];if(m){m.t=b.value.trim();lsave()}});
+ const t=$('#lvTotes');if(t)t.onclick=()=>{const m=c.manual??={};c.sets.forEach((s,i)=>{if(!m[i]&&!c.logs.some(l=>l.si===i))m[i]='fet'});re()}}
+function finalScreen(){const c=C();c.endedAt=c.endedAt||now();const falta=c.sets.some((s,i)=>!c.manual?.[i]&&!c.logs.some(l=>l.si===i));
+ return `<div class="lv"><div class="lv-top"><span class="lv-mut">${esc(c.name)}</span></div><h1 class="lv-h1">${c.test?'Test acabat':'Què s’ha fet'}</h1>
+ ${complHTML(c)}${falta&&!c.test?'<button class="lv-btn2" id="lvTotes">La resta s’ha fet com estava previst</button>':''}
+ <div class="lv-grow"></div><button class="lv-go" id="lvClose">Tanca i desa</button></div>`}
 
 function paintLive(){const c=C(),el=host();if(!c){closeLive();return}
  el.innerHTML=c.view==='resum'?resumScreen():c.view==='final'?finalScreen():liveScreen();bindLive();tickLive()}
 function bindLive(){const c=C(),on=(id,f)=>{const b=$('#'+id);if(b)b.onclick=f};
+ $('#live')?.classList.toggle('blocat',!!(blocat&&c.run));
+ $$('#live [data-ves]').forEach(b=>b.onclick=()=>{if(b.dataset.ves==='')return;c.si=+b.dataset.ves;c.view=c.done.includes(c.si)?'resum':null;c.pendingSendOff=null;lsave();paintLive()});
+ {const k=$('#lvLock');if(k&&!blocat)k.onclick=()=>{blocat=true;paintLive()};else if(k){let t=0;const fi=()=>{clearTimeout(t);k.classList.remove('va')};k.onpointerdown=()=>{k.classList.add('va');t=setTimeout(()=>{blocat=false;paintLive()},900)};k.onpointerup=k.onpointerleave=k.onpointercancel=fi;k.oncontextmenu=e=>e.preventDefault();k.onkeydown=e=>{if(e.key==='Enter'){blocat=false;paintLive()}}}}
+ bindFinal(c);
  on('lvMenu',menuSheet);on('lvStart',startRun);on('lvSkip',nextSet);on('lvUndo',undo);on('lvKeys',()=>keypad());on('lvEnd',()=>{if(confirm('Vols acabar aquesta sèrie ara?'))finishSet()});
  on('lvNextSet',nextSet);on('lvAgain',()=>{c.logs=c.logs.filter(x=>x.si!==c.si);c.done=c.done.filter(i=>i!==c.si);c.view=null;lsave();paintLive()});on('lvClose',endSession);
  const adj=(k,d)=>{if(k==='so'){const set=curSet();c.pendingSendOff=Math.max(5,(c.pendingSendOff??defaultSendOff(c,set))+d)}else L.stagger=Math.max(0,Math.min(30,L.stagger+d));lsave();paintLive()};
@@ -167,7 +196,7 @@ function tickLive(){const c=C();if(!c||!c.run||c.view)return;const r=c.run,t=now
   else if(last){const d=last.t-tg;T.textContent=fmt(last.t);T.className='lv-t';D.textContent=Number.isFinite(d)?signTxt(d):`rep ${last.rep}`;cls+=Number.isFinite(d)&&d>1?' slow':' ok'}
   row.className=cls})}
 
-function menuSheet(){const c=C();sheet(`<div class="sheet-head"><h2>Entrenament en directe</h2><button class="icon-btn" data-close aria-label="Tanca">✕</button></div>
+function menuSheet(){const c=C();sheet(`<div class="sheet-head"><h2>Totes les sèries</h2><button class="icon-btn" data-close aria-label="Tanca">✕</button></div>
  <div class="lv-menu">${c.sets.map((s,i)=>`<button data-si="${i}"${s.timed?'':' class="dim"'}>${c.done.includes(i)?'✓ ':i===c.si?'▶ ':''}${esc(s.label)}</button>`).join('')}</div>
  <p class="hint">Les sèries sense zona (escalfament, tècnica, peus) no es cronometren, però també les pots triar.</p>
  <div class="actions"><button class="ghost" id="lvPause">Surt (es desa i podràs continuar)</button><button class="ghost" id="lvFinish">Acaba l’entrenament</button></div>`,d=>{
