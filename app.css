@@ -329,3 +329,11 @@ a.btn.tr-go{display:flex;align-items:center;justify-content:center;margin:10px 0
 .sync[hidden]{display:none}.sync::before{content:"";position:absolute;inset:8px;border-radius:14px;border:2px solid #7ee2a1;z-index:0}
 .sync[data-e=pend]::before{border-color:#ffd24a;border-style:dashed}.sync[data-e=sense]::before{border-color:#c4cfdd}.sync[data-e=err]::before{border-color:#ff9c92;background:#b42318;z-index:-1}
 .top{isolation:isolate}
+/* Seguiment, tests i Nereu */
+.tp{display:grid;gap:8px}.tp button{min-height:50px;text-align:left;background:var(--surface);color:var(--text);border:2px solid var(--border);font-size:17px;font-weight:600}.tp button[aria-pressed="true"]{border-color:var(--brand-ink);background:var(--surface-2)}
+.tc{padding:12px 0;border-bottom:1px solid var(--border)}.tc:last-of-type{border-bottom:0}.tc summary{min-height:44px;display:flex;align-items:center}
+.db,.db-n{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%;text-align:left;margin:0 0 8px;font-weight:400}.db{background:var(--surface-2);color:var(--text);border:1px solid var(--border);padding:12px}.db small,.db-n small{font-size:14px;color:var(--muted);font-weight:400}.db span{font-size:15px}
+.ob-f{display:grid;gap:8px;margin-top:12px}.more summary small{color:var(--muted);font-weight:400}
+.nrr h2{margin-bottom:4px}.nr{padding:12px 0;border-top:1px solid var(--border)}.nr h4{margin:0 0 6px;font-size:15px}.nr ul{margin:0;padding-left:18px}.nr li{margin:6px 0;font-size:16px}.nr li .btn{margin-top:8px;width:100%}.nr li small{display:block;color:var(--muted)}.nr.hip li{font-style:italic}.nr.fal li{color:var(--muted)}
+.cl-ps{list-style:none;padding:0;margin:12px 0;display:grid;gap:8px}.cl-ps li{padding-left:30px;position:relative;font-size:15px}.cl-ps li::before{position:absolute;left:4px;font-weight:800;content:'○';color:var(--muted)}.cl-ps .si::before{content:'✓';color:var(--ok)}.cl-ps .dubte::before{content:'?';color:#8a5300}.cl-ps .tard::before{content:'!';color:#b42318}
+.ghost.db-n{height:auto;min-height:56px;padding:10px 14px}

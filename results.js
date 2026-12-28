@@ -202,17 +202,18 @@ function bindRows(){
 
 // Fitxa d'un nedador: millors marques i evolució de cada prova.
 function swimmerSheet(id){
- const all=allMarks();const best=analyse(all);const s=allSwimmers().find(x=>x.id===id);if(!s)return;
+ const all=allMarks();const best=analyse(all);const s=allSwimmers().find(x=>x.id===id)||S.swimmers.find(x=>x.id===id);if(!s)return;
  const mine=[...best.values()].filter(b=>b.sw.id===id).sort((a,b)=>STROKES.findIndex(x=>x[0]===a.st)-STROKES.findIndex(x=>x[0]===b.st)||a.d-b.d);
  const hist=k=>all.filter(m=>`${m.sw.id}|${m.pool}|${m.d}|${m.st}`===k&&m.t).sort((a,b)=>b.comp.date.localeCompare(a.comp.date));
  sheet(`${sheetHead(esc(s.name))}<p style="margin:-6px 0 4px"><span class="badge gold">${esc(catLabel(s.year)||'Sense categoria')}</span></p>
   <p class="muted small" style="margin:0 0 12px" title="${esc(yearProof(s))}">${s.year||''}${s.sex?' · '+(s.sex==='F'?'Femení':'Masculí'):''}${s.docs&&!(s.badDocs||[]).length?' · any confirmat ✓':''}</p>
   ${typeof evolutionHTML==='function'?evolutionHTML(id):''}
+  <div id="seg"></div>
   <h3 class="sec">Millors marques</h3>
   ${mine.map(b=>`<details class="prog"><summary><span class="sumrow"><span>${esc(evName(b.d,b.st))}${b.pool!=='25 m'?' (P50)':''}</span><b>${fmtC(b.entry||b.mark.t)}</b></span></summary>
    ${b.entry?`<div class="rmeta" style="margin-bottom:6px">Millor marca = temps d’inscripció a ${esc(b.entryComp.title)}.</div>`:''}
    ${hist(b.key).map(m=>markRow(m,false,true)).join('')}</details>`).join('')||'<p class="empty">Encara no té marques.</p>'}
-  <button class="ghost" id="swAdd" style="width:100%;margin-top:12px">＋ Afegeix una marca a mà</button>`,d=>{$('#swAdd').onclick=()=>{d.close();editMark({s:id,name:s.name,year:s.year,sex:s.sex})};if(typeof bindEvolution==='function')bindEvolution($('#sheetBody'))});
+  <button class="ghost" id="swAdd" style="width:100%;margin-top:12px">＋ Afegeix una marca a mà</button>`,d=>{$('#swAdd').onclick=()=>{d.close();editMark({s:id,name:s.name,year:s.year,sex:s.sex})};if(typeof bindEvolution==='function')bindEvolution($('#sheetBody'));window.seguiment?.(id)});
 }
 
 // Marca afegida a mà (competicions fora de la FAN, piscina de 50 m...). Es desa només en aquest mòbil.

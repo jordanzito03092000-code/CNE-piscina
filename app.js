@@ -68,11 +68,15 @@ function digitsToTime(v){const d=String(v||'').replace(/\D/g,'').replace(/^0+(?=
 const mmss=s=>{s=Math.round(s);return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
 const roundUp5=s=>Math.ceil(s/5)*5;
 const paceAt=(ref,dist,z,pool=S.pool,stroke=S.stroke,cat=S.paceCat)=>ref&&zoneF(z)?ref.t*distRatio(pool,stroke,dist,ref.d,cat)/zoneF(z):NaN;
+// Ritme d'una sèrie de la biblioteca. «RP R200» és el ritme d'un tram del 200, no el temps d'una cursa de la distància de la sèrie.
+const refDe=t=>Number((String(t||'').match(/\bR(\d{2,4})\b/)||[])[1])||0;
+function paceSet(ref,i,pool,stroke,cat){const D=i.ref||refDe(i.desc);if(!ref||i.zone!=='RP'||!D)return paceAt(ref,i.dist,i.zone,pool,stroke,cat);
+ return RITMES.prova({t:ref.t*distRatio(pool,stroke,D,ref.d,cat),d:D},i.dist,RITMES.desDe((i.desc||'')+' '+(i.note||'')))?.t??NaN}
 const restLabel=r=>r?(r<60?r+'"':r%60?`${Math.floor(r/60)}'${r%60}"`:`${r/60}'`):'sense descans';
 
 // ——— Estat ———
 // Dues parts: les preferències de l'app (públiques) i les dades dels nedadors i els entrenaments propis (boveda.js, amb compte).
-const PKEY_APP='cne-app-priv-v1',PRIV=['swimmers','manual','plan','relayOut','fanSeen','lic','swimmer','rSw','wkRef','own','club'];
+const PKEY_APP='cne-app-priv-v1',PRIV=['swimmers','manual','plan','relayOut','fanSeen','lic','swimmer','rSw','wkRef','fit','own','club'];
 let S;try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch{S={}}
 // Fins a la versió 52 tot anava junt: se separa una sola vegada, i no s'esborra res fins que la còpia nova és desada.
 if(S.swimmers){const p={};for(const k of PRIV)if(S[k]!==undefined)p[k]=S[k];
@@ -102,13 +106,13 @@ const sexCode=v=>{const f=String(v||'').trim().toLowerCase();return /^(f|dona|fe
 function currentRef(){const t=parseTime(S.time);return Number.isFinite(t)?{t,d:Number(S.dist)}:null}
 
 // ——— Navegació ———
-const TITLES={inici:'Inici',ritmes:'Ritmes',competicions:'Competicions',resultats:'Resultats',entrenaments:'Entrenaments',assistencia:'Assistència',planificacio:'Planificació'};
+const TITLES={inici:'Inici',ritmes:'Ritmes',competicions:'Competicions',resultats:'Resultats',entrenaments:'Entrenaments',assistencia:'Assistència',planificacio:'Planificació',tests:'Tests de control',nereu:'Nereu'};
 function route(){const h=location.hash.replace(/^#/,'')||'inici';const [tab,arg]=h.split('/');return {tab:TITLES[tab]?tab:'inici',arg:arg?decodeURIComponent(arg):''}}
 function render(){const r=route();$('#title').textContent=r.arg&&r.tab==='entrenaments'?'Entrenament':TITLES[r.tab];
- $$('#tabs a').forEach(a=>{if(a.dataset.tab===(r.tab==='assistencia'?'inici':r.tab==='planificacio'?'entrenaments':r.tab))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ $$('#tabs a').forEach(a=>{if(a.dataset.tab===(r.tab==='assistencia'?'inici':['planificacio','tests','nereu'].includes(r.tab)?'entrenaments':r.tab))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  paintTabBadge();
- if(!BOVEDA.obert()&&['assistencia','planificacio'].includes(r.tab)){$('#title').textContent=r.tab==='assistencia'?'Assistència':'Planificació';$('#main').innerHTML=entraHTML(r.tab==='assistencia'?'l’assistència':'la planificació');return}
- if(r.tab==='inici'&&typeof drawInici==='function')drawInici();else if(r.tab==='assistencia'){if(typeof drawAssist==='function')drawAssist()}else if(r.tab==='planificacio'){if(typeof drawPlan==='function')drawPlan()}else if(r.tab==='ritmes')drawRitmes();else if(r.tab==='competicions')r.arg&&typeof drawTria==='function'?drawTria(r.arg):drawComps();else if(r.tab==='resultats')drawResults();else if(r.arg)drawWorkout(r.arg);else drawLibrary();
+ if(!BOVEDA.obert()&&['assistencia','planificacio','tests','nereu'].includes(r.tab)){$('#title').textContent=TITLES[r.tab];$('#main').innerHTML=entraHTML({assistencia:'l’assistència',planificacio:'la planificació',tests:'els tests de control',nereu:'Nereu'}[r.tab]);return}
+ if(r.tab==='inici'&&typeof drawInici==='function')drawInici();else if(r.tab==='assistencia'){if(typeof drawAssist==='function')drawAssist()}else if(r.tab==='planificacio'){if(typeof drawPlan==='function')drawPlan()}else if(r.tab==='tests')drawTests();else if(r.tab==='nereu')drawNereu(r.arg);else if(r.tab==='ritmes')drawRitmes();else if(r.tab==='competicions')r.arg&&typeof drawTria==='function'?drawTria(r.arg):drawComps();else if(r.tab==='resultats')drawResults();else if(r.arg)drawWorkout(r.arg);else drawLibrary();
 }
 window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
 $('#tabs').addEventListener('click',e=>{const a=e.target.closest('a');if(a&&location.hash==='#'+a.dataset.tab){render();window.scrollTo({top:0,behavior:'smooth'})}});
@@ -172,7 +176,8 @@ function paintOut(){
   out.innerHTML=`<h2>${esc(who)}</h2><p class="muted" style="margin-top:-6px">${esc(refTxt)}</p>
   <table class="ptable"><thead><tr><th scope="col">Dist.</th>${ZONES.map(([z,l,f])=>`<th scope="col" class="zc-${z}">${l}<small>${pct(f)}</small></th>`).join('')}</tr></thead>
   <tbody>${rows.map(d=>`<tr${d===ref.d?' class="ref"':''}><td>${d}</td>${ZONES.map(([z])=>`<td>${fmt(paceAt(ref,d,z))}</td>`).join('')}</tr>`).join('')}</tbody></table>
-  <p class="muted small">Temps de nedar sense descans. Les distàncies no són proporcionals: exponents de cada categoria i estil calculats amb el rànquing per edats de la Federació Catalana de Natació (com més llarga, més lent el ritme). Després es divideix pel percentatge de la zona.</p>
+  ${provaHTML(ref)}
+  <p class="muted small">Temps de nedar sense descans. La columna RP és el temps equivalent en una cursa de cada distància. Les distàncies no són proporcionals: exponents de cada categoria i estil calculats amb el rànquing per edats de la Federació Catalana de Natació (com més llarga, més lent el ritme). Després es divideix pel percentatge de la zona.</p>
   <div class="actions"><button class="ghost" id="share">Comparteix la taula</button></div>`;
   $('#share').onclick=()=>share(`Ritmes ${who} · ${refTxt}\n`+rows.map(d=>`${d} m: `+ZONES.map(([z,l])=>`${l} ${fmt(paceAt(ref,d,z))}`).join(' · ')).join('\n'));
   return;
@@ -192,6 +197,8 @@ function paintOut(){
  out.innerHTML=h;
  $('#share').onclick=()=>share(`${setName} (${strokeName(S.stroke)}, ${S.pool})\n`+(grp.length?grp.map(g=>`${g.sw.name}: ${fmt(g.per)} · sortida ${mmss(roundUp5(g.per+S.rest))}`).join('\n'):`${who}: ${fmt(per)} · sortida ${mmss(send)}`));
 }
+// Com es neda aquest temps: el primer 50 surt del podi i els altres, de paret.
+function provaHTML(ref){const a=RITMES.repartiment(ref);if(!a)return'';const q=d=>fmt(RITMES.prova(ref,d).t);return`<h3 style="margin-top:16px">Ritme de la prova</h3><table class="ptable"><tbody><tr><td style="white-space:normal">Primer 50, des del podi</td><td><b>${fmt(a[0])}</b></td></tr><tr><td style="white-space:normal">Cada 50, des de paret</td><td><b>${fmt(a[1])}</b></td></tr><tr><td style="white-space:normal">Cada 25, des de paret</td><td><b>${q(25)}</b></td></tr></tbody></table><p class="muted small">Per entrenar el ritme de ${ref.d} es fan servir els temps de paret. Són una estimació: si tens els parcials del nedador, manen ells.</p>`}
 function groupRows(){return S.swimmers.map(sw=>{const r=refOf(sw,S.pool,S.stroke);return r?{sw,per:paceAt(r,S.sdist,S.zone,S.pool,S.stroke,catOfGroup(sw.group)||S.paceCat)}:null}).filter(Boolean).sort((a,b)=>a.per-b.per)}
 async function share(text){try{if(navigator.share){await navigator.share({text});return}}catch(e){if(e.name==='AbortError')return}
  try{await navigator.clipboard.writeText(text);toast('Copiat. Ja ho pots enganxar al WhatsApp.')}catch{toast('No s’ha pogut compartir.')}}
@@ -314,6 +321,7 @@ function drawLibrary(){
  $('#main').innerHTML=`${typeof planCap==='function'?planCap():''}<input type="search" class="search" id="libQ" placeholder="Cerca: 100, braça, viratges…" value="${esc(S.libQ||'')}" aria-label="Cerca entrenaments">
  <div class="chips" id="libTypes" style="margin-bottom:10px">${LIB_TYPES.map(([v,l])=>`<button class="chip" data-v="${v}" aria-pressed="${v===S.libType}">${l}</button>`).join('')}</div>
  <div class="field"><select id="libCat" aria-label="Categoria"><option value="">Totes les categories</option>${CATS.map(c=>`<option${c===S.libCat?' selected':''}>${c}</option>`).join('')}</select></div>
+ <div class="as-two field"><a class="btn ghost" href="#tests">Tests de control</a><a class="btn ghost" href="#nereu">Pregunta a Nereu</a></div>
  <div id="libPend" class="field"></div><div id="libList"></div><button class="fab" id="libNew">＋ Nou</button>`;
  const paint=()=>{const q=fold(S.libQ||'');const tots=library(),pend=tots.filter(l=>l.source==='nou'&&!l.val),items=tots.filter(l=>libTipus(l,S.libType)&&(!S.libPend||pend.includes(l))&&forCat(l,S.libCat)&&(!q||q.split(/\s+/).every(w=>fold(`${l.name} ${l.style} ${l.type} ${l.text} ${(l.cats||[]).join(' ')}`).includes(w))));
   $('#libPend').innerHTML=pend.length||S.libPend?`<button type="button" class="chip" aria-pressed="${!!S.libPend}">Per validar <b>${pend.length}</b></button>`:'';$('#libPend').onclick=e=>{if(!e.target.closest('button'))return;S.libPend=S.libPend?0:1;if(S.libPend){S.libType=S.libCat='';S.libQ=''}save();drawLibrary()};
@@ -333,7 +341,7 @@ function drawWorkout(id){
  const want=S.wkRef??(ref?'ref':''),pick=opts.some(o=>o[0]===want)?want:'';
  const paceFor=i=>{if(/\bep\b|estil propi/i.test(i.desc||''))return null;if(!pick||!zoneF(i.zone)||!i.dist||['peus','pull','tècnica'].includes(i.kind))return null;const st=strokeOf(i.desc,l.style==='Estils'?'Estils':l.style)||'Lliure';
   let r;if(pick==='ref'){if(st!==S.stroke&&!(st===l.style&&S.stroke===l.style))return null;r={...ref,pool:S.pool}}else{const sw=swimmerById(pick);r=refOf(sw,S.pool,st)||refOf(sw,S.pool,'Lliure');}
-  return r?paceAt(r,i.dist,i.zone,S.pool,st,pick==='ref'?S.paceCat:(catOfGroup(swimmerById(pick)?.group)||S.paceCat)):null};
+  return r?paceSet(r,i,S.pool,st,pick==='ref'?S.paceCat:(catOfGroup(swimmerById(pick)?.group)||S.paceCat)):null};
  $('#main').innerHTML=`<button class="link back" id="back">‹ Biblioteca</button>
  <section class="card"><span class="badge zc-${esc(l.type)}">${esc(zoneName(l.type))}</span><h2>${esc(l.name)}</h2><p class="muted" style="margin:0">${metres(blocks)} m · ${esc(strokeName(l.style)||'')}${l.cats?' · '+esc(l.cats.join(', ')):''}</p>
  ${hasZones&&opts.length>1?`<div class="field" style="margin-top:12px"><label for="wkRef">Mostra els ritmes de</label><select id="wkRef">${opts.map(([v,t])=>`<option value="${esc(v)}"${v===pick?' selected':''}>${esc(t)}</option>`).join('')}</select><div class="hint">Piscina de ${S.pool} (es canvia a Ritmes).</div></div>`:hasZones?`<p class="hint">Per veure els ritmes de cada sèrie, escriu un temps a la pestanya Ritmes o afegeix nedadors.</p>`:''}
@@ -354,6 +362,7 @@ function editWorkout(l={}){
  <div class="field"><label for="wText">Sèries (una per línia)</label><textarea id="wText" required spellcheck="false" placeholder="# Escalfament&#10;400 suau&#10;# Principal&#10;8x100 AEI r20&quot; | nota">${esc(l.text||'')}</textarea><div class="hint">Blocs amb <b># Nom</b>. Sèrie: <b>8x100 AEI r20"</b>. Nota després de <b>|</b>. Tipus: AEL, AEM, AEI, VO2, RP.</div></div>
  <button style="width:100%">Desa</button></form>`,d=>{
   $('#wkForm').onsubmit=e=>{e.preventDefault();const item={id:l.id&&l.source==='own'?l.id:'own-'+uid(),name:$('#wName').value.trim(),type:$('#wType').value,style:$('#wStyle').value,text:$('#wText').value.trim(),cats:l.cats||null};
+   const er=window.revisaEntrenament?.(item).errors||[];if(er.length&&!confirm(`Revisa-ho abans de desar:\n\n${er.map(x=>'· '+x.t).join('\n')}\n\nEl vols desar igualment?`))return;
    const i=S.own.findIndex(x=>x.id===item.id);if(i>=0)S.own[i]=item;else S.own.unshift(item);save();d.close();toast('Entrenament desat.');location.hash='#entrenaments/'+encodeURIComponent(item.id);render()}});
 }
 

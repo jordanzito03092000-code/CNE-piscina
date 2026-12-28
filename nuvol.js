@@ -19,6 +19,8 @@ const NUVOL=(()=>{
   for(const m of S.manual||[]){const k=clau.get(m.s)||m.s;if(!k)continue;const d=ned(k),{s,...r}=m;d.name=d.name||m.name;d.year=d.year||Number(m.year)||undefined;(d.man=d.man||[]).push(r)}
   for(const[ev,by]of Object.entries(S.plan||{}))for(const[id,l]of Object.entries(by||{}))if(l?.length){const k=clau.get(id);if(k)(ned(k).plan??={})[ev]=[...l].sort((a,b)=>a-b)}
   for(const[ev,l]of Object.entries(S.relayOut||{}))for(const id of l||[]){const k=clau.get(id);if(k)(ned(k).out??=[]).push(ev)}
+  // Tests de control, debriefings i objectius (seguiment.js).
+  for(const[k,f]of Object.entries(S.fit||{}))if(o.has('ned|'+k))for(const c of['tests','deb','obj'])if(f[c]?.length)ned(k)[c]=[...f[c]].sort((a,b)=>String(a.id).localeCompare(b.id));
   for(const[k,d]of o)if(k.startsWith('ned|')){d.man?.sort((a,b)=>String(a.id).localeCompare(b.id));d.out?.sort()}
   for(const w of S.own||[])o.set('own|'+w.id,w);
   for(const s of window.liveHist?.()||[])if(!s.discarded)o.set('live|'+s.id,s);
@@ -33,6 +35,7 @@ const NUVOL=(()=>{
   if(d?.fitxa){if(!s){s={id:idNed(id),name:d.name,refs:{}};if(!id.startsWith('man-'))s.fanId=id;S.swimmers.push(s)}
    s.name=d.name;s.year=d.year||null;s.sex=d.sex||'';if(d.group)s.group=d.group;s.refs=structuredClone(d.refs||{})}
   S.manual=[...(S.manual||[]).filter(m=>m.s!==id&&m.s!==idNed(id)),...(d?.man||[]).map(m=>({...m,s:id}))];
+  {const f={};for(const c of['tests','deb','obj'])if(d?.[c]?.length)f[c]=structuredClone(d[c]);S.fit=S.fit||{};if(Object.keys(f).length)S.fit[id]=f;else delete S.fit[id]}
   const lid=s?.id||idNed(id);S.plan=S.plan||{};S.relayOut=S.relayOut||{};
   for(const ev of new Set([...Object.keys(S.plan),...Object.keys(d?.plan||{})])){const l=s&&d?.plan?.[ev];if(l?.length)(S.plan[ev]??={})[lid]=[...l];else if(S.plan[ev])delete S.plan[ev][lid]}
   for(const ev of new Set([...Object.keys(S.relayOut),...(d?.out||[])])){const l=new Set(S.relayOut[ev]||[]);s&&d?.out?.includes(ev)?l.add(lid):l.delete(lid);if(l.size)S.relayOut[ev]=[...l];else delete S.relayOut[ev]}}
