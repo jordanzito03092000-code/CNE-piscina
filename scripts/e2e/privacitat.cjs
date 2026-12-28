@@ -8,18 +8,20 @@ const NOMS=['Ona Fictícia','Biel Inventat','Carla Exemple'],H='00000000-0000-00
   const sw=[['ona-f',NOMS[0],2013,'F'],['biel-i',NOMS[1],2011,'M'],['carla-e',NOMS[2],2009,'F']].map(([id,name,year,sex])=>({id,name,year,sex}));
   await srv.sql(`insert into public.club_data(id,data) values('resultats',${srv.lit({checked:'2026-12-28',pool:'25 m',comps:[{id:'c1',title:'Trofeu Fictici',date:'2026-12-10',city:'Andorra'}],swimmers:sw,marks:sw.map((s,i)=>({c:'c1',s:s.id,d:100,st:'Lliure',t:62+i*3})),ranks:{season:'2026-27',list:[]},gone:[]})}),('series','{"docs":[]}');
    insert into public.assist_groups(id,name,sched,members) values('g1','Grup U','[]','[{"k":"ona-f","n":"${NOMS[0]}"}]'),('g2','Grup Dos','[]','[{"k":"biel-i","n":"${NOMS[1]}"},{"k":"carla-e","n":"${NOMS[2]}"}]')`);
-  const obre=async(o)=>{const c=await mobil(b,srv,o),p=await c.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));p.on('dialog',d=>d.accept());await p.addInitScript(()=>{if(!localStorage.getItem('cne-novetats-piscina'))localStorage.setItem('cne-novetats-piscina',JSON.stringify(['2026-12-28-compte','2026-12-26-proposta','2026-12-26-classificacions','2026-12-26-calendari-nedadors','2026-12-26-sessions','2026-12-26-calendari','2026-12-26-avisos','2026-12-26-preferencies','2026-12-25-planificacio','2026-12-25-assistencia']))});await p.goto(srv.url);await p.waitForTimeout(400);return p};
+  const obre=async(o)=>{const c=await mobil(b,srv,o),p=await c.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));p.on('dialog',d=>d.accept());await p.addInitScript(l=>{if(!localStorage.getItem('cne-novetats-piscina'))localStorage.setItem('cne-novetats-piscina',JSON.stringify(l))},require('../../shared/novetats.js').LLISTA.map(x=>x.id));await p.goto(srv.url);await p.waitForTimeout(400);return p};
   const PANT=['inici','ritmes','competicions','resultats','entrenaments','entrenaments/base-1','assistencia','assistencia/grups','planificacio','planificacio/set'];
   const text=async p=>{let t='';for(const h of PANT){await p.evaluate(h=>{location.hash='#'+h},h);await p.waitForTimeout(90);t+=await p.evaluate(()=>document.documentElement.outerHTML)}return t};
   const magatzem=p=>p.evaluate(()=>JSON.stringify(localStorage)+JSON.stringify(sessionStorage));
   const net=(t,q)=>{for(const n of NOMS)assert(!t.includes(n),`${q}: hi surt «${n}»`);for(const k of ['ona-f','biel-i','carla-e'])assert(!t.includes(k),`${q}: hi surt la clau ${k}`)};
+  // Espera que arribi una dada al mòbil: en un ordinador lent, un temps fix no n'hi ha prou.
+  const arriba=(p,k)=>p.waitForFunction(k=>JSON.stringify(localStorage).includes(k)&&NUVOL.estat==='ok',k,{timeout:30000}).then(()=>p.waitForTimeout(300));
   const entra=async(p,m)=>{await p.evaluate(()=>{location.hash='#inici'});await p.click('#settingsBtn');await p.fill('#nsEmail',m);await p.fill('#nsPass','contrasenya1');await Promise.all([p.waitForNavigation(),p.click('#nsForm button')]);await p.waitForFunction(()=>typeof NUVOL!=='undefined');await p.waitForTimeout(3600)};
   // 1
   let p=await obre();net(await text(p)+await magatzem(p),'sense compte');
   await p.evaluate(()=>{location.hash='#ritmes'});await p.fill('#time','10530');assert.match(await p.textContent('#out'),/AEL/);assert.equal(await p.locator('#swSel').count(),0);
   await p.click('#mode [data-v=serie]');assert.match(await p.textContent('#out'),/Sortida cada/);assert.deepEqual(p.errs,[]);ok('sense compte: cap nom, i la calculadora funciona');
   // 2
-  await entra(p,'coord@example.com');let t=await text(p);for(const n of NOMS)assert(t.includes(n),'la coordinadora no veu '+n);assert.deepEqual(p.errs,[]);
+  await entra(p,'coord@example.com');await arriba(p,'carla-e');let t=await text(p);for(const n of NOMS)assert(t.includes(n),'la coordinadora no veu '+n);assert.deepEqual(p.errs,[]);
   await p.context().setOffline(true);t=await text(p);assert(t.includes(NOMS[0]),'sense connexió no veu les fitxes');await p.context().setOffline(false);ok('amb compte: ho veu tot, també sense connexió');
   // 3 sortir ho esborra tot
   await p.evaluate(()=>{location.hash='#inici'});await p.waitForTimeout(2500);await p.click('#settingsBtn');await Promise.all([p.waitForNavigation({timeout:20000}),p.click('#nsOut')]);await p.waitForTimeout(500);
@@ -27,7 +29,7 @@ const NOMS=['Ona Fictícia','Biel Inventat','Carla Exemple'],H='00000000-0000-00
   // 4 un altre compte al mateix mòbil
   await entra(p,'dos@example.com');net(await text(p),'entrenador sense grup');
   await srv.sql(`update public.coach_access set grups='{g1}' where user_id='${H}c2'`);if(!+await srv.sql(`select count(*) from public.coach_access where user_id='${H}c2'`))await srv.sql(`insert into public.coach_access(user_id,grups) values('${H}c2','{g1}')`);
-  await srv.sql(`update public.club_data set updated_at=now()`);await p.reload();await p.waitForTimeout(4200);t=await text(p)+await magatzem(p);assert(t.includes(NOMS[0]));assert(!t.includes(NOMS[1])&&!t.includes(NOMS[2]),'veu nedadors d’un altre grup');ok('entrenador de grup: només els seus');
+  await srv.sql(`update public.club_data set updated_at=now()`);await p.reload();await p.waitForTimeout(4200);await arriba(p,'ona-f');t=await text(p)+await magatzem(p);assert(t.includes(NOMS[0]));assert(!t.includes(NOMS[1])&&!t.includes(NOMS[2]),'veu nedadors d’un altre grup');ok('entrenador de grup: només els seus');
   // 5 sessió tancada des del servidor: tancat però no perdut
   await srv.sql(`delete from auth.sessions`);await p.reload();await p.waitForTimeout(3500);net(await text(p),'sessió caducada');assert((await magatzem(p)).includes('ona-f'));ok('sessió caducada: dades tancades, no perdudes');
   // 6 un altre compte amb dades de l'anterior pendents
