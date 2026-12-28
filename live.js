@@ -47,8 +47,9 @@ function startSession(l,present){
  const c={id:uid(),date:todayISO(),startedAt:now(),workoutId:l.id,name:l.name,pool:S.pool||'25 m',present,sets:liveSets(l).map(s=>l.test?{...s,timed:true,test:l.test,...(['maxim','unic'].includes(CONTROL.PROTOCOLS.find(p=>p.id===l.test.p)?.tipus)?{max:1}:{})}:s),si:0,run:null,logs:[],undo:[],done:[],...(l.test?{test:l.test}:{})};
  c.si=Math.max(0,c.sets.findIndex(s=>s.timed));L.cur=c;lsave();openLive()}
 // L'objectiu de cada nedador queda desat amb la sèrie: si després canvia una marca o un calibratge, el que ja s'ha nedat no canvia de nota.
-function congela(c){if(c.obj?.[c.si])return;const set=c.sets[c.si];(c.obj??={})[c.si]=Object.fromEntries(c.present.map(id=>{const sw=swimmerById(id),t=targetFor(sw,set,c.pool),r=set.timed&&!set.test?ritmeSet(sw,set,c.pool):null;return[id,{...(Number.isFinite(t)?{t}:{}),...(r?{font:r.font,...(r.teo?{teo:r.teo}:{}),...(r.est?{est:1}:{}),...(r.font==='calibrat'?{cal:1}:{})}:{})}]}))}
-const objDe=(c,i,id)=>c.obj?.[i]?c.obj[i][id]?.t??NaN:targetFor(swimmerById(id),c.sets[i],c.pool);
+function congela(c,n=c.si){if(c.obj?.[n])return;const set=c.sets[n];(c.obj??={})[n]=Object.fromEntries(c.present.map(id=>{const sw=swimmerById(id),t=targetFor(sw,set,c.pool),r=set.timed&&!set.test?ritmeSet(sw,set,c.pool):null;return[id,{...(Number.isFinite(t)?{t}:{}),...(r?{font:r.font,...(r.teo?{teo:r.teo}:{}),...(r.est?{est:1}:{}),...(r.font==='calibrat'?{cal:1,...(r.cal?.id?{cid:r.cal.id}:{})}:{})}:{})}]}))}
+// Una sèrie ja nedada no es torna a calcular mai: ni amb una marca nova, ni amb un calibratge, ni amb un canvi d'ordre. Si no es va desar cap objectiu, no n'hi ha.
+const senseObj=(c,i)=>!!c.endedAt&&!c.obj?.[i],objDe=(c,i,id)=>c.obj?.[i]?c.obj[i][id]?.t??NaN:senseObj(c,i)?NaN:targetFor(swimmerById(id),c.sets[i],c.pool);
 // Temps de sortida de la rep k (0..) del nedador en posició i.
 const repStart=(run,i,k)=>run.t0+(k*run.sendOff+i*run.stagger)*1000;
 function logOf(id,k){const c=C();return c.logs.find(x=>x.si===c.si&&x.sw===id&&x.rep===k+1)}
@@ -119,7 +120,7 @@ const veins=c=>{const t=c.sets.map((s,i)=>s.timed?i:-1).filter(i=>i>=0),k=t.inde
 function setHead(c,set){const timedIdx=c.sets.map((s,i)=>s.timed?i:-1).filter(i=>i>=0);
  return `<div class="lv-top"><span class="lv-mut">${esc(set.block)} · sèrie ${timedIdx.indexOf(c.si)+1} de ${timedIdx.length}</span><span class="lv-tr">${lvXarxa()}<button class="lv-btn" id="lvMenu">Sèries</button></span></div>
  <div class="lv-title"><h1 class="lv-h1">${esc(set.label)}</h1>${c.run?`<span class="lv-rep" id="lvRep"></span>`:''}</div>`}
-function rowHTML(c,id,i){const sw=swimmerById(id),set=curSet(),tg=targetFor(sw,set,c.pool),ap=!set.test&&ritmeSet(sw,set,c.pool)?.est,ve=velSet(set),curt=ve&&ve.e<set.dist;
+function rowHTML(c,id,i){const sw=swimmerById(id),set=curSet(),tg=objDe(c,c.si,id),ap=!set.test&&(c.obj?.[c.si]?c.obj[c.si][id]?.est:ritmeSet(sw,set,c.pool)?.est),ve=velSet(set),curt=ve&&ve.e<set.dist;
  return `<div class="lv-sw" data-id="${esc(id)}"><button class="lv-hit" data-arr="${esc(id)}"><span class="lv-off">+${i*(c.run?c.run.stagger:L.stagger)}"</span><span class="lv-nm"><b>${esc(firstName(sw?.name))}</b><small>${Number.isFinite(tg)?'obj. '+(ap?'≈ ':'')+fmt(tg):'sense objectiu'}<span class="lv-sp"></span></small></span><span class="lv-t"></span><span class="lv-d"></span></button>${set.dist>50||curt?`<button class="lv-split" data-sp="${esc(id)}" aria-label="${curt?'Final de l’esprint':'Parcial'} de ${esc(firstName(sw?.name))}">${curt?String(ve.e).replace('.',',')+' m':'Parc.'}</button>`:''}</div>`}
 function liveScreen(){const c=C(),set=curSet();
  if(!c.run){const so=c.pendingSendOff??defaultSendOff(c,set);
@@ -160,7 +161,7 @@ function resumScreen(){const c=C(),set=curSet(),ve=velSet(set);
  <div class="lv-bar2"><button class="lv-btn2" id="lvAgain">Torna-la a fer</button><button class="lv-go" id="lvNextSet">${nxt?'Següent: '+esc(nxt.label):'Acaba l’entrenament'}</button></div></div>`}
 // Compliment: previst i fet, bloc a bloc. L'entrenador pot dir que un canvi era una adaptació; llavors no compta com a incompliment.
 const EST={complert:['✓','Com estava previst'],adaptat:['~','Adaptat'],incident:['!','Incidència'],desviat:['≠','Diferent del previst'],sense:['·','Sense dades']};
-const compliment=c=>COMPLIMENT.sessio(c,{objectiu:(id,set,i)=>{const v=velSet(set);return v&&v.e<set.dist?NaN:objDe(c,i,id)}});
+const compliment=c=>{const r=COMPLIMENT.sessio(c,{objectiu:(id,set,i)=>{const v=velSet(set);return v&&v.e<set.dist?NaN:objDe(c,i,id)}});if(!c.test)for(const s of r.series)if(s.reps!=null&&senseObj(c,s.i))s.notes.push('Sense objectiu desat: el ritme no es valora');return r};
 window.liveCompliment=compliment;
 function complHTML(c,edit=true){const r=compliment(c),mt=v=>v.toLocaleString('ca')+' m';
  return `<div class="lv-cp"><div class="lv-tiles"><div><b>${r.pct==null?'—':r.pct+' %'}</b><span>dels metres amb dada</span></div><div><b>${mt(r.fet)}</b><span>de ${mt(r.prev)} previstos</span></div>${r.dur!=null?`<div><b>${r.dur} min</b><span>de durada</span></div>`:''}</div>
@@ -174,7 +175,7 @@ function bindFinal(c){const re=()=>{const y=$('#live').scrollTop;lsave();paintLi
  $$('#live [data-mot]').forEach(b=>b.onclick=()=>{const[i,v]=b.dataset.mot.split('|');const m=c.mot??={};if(m[i]?.m===v)delete m[i];else m[i]={m:v,t:m[i]?.t||''};re()});
  $$('#live [data-mott]').forEach(b=>b.onchange=()=>{const m=c.mot?.[b.dataset.mott];if(m){m.t=b.value.trim();lsave()}});
  const t=$('#lvTotes');if(t)t.onclick=()=>{const m=c.manual??={};c.sets.forEach((s,i)=>{if(!m[i]&&!c.logs.some(l=>l.si===i))m[i]='fet'});re()}}
-function finalScreen(){const c=C();c.endedAt=c.endedAt||now();const falta=c.sets.some((s,i)=>!c.manual?.[i]&&!c.logs.some(l=>l.si===i));
+function finalScreen(){const c=C();c.sets.forEach((s,i)=>{if(s.timed&&c.logs.some(l=>l.si===i))congela(c,i)});c.endedAt=c.endedAt||now();const falta=c.sets.some((s,i)=>!c.manual?.[i]&&!c.logs.some(l=>l.si===i));
  return `<div class="lv"><div class="lv-top"><span class="lv-mut">${esc(c.name)}</span></div><h1 class="lv-h1">${c.test?'Test acabat':'Què s’ha fet'}</h1>
  ${complHTML(c)}${falta&&!c.test?'<button class="lv-btn2" id="lvTotes">La resta s’ha fet com estava previst</button>':''}
  <div class="lv-grow"></div><button class="lv-go" id="lvClose">Tanca i desa</button></div>`}
@@ -203,7 +204,7 @@ function tickLive(){const c=C();if(!c||!c.run||c.view)return;const r=c.run,t=now
   else{nx.textContent='Següent en '+mmss(Math.ceil(left));$('#lvClock').className='lv-clock'+(left<=5?' warn':into<2?' go':'');
    const key=`${k}-${Math.ceil(left)}`;if(left<=5&&lastBeep!==key){lastBeep=key;beep(left<=1?1200:660,left<=1?.3:.08)}}}
  c.present.forEach((id,i)=>{const row=document.querySelector(`#lvList .lv-sw[data-id="${CSS.escape(id)}"]`);if(!row)return;
-  const tg=targetFor(swimmerById(id),set,c.pool),k=repFor(id),last=c.logs.filter(x=>x.si===c.si&&x.sw===id).sort((a,b)=>b.rep-a.rep)[0];
+  const tg=objDe(c,c.si,id),k=repFor(id),last=c.logs.filter(x=>x.si===c.si&&x.sw===id).sort((a,b)=>b.rep-a.rep)[0];
   const T=row.querySelector('.lv-t'),D=row.querySelector('.lv-d'),SP=row.querySelector('.lv-sp');let cls='lv-sw';
   const sps=(r.splits[id]||[]).filter(x=>x.k===k);SP.textContent=sps.length?` · ${sps.map(x=>x.d+': '+fmt(x.t)).join(' · ')}`:'';
   if(k===-1){const w=(repStart(r,i,0)-t)/1000;T.textContent=w>0?'surt en '+Math.ceil(w):'';T.className='lv-t small';D.textContent='';cls+=' wait'}
@@ -221,7 +222,7 @@ function menuSheet(){const c=C();sheet(`<div class="sheet-head"><h2>Totes les s�
 // Teclat: corregir o escriure un temps (només números: 11320 = 1:13,20).
 function keypad(forId){const c=C(),set=curSet();let id=forId||c.present.find(x=>c.logs.filter(l=>l.si===c.si&&l.sw===x).length<set.reps)||c.present[0];
  let rep=(()=>{for(let k=0;k<set.reps;k++)if(!logOf(id,k))return k+1;return set.reps})(),digits='';
- const paint=()=>{const sw=swimmerById(id),tg=targetFor(sw,set,c.pool),ex=logOf(id,rep-1),v=parseTime(digitsToTime(digits)),d=v-tg;
+ const paint=()=>{const sw=swimmerById(id),tg=objDe(c,c.si,id),ex=logOf(id,rep-1),v=parseTime(digitsToTime(digits)),d=v-tg;
   $('#sheetBody').innerHTML=`<div class="lv-kp"><div class="sheet-head"><h2>Escriu el temps</h2><button class="icon-btn" data-close aria-label="Tanca">✕</button></div>
   <div class="lv-chips wrap">${c.present.map(x=>`<button data-sw="${esc(x)}" aria-pressed="${x===id}">${esc(firstName(swimmerById(x)?.name))}${c.logs.filter(l=>l.si===c.si&&l.sw===x).length>=set.reps?' ✓':''}</button>`).join('')}</div>
   <div class="lv-step lv-repstep"><button id="kpM" aria-label="Rep anterior">−</button><output>Rep ${rep} de ${set.reps}</output><button id="kpP" aria-label="Rep següent">+</button></div>

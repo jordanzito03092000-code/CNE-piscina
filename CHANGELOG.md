@@ -2,16 +2,18 @@
 
 Els canvis que veuen els usuaris també són a `shared/novetats.js`.
 
-## Pendent de publicar
+## 2026-12-28 (nit)
 
-Només a la branca `consolidacio`. Espera l'aprovació de l'entrenador responsable.
+Nereu en dona el vistiplau metodològic i l'entrenador responsable, el sí.
 
-- Un sol ordre de ritmes a la planificació, l'entrenament en directe i la biblioteca: el que l'entrenador escriu a la sèrie («ritme 1:20»), el calibrat vigent i el teòric de la marca. **Canvia el que hi ha publicat:** la referència desada a mà a Ritmes ja no passa davant d'una marca; només compta si no n'hi ha cap, i surt com a estimada.
+- Un sol ordre de ritmes a la planificació, l'entrenament en directe i la biblioteca: el que l'entrenador escriu a la sèrie («ritme 1:20»), el calibrat vigent i el teòric de la marca. La referència desada a mà a Ritmes ja no passa davant d'una marca; només compta si no n'hi ha cap, i surt com a estimada.
 - Un calibratge només s'aplica a la mateixa zona, distància, estil i piscina, sense material, sortint de paret i a ritme constant. El d'un 100 AEM no passa a un 100 AEI.
 - La proposta de calibratge diu de quantes sessions surten les repeticions. Continua demanant-ne tres en sis setmanes i no s'aprova mai sola.
 - Velocitat pura i velocitat sota fatiga, separades. Sota fatiga, en directe es veu quant cau cada repetició respecte de la millor, quantes se n'han fet i què va passar l'última vegada amb la mateixa sèrie. Sense llindar ni nota.
 - El temps parat a la paret i el tram suau es registren a part.
 - Un sprint de més de 50 m demana revisar l'objectiu abans de comptar com a velocitat pura.
+- Un entrenament ja fet no es torna a calcular mai: es valora amb l'objectiu que es va desar. Si és d'abans i no en té cap de desat, ho diu i no en posa cap.
+- Cada objectiu desa de quin calibratge surt, i cada calibratge, de quines sessions.
 - `CRITERIS.md`: criteris aprovats pel club, amb fonament científic i pendents de validació empírica.
 
 ## 2026-12-28 (vespre)

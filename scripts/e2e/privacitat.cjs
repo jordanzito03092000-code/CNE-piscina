@@ -47,12 +47,12 @@ const NOMS=['Ona Fictícia','Biel Inventat','Carla Exemple'],H='00000000-0000-00
   ok('mòbils de la versió anterior: no es perd res i els noms deixen de ser a la part pública');
   // 9 CNE Nedadors: canvi de compte
   const c=await mobil(b,srv),n=await c.newPage();const er=[];n.on('pageerror',e=>er.push(e.message));n.on('dialog',d=>d.accept());await n.goto(srv.url+'nedadors/');
-  const login=async m=>{await n.fill('#lEmail',m);await n.fill('#lPass','contrasenya1');await n.click('#loginForm button');await n.waitForSelector('#appView:not([hidden])');await n.waitForTimeout(700)},html=()=>n.evaluate(()=>document.documentElement.outerHTML+JSON.stringify(localStorage));
-  await login('ona@example.com');t=await html();assert(t.includes('Ona')&&!t.includes('Biel')&&!t.includes('biel-i')&&!t.includes('carla-e'));
+  const login=async m=>{await n.fill('#lEmail',m);await n.fill('#lPass','contrasenya1');await n.click('#loginForm button');await n.waitForSelector('#appView:not([hidden])');await n.waitForTimeout(700)},surt=async x=>{await n.waitForFunction(x=>(document.documentElement.outerHTML+JSON.stringify(localStorage)).includes(x),x,{timeout:15000});return html()},html=()=>n.evaluate(()=>document.documentElement.outerHTML+JSON.stringify(localStorage));
+  await login('ona@example.com');t=await surt('Ona');assert(t.includes('Ona')&&!t.includes('Biel')&&!t.includes('biel-i')&&!t.includes('carla-e'));
   for(let i=0;i<4&&await n.locator('dialog[open]').count();i++)await n.keyboard.press('Escape');
   await Promise.all([n.waitForNavigation(),n.evaluate(()=>document.getElementById('logout').click())]);t=await html();assert(!t.includes('Ona')&&!t.includes('ona-f'),'en sortir queda la nedadora');
-  await login('coord@example.com');t=await html();assert(t.includes('Biel'));for(let i=0;i<4&&await n.locator('dialog[open]').count();i++)await n.keyboard.press('Escape');await Promise.all([n.waitForNavigation(),n.evaluate(()=>document.getElementById('logout').click())]);
-  await login('biel@example.com');t=await html();assert(t.includes('Biel')&&!t.includes('Ona')&&!t.includes('ona-f')&&!t.includes('Carla'),'veu dades del compte anterior');
+  await login('coord@example.com');t=await surt('Biel');for(let i=0;i<4&&await n.locator('dialog[open]').count();i++)await n.keyboard.press('Escape');await Promise.all([n.waitForNavigation(),n.evaluate(()=>document.getElementById('logout').click())]);
+  await login('biel@example.com');t=await surt('Biel');assert(t.includes('Biel')&&!t.includes('Ona')&&!t.includes('ona-f')&&!t.includes('Carla'),'veu dades del compte anterior');
   await c.setOffline(true);await n.evaluate(()=>localStorage.setItem('cne-ned-fitxa',JSON.stringify({at:Date.now(),me:{id:'altre',role:'nedador',name:'Ona Fictícia'}})));assert.equal(await n.evaluate(()=>{const k=[...Array(localStorage.length)].map((_,i)=>localStorage.key(i));return k.includes('cne-ned-fitxa')}),true);
   assert.deepEqual(er,[]);ok('CNE Nedadors: canvi de compte net');
   console.log('privacitat: proves correctes');

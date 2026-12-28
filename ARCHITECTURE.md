@@ -66,6 +66,22 @@ Només és **validat** si hi són tots dos. `US` diu quins criteris hi ha darrer
 
 L'**executat** no entra mai a l'ordre: amb 3 repeticions en 6 setmanes es pot ensenyar, amb el nombre de sessions d'on surt, i calibrar és sempre un gest de l'entrenador. Un calibratge només s'aplica a la mateixa zona, distància, estil i piscina, nedant complet, sense material, sortint de paret i a ritme constant (`CALIBRA.comparable`). Prebenjamí i benjamí només tenen el ritme que s'escrigui a la sèrie.
 
+### Dades per validar els criteris
+
+Cada sessió en directe (`sync_docs`, `kind='live'`) desa el que cal per comparar el que es va demanar amb el que es va fer:
+
+| Dada | On és |
+|---|---|
+| Prescrit | `sets[i]` (repeticions, metres, zona, estil, text, sortida) i `obj[i][nedador]` (`t`, `font`, `teo`, `est`, i `cid` si surt d'un calibratge) |
+| Executat | `logs[]` (`t` i parcials de cada repetició) |
+| Recuperació | `fet[i].so` menys el temps nedat; el tram suau, amb el parcial del final de l'esprint |
+| Condicions | `pool` i el text de la sèrie, llegit per `CALIBRA.condicions` |
+| Calibratge posterior | `ned.cal[].hist[]`, amb `font.sids`: les sessions d'on surt |
+
+`obj` es fixa en començar la sèrie i no es recalcula. Les sessions d'abans que existís no en tenen i no es valoren per ritme.
+
+Límits d'ara: el mòbil només té les últimes 30 sessions (el servidor les conserva totes), cada entrenador només veu les seves, les condicions surten del text i no d'una casella, i el descans es calcula a partir de la sortida, no es mesura.
+
 Per incorporar coneixement de Nereu:
 
 1. Nereu contrasta un criteri i en diu el document i la versió.
