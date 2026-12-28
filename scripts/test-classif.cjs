@@ -8,6 +8,8 @@ eq([f(m(61),m(61.5,'2026-12-02','50 m')).pool,f(m(61),m(61.5,'2026-12-02','50 m'
 let x=f(m(59,'2025-12-20'),m(61));eq([x.estat,x.t,x.val2.t],['data',59,61]);x=f(m(59,''),m(60));eq([x.estat,x.t],['ok',60]);x=f(m(61,'2025-12-20'),m(62));eq([x.t,x.millor.t],[62,61]);
 eq([f(m(60)).prev,f(m(60,'2026-12-01','50 m')).prev],[61,null]);eq(C.mira(S,L,[]).estat,'sense');eq(C.mira(S,L,[{...m(30),d:50}]).files.length,0);
 eq([C.fase(S,'2026-12-26'),C.fase(S,'2027-02-21'),C.fase(S,'2027-02-22'),C.fase(S,'2027-03-13')],['obert','obert','tancat','fet']);eq(C.dies('2026-12-26','2027-02-21'),57);
+// Tenir la mínima, complir els requisits i estar inscrit són tres coses diferents
+{const p=(e,lic,ins,avui='2027-01-01')=>C.passos({org:'FCN',close:'2027-02-24'},{files:[{estat:e}]},lic,ins,avui);eq([p('ok','s').minima,p('ok','s').req,p('ok','s').ins],['si','si','no']);eq(p('ok','').req,'dubte');eq(p('ok','n').req,'no');eq([p('data','s').minima,p('data','s').req],['si','no']);eq(p('prop','s').minima,'no');eq(p('ok','s',1).ins,'si');eq(p('ok','s',0,'2027-02-25').ins,'tard')}
 // Dades reals: dates coherents i, si hi ha temporada passada, valors semblants (cap taula mal llegida)
 for(const s of w.M.sets){A(s.from<s.to&&s.to<=s.close&&s.close<s.date,s.id);A(s.crit&&s.lic,s.id);
  for(const p of['25','50'])for(const[k,r]of Object.entries(s.times[p])){eq(r.length,s.cols.length);r.forEach((t,i)=>{const q=s.prev?.times[p]?.[k]?.[i];if(q)A(t/q>.95&&t/q<1.05,s.id+k)})}}

@@ -18,6 +18,10 @@
   const files=[...by.values()].map(({tot,val})=>val&&val.r<=1?{...val,estat:'ok'}:tot.r<=1?{...tot,estat:'data',val2:val||null}:{...(val||tot),estat:(val||tot).r<=APROP?'prop':'lluny',millor:val&&tot.r<val.r?tot:null}).map(x=>({...x,falta:Math.round((x.t-x.min)*100)/100}));
   const O={ok:0,data:1,prop:2,lluny:3};files.sort((a,b)=>O[a.estat]-O[b.estat]||a.r-b.r);
   return{col:c,files,estat:files[0]?.estat||'sense'}}
- const api={APROP,dies,col,vigent,fase,mira,p2};
+ // Tres coses que no són el mateix: tenir la mínima, complir els requisits per participar i tenir la inscripció feta.
+ // lic: 's' | 'n' | ''. ins: l'entrenador ha confirmat la inscripció. Mai es dona res per fet.
+ function passos(set,r,lic,ins,avui){const ok=r.files.filter(x=>x.estat==='ok').length>0,fet=ok||r.files.some(x=>x.estat==='data'),falta=[];if(!ok)falta.push(fet?'la marca no és dins de les dates que compten':'encara no té la mínima');if(lic==='n')falta.push('no té la llicència '+set.org);if(lic!=='n'&&lic!=='s')falta.push('cal confirmar la llicència '+set.org);
+  return{minima:fet?'si':'no',req:!ok||lic==='n'?'no':lic==='s'?'si':'dubte',ins:ins?'si':set.close&&set.close<avui?'tard':'no',falta}}
+ const api={APROP,passos,dies,col,vigent,fase,mira,p2};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.CLASSIF=api;
 })(typeof self!=='undefined'?self:this);
