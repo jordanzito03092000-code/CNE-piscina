@@ -17,9 +17,6 @@ async function refreshResults(force){
   return r==='nou'}
  catch(e){console.warn(e);if(force)toast('Sense connexió: es mostren els últims resultats desats.');return false}}
 function aplicaPrivat(){RD=PRIVAT.resultats||RD_BUIT;if(typeof setSeries==='function')setSeries(PRIVAT.series)}
-// Sense el compte d'entrenador no hi ha resultats: són dades de menors i ja no són a la web pública.
-const entraHTML=()=>PRIVAT.connectat()?'':`<section class="card alert"><h3>Entra per veure els resultats</h3><p style="margin:0 0 10px">Els resultats dels nedadors ja no són públics. Entra una vegada amb el teu compte d’entrenador i quedaran també en aquest mòbil per quan no hi hagi cobertura.</p><button class="btn" data-entra style="width:100%">Entra</button></section>`;
-document.addEventListener('click',e=>{if(e.target.closest('[data-entra]')){$('#settingsBtn').click();setTimeout(()=>{$('#nsEmail')?.scrollIntoView({block:'center'});$('#nsEmail')?.focus()},80)}});
 // Temps amb centèsimes: 2:23,40 · 39,29
 const fmtC=s=>{if(!Number.isFinite(s))return '—';const c=Math.round(s*100),m=Math.floor(c/6000),sec=Math.floor(c%6000/100),cc=String(c%100).padStart(2,'0');return m?`${m}:${String(sec).padStart(2,'0')},${cc}`:`${sec},${cc}`};
 const fmtDiff=d=>(d<0?'−':'+')+fmtC(Math.abs(d));
@@ -57,8 +54,9 @@ const nameToks=n=>fold(n).replace(/[^a-z ]/g,' ').split(/\s+/).filter(Boolean);
 function mergeDupes(){let n=0;
  for(const m of [...S.swimmers]){if(m.fanId||!m.year)continue;const mt=nameToks(m.name);if(mt.length<2)continue;
   const c=RD.swimmers.filter(f=>f.year===Number(m.year)&&mt.every(t=>nameToks(f.name).includes(t)));if(c.length!==1)continue;const f=c[0];
-  let t=S.swimmers.find(x=>x.fanId===f.id);
+  let t=S.swimmers.find(x=>x.fanId===f.id||x.id==='fan-'+f.id);
   if(!t){m.fanId=f.id;m.name=f.name;if(!m.sex&&f.sex)m.sex=f.sex;n++;continue}
+  if(typeof NUVOL!=='undefined')NUVOL.treu('ned',nsKey(m));
   // Referències: mana la de la fitxa a mà (la va posar l'entrenador) si la de la FAN és automàtica.
   for(const [pool,byS] of Object.entries(m.refs||{}))for(const [st,r] of Object.entries(byS||{})){t.refs=t.refs||{};t.refs[pool]=t.refs[pool]||{};const o=t.refs[pool][st];if(!o||o.src==='FAN')t.refs[pool][st]=r}
   if(!t.sex&&m.sex)t.sex=m.sex;if(m.group&&!t.group)t.group=m.group;
@@ -218,6 +216,7 @@ function swimmerSheet(id){
 
 // Marca afegida a mà (competicions fora de la FAN, piscina de 50 m...). Es desa només en aquest mòbil.
 function editMark(m={}){
+ if(!BOVEDA.obert())return demanaCompte();
  const sws=allSwimmers();const st=m.st||'Lliure';
  sheet(`${sheetHead(m.id?'Edita la marca':'Nova marca')}<form id="mkForm">
   <div class="field"><label for="mkSw">Nedador</label><select id="mkSw"><option value="">Nou nedador…</option>${sws.map(s=>`<option value="${esc(s.id)}"${s.id===m.s?' selected':''}>${esc(s.name)}</option>`).join('')}</select></div>

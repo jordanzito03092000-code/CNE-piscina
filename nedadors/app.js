@@ -60,9 +60,15 @@ $('signupForm').onsubmit=async e=>{e.preventDefault();$('sErr').hidden=true;if(!
  if(error)return fail(errMsg(error));
  if(!data.session)return fail('Compte creat, però cal confirmar el correu abans d\'entrar.');
  $('sPass').value='';toast('Compte creat. Benvingut!');start()};
-$('logout').onclick=async()=>{copia(null);await sb.auth.signOut();S.me=null;show('auth')};
+// En sortir (o si la sessió es tanca des del servidor) es torna a carregar l'app: així no queda a la pantalla ni a la memòria res del compte anterior.
+let sortint=false;
+function neteja(){copia(null);try{for(const k of [COF,'cne-ned-min'])localStorage.removeItem(k)}catch(e){}}
+$('logout').onclick=async()=>{sortint=true;neteja();try{await sb.auth.signOut({scope:'local'})}catch(e){}location.reload()};
 // Còpia de la fitxa en aquest mòbil per consultar-la sense connexió. S'esborra en sortir. No hi va res de «Com estàs».
-const COPIA='cne-ned-fitxa';
+const COPIA='cne-ned-fitxa',COPIA_DIES=30;
+// La còpia només s'obre si és del compte que té la sessió en aquest mòbil i no és massa vella.
+function compteLocal(){try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^sb-.*-auth-token$/.test(k))return JSON.parse(localStorage.getItem(k))?.user?.id||null}}catch(e){}return null}
+function copiaBona(){const c=copia();if(!c)return null;if(c.me?.id!==compteLocal()||Date.now()-(c.at||Date.now())>COPIA_DIES*864e5){copia(null);return null}return c}
 function copia(o){try{if(o===undefined)return JSON.parse(localStorage.getItem(COPIA));o?localStorage.setItem(COPIA,JSON.stringify(o)):localStorage.removeItem(COPIA)}catch(e){return null}}
 const senseXarxa=e=>!!e&&(!navigator.onLine||/Failed to fetch|NetworkError|Load failed|fetch/i.test(e.message||'')||e.name==='AuthRetryableFetchError');
 
@@ -81,12 +87,12 @@ $('privBack').onclick=()=>{if($('privBack').dataset.auth){delete $('privBack').d
 // ── Inici de sessió ──
 async function start(){
  if(!sb){show('auth');$('notConfigured').hidden=false;$('loginForm').hidden=true;return}
- const cp=copia();if(!navigator.onLine&&cp)return obreCopia(cp);
+ const cp=copiaBona();if(!navigator.onLine&&cp)return obreCopia(cp);
  const{data:{session},error:se}=await sb.auth.getSession();
  if(!session){if(senseXarxa(se)&&cp)return obreCopia(cp);show('auth');return}
  const{data:p,error}=await sb.from('profiles').select('*').eq('id',session.user.id).maybeSingle();
  if(error&&senseXarxa(error)){if(cp&&cp.me.id===session.user.id)return obreCopia(cp);show('auth');toast('No hi ha connexió. Torna-ho a provar quan en tinguis.');return}
- if(error||!p){toast(error?errMsg(error):'Aquest compte no té perfil.');await sb.auth.signOut();show('auth');return}
+ if(error||!p){toast(error?errMsg(error):'Aquest compte no té perfil.');neteja();sortint=true;await sb.auth.signOut({scope:'local'});sortint=false;show('auth');return}
  S.me=p;show('app');
  if(p.role==='entrenador'){$('introAgain').hidden=true;$('obreFitxa').hidden=true;$('navSw').hidden=true;$('navCo').hidden=false;$('cat').textContent='Entrenador';$('hi').textContent='Hola, '+p.name+'!';await loadCoach();go('cAvui');avisa()}
  else{$('navSw').hidden=false;$('navCo').hidden=true;await loadSwimmer();go('inici');let vista=false;try{vista=!!localStorage.getItem('cne-ned-intro-'+p.id)}catch(e){}maybeIntro();avisa(!vista)}
@@ -104,7 +110,7 @@ async function loadSwimmer(){const p=S.me;
  const[f,g]=await Promise.all([sb.from('feedback').select('*').eq('user_id',p.id).gte('day',daysAgo(60)).order('day'),sb.from('goals').select('*').eq('user_id',p.id)]);
  S.fb=f.data||[];S.goals=Object.fromEntries((g.data||[]).map(x=>[x.event,+x.time]));
  desaCopia(!pr.error&&!g.error);renderSwimmer()}
-function desaCopia(ok=true){if(ok&&S.me?.role==='nedador')copia({me:S.me,sync:S.sync,prof:S.prof,goals:S.goals})}
+function desaCopia(ok=true){if(ok&&S.me?.role==='nedador')copia({at:Date.now(),me:S.me,sync:S.sync,prof:S.prof,goals:S.goals})}
 function posaNedador(sync,prof){const p=S.me;S.sync=sync||null;S.prof=prof||{};posaResultats(S.prof.resultats);
  const year=SWIM[p.swimmer_id]?.year||sync?.year||null;
  S.marks=p.swimmer_id?marksOf(p.swimmer_id,sync):[];S.ev=evs()[0]||null;
@@ -518,7 +524,7 @@ $('exForm').onsubmit=async ev=>{ev.preventDefault();const btn=ev.target.querySel
 async function seedExercises(){if(EX.length||typeof EXERCICIS_BASE==='undefined')return;const{error}=await sb.from('exercises').insert(EXERCICIS_BASE.map((e,i)=>({...e,sort:i})));if(!error)EX=await loadExercises()}
 
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-if(sb)sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'){copia(null);S.me=null;show('auth')}});
+if(sb)sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'&&!sortint){const hiEra=!!S.me;neteja();if(hiEra)location.reload();else show('auth')}});
 // Balanç físic i psicològic a partir de «Com estàs».
 // Cada resposta es converteix en dos índexs de 0 a 100 (com més alt, millor) i es compara
 // amb el normal del mateix nedador (mitjana dels 21 dies anteriors): el que importa és el canvi, no el número.

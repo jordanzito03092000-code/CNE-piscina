@@ -5,9 +5,9 @@ const A=ASSIST,AKEY='cne-assist-v1',DIES=['Dilluns','Dimarts','Dimecres','Dijous
 const ORDRE=['Prebenjamí','Benjamí','Aleví','Infantil','Júnior','Absolut','Màster'];
 const JUST_BAIXA=true; // les justificades baixen el percentatge (pendent que en Jordan ho confirmi)
 const HIST=120;
-let D;try{D=JSON.parse(localStorage.getItem(AKEY))}catch{}D={groups:{},sess:{},...D};
+let D=BOVEDA.get(AKEY);D={groups:{},sess:{},...D};
 let draft=null,grp='',timer=null,busy=false,again=false,state='';
-const desa=()=>{try{localStorage.setItem(AKEY,JSON.stringify(D));return true}catch{toast('No s’ha pogut desar al mòbil.');return false}};
+const desa=()=>{const ok=BOVEDA.set(AKEY,D);if(!ok)toast('No s’ha pogut desar al mòbil.');return ok};
 const canvia=()=>{const ok=desa();clearTimeout(timer);timer=setTimeout(sincronitza,1200);return ok};
 const grups=()=>Object.values(D.groups).filter(g=>!g.deleted).sort((a,b)=>a.name.localeCompare(b.name,'ca'));
 const totes=(a=-HIST,b=0)=>{const t=todayISO();return A.sessions(Object.values(D.groups),D.sess,A.addDays(t,a),A.addDays(t,b))};
@@ -35,6 +35,7 @@ window.assistPresents=(g,d)=>{const l=Object.values(D.sess).filter(s=>s.g===g&&s
 
 // ——— Inici ———
 window.assistHTML=()=>{
+ if(!BOVEDA.obert())return '';
  if(!grups().length)return `<section class="card"><h3>Assistència</h3><p class="muted small" style="margin:0 0 10px">Crea els grups i l’horari, i l’app t’avisarà quan quedi una llista per passar.</p><a class="btn ghost" href="${href('grups')}">Crea els grups</a></section>`;
  const pe=pendents().reverse(),avui=totes(0,0).filter(s=>s.r||!A.started(s,new Date())),cf=conflictes().length;
  return `${cf?`<section class="card alert"><h3>Canvis de dos entrenadors</h3><p class="muted small">Cal triar quina versió és la bona.</p><a class="btn ghost" href="${href('conflictes')}">Revisa-ho</a></section>`:''}
@@ -128,6 +129,7 @@ async function sincronitza(){
   A.merge(D.groups,data.groups);A.merge(D.sess,data.sessions);desa();state='ok'}
  catch(e){state=/PGRST202|assist_/.test((e&&(e.code+' '+e.message))||'')?'local':'error';console.warn('Assistència: no s’ha pogut sincronitzar',e)}
  finally{busy=false;const t=route().tab,v=lloc()[0];if(t==='inici'&&!document.querySelector('dialog[open]'))drawInici();else if(t==='assistencia'&&v!=='llista'&&v!=='grup')drawAssist();if(again){again=false;clearTimeout(timer);timer=setTimeout(sincronitza,1500)}}}
+(window.CUES??=[]).push({nom:'Assistència',pendents:perEnviar,conflictes:()=>conflictes().length,sincronitza});
 addEventListener('online',sincronitza);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sincronitza()});
 setTimeout(sincronitza,2500);
 if(['assistencia','inici'].includes(route().tab))render();

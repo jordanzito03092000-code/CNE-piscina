@@ -71,15 +71,27 @@ const paceAt=(ref,dist,z,pool=S.pool,stroke=S.stroke,cat=S.paceCat)=>ref&&zoneF(
 const restLabel=r=>r?(r<60?r+'"':r%60?`${Math.floor(r/60)}'${r%60}"`:`${r/60}'`):'sense descans';
 
 // ——— Estat ———
+// Dues parts: les preferències de l'app (públiques) i les dades dels nedadors i els entrenaments propis (boveda.js, amb compte).
+const PKEY_APP='cne-app-priv-v1',PRIV=['swimmers','manual','plan','relayOut','fanSeen','lic','swimmer','rSw','wkRef','own','club'];
 let S;try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch{S={}}
+// Fins a la versió 52 tot anava junt: se separa una sola vegada, i no s'esborra res fins que la còpia nova és desada.
+if(S.swimmers){const p={};for(const k of PRIV)if(S[k]!==undefined)p[k]=S[k];
+ try{if(!localStorage.getItem(PKEY_APP))localStorage.setItem(PKEY_APP,JSON.stringify(p));for(const k of PRIV)delete S[k];S.time='';if(!BOVEDA.obert()){S.own=p.own||[];S.club=p.club||[]}localStorage.setItem(KEY,JSON.stringify(S))}catch(e){console.warn(e)}}
+{const p=BOVEDA.get(PKEY_APP),own=S.own||[],club=S.club||[];for(const k of PRIV)if(!['own','club'].includes(k))delete S[k];
+ if(p){Object.assign(S,p);// Els entrenaments fets sense compte passen al compte.
+  S.own=[...own.filter(x=>!(p.own||[]).some(y=>y.id===x.id)),...(p.own||[])];S.club=(p.club||[]).length?p.club:club}}
 S={paceCat:'Absolut',pool:'25 m',stroke:'Lliure',dist:100,time:'',mode:'taula',zone:'AEI',reps:8,sdist:100,rest:20,swimmer:'',swimmers:[],own:[],club:[],manual:[],libType:'',libCat:'',past:false,fan:null,...S};
 migrateOld();if(S.paceCat==='InfJun')S.paceCat='Infantil';
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch{toast('No s’ha pogut desar al mòbil.')}}
+function save(){const pub={...S},pri={};for(const k of PRIV){pri[k]=S[k];if(BOVEDA.obert()||!['own','club'].includes(k))delete pub[k]}
+ // Primer les privades: si no hi caben, els entrenaments propis no es treuen de la part pública.
+ if(BOVEDA.obert()){if(S.swimmer){pri.time=S.time;pub.time=''}if(!BOVEDA.set(PKEY_APP,pri)){toast('No s’ha pogut desar al mòbil.');return}}
+ try{localStorage.setItem(KEY,JSON.stringify(pub))}catch{toast('No s’ha pogut desar al mòbil.')}}
 function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),2600)}
 // L'app anterior (mode piscina) guardava nedadors i biblioteca del PC: es recuperen una sola vegada.
-function migrateOld(){if(S.migrated)return;S.migrated=true;try{const old=JSON.parse(localStorage.getItem('cne-piscina-v1')||'null');if(old&&old.pkg&&!old.pkg.demo)importPackage(old.pkg,true)}catch{}}
+function migrateOld(){if(!BOVEDA.obert()||localStorage.getItem('cne-piscina-v1')==null)return;try{const old=JSON.parse(localStorage.getItem('cne-piscina-v1')||'null');if(!S.migrated&&old&&old.pkg&&!old.pkg.demo)importPackage(old.pkg,true);S.migrated=true;localStorage.removeItem('cne-piscina-v1')}catch(e){console.warn(e)}}
 function importPackage(p,silent){
  if(!p||p.type!=='cne-piscina-paquet'||!Array.isArray(p.swimmers)){if(!silent)toast('No és un fitxer del PC (CNE Manager).');return}
+ if(!BOVEDA.obert()){if(!silent)toast('Entra primer amb el teu compte: el fitxer porta dades de nedadors.');return}
  let n=0;p.swimmers.forEach(s=>{const refs=p.refs?.[s.id]||{};const ex=S.swimmers.find(x=>x.id===s.id||x.name===s.name);const yr=Number(s.year)||null,sx=sexCode(s.sex);if(ex){ex.refs={...ex.refs,...refs};ex.group=s.group||ex.group;if(yr)ex.year=yr;if(sx)ex.sex=sx}else{S.swimmers.push({id:s.id||uid(),name:s.name,group:s.group||'',year:yr,sex:sx,refs});n++}});
  if(Array.isArray(p.library))S.club=p.library.filter(l=>l&&l.text&&!String(l.id||'').startsWith('base-')).map(l=>({id:'club-'+(l.id||uid()),name:l.name,type:l.type,style:l.style,text:l.text,cats:l.cats||(l.group?[l.group]:null)}));
  save();if(!silent){toast(`Importat: ${n} nedadors nous${S.club.length?`, ${S.club.length} entrenaments del club`:''}.`);render()}
@@ -95,6 +107,7 @@ function route(){const h=location.hash.replace(/^#/,'')||'inici';const [tab,arg]
 function render(){const r=route();$('#title').textContent=r.arg&&r.tab==='entrenaments'?'Entrenament':TITLES[r.tab];
  $$('#tabs a').forEach(a=>{if(a.dataset.tab===(r.tab==='assistencia'?'inici':r.tab==='planificacio'?'entrenaments':r.tab))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  paintTabBadge();
+ if(!BOVEDA.obert()&&['assistencia','planificacio'].includes(r.tab)){$('#title').textContent=r.tab==='assistencia'?'Assistència':'Planificació';$('#main').innerHTML=entraHTML(r.tab==='assistencia'?'l’assistència':'la planificació');return}
  if(r.tab==='inici'&&typeof drawInici==='function')drawInici();else if(r.tab==='assistencia'){if(typeof drawAssist==='function')drawAssist()}else if(r.tab==='planificacio'){if(typeof drawPlan==='function')drawPlan()}else if(r.tab==='ritmes')drawRitmes();else if(r.tab==='competicions')r.arg&&typeof drawTria==='function'?drawTria(r.arg):drawComps();else if(r.tab==='resultats')drawResults();else if(r.arg)drawWorkout(r.arg);else drawLibrary();
 }
 window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
@@ -108,7 +121,7 @@ function drawRitmes(){
  $('#main').innerHTML=`
  ${segHTML('mode',[['taula','Temps objectiu'],['serie','Tipus d’entrenament']],S.mode).replace('class="seg"','class="seg big"')}
  <section class="card" aria-label="Referència">
-  <div class="field"><label for="swSel">Nedador</label><div class="row" style="align-items:center"><select id="swSel"><option value="">Cap nedador</option>${S.swimmers.map(s=>`<option value="${esc(s.id)}"${s.id===S.swimmer?' selected':''}>${esc(s.name)}${s.group?' · '+esc(s.group):''}</option>`).join('')}</select><button class="ghost" id="swManage" style="flex:0 0 auto">Nedadors</button></div></div>
+  ${BOVEDA.obert()?`<div class="field"><label for="swSel">Nedador</label><div class="row" style="align-items:center"><select id="swSel"><option value="">Cap nedador</option>${S.swimmers.map(s=>`<option value="${esc(s.id)}"${s.id===S.swimmer?' selected':''}>${esc(s.name)}${s.group?' · '+esc(s.group):''}</option>`).join('')}</select><button class="ghost" id="swManage" style="flex:0 0 auto">Nedadors</button></div></div>`:''}
   <div class="field"><span class="lbl">Categoria</span>${segHTML('pcat',PACE_CATS.map(([v,l])=>[v,{Benjamí:'Benj.',Aleví:'Alev.',Infantil:'Inf.',Júnior:'Jún.',Absolut:'Abs.'}[l]||l]),S.paceCat)}</div>
   <div class="field"><span class="lbl">Piscina</span>${segHTML('pool',[['25 m','25 m'],['50 m','50 m']],S.pool)}</div>
   <div class="field"><span class="lbl">Estil</span><div class="chips" id="strokes">${STROKES.map(([v,l])=>`<button class="chip" data-v="${v}" aria-pressed="${v===S.stroke}">${l}</button>`).join('')}</div></div>
@@ -128,8 +141,8 @@ function drawRitmes(){
  bindSeg('pcat',v=>{S.paceCat=v;save();paintOut()});
  bindSeg('pool',v=>{S.pool=v;if(!eventDists(S.stroke,v).includes(Number(S.dist)))S.dist=100;fillFromSwimmer();save();drawRitmes()});
  $('#strokes').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.stroke=b.dataset.v;if(!eventDists(S.stroke,S.pool).includes(Number(S.dist)))S.dist=S.stroke==='Estils'?200:100;fillFromSwimmer();save();drawRitmes()};
- $('#swSel').onchange=e=>{S.swimmer=e.target.value;const c=catOfGroup(swimmerById(S.swimmer)?.group);if(c)S.paceCat=c;fillFromSwimmer(true);save();drawRitmes()};
- $('#swManage').onclick=swimmersSheet;
+ if($('#swSel'))$('#swSel').onchange=e=>{S.swimmer=e.target.value;const c=catOfGroup(swimmerById(S.swimmer)?.group);if(c)S.paceCat=c;fillFromSwimmer(true);save();drawRitmes()};
+ if($('#swManage'))$('#swManage').onclick=swimmersSheet;
  $('#dist').onchange=e=>{S.dist=Number(e.target.value);save();paintOut()};
  $('#time').oninput=e=>{const el=e.target;el.value=digitsToTime(el.value);try{el.setSelectionRange(el.value.length,el.value.length)}catch{}S.time=el.value;save();paintOut()};
  $('#time').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
@@ -187,10 +200,11 @@ async function share(text){try{if(navigator.share){await navigator.share({text})
 function sheet(html,bind){const d=$('#sheet');$('#sheetBody').innerHTML=html;d.showModal();bind&&bind(d);d.onclick=e=>{if(e.target===d)d.close()};$$('#sheet [data-close]').forEach(b=>b.onclick=()=>d.close())}
 const sheetHead=t=>`<div class="sheet-head"><h2>${t}</h2><button class="link" data-close>Fet</button></div>`;
 function swimmersSheet(){
+ if(!BOVEDA.obert())return demanaCompte();
  const yearOpts=v=>{const y=new Date().getFullYear();let o='<option value="">Any</option>';for(let k=y-4;k>=y-80;k--)o+=`<option${k===v?' selected':''}>${k}</option>`;return o};
  const sexOpts=v=>[['','Sexe'],['F','Noia'],['M','Noi']].map(([k,l])=>`<option value="${k}"${k===(v||'')?' selected':''}>${l}</option>`).join('');
  const draw=()=>{$('#swList').innerHTML=S.swimmers.length?S.swimmers.map(s=>{const refs=Object.entries(s.refs||{}).flatMap(([p,o])=>Object.entries(o||{}).map(([st,r])=>`${r.d} ${strokeName(st).toLowerCase()} ${fmt(r.t)} (${p})`));return `<div class="list-row sw-row"><div class="grow"><strong>${esc(s.name)}</strong>${typeof officialCat==='function'&&officialCat(s.year)?` <span class="tag">${esc(officialCat(s.year))}</span>`:''}<div class="muted small">${refs.length?esc(refs.join(' · ')):'Sense referències'}</div><div class="row sw-data"><select data-year="${esc(s.id)}" aria-label="Any de naixement de ${esc(s.name)}">${yearOpts(s.year)}</select><select data-sex="${esc(s.id)}" aria-label="Sexe de ${esc(s.name)}">${sexOpts(s.sex)}</select></div></div><button class="ghost" data-del="${esc(s.id)}" aria-label="Esborra ${esc(s.name)}">Esborra</button></div>`}).join(''):'<p class="muted">Encara no hi ha nedadors. Afegeix-ne un o importa’ls del PC a Ajustos.</p>';
-  $$('#swList [data-del]').forEach(b=>b.onclick=()=>{const s=swimmerById(b.dataset.del);if(!confirm(`Vols esborrar ${s.name}?`))return;S.swimmers=S.swimmers.filter(x=>x!==s);if(S.swimmer===s.id)S.swimmer='';save();draw()});
+  $$('#swList [data-del]').forEach(b=>b.onclick=()=>{const s=swimmerById(b.dataset.del);if(!confirm(`Vols esborrar la fitxa de ${s.name}? També s’esborrarà als mòbils dels altres entrenadors.`))return;if(typeof NUVOL!=='undefined')NUVOL.treu('ned',nsKey(s));S.swimmers=S.swimmers.filter(x=>x!==s);if(S.swimmer===s.id)S.swimmer='';save();draw()});
   $$('#swList [data-year]').forEach(el=>el.onchange=()=>{const s=swimmerById(el.dataset.year);s.year=Number(el.value)||null;if(typeof officialCat==='function'&&officialCat(s.year))s.group=officialCat(s.year);save();draw()});
   $$('#swList [data-sex]').forEach(el=>el.onchange=()=>{swimmerById(el.dataset.sex).sex=el.value;save()})};
  sheet(`${sheetHead('Nedadors')}<form id="swAdd" style="margin-bottom:8px"><div class="row"><div><label for="swName">Nom</label><input id="swName" autocomplete="off" required></div><button style="flex:0 0 auto">Afegeix</button></div><div class="row sw-data"><select id="swYear" aria-label="Any de naixement">${yearOpts(null)}</select><select id="swSex" aria-label="Sexe">${sexOpts('')}</select></div></form><div id="swList"></div><p class="muted small" style="margin-top:12px">L’any de naixement i el sexe serveixen per saber quines proves pot nedar cada nedador a les competicions. Les referències es desen des de la pestanya Ritmes: tria el nedador, escriu el temps i toca «Desa».</p>`,d=>{
@@ -328,7 +342,7 @@ function drawWorkout(id){
  $('#back').onclick=()=>{location.hash='#entrenaments'};
  if($('#wkRef'))$('#wkRef').onchange=e=>{S.wkRef=e.target.value;save();drawWorkout(id)};
  if($('#wkEdit'))$('#wkEdit').onclick=()=>editWorkout(l);
- if($('#wkDel'))$('#wkDel').onclick=()=>{if(!confirm('Vols esborrar aquest entrenament?'))return;S.own=S.own.filter(x=>x.id!==l.id);save();location.hash='#entrenaments'};
+ if($('#wkDel'))$('#wkDel').onclick=()=>{if(!confirm('Vols esborrar aquest entrenament?'))return;if(typeof NUVOL!=='undefined')NUVOL.treu('own',l.id);S.own=S.own.filter(x=>x.id!==l.id);save();location.hash='#entrenaments'};
  if($('#wkDup'))$('#wkDup').onclick=()=>editWorkout({...l,id:null,name:l.name+' (meu)'});
  $('#wkShare').onclick=()=>share(`${l.name} · ${metres(blocks)} m\n\n${l.text}`);
 }
@@ -343,12 +357,15 @@ function editWorkout(l={}){
 }
 
 // ——— Ajustos ———
+function demanaCompte(){$('#settingsBtn').click();setTimeout(()=>{$('#nsEmail')?.scrollIntoView({block:'center'});$('#nsEmail')?.focus()},80)}
+document.addEventListener('click',e=>{if(e.target.closest('[data-entra]'))demanaCompte()});
 $('#settingsBtn').onclick=()=>sheet(`${sheetHead('Ajustos')}
  <h3>Importa del PC</h3><p class="muted small">Fitxer «cne-piscina-paquet» de CNE Manager (Resum → Mode piscina). Afegeix els nedadors amb les seves marques i la biblioteca del club.</p>
  <label class="btn ghost" for="pkgFile" style="text-transform:none;letter-spacing:0;font-size:16px">Tria el fitxer…</label><input type="file" id="pkgFile" accept=".json,application/json" class="sr">
  <h3 style="margin-top:20px">Factors de ritme del club</h3><p class="muted small">${ZONES.map(([z,l,f,n])=>`${l} ${pct(f)} (${n})`).join(' · ')}.<br>Temps de sèrie = temps de referència convertit a la distància de la sèrie ÷ factor. La conversió fa servir un exponent per tram (Riegel) de cada categoria i estil, calculat amb el rànquing per edats de la FCN; World Aquatics només omple els trams sense dades.</p>
  <div id="nsBox"></div>
- <h3 style="margin-top:20px">Dades</h3><p class="muted small">Les fitxes i els entrenaments es desen en aquest mòbil. Els resultats, l’assistència i la planificació també són, en privat, al compte del club. ${S.swimmers.length} nedadors · ${S.own.length} entrenaments propis · ${S.club.length} del club.</p>`,()=>{
+ <div id="accBox"></div>
+ <h3 style="margin-top:20px">Dades</h3><p class="muted small">Les fitxes i els entrenaments es desen en aquest mòbil. Els resultats, l’assistència i la planificació també són, en privat, al compte del club. ${BOVEDA.obert()?S.swimmers.length+' nedadors · ':''}${S.own.length} entrenaments propis · ${S.club.length} del club.</p>`,()=>{
  $('#pkgFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{importPackage(JSON.parse(rd.result))}catch{toast('Aquest fitxer no es pot llegir.')}$('#sheet').close()};rd.readAsText(f)};if(typeof nsMount==='function')nsMount()});
 
 try{if(typeof syncFanSwimmers==='function')syncFanSwimmers()}catch(e){console.warn(e)}

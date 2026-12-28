@@ -6,8 +6,8 @@ const K={base:'Base',especific:'Específic',competicio:'Competició',tecnica:'T�
 const Z=[['AEL','Lleuger'],['AEM','Mitjà'],['AEI','Intens'],['VO2','Molt intens'],['RP','Ritme de prova']],zn=z=>z==='VO2'?'VO₂':z;
 const DN=['Dl','Dt','Dc','Dj','Dv','Ds','Dg'],DL=['Dilluns','Dimarts','Dimecres','Dijous','Divendres','Dissabte','Diumenge'];
 const llegeix=(k,d)=>{try{return{...d,...JSON.parse(localStorage.getItem(k))}}catch{return d}};
-let D=llegeix(PKEY,{plans:{}}),U=llegeix(UKEY,{g:'',mon:'',d:''}),rpe={},timer=null,busy=false,again=false,nou={};
-const desa=()=>{try{localStorage.setItem(PKEY,JSON.stringify(D))}catch{toast('No s’ha pogut desar al mòbil.')}};
+let D={plans:{},...BOVEDA.get(PKEY)},U=llegeix(UKEY,{g:'',mon:'',d:''}),rpe={},timer=null,busy=false,again=false,nou={};
+const desa=()=>{if(!BOVEDA.set(PKEY,D))toast('No s’ha pogut desar al mòbil.')};
 const desaU=()=>{try{localStorage.setItem(UKEY,JSON.stringify(U))}catch{}};
 const grups=()=>window.assistGrups?window.assistGrups():[];
 const G=()=>{const l=grups();return l.find(g=>g.id===U.g)||l[0]||null};
@@ -254,6 +254,7 @@ async function sincronitza(){if(typeof nsState!=='function'||!nsState().on)retur
  catch(e){if(!/PGRST202|plan_pu/.test((e&&(e.code+' '+e.message))||''))console.warn('Planificació: no s’ha pogut sincronitzar',e)}
  finally{busy=false;if(nou&&!document.activeElement?.matches('input,select'))pinta();if(again){again=false;clearTimeout(timer);timer=setTimeout(sincronitza,1500)}}}
 window.PLA={U,M,G,pla,canvi,edD,pinta,focusSetmana,curtNom,curt,met,href,DL,veDia,diaPendent,plans:()=>D.plans,lic};
+(window.CUES??=[]).push({nom:'Planificació',pendents:()=>Object.values(D.plans).filter(p=>p.dirty).length,conflictes:()=>Object.values(D.plans).filter(p=>p.srv).length,sincronitza});
 addEventListener('online',sincronitza);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sincronitza()});setTimeout(sincronitza,3500);
 if(route().tab==='entrenaments')render();
 }

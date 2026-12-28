@@ -1,0 +1,9 @@
+'use strict';
+// Ajustos → Accés dels entrenadors (només el coordinador): qui ho veu tot i qui només uns grups. Els permisos els aplica el servidor (nedadors/acces.sql).
+window.ACCES={async pinta(){const box=$('#accBox');if(!box||!BOVEDA.obert())return;let l;
+ try{const sb=await nsGet(),r=await sb.rpc('access_list');if(r.error)return;l=r.data}catch{return}
+ if(!document.body.contains(box)||l.length<2)return;const gs=window.assistGrups?assistGrups():[];
+ box.innerHTML=`<h3 style="margin-top:20px">Accés dels entrenadors</h3><p class="muted small">Cada entrenador només veu els nedadors dels grups que tingui marcats. El coordinador ho veu tot, també les notes anònimes.</p>${l.map(p=>`<div class="list-row"><div class="grow"><strong>${esc(p.name)}</strong>${p.jo?' <span class="muted small">(tu)</span>':''}<div class="chips wrap" style="margin-top:6px">${[['',p.tot,'Coordinador'],...gs.map(g=>[g.id,!p.tot&&p.grups.includes(g.id),g.name])].map(([id,on,t])=>`<button type="button" class="chip" data-acc="${esc(p.id)}|${esc(id)}" aria-pressed="${on}"${p.jo?' disabled':''}>${esc(t)}</button>`).join('')}</div>${!p.tot&&!p.grups.length?'<div class="small" style="margin-top:4px">Encara no veu cap nedador.</div>':''}</div></div>`).join('')}`;
+ box.onclick=async e=>{const b=e.target.closest('[data-acc]');if(!b)return;const i=b.dataset.acc.indexOf('|'),p=l.find(x=>x.id===b.dataset.acc.slice(0,i)),g=b.dataset.acc.slice(i+1);let tot=p.tot,grups=[...p.grups];
+  if(!g){tot=!tot;if(tot&&!confirm(`${p.name} veurà tots els nedadors del club i les notes anònimes, i podrà donar accés a altres. Vols continuar?`))return}else{tot=false;grups=grups.includes(g)?grups.filter(x=>x!==g):[...grups,g]}
+  b.disabled=true;const{error}=await(await nsGet()).rpc('access_set',{p_user:p.id,p_tot:tot,p_grups:grups});toast(error?'No s’ha pogut canviar l’accés.':'Accés canviat.');ACCES.pinta()}}};

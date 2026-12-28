@@ -4,10 +4,11 @@
 // Cada toc es desa al moment al mòbil (clau pròpia). Es guarda l'hora real del toc, així el temps és correcte encara que l'app es tanqui.
 { // Bloc propi: cap nom d'aquí xoca amb app.js.
 const LKEY='cne-live-v1';
-let L;try{L=JSON.parse(localStorage.getItem(LKEY))||{}}catch{L={}}
+let L=BOVEDA.get(LKEY)||{};
 L={cur:null,history:[],lastPresent:{},stagger:5,...L};
 window.liveHist=()=>L.history;
-const lsave=()=>{try{localStorage.setItem(LKEY,JSON.stringify(L))}catch{toast('No s’ha pogut desar al mòbil.')}};
+window.livePosa=c=>{const i=L.history.findIndex(x=>x.id===c.id);if(i>=0)L.history[i]=c;else{L.history.push(c);L.history.sort((a,b)=>b.startedAt-a.startedAt);L.history.splice(30)}BOVEDA.set(LKEY,L)};
+const lsave=()=>{if(!BOVEDA.set(LKEY,L))toast('No s’ha pogut desar al mòbil.');else if(typeof NUVOL!=='undefined')NUVOL.aviat()};
 const SER=self.CNE_SERIE;
 const now=()=>Date.now();
 const clk=s=>{const t=Math.max(0,Math.floor(s*10));return `${Math.floor(t/600)}:${String(Math.floor(t%600/10)).padStart(2,'0')},${t%10}`};
@@ -199,7 +200,7 @@ function keypad(forId){const c=C(),set=curSet();let id=forId||c.present.find(x=>
 const _drawWorkout=drawWorkout;
 drawWorkout=function(id){_drawWorkout(id);const l=library().find(x=>x.id===id);if(!l)return;
  const card=$('#main .card');if(!card||$('#lvOpen'))return;const b=document.createElement('button');b.id='lvOpen';b.className='lv-open';b.innerHTML='▶ Entrenament en directe';
- b.onclick=()=>{if(L.cur&&!confirm(`Hi ha una sessió a mig fer (${L.cur.name}). Vols descartar-la i començar-ne una de nova?`)){openLive();return}if(L.cur){L.cur=null;lsave()}presenceScreen(l)};card.prepend(b)};
+ b.onclick=()=>{if(!BOVEDA.obert())return demanaCompte();if(L.cur&&!confirm(`Hi ha una sessió a mig fer (${L.cur.name}). Vols descartar-la i començar-ne una de nova?`)){openLive();return}if(L.cur){L.cur=null;lsave()}presenceScreen(l)};card.prepend(b)};
 function offerResume(){const c=L.cur;if(!c)return;const el=host();document.body.classList.add('live-on');
  const d=new Date(c.startedAt),hh=`${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`;const timed=c.sets.map((s,i)=>s.timed?i:-1).filter(i=>i>=0);
  el.innerHTML=`<div class="lv lv-resume"><h1 class="lv-h1">Sessió a mig fer</h1><p>${esc(c.name)} · ${c.date===todayISO()?'avui':esc(c.date)} a les ${hh} · sèrie ${timed.indexOf(c.si)+1} de ${timed.length}. Tens ${c.logs.length} temps desats.</p>
