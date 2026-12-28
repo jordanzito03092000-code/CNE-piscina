@@ -30,5 +30,5 @@ const V=set({zone:'VEL',timed:true}),n=t=>({nedadors:[{id:'a',ts:Array(4).fill(t
 as.equal(C.serie(set({zone:'VO2',max:1,timed:true}),n(14)).estat,'complert');as.equal(C.serie(set({zone:'VO2',timed:true}),n(14)).estat,'desviat');as.equal(C.serie(set({zone:'RP',timed:true}),n(14.5)).rit,'rapid');
 // L'objectiu desat amb la sèrie mana: canviar-lo després no canvia el que ja es va nedar.
 as.deepEqual(C.sessio({present:['a'],sets:[s,s],logs:[{si:0,sw:'a',rep:1,t:88},{si:1,sw:'a',rep:1,t:88}]},{objectiu:(id,x,i)=>[88,80][i]}).series.map(x=>x.rit),['be','lent']);
-as(!JSON.stringify(K).includes('mmp'));as.equal(CR.estat('ritme.candidat'),'pendent');
+as(!JSON.stringify(K).includes('mmp'));as.equal(CR.estat('ritme.candidat'),'entrenador');
 console.log('calibratges: proves correctes');

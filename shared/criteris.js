@@ -10,7 +10,7 @@
   'zones.critica':{n:'Marge respecte a la velocitat crítica',v:{alt:1.05,baix:.9},font:'proposta de l’app'},
   'serie.perdua':{n:'Pèrdua de ritme que fa saltar l’avís',v:{RP:.02,altres:.03},font:'decisió de l’entrenador, provisional fins a revisar-la amb dades reals',nereu:'v1.1, documents 04 i 05',entrenador:'2026-12-24'},
   'serie.regularitat':{n:'Variació a partir de la qual el ritme és poc regular',v:.02,font:'proposta de l’app',nereu:'v1.1, document 05',entrenador:'2026-12-28'},
-  'ritme.candidat':{n:'Quan un ritme executat es pot proposar com a calibrat',v:{reps:3,dies:42},font:'proposta de l’app'},
+  'ritme.candidat':{n:'Quan un ritme executat es pot proposar com a calibrat',v:{reps:3,dies:42},font:'proposta de l’app',entrenador:'2026-12-28'},
   // ——— Sessió ———
   'sessio.metres_minut':{n:'Metres per minut segons l’edat',v:[16,22,30,38,42,42],font:'proposta de l’app'},
   'sessio.recuperacio':{n:'Recuperació mínima i màxima de cada zona, en proporció al temps nedat',v:{AEL:[.05,.45],AEM:[.05,.4],AEI:[.08,.5],VO2:[.3,1.6],RP:[.1,8]},font:'proposta de l’app',nereu:'v1.1, documents 02 a 05, dictamen del 28/12/2026',entrenador:'2026-12-28'},

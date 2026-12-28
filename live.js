@@ -6,7 +6,7 @@
 const LKEY='cne-live-v1';
 let L=BOVEDA.get(LKEY)||{};
 L={cur:null,history:[],lastPresent:{},stagger:5,...L};
-window.liveHist=()=>L.history;window.liveComenca=l=>{if(!BOVEDA.obert())return demanaCompte();if(L.cur&&!confirm(`Hi ha una sessió a mig fer (${L.cur.name}). Vols descartar-la i començar-ne una de nova?`))return openLive();if(L.cur){L.cur=null;lsave()}presenceScreen(l)};
+window.liveTeoric=teoricFor;window.liveHist=()=>L.history;window.liveComenca=l=>{if(!BOVEDA.obert())return demanaCompte();if(L.cur&&!confirm(`Hi ha una sessió a mig fer (${L.cur.name}). Vols descartar-la i començar-ne una de nova?`))return openLive();if(L.cur){L.cur=null;lsave()}presenceScreen(l)};
 window.livePosa=c=>{const i=L.history.findIndex(x=>x.id===c.id);if(i>=0)L.history[i]=c;else{L.history.push(c);L.history.sort((a,b)=>b.startedAt-a.startedAt);L.history.splice(30)}BOVEDA.set(LKEY,L)};
 const lsave=()=>{if(!BOVEDA.set(LKEY,L))toast('No s’ha pogut desar al mòbil.');else if(typeof NUVOL!=='undefined')NUVOL.aviat()};
 const SER=self.CNE_SERIE;
@@ -32,8 +32,10 @@ function targetFor(sw,set,pool){if(!set.timed||!sw)return NaN;
  if(C()?.test||set.test)return window.testObjectiu?.(sw.id,set.test||C().test)??NaN;const c=calSet(sw,set,pool);return c?c.t:teoricFor(sw,set,pool)}
 const calSet=(sw,set,pool)=>calDe(sw.id,{z:set.zone,ref:set.ref,d:set.dist,st:set.stroke,pool,txt:set.desc+' '+(set.note||'')});
 // Ritme teòric: sense marca d'aquest estil no n'hi ha. Abans s'agafava la de crol i sortia massa ràpid.
-function teoricFor(sw,set,pool){const r=refOf(sw,pool,set.stroke);return r?paceSet(r,set,pool,set.stroke,catOfGroup(sw.group)||'Absolut'):NaN}
-function mmpAt(sw,set,pool){const r=sw&&(refOf(sw,pool,set.stroke)||null);return r?paceAt(r,set.dist,'RP',pool,set.stroke,catOfGroup(sw.group)||'Absolut'):NaN}
+// Surt de la mateixa marca que la planificació: la millor, o la que l'entrenador ha desat a mà a Ritmes.
+const igualPla=(sw,o,pool)=>window.sesTeoric?.(nsKey(sw),o,pool)??NaN;
+function teoricFor(sw,set,pool){const v=igualPla(sw,{z:set.zone,d:set.dist,st:set.stroke,ref:+set.ref||0,t:set.desc||'',nota:set.note||''},pool);if(Number.isFinite(v))return v;const r=refOf(sw,pool,set.stroke);return r?paceSet(r,set,pool,set.stroke,catOfGroup(sw.group)||'Absolut'):NaN}
+function mmpAt(sw,set,pool){const v=sw?igualPla(sw,{z:'RP',d:set.dist,st:set.stroke},pool):NaN;if(Number.isFinite(v))return v;const r=sw&&(refOf(sw,pool,set.stroke)||null);return r?paceAt(r,set.dist,'RP',pool,set.stroke,catOfGroup(sw.group)||'Absolut'):NaN}
 // Sortida per defecte: la que diu l'entrenament (@1:40); si no, el més lent + descans, arrodonit a 5 s.
 function defaultSendOff(c,set){if(set.sendOff)return set.sendOff;if(set.reps===1&&c.test)return 900;const ts=c.present.map(id=>targetFor(swimmerById(id),set,c.pool)).filter(Number.isFinite);
  return roundUp5((ts.length?Math.max(...ts):set.dist*0.9)+(set.rest||0))}

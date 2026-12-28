@@ -345,7 +345,7 @@ function drawWorkout(id){
  const ref=currentRef();const opts=[['','Sense ritmes'],...(ref?[['ref',`Ritmes: ${ref.d} ${strokeName(S.stroke).toLowerCase()} ${fmt(ref.t)}`]]:[]),...S.swimmers.filter(s=>Object.keys(s.refs||{}).length).map(s=>[s.id,s.name])];
  const want=S.wkRef??(ref?'ref':''),pick=opts.some(o=>o[0]===want)?want:'';
  const paceFor=i=>{if(/\bep\b|estil propi/i.test(i.desc||''))return null;if(!pick||!zoneF(i.zone)||!i.dist||['peus','pull','tècnica'].includes(i.kind))return null;const st=strokeOf(i.desc,l.style==='Estils'?'Estils':l.style)||'Lliure';
-  let r;if(pick==='ref'){if(st!==S.stroke&&!(st===l.style&&S.stroke===l.style))return null;r={...ref,pool:S.pool}}else{const sw=swimmerById(pick);const c=calDe(pick,{z:i.zone,ref:i.ref||refDe(i.desc),d:i.dist,st,pool:S.pool,txt:(i.desc||'')+' '+(i.note||'')});if(c)return c.t;r=refOf(sw,S.pool,st)}
+  let r;if(pick==='ref'){if(st!==S.stroke&&!(st===l.style&&S.stroke===l.style))return null;r={...ref,pool:S.pool}}else{const sw=swimmerById(pick);const c=calDe(pick,{z:i.zone,ref:i.ref||refDe(i.desc),d:i.dist,st,pool:S.pool,txt:(i.desc||'')+' '+(i.note||'')});if(c)return c.t;const v=window.sesTeoric?.(nsKey(sw),{z:i.zone,ref:i.ref||refDe(i.desc)||0,d:i.dist,st,t:i.desc||'',nota:i.note||''},S.pool);if(Number.isFinite(v))return v;r=refOf(sw,S.pool,st)}
   return r?paceSet(r,i,S.pool,st,pick==='ref'?S.paceCat:(catOfGroup(swimmerById(pick)?.group)||S.paceCat)):null};
  $('#main').innerHTML=`<button class="link back" id="back">‹ Biblioteca</button>
  <section class="card"><span class="badge zc-${esc(l.type)}">${esc(zoneName(l.type))}</span><h2>${esc(l.name)}</h2><p class="muted" style="margin:0">${metres(blocks)} m · ${esc(strokeName(l.style)||'')}${l.cats?' · '+esc(l.cats.join(', ')):''}</p>
