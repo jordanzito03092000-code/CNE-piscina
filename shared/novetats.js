@@ -3,6 +3,7 @@
 // per: 'piscina' (entrenadors, CNE Piscina), 'coach' (entrenadors, app dels nedadors), 'gran', 'petit'.
 (function(root){
  const LLISTA=[
+  {id:'2026-12-28-nereu',d:'2026-12-28',per:['piscina'],t:'Nereu, més precís, i calendari de tests',x:'Demana entrenaments per a una prova i te’ls dona del mateix estil. I als tests veus quina setmana convé fer cadascun, segons els cicles i les competicions.',v:'#tests',b:'Mira el calendari'},
   {id:'2026-12-28-seguiment',d:'2026-12-28',per:['piscina'],t:'Tests, debriefings i objectius',x:'A la fitxa de cada nedador apuntes l’objectiu, comentes cada cursa i segueixes els tests de control. La prioritat que marquis surt després a la planificació.',v:'#tests',b:'Fes un test'},
   {id:'2026-12-28-directe',d:'2026-12-28',per:['piscina'],t:'A peu de piscina, més fàcil',x:'Pots bloquejar la pantalla, saltar de sèrie i reprendre l’entrenament si es tanca l’app. En acabar veus què s’ha fet del previst i en dius el motiu.'},
   {id:'2026-12-28-compte',d:'2026-12-28',per:['piscina'],t:'Les dades dels nedadors, més protegides',x:'Els noms i les marques només surten si has entrat amb el teu compte, i s’esborren del mòbil quan en surts. A dalt veus si tot està desat: un ✓ vol dir que sí.'},
