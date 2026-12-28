@@ -30,7 +30,7 @@ També els 16 entrenaments de la biblioteca marcats «per validar».
 ## 3. Unir la feina i el rendiment
 
 - Validació amb dades reals: relacionar prescrit, executat, descans, condicions i calibratge (vegeu «Dades per validar els criteris» a [ARCHITECTURE.md](ARCHITECTURE.md)). Cap llindar fisiològic nou sense contrast previ amb Nereu.
-- Abans d'analitzar: sessions de més enllà de les 30 del mòbil, i material i sortida com a caselles i no com a text.
+- Abans d'analitzar: sessions de més enllà de les 30 del mòbil. Material, sortida i execució com a camps: fet a la branca `consolidacio`, pendent de Nereu.
 - Càrrega real per nedador: metres i duresa del que ha fet, no del que estava previst.
 - Veure junts, per nedador, assistència, càrrega, tests i marques.
 - Revisar els llindars amb dades reals del club, criteri per criteri, i apuntar-ho al camp `dades`.

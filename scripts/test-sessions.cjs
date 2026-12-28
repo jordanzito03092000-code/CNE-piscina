@@ -50,6 +50,10 @@ for(const nv of[0,1,2,3,4,5])for(const[d,max]of[[25],[50],[25,15],[50,25],[75]])
  as.deepEqual([{},{fat:1},{nota:'Amb fatiga, al màxim'},{nota:'sota fatiga',fat:0}].map(o=>av(s(o))),[true,false,false,true]);as.deepEqual([[{},75],[{fat:0},75],[{fat:1},100],[{max:50},75],[{},50]].map(([o,d])=>ob(s(o,d))),[true,false,false,false,false]);
  const f=require('fs').readFileSync(__dirname+'/../app.js','utf8'),i=f.indexOf('function parseTraining'),parse=new Function(f.slice(i,f.indexOf('const metres=blocks'))+';return parseTraining')(),v=o=>{const q=S.deText(parse(S.text(s(o))),{style:'Lliure'}).b[0].i[0];return[q.fat,q.max,q.rit,q.t,q.k]};
  as.deepEqual(v({fat:1,max:15}),[1,15,undefined,'','nedar']);as.deepEqual(v({fat:0,rit:13.5}),[0,undefined,13.5,'','nedar']);as.deepEqual(S.deText(parse('8x100 AEM crol ritme 1:20 r15"'),{}).b[0].i.map(q=>[q.rit,q.t,q.rest]),[[80,'',15]]);
+ // Condicions registrades: van i tornen pel text, i sense registrar es queda sense registrar.
+ {globalThis.CONDICIONS=require('../shared/condicions.js');const rt=o=>S.deText(parse(S.text(s(o))),{style:'Lliure'}).b[0].i[0];as.deepEqual(rt({cnd:{mat:['aletes','tub'],sor:'podi',exe:'maxim'},nota:'x'}).cnd,{mat:['aletes','tub'],sor:'podi',exe:'maxim'});as.deepEqual(rt({cnd:{mat:[]}}).cnd,{mat:[]});as.equal(rt({}).cnd,undefined);
+  const i=S.deText(parse('8x100 AEM crol amb aletes'),{}).b[0].i[0];as.equal(i.cnd,undefined);as.deepEqual(S.mats(i),['aletes']);S.posaCnd(i,'mat',[]);as.deepEqual([i.cnd,i.mat,/alet/.test(S.desc(i))],[{mat:[]},undefined,false]);S.posaCnd(i,'mat',undefined);as.equal(i.cnd,undefined);
+  const t=S.treuMat({b:[{i:[{r:1,d:100,k:'nedar',cnd:{mat:['tub','aletes'],sor:'paret'}},{r:1,d:50,k:'nedar'}]}]}).b[0].i;as.deepEqual([t[0].cnd,t[1].cnd],[{mat:[],sor:'paret'},undefined]);delete globalThis.CONDICIONS}
  // «Ritme de 200» o una nota no són una prescripció de temps.
  as.deepEqual(['ritme 1:20','ritme 1:20,5','ritme 32,5','ritme de 200','ritme 200','a ritme','ritme 1:20:30'].map(S.ritDe),[80,80.5,32.5,0,0,0,0]);as.deepEqual([80,80.5,32.5,59.96].map(S.ritT),['1:20,0','1:20,5','32,5','1:00,0'])}
 console.log('OK',n,'sessions');

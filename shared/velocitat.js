@@ -19,7 +19,7 @@
  // ts: temps de cada esprint, en ordre. abans: el mateix d'una altra vegada, amb les mateixes condicions (o null).
  function avalua(ts,prog,abans){const v=(ts||[]).filter(bo),o={n:v.length,prog,prou:v.length>=VF.reps};if(!o.prou)return o;
   const de=a=>{const b=Math.min(...a);return{millor:b,mitjana:X.mean(a),caiguda:X.mean(a)/b-1,final:X.drop(a)}};Object.assign(o,de(v));const w=(abans||[]).filter(bo);if(w.length>=VF.reps)o.abans=de(w);return o}
- // Dues sèries només es comparen si són la mateixa: metres, esprint, repeticions, estil, piscina, sortida i tipus.
- const clau=(i,o)=>[i.d,esprint(i),tipus(i),o.reps,o.st,o.pool,o.so].join('|');
+ // Dues sèries només es comparen si són la mateixa: condicions registrades (o.cnd), metres, esprint, repeticions, estil, piscina, sortida i tipus.
+ const clau=(i,o)=>[o.cnd||'',i.d,esprint(i),tipus(i),o.reps,o.st,o.pool,o.so].join('|');
  const api={MAX,FAT,PURA,esprint,tipus,interval,recuperacio,rep,avalua,clau};if(mod)module.exports=api;else root.VELOCITAT=api;
 })(typeof self!=='undefined'?self:this);

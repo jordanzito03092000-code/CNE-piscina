@@ -307,7 +307,7 @@ const libVal=id=>{const v=[S.val?.[id],...Object.values(window.PLA?.plans?.()||{
 const libMRP=l=>/\bMRP\b/.test(l.text),libTipus=(l,t)=>!t||(t==='MRP'?libMRP(l):l.type===t);
 const library=()=>[...S.own.map(l=>({...l,source:'own'})),...(typeof CLUB_LIBRARY!=='undefined'?CLUB_LIBRARY:[]).map(l=>({...l,source:'club'})),...S.club.map(l=>({...l,source:'club'})),...(typeof NEW_LIBRARY!=='undefined'?NEW_LIBRARY:[]).map(l=>({...l,source:'nou',val:libVal(l.id)})),...BASE_LIBRARY.map(l=>({...l,source:'base'}))];
 function parseTraining(text){const blocks=[];let cur=null;
- for(const raw of String(text||'').split(/\r?\n/)){const line=raw.trim();if(!line)continue;
+ for(const raw of String(text||'').split(/\r?\n/)){let line=raw.trim();if(!line)continue;const cn=globalThis.CONDICIONS?.llegeix(line);if(cn?.cnd)line=cn.text;
   if(line.startsWith('#')){cur={name:line.replace(/^#+\s*/,'')||'Bloc',items:[]};blocks.push(cur);continue}
   if(!cur){cur={name:'Sessió',items:[]};blocks.push(cur)}
   const [body,...np]=line.split('|');const note=np.join('|').trim();const m=body.trim().match(/^(?:(\d+)\s*[x×]\s*)?(\d+)\s*(?:m\b)?\s*(.*)$/i);
@@ -317,7 +317,7 @@ function parseTraining(text){const blocks=[];let cur=null;
   let cd='';const c=words.match(/\bcd\/\s*([\d:'"·]+)/i);if(c){cd=c[1];words=words.replace(c[0],'')}
   const zm=words.match(/\b(REC|AEL|AEM|AEI|VO2(?:MAX)?|VO₂(?:MAX)?|RP|TEC|VEL)\b/i);let zone=null;if(zm){zone=zm[1].toUpperCase().replace('VO₂','VO2').replace('MAX','');words=words.replace(zm[0],'')}
   const low=words.toLowerCase(),kind=/peus|cames|kick/.test(low)?'peus':/pull/.test(low)?'pull':/tècnica|tecnica|exercici/.test(low)?'tècnica':/suau|calma|recup/.test(low)?'suau':'nedar';
-  cur.items.push({reps:Number(m[1]||1),dist:Number(m[2]),zone,kind,rest,...(cd?{cd}:{}),desc:words.replace(/\s+/g,' ').trim(),note})}
+  cur.items.push({reps:Number(m[1]||1),dist:Number(m[2]),zone,kind,rest,...(cd?{cd}:{}),desc:words.replace(/\s+/g,' ').trim(),note,...(cn?.cnd?{cnd:cn.cnd}:{})})}
  return blocks}
 const metres=blocks=>blocks.reduce((n,b)=>n+b.items.reduce((k,i)=>k+i.reps*i.dist,0),0);
 const forCat=(l,c)=>!c||!l.cats||!l.cats.length||l.cats.includes(c);
@@ -345,12 +345,12 @@ function drawWorkout(id){
  const ref=currentRef();const opts=[['','Sense ritmes'],...(ref?[['ref',`Ritmes: ${ref.d} ${strokeName(S.stroke).toLowerCase()} ${fmt(ref.t)}`]]:[]),...S.swimmers.filter(s=>Object.keys(s.refs||{}).length).map(s=>[s.id,s.name])];
  const want=S.wkRef??(ref?'ref':''),pick=opts.some(o=>o[0]===want)?want:'';
  const paceFor=i=>{if(/\bep\b|estil propi/i.test(i.desc||''))return null;if(!pick||!zoneF(i.zone)||!i.dist||['peus','pull','tècnica'].includes(i.kind))return null;const st=strokeOf(i.desc,l.style==='Estils'?'Estils':l.style)||'Lliure';
-  let r;if(pick==='ref'){if(st!==S.stroke&&!(st===l.style&&S.stroke===l.style))return null;r={...ref,pool:S.pool}}else{const sw=swimmerById(pick);return window.sesResol?.(sw,{z:i.zone,ref:i.ref||refDe(i.desc)||0,d:i.dist,st,t:i.desc||'',nota:i.note||''},S.pool)?.t??null}
+  let r;if(pick==='ref'){if(st!==S.stroke&&!(st===l.style&&S.stroke===l.style))return null;r={...ref,pool:S.pool}}else{const sw=swimmerById(pick);return window.sesResol?.(sw,{z:i.zone,ref:i.ref||refDe(i.desc)||0,d:i.dist,st,t:i.desc||'',nota:i.note||'',cnd:i.cnd},S.pool)?.t??null}
   return r?paceSet(r,i,S.pool,st,pick==='ref'?S.paceCat:(catOfGroup(swimmerById(pick)?.group)||S.paceCat)):null};
  $('#main').innerHTML=`<button class="link back" id="back">‹ Biblioteca</button>
  <section class="card"><span class="badge zc-${esc(l.type)}">${esc(zoneName(l.type))}</span><h2>${esc(l.name)}</h2><p class="muted" style="margin:0">${metres(blocks)} m · ${esc(strokeName(l.style)||'')}${l.cats?' · '+esc(l.cats.join(', ')):''}</p>
  ${hasZones&&opts.length>1?`<div class="field" style="margin-top:12px"><label for="wkRef">Mostra els ritmes de</label><select id="wkRef">${opts.map(([v,t])=>`<option value="${esc(v)}"${v===pick?' selected':''}>${esc(t)}</option>`).join('')}</select><div class="hint">Piscina de ${S.pool} (es canvia a Ritmes).</div></div>`:hasZones?`<p class="hint">Per veure els ritmes de cada sèrie, escriu un temps a la pestanya Ritmes o afegeix nedadors.</p>`:''}
- ${blocks.map(b=>`<div class="block"><h3>${esc(b.name)}</h3>${b.items.map(i=>{const p=paceFor(i);return `<div class="set"><div class="what">${i.dist?`<b>${i.reps>1?i.reps+'×':''}${i.dist}</b> ${i.zone?`<b class="zc-${i.zone}">${esc(zoneName(i.zone))}</b> `:''}${esc(i.desc)}${i.rest?` <span class="muted">· r${esc(i.rest)}</span>`:''}${i.cd?` <span class="muted">· cd/${esc(i.cd.replace(/·/g,' · '))}</span>`:''}`:esc(i.text)}${i.note?`<span class="note">${esc(i.note)}</span>`:''}</div>${p?`<div class="pace zc-${i.zone}">${fmt(p)}<small>cada ${i.dist}</small></div>`:''}</div>`}).join('')}</div>`).join('')}
+ ${blocks.map(b=>`<div class="block"><h3>${esc(b.name)}</h3>${b.items.map(i=>{const p=paceFor(i);return `<div class="set"><div class="what">${i.dist?`<b>${i.reps>1?i.reps+'×':''}${i.dist}</b> ${i.zone?`<b class="zc-${i.zone}">${esc(zoneName(i.zone))}</b> `:''}${esc(i.desc)}${i.rest?` <span class="muted">· r${esc(i.rest)}</span>`:''}${i.cd?` <span class="muted">· cd/${esc(i.cd.replace(/·/g,' · '))}</span>`:''}`:esc(i.text)}${i.note?`<span class="note">${esc(i.note)}</span>`:''}${i.cnd?`<span class="note">${CONDICIONS.CAMPS.filter(k=>CONDICIONS.te(i.cnd,k)).map(k=>CONDICIONS.nom(k,i.cnd[k])).join(' · ')}</span>`:''}</div>${p?`<div class="pace zc-${i.zone}">${fmt(p)}<small>cada ${i.dist}</small></div>`:''}</div>`}).join('')}</div>`).join('')}
  </section>${window.libFitxa?libFitxa(l):''}
  <div class="actions">${l.source==='own'?`<button class="ghost" id="wkEdit">Edita</button><button class="ghost" id="wkDel">Esborra</button>`:`<button class="ghost" id="wkDup">Copia per editar</button>`}<button class="ghost" id="wkShare">Comparteix</button></div>`;
  $('#back').onclick=()=>{location.hash='#entrenaments'};
@@ -364,7 +364,7 @@ function editWorkout(l={}){
  sheet(`${sheetHead(l.id?'Edita l’entrenament':'Nou entrenament')}<form id="wkForm">
  <div class="field"><label for="wName">Nom</label><input id="wName" required value="${esc(l.name||'')}"></div>
  <div class="row field"><div><label for="wType">Tipus</label><select id="wType">${LIB_TYPES.slice(1).filter(x=>x[0]!=='MRP').map(([v,t])=>`<option value="${v}"${v===(l.type||'AEL')?' selected':''}>${t}</option>`).join('')}</select></div><div><label for="wStyle">Estil</label><select id="wStyle">${STROKES.map(([v,t])=>`<option value="${v}"${v===(l.style||'Lliure')?' selected':''}>${t}</option>`).join('')}</select></div></div>
- <div class="field"><label for="wText">Sèries (una per línia)</label><textarea id="wText" required spellcheck="false" placeholder="# Escalfament&#10;400 suau&#10;# Principal&#10;8x100 AEI r20&quot; | nota">${esc(l.text||'')}</textarea><div class="hint">Blocs amb <b># Nom</b>. Sèrie: <b>8x100 AEI r20"</b>. Nota després de <b>|</b>. Tipus: AEL, AEM, AEI, VO2, RP.</div></div>
+ <div class="field"><label for="wText">Sèries (una per línia)</label><textarea id="wText" required spellcheck="false" placeholder="# Escalfament&#10;400 suau&#10;# Principal&#10;8x100 AEI r20&quot; | nota">${esc(l.text||'')}</textarea><div class="hint">Blocs amb <b># Nom</b>. Sèrie: <b>8x100 AEI r20"</b>. Nota després de <b>|</b>. Tipus: AEL, AEM, AEI, VO2, RP. Condicions, si vols: <b>{material: aletes; sortida: podi; execució: constant}</b>.</div></div>
  <button style="width:100%">Desa</button></form>`,d=>{
   $('#wkForm').onsubmit=e=>{e.preventDefault();const item={id:l.id&&l.source==='own'?l.id:'own-'+uid(),name:$('#wName').value.trim(),type:$('#wType').value,style:$('#wStyle').value,text:$('#wText').value.trim(),cats:l.cats||null};
    const er=window.revisaEntrenament?.(item).errors||[];if(er.length&&!confirm(`Revisa-ho abans de desar:\n\n${er.map(x=>'· '+x.t).join('\n')}\n\nEl vols desar igualment?`))return;

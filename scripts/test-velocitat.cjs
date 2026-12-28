@@ -15,4 +15,5 @@ let a=V.avalua([14,14.2,14.6,15.2],4);as.equal(a.millor,14);as.equal(+a.mitjana.
 as.equal(V.avalua([14,NaN,15],8).prou,false);as.equal(V.avalua([14,14,14],4,[15,15]).abans,undefined);as.equal(V.avalua([14,14,14],4,[14,15,16]).abans.millor,14);
 // Només es comparen sèries idèntiques, també en la sortida.
 const o={reps:8,st:'Lliure',pool:'25 m',so:40},k=V.clau(I(25,{fat:1}),o);as.equal(k,V.clau(I(25,{t:'crol sota fatiga'}),o));for(const[i,x]of[[I(25),{}],[I(50,{fat:1}),{}],[I(25,{fat:1,max:15}),{}],[I(25,{fat:1}),{so:45}],[I(25,{fat:1}),{reps:6}],[I(25,{fat:1}),{st:'Braça'}],[I(25,{fat:1}),{pool:'50 m'}]])as.notEqual(V.clau(i,{...o,...x}),k);
+as.notEqual(V.clau(I(25),{reps:4,cnd:'{material: cap}'}),V.clau(I(25),{reps:4}));as.equal(V.clau(I(25),{reps:4}),V.clau(I(25),{reps:4}));
 console.log('velocitat: proves correctes');

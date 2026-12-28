@@ -42,6 +42,7 @@ Els mòduls de `shared/` funcionen igual al navegador i a Node. Per això es pro
 | `assist` | Horaris, llistes i percentatges |
 | `nereu`, `pregunta` | Nereu escrit: entén la pregunta i separa fets, deduccions, hipòtesis i dades que falten |
 | `calibra` | Ritmes calibrats: què falta per desar-los, quan es poden aplicar, historial i ordre de prioritat |
+| `condicions` | Material, sortida i execució: registrat, llegit del text o no registrat; previst i real; les tres recuperacions |
 | `velocitat` | Metres al màxim, velocitat pura o sota fatiga, i descans parat i suau |
 | `junta` | Unió de canvis de dos mòbils |
 
@@ -66,6 +67,10 @@ Només és **validat** si hi són tots dos. `US` diu quins criteris hi ha darrer
 
 L'**executat** no entra mai a l'ordre: amb 3 repeticions en 6 setmanes es pot ensenyar, amb el nombre de sessions d'on surt, i calibrar és sempre un gest de l'entrenador. Un calibratge només s'aplica a la mateixa zona, distància, estil i piscina, nedant complet, sense material, sortint de paret i a ritme constant (`CALIBRA.comparable`). Prebenjamí i benjamí només tenen el ritme que s'escrigui a la sèrie.
 
+### Condicions de cada sèrie
+
+`shared/condicions.js`. Per a cada camp mana el que s'ha registrat a la piscina, després el que s'ha registrat a la planificació i, si no hi ha res, el que diu el text, sempre marcat com a «del text». Confirmar copia el previst i no omple el que faltava. A la biblioteca viatgen dins de la línia: `8x100 AEM crol {material: aletes + tub; sortida: podi; execució: constant}`. Un valor que no s'entén queda sense registrar. Només es confirma quan la sèrie ja s'ha fet.
+
 ### Dades per validar els criteris
 
 Cada sessió en directe (`sync_docs`, `kind='live'`) desa el que cal per comparar el que es va demanar amb el que es va fer:
@@ -75,12 +80,13 @@ Cada sessió en directe (`sync_docs`, `kind='live'`) desa el que cal per compara
 | Prescrit | `sets[i]` (repeticions, metres, zona, estil, text, sortida) i `obj[i][nedador]` (`t`, `font`, `teo`, `est`, i `cid` si surt d'un calibratge) |
 | Executat | `logs[]` (`t` i parcials de cada repetició) |
 | Recuperació | `fet[i].so` menys el temps nedat; el tram suau, amb el parcial del final de l'esprint |
-| Condicions | `pool` i el text de la sèrie, llegit per `CALIBRA.condicions` |
+| Condicions previstes | `pool` i `sets[i].cnd`: `mat` (llista; `[]` vol dir sense material), `sor`, `exe`. Un camp que falta és «no registrat» |
+| Condicions reals | `cnd[i].v` per a tothom i `cnd[i].per[nedador]` per a les excepcions. No toca mai el previst |
 | Calibratge posterior | `ned.cal[].hist[]`, amb `font.sids`: les sessions d'on surt |
 
 `obj` es fixa en començar la sèrie i no es recalcula. Les sessions d'abans que existís no en tenen i no es valoren per ritme.
 
-Límits d'ara: el mòbil només té les últimes 30 sessions (el servidor les conserva totes), cada entrenador només veu les seves, les condicions surten del text i no d'una casella, i el descans es calcula a partir de la sortida, no es mesura.
+Límits d'ara: el mòbil només té les últimes 30 sessions (el servidor les conserva totes), cada entrenador només veu les seves, les sessions d'abans no tenen condicions registrades, i el descans es calcula a partir de la sortida, no es mesura.
 
 Per incorporar coneixement de Nereu:
 

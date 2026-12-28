@@ -42,4 +42,9 @@ as.equal(C.serie(set({zone:'VO2',max:1,timed:true}),n(14)).estat,'complert');as.
 // L'objectiu desat amb la sèrie mana: canviar-lo després no canvia el que ja es va nedar.
 as.deepEqual(C.sessio({present:['a'],sets:[s,s],logs:[{si:0,sw:'a',rep:1,t:88},{si:1,sw:'a',rep:1,t:88}]},{objectiu:(id,x,i)=>[88,80][i]}).series.map(x=>x.rit),['be','lent']);
 as(!JSON.stringify(K).includes('mmp'));as.equal(CR.estat('ritme.candidat'),'entrenador');
+// Condicions registrades: el camp mana sobre el text, i el que ha passat a la piscina mana sobre el previst. El que no consta no es dona per confirmat.
+{const o={z:'AEM',d:100,st:'Lliure',pool:'25 m'},l=K.fixa([],o,{id:'c',at:1,t:88,font:{tipus:'test',date:'2027-01-01'}}),ap=(cnd,txt='')=>!!K.aplica(l,{...o,txt,cnd});
+ as(ap()&&ap({mat:[]})&&ap({mat:[],sor:'paret',exe:'constant'})&&ap({mat:[]},'crol amb aletes'));for(const c of[{mat:['aletes']},{sor:'podi'},{sor:'llancada'},{exe:'progressiu'},{exe:'fraccionat'},{exe:'maxim'},{exe:'altres'}])as(!ap(c),JSON.stringify(c));
+ const T=[88,88,88],s=(x,h)=>cd([ses('2027-01-15',set(x),T,{id:'s',...h})]),tot={mat:[],sor:'paret',exe:'constant'};as.equal(s({})[0].conf,0,'sessió antiga: no està confirmada');as.equal(s({cnd:tot})[0].conf,0,'previst no és confirmat');as.equal(s({cnd:tot},{cnd:{0:{v:tot}}})[0].conf,3);
+ as.equal(s({cnd:tot},{cnd:{0:{v:{...tot,mat:['aletes']}}}}).length,0,'nedat amb aletes');as.equal(s({cnd:{...tot,mat:['aletes']}},{cnd:{0:{v:tot}}})[0].n,3,'previst amb aletes i nedat sense');as.equal(s({cnd:tot},{cnd:{0:{v:tot,per:{n1:{mat:['tub']}}}}}).length,0);as.equal(s({cnd:tot},{cnd:{0:{v:tot,per:{n2:{mat:['tub']}}}}})[0].conf,3)}
 console.log('calibratges: proves correctes');

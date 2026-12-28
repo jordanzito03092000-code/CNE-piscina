@@ -2,6 +2,17 @@
 
 Els canvis que veuen els usuaris també són a `shared/novetats.js`.
 
+## Pendent de publicar
+
+Només a la branca `consolidacio`. Espera Nereu i l'aprovació de l'entrenador responsable.
+
+- Cada sèrie pot registrar material (també combinat), com se surt i l'execució. Es posa a la planificació i es confirma o es canvia en acabar la sèrie, per a tothom o per a un nedador. El previst i el real es desen a part.
+- «Sense material» i «material no registrat» són coses diferents. El que només diu el text surt com a «del text».
+- Descans programat, descans calculat i tram suau, cadascun pel seu nom. El que no consta no surt.
+- Un ritme fet per calibrar diu quantes repeticions tenen les condicions confirmades.
+- Les sessions d'abans no canvien: no tenen res registrat.
+- Correcció: en directe, una sèrie amb material escrit al text ensenyava un ritme que la planificació no posava. Ara cap dels dos en posa.
+
 ## 2026-12-28 (nit)
 
 Nereu en dona el vistiplau metodològic i l'entrenador responsable, el sí.
