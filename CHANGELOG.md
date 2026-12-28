@@ -6,13 +6,13 @@ Els canvis que veuen els usuaris també són a `shared/novetats.js`.
 
 ### Seguretat i privacitat
 - Els noms i les marques només es carreguen amb compte i s'esborren del mòbil en sortir.
-- Permisos per entrenador i grup, i codis d'invitació que caduquen als 14 dies. SQL preparat, no aplicat.
-- `anon` perd els permisos de taula que no necessita. SQL preparat, no aplicat.
+- Permisos per entrenador i grup, i codis d'invitació que caduquen als 14 dies.
+- `anon` perd els permisos de taula que no necessita.
 - Prova que cap text escrit per algú o vingut d'un altre web no s'executa a la pantalla.
 - Polítiques d'exercicis de producció afegides al repositori, amb prova.
 
 ### Dades
-- Sincronització amb versions entre mòbils i entrenadors. SQL preparat, no aplicat.
+- Sincronització amb versions entre mòbils i entrenadors.
 - El calendari de la FAN diu si és vigent i quins canvis cal revisar.
 
 ### Entrenament

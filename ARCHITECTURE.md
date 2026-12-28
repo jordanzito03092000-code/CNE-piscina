@@ -1,6 +1,6 @@
 # Arquitectura
 
-Estat del 28 de desembre de 2026. El que encara no és a producció hi està indicat.
+Estat del 28 de desembre de 2026.
 
 ## Vista general
 
@@ -69,18 +69,16 @@ Tot gira al voltant de la **clau del nedador**: l'identificador de la FAN o `man
 
 | Àmbit | On es desa | Clau | Qui hi escriu |
 |---|---|---|---|
-| Fitxa, marques a mà, proves previstes | `sync_docs` tipus `ned` * | nedador | Entrenadors |
-| Tests, debriefings, objectius de l'entrenador | dins de la mateixa fitxa * | nedador | Entrenadors |
+| Fitxa, marques a mà, proves previstes | `sync_docs` tipus `ned` | nedador | Entrenadors |
+| Tests, debriefings, objectius de l'entrenador | dins de la mateixa fitxa | nedador | Entrenadors |
 | Marques oficials, sèries | `club_data` | nedador | `fan-import` |
 | Assistència | `assist_groups`, `assist_sessions`, `assist_marks` | grup, dia, hora + nedador | Entrenadors |
 | Planificació, tests confirmats, sessions del dia | `train_plans` | grup | Entrenadors |
-| Sessions en directe, entrenaments propis | `sync_docs` tipus `live` i `own` * | compte | El mateix entrenador |
+| Sessions en directe, entrenaments propis | `sync_docs` tipus `live` i `own` | compte | El mateix entrenador |
 | Tècnica, assoliments, objectiu de competició | `tech_reviews`, `swimmer_awards`, `comp_focus` | nedador | Entrenadors |
 | Preferències de proves | `event_prefs` | nedador + competició | El nedador |
 | Com estàs, objectius propis | `feedback`, `goals` | compte del nedador | El nedador |
 | Notes anònimes | `anon_notes` | cap | El nedador, sense identificar |
-
-\* Encara no és a producció: arriba amb `nuvol.sql`.
 
 Com es relaciona:
 
@@ -105,13 +103,13 @@ La duresa de «Com estàs» només arriba a la planificació com a mitjana de gr
 
 - Totes les taules tenen RLS i `anon` no en llegeix cap fila.
 - Un nedador veu només les seves dades.
-- Avui a producció, qualsevol entrenador ho veu tot. Amb `nedadors/acces.sql`, el coordinador ho veu tot i la resta només els seus grups.
+- El coordinador ho veu tot i la resta d'entrenadors, només els grups que se'ls assignen (`coach_access`).
 - Els comptes es creen només amb un codi d'invitació.
 - `fan-import` accepta només la identitat signada (OIDC) d'aquest repositori, `main` i el seu workflow.
 
-El 28 de desembre es va comparar l'esquema de producció amb el que surt dels fitxers d'aquí: columnes, funcions, polítiques i disparadors de `public`. Coincideix, i s'hi han afegit les polítiques d'exercicis, que només eren a producció.
+El 28 de desembre es va comparar l'esquema de producció amb el que surt dels fitxers d'aquí: columnes, funcions, polítiques i disparadors de `public`. Coincideix, també després d'aplicar `acces` i `nuvol`. S'hi han afegit les polítiques d'exercicis, que només eren a producció.
 
-Ordre dels fitxers SQL: `supabase` → `exercicis-prod` → `assistencia` → `planificacio` → `perfil` → `acces` → `nuvol`. Els dos últims no estan aplicats.
+Ordre dels fitxers SQL: `supabase` → `exercicis-prod` → `assistencia` → `planificacio` → `perfil` → `acces` → `nuvol`. Tots estan aplicats.
 
 ## Publicació
 

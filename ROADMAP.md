@@ -10,7 +10,7 @@ Cada fase acaba amb proves i amb el vistiplau de l'entrenador responsable. No hi
 - [x] Proves de càlculs, permisos i navegador a cada canvi
 - [x] Criteris separats dels càlculs, amb estat de validació
 - [x] Fusionar a `main`
-- [ ] Aplicar el SQL a producció i comprovar-ho
+- [x] Aplicar el SQL a producció i comprovar-ho
 - [ ] Font de Pages a «GitHub Actions», perquè una prova fallida aturi la publicació **(cal aprovació)**
 - [ ] Protegir `main` **(cal aprovació)**
 - [ ] Activar la protecció de contrasenyes filtrades a Supabase, si el pla ho permet **(cal aprovació)**
@@ -43,7 +43,7 @@ Condició: prou setmanes de llistes, sessions en directe i tests. Sense dades no
 
 ## Deute tècnic
 
-- Els fitxers SQL s'apliquen a mà. Cal passar-los a migracions numerades quan `acces` i `nuvol` siguin a producció.
+- Els fitxers SQL s'apliquen a mà. Cal passar-los a migracions numerades ara que `acces` i `nuvol` ja són a producció.
 - `nedadors/app.js` és un sol fitxer. Es partirà per pantalles quan s'hi hagi de tocar, no abans.
 - `propostes`, `control` i els cicles de `plan` encara porten criteris a dins. Són al registre, però el valor no s'hi ha mogut.
 - Branques antigues ja fusionades, per esborrar quan s'aprovi.
