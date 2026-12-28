@@ -45,10 +45,21 @@
   'comp.proves':{n:'Proves per nedador si la normativa no posa límit',v:3,font:'proposta de l’app'},
   // ——— Seguiment ———
   'nereu.lectura':{n:'Quan Nereu parla de millora, estabilitat o caiguda al final',v:{estable:.005,caiguda:.04,sortida:.88},font:'proposta de l’app'}};
+ // Com es registra i es compara el que s'ha nedat. No són llindars: són regles de qualitat de les dades. `nereu` i `entrenador` volen dir el mateix que a dalt.
+ const REGISTRE={nereu:'contrast del 29/12/2026',entrenador:'',l:[
+  'L’execució té tres dimensions independents. Estructura: contínua o fraccionada; surt de les repeticions i no es pregunta, i només es marca si hi ha parades dins de la repetició. Distribució del ritme: constant, progressiva, regressiva o variable. Consigna: ritme prescrit, esforç màxim o lliure; la prevista surt de la zona.',
+  'Una sortida llançada vol dir que el nedador ja es mou quan comença el crono. Es registra on comença. Els seus temps no s’equiparen als de paret ni als del pòdium.',
+  'Només es dona per confirmat el que l’entrenador ha dit després de nedar. El previst, el que diu el text i el que surt de la zona no ho són.',
+  'Per proposar un calibratge, les 3 repeticions en 6 setmanes han de tenir confirmats el material, la sortida, la distribució del ritme i la consigna. Les altres s’ensenyen a part i no compten. Sempre es diu de quantes sessions surten.',
+  'L’entrenador pot confirmar una sessió tancada si se’n recorda. Queda escrit quan i qui ho ha fet. L’app no ho dedueix mai.',
+  'Dues sèries de velocitat sota fatiga només es comparen si coincideixen estil, metres, esprint, piscina, repeticions previstes i fetes, sortida cada quant, estructura, material, sortida, distribució i consigna, tot confirmat. Dos valors desconeguts no són dues condicions iguals. En un esforç màxim la distribució no s’exigeix, però si consta ha de ser la mateixa.',
+  'El descans programat, el calculat i el tram suau són tres dades. L’app no mesura cap descans i no ho diu mai.',
+  'Si s’ha nedat un altre estil, uns altres metres o amb un altre material, el ritme no es valora contra l’objectiu.',
+  'L’esforç que diu el nedador, de 0 a 10, és voluntari. No té cap llindar ni dispara cap avís. Complir un ritme no demostra que s’hagi produït l’estímul buscat.']};
  // Quins criteris hi ha darrere de cada recomanació que surt a la pantalla.
  const US={sessio:['zones.factors','zones.curtes','sessio.metres_minut','sessio.recuperacio','sessio.velocitat','velocitat.fatiga','sessio.topalls','sessio.carrils','sessio.prova'],pla:['pla.progressio','pla.afinament','pla.zones','pla.duresa','pla.cicles'],
   tests:['tests.marge','tests.repeticio','tests.cicle','tests.sortides'],proves:['comp.aprop','comp.cami','comp.proves'],nereu:['nereu.lectura','sessio.prova']};
- const fixa=o=>{if(o&&typeof o==='object'){Object.values(o).forEach(fixa);Object.freeze(o)}return o};fixa(L);fixa(US);fixa(FONTS);
+ const fixa=o=>{if(o&&typeof o==='object'){Object.values(o).forEach(fixa);Object.freeze(o)}return o};fixa(L);fixa(US);fixa(REGISTRE);fixa(FONTS);
  const cal=id=>{if(!Object.hasOwn(L,id))throw new Error('criteri desconegut: '+id);return L[id]};
  const v=id=>cal(id).v;
  // 'validat' (tots dos) · 'nereu' o 'entrenador' (només un) · 'pendent' (cap)
@@ -56,5 +67,5 @@
  const pendents=us=>(us?US[us]:Object.keys(L)).filter(id=>estat(id)!=='validat');
  // Què s'ha de dir al costat d'una recomanació. '' només si tots els seus criteris estan validats.
  const avis=us=>pendents(us).length?'Proposta sense validar: els criteris encara els han de contrastar Nereu i l’entrenador.':'';
- const api={L,US,FONTS,v,estat,pendents,avis};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.CRITERIS=api;
+ const api={L,REGISTRE,US,FONTS,v,estat,pendents,avis};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.CRITERIS=api;
 })(typeof self!=='undefined'?self:this);

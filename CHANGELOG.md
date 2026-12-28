@@ -4,12 +4,17 @@ Els canvis que veuen els usuaris també són a `shared/novetats.js`.
 
 ## Pendent de publicar
 
-Només a la branca `consolidacio`. Espera Nereu i l'aprovació de l'entrenador responsable.
+Només a la branca `consolidacio`. Nereu hi dona un vistiplau condicionat el 29 de desembre, amb ajustos ja fets. Espera l'aprovació de l'entrenador responsable.
 
-- Cada sèrie pot registrar material (també combinat), com se surt i l'execució. Es posa a la planificació i es confirma o es canvia en acabar la sèrie, per a tothom o per a un nedador. El previst i el real es desen a part.
+- Cada sèrie pot registrar material (també combinat), com se surt, la distribució del ritme i la consigna. En una sortida llançada, també on comença el crono. L'estructura surt de les repeticions. Es posa a la planificació i es confirma o es canvia en acabar la sèrie, per a tothom o per a un nedador. El previst i el real es desen a part.
 - «Sense material» i «material no registrat» són coses diferents. El que només diu el text surt com a «del text».
 - Descans programat, descans calculat i tram suau, cadascun pel seu nom. El que no consta no surt.
-- Un ritme fet per calibrar diu quantes repeticions tenen les condicions confirmades.
+- Per proposar un calibratge només compten les repeticions amb totes les condicions confirmades. Les altres surten a part.
+- Una sessió tancada es pot mirar des de la fitxa del nedador i confirmar-ne les condicions. Queda escrit quan i qui.
+- Les sèries sense cronometrar també es confirmen, a la pantalla final. Un botó ho fa amb totes les que tenen condicions previstes i s'han fet.
+- Si s'ha nedat un altre estil o uns altres metres, es pot dir, i el ritme no es valora.
+- Velocitat sota fatiga: només es compara amb una altra sèrie si tot està confirmat i és igual, també la recuperació. Si no, es diu per què.
+- L'esforç que diu el nedador, de 0 a 10, voluntari.
 - Les sessions d'abans no canvien: no tenen res registrat.
 - Correcció: en directe, una sèrie amb material escrit al text ensenyava un ritme que la planificació no posava. Ara cap dels dos en posa.
 

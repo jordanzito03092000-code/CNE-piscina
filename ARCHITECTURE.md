@@ -42,7 +42,7 @@ Els mòduls de `shared/` funcionen igual al navegador i a Node. Per això es pro
 | `assist` | Horaris, llistes i percentatges |
 | `nereu`, `pregunta` | Nereu escrit: entén la pregunta i separa fets, deduccions, hipòtesis i dades que falten |
 | `calibra` | Ritmes calibrats: què falta per desar-los, quan es poden aplicar, historial i ordre de prioritat |
-| `condicions` | Material, sortida i execució: registrat, llegit del text o no registrat; previst i real; les tres recuperacions |
+| `condicions` | Material, sortida, distribució del ritme i consigna: registrat, llegit del text o no registrat; previst i real; les tres recuperacions |
 | `velocitat` | Metres al màxim, velocitat pura o sota fatiga, i descans parat i suau |
 | `junta` | Unió de canvis de dos mòbils |
 
@@ -65,11 +65,15 @@ Només és **validat** si hi són tots dos. `US` diu quins criteris hi ha darrer
 2. Calibrat vigent del nedador (`shared/calibra.js`, a `S.fit[clau].cal`, amb un historial que només creix).
 3. Teòric (`shared/ritmes.js`), des de la millor marca. Si no és de la mateixa prova i piscina o té més d'un any, surt com a estimat (≈). Una referència de Ritmes només es fa servir si no hi ha cap marca.
 
-L'**executat** no entra mai a l'ordre: amb 3 repeticions en 6 setmanes es pot ensenyar, amb el nombre de sessions d'on surt, i calibrar és sempre un gest de l'entrenador. Un calibratge només s'aplica a la mateixa zona, distància, estil i piscina, nedant complet, sense material, sortint de paret i a ritme constant (`CALIBRA.comparable`). Prebenjamí i benjamí només tenen el ritme que s'escrigui a la sèrie.
+L'**executat** no entra mai a l'ordre: amb 3 repeticions en 6 setmanes i totes les condicions confirmades es pot proposar, amb el nombre de sessions d'on surt. Les repeticions sense confirmar surten a part (`pend`) i no compten, i calibrar és sempre un gest de l'entrenador. Un calibratge només s'aplica a la mateixa zona, distància, estil i piscina, nedant complet, sense material, sortint de paret i a ritme constant (`CALIBRA.comparable`). Prebenjamí i benjamí només tenen el ritme que s'escrigui a la sèrie.
 
 ### Condicions de cada sèrie
 
-`shared/condicions.js`. Per a cada camp mana el que s'ha registrat a la piscina, després el que s'ha registrat a la planificació i, si no hi ha res, el que diu el text, sempre marcat com a «del text». Confirmar copia el previst i no omple el que faltava. A la biblioteca viatgen dins de la línia: `8x100 AEM crol {material: aletes + tub; sortida: podi; execució: constant}`. Un valor que no s'entén queda sense registrar. Només es confirma quan la sèrie ja s'ha fet.
+`shared/condicions.js`. Per a cada camp mana el que s'ha registrat a la piscina, després el que s'ha registrat a la planificació i, si no hi ha res, el que diu el text, sempre marcat com a «del text». Confirmar copia el previst i no omple el que faltava. A la biblioteca viatgen dins de la línia: `8x100 AEM crol {material: aletes + tub; sortida: podi; ritme: constant; consigna: màxim}`. Un valor que no s'entén queda sense registrar. Només es confirma quan la sèrie ja s'ha fet, cronometrada o no.
+
+El que l'app ja sap no es pregunta: l'estructura surt de les repeticions (`CONDICIONS.estructura`; `par` només marca parades dins de la repetició) i la consigna prevista, de la zona (`de:'zona'`, que no és una confirmació). `ini`, on comença el crono, només surt en una sortida llançada. Una sessió tancada es pot confirmar des de la fitxa del nedador i queda a `cnd[i].post`: quan, qui i per a quin nedador.
+
+Velocitat sota fatiga: `VELOCITAT.clau` diu si és el mateix exercici i `VELOCITAT.compara`, per quins motius no es pot comparar. Un valor desconegut és un motiu.
 
 ### Dades per validar els criteris
 
@@ -80,8 +84,10 @@ Cada sessió en directe (`sync_docs`, `kind='live'`) desa el que cal per compara
 | Prescrit | `sets[i]` (repeticions, metres, zona, estil, text, sortida) i `obj[i][nedador]` (`t`, `font`, `teo`, `est`, i `cid` si surt d'un calibratge) |
 | Executat | `logs[]` (`t` i parcials de cada repetició) |
 | Recuperació | `fet[i].so` menys el temps nedat; el tram suau, amb el parcial del final de l'esprint |
-| Condicions previstes | `pool` i `sets[i].cnd`: `mat` (llista; `[]` vol dir sense material), `sor`, `exe`. Un camp que falta és «no registrat» |
-| Condicions reals | `cnd[i].v` per a tothom i `cnd[i].per[nedador]` per a les excepcions. No toca mai el previst |
+| Condicions previstes | `pool` i `sets[i].cnd`: `mat` (llista; `[]` vol dir sense material), `sor`, `rit`, `con`, i si cal `ini` i `par`. Un camp que falta és «no registrat» |
+| Condicions reals | `cnd[i].v` per a tothom i `cnd[i].per[nedador]` per a les excepcions. També `st`, `d` i `k` si l'estil, els metres o la manera de nedar no eren els previstos. No toca mai el previst. `post`: confirmacions fetes després |
+| Com s'ha cronometrat | `logs[].entry`: `crono` (toc a l'app) o `teclat` (escrit a mà) |
+| Esforç que diu el nedador | `rpe[i][nedador]`, de 0 a 10, voluntari i sense cap avís. El de tota la sessió ja és a «Com estàs», que no surt d'allà |
 | Calibratge posterior | `ned.cal[].hist[]`, amb `font.sids`: les sessions d'on surt |
 
 `obj` es fixa en començar la sèrie i no es recalcula. Les sessions d'abans que existís no en tenen i no es valoren per ritme.

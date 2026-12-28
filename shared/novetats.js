@@ -3,7 +3,7 @@
 // per: 'piscina' (entrenadors, CNE Piscina), 'coach' (entrenadors, app dels nedadors), 'gran', 'petit'.
 (function(root){
  const LLISTA=[
-  {id:'2026-12-29-condicions',d:'2026-12-29',per:['piscina'],t:'Com s’ha nedat cada sèrie',x:'Posa el material, com se surt i l’execució quan planifiques. En acabar la sèrie ho confirmes amb un toc o ho canvies, i queden desades les dues versions.',v:'#planificacio',b:'Obre la planificació'},
+  {id:'2026-12-29-condicions',d:'2026-12-29',per:['piscina'],t:'Com s’ha nedat cada sèrie',x:'Posa el material, com se surt i com es reparteix el ritme. En acabar, ho confirmes amb un toc o ho canvies. Per calibrar només compta el que has confirmat.',v:'#planificacio',b:'Obre la planificació'},
   {id:'2026-12-28-ordre-ritmes',d:'2026-12-28',per:['piscina'],t:'El mateix ritme a tot arreu',x:'Mana el que escrius a la sèrie, després el calibrat i després el de la marca. La referència de Ritmes només compta si no hi ha cap marca.',v:'#planificacio',b:'Obre la planificació'},
   {id:'2026-12-28-fatiga',d:'2026-12-28',per:['piscina'],t:'Velocitat pura o sota fatiga',x:'Tria-ho a cada sèrie. Sota fatiga, en directe veus quant cau cada repetició i què va passar l’última vegada. El temps parat i el tram suau surten a part.',v:'#planificacio',b:'Obre la planificació'},
   {id:'2026-12-28-velocitat',d:'2026-12-28',per:['piscina'],t:'Descans de velocitat, segons l’esprint',x:'L’avís mira ara els metres nedats al màxim: 15, 25 o 50. Toca una sèrie de velocitat per canviar-los, o marca-la «amb fatiga» si el descans curt és buscat.',v:'#planificacio',b:'Obre la planificació'},

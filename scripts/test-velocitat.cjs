@@ -13,7 +13,10 @@ as.deepEqual(V.rep({t:22,splits:[{d:15,t:8}]},I(25,{max:15}),60),{esprint:8,acti
 // Sota fatiga es descriu la caiguda. No hi ha nota, ni es diu si és massa: cap llindar no està aprovat.
 let a=V.avalua([14,14.2,14.6,15.2],4);as.equal(a.millor,14);as.equal(+a.mitjana.toFixed(2),14.5);as.equal(+(a.caiguda*100).toFixed(2),3.57);as.equal(+(a.final*100).toFixed(2),5.67);as(!a.abans&&!Object.keys(a).some(k=>/estat|nota|be$|llindar/.test(k)));
 as.equal(V.avalua([14,NaN,15],8).prou,false);as.equal(V.avalua([14,14,14],4,[15,15]).abans,undefined);as.equal(V.avalua([14,14,14],4,[14,15,16]).abans.millor,14);
-// Només es comparen sèries idèntiques, també en la sortida.
-const o={reps:8,st:'Lliure',pool:'25 m',so:40},k=V.clau(I(25,{fat:1}),o);as.equal(k,V.clau(I(25,{t:'crol sota fatiga'}),o));for(const[i,x]of[[I(25),{}],[I(50,{fat:1}),{}],[I(25,{fat:1,max:15}),{}],[I(25,{fat:1}),{so:45}],[I(25,{fat:1}),{reps:6}],[I(25,{fat:1}),{st:'Braça'}],[I(25,{fat:1}),{pool:'50 m'}]])as.notEqual(V.clau(i,{...o,...x}),k);
-as.notEqual(V.clau(I(25),{reps:4,cnd:'{material: cap}'}),V.clau(I(25),{reps:4}));as.equal(V.clau(I(25),{reps:4}),V.clau(I(25),{reps:4}));
+// El mateix exercici: metres, esprint, tipus, estil i piscina.
+const o={st:'Lliure',pool:'25 m'},k=V.clau(I(25,{fat:1}),o);as.equal(k,V.clau(I(25,{t:'crol sota fatiga'}),o));for(const[i,x]of[[I(25),{}],[I(50,{fat:1}),{}],[I(25,{fat:1,max:15}),{}],[I(25,{fat:1}),{st:'Braça'}],[I(25,{fat:1}),{pool:'50 m'}]])as.notEqual(V.clau(i,{...o,...x}),k);
+// Comparable només si tot està confirmat i és igual: el mateix material i la mateixa sortida no són prou.
+const N={mat:[],sor:'paret',con:'maxim'},F=x=>({cnd:N,falten:[],reps:8,fetes:8,so:40,...x}),cp=(a,b)=>V.compara(F(a),F(b)).join('|');as.equal(cp(),'');as.equal(cp({},{so:60}),'recuperació diferent');as.equal(cp({so:undefined},{so:undefined}),'recuperació no registrada');as.equal(cp({},{reps:6,fetes:6}),'repeticions diferents');as.equal(cp({},{fetes:7}),'no s’han fet les mateixes repeticions');as.equal(cp({cnd:{...N,par:1}}),'estructura diferent');as.equal(cp({cnd:{...N,par:0}}),'');
+for(const[x,t]of[[{mat:['aletes']},'material diferent'],[{sor:'podi'},'sortida diferent'],[{rit:'progressiu'},'distribució del ritme diferent'],[{con:'lliure'},'consigna diferent']])as.equal(cp({cnd:{...N,...x}}),t);
+as.equal(cp({cnd:{},falten:['mat','sor','rit','con']},{cnd:{},falten:['mat','sor','rit','con']}),'falta confirmar les condicions d’avui|les d’aquell dia no estan confirmades','dos desconeguts no són iguals');as.equal(cp({cnd:{...N,sor:'llancada',ini:'m5'}},{cnd:{...N,sor:'llancada',ini:'m10'}}),'inici del crono diferent');
 console.log('velocitat: proves correctes');

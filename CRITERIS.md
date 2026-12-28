@@ -35,6 +35,20 @@ La resta de criteris no té cap estudi registrat aquí.
 
 Cap dels 28 criteris no s'ha comprovat encara amb dades reals del CNE, tampoc els aprovats. Quan se'n comprovi un, s'hi afegeix el camp `dades` amb la mostra i la data.
 
+## Com es registra i es compara el que s'ha nedat
+
+Regles de qualitat de les dades, no llindars fisiològics. Nereu: contrast del 29/12/2026. Entrenador responsable: pendent.
+
+- L’execució té tres dimensions independents. Estructura: contínua o fraccionada; surt de les repeticions i no es pregunta, i només es marca si hi ha parades dins de la repetició. Distribució del ritme: constant, progressiva, regressiva o variable. Consigna: ritme prescrit, esforç màxim o lliure; la prevista surt de la zona.
+- Una sortida llançada vol dir que el nedador ja es mou quan comença el crono. Es registra on comença. Els seus temps no s’equiparen als de paret ni als del pòdium.
+- Només es dona per confirmat el que l’entrenador ha dit després de nedar. El previst, el que diu el text i el que surt de la zona no ho són.
+- Per proposar un calibratge, les 3 repeticions en 6 setmanes han de tenir confirmats el material, la sortida, la distribució del ritme i la consigna. Les altres s’ensenyen a part i no compten. Sempre es diu de quantes sessions surten.
+- L’entrenador pot confirmar una sessió tancada si se’n recorda. Queda escrit quan i qui ho ha fet. L’app no ho dedueix mai.
+- Dues sèries de velocitat sota fatiga només es comparen si coincideixen estil, metres, esprint, piscina, repeticions previstes i fetes, sortida cada quant, estructura, material, sortida, distribució i consigna, tot confirmat. Dos valors desconeguts no són dues condicions iguals. En un esforç màxim la distribució no s’exigeix, però si consta ha de ser la mateixa.
+- El descans programat, el calculat i el tram suau són tres dades. L’app no mesura cap descans i no ho diu mai.
+- Si s’ha nedat un altre estil, uns altres metres o amb un altre material, el ritme no es valora contra l’objectiu.
+- L’esforç que diu el nedador, de 0 a 10, és voluntari. No té cap llindar ni dispara cap avís. Complir un ritme no demostra que s’hagi produït l’estímul buscat.
+
 ## Encara sense aprovar
 
 Propostes de l'app. La pantalla diu que no estan validades.

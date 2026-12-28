@@ -23,6 +23,12 @@ La resta de criteris no té cap estudi registrat aquí.
 
 ${E.filter(([,c])=>c.dades).length?`Comprovats amb dades del CNE: ${E.filter(([,c])=>c.dades).map(([,c])=>c.n).join('; ')}.`:`Cap dels ${E.length} criteris no s'ha comprovat encara amb dades reals del CNE, tampoc els aprovats.`} Quan se'n comprovi un, s'hi afegeix el camp \`dades\` amb la mostra i la data.
 
+## Com es registra i es compara el que s'ha nedat
+
+Regles de qualitat de les dades, no llindars fisiològics. Nereu: ${C.REGISTRE.nereu}. Entrenador responsable: ${C.REGISTRE.entrenador?dia(C.REGISTRE.entrenador):'pendent'}.
+
+${C.REGISTRE.l.map(x=>'- '+x).join('\n')}
+
 ## Encara sense aprovar
 
 Propostes de l'app. La pantalla diu que no estan validades.

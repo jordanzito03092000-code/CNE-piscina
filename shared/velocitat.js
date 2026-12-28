@@ -19,7 +19,13 @@
  // ts: temps de cada esprint, en ordre. abans: el mateix d'una altra vegada, amb les mateixes condicions (o null).
  function avalua(ts,prog,abans){const v=(ts||[]).filter(bo),o={n:v.length,prog,prou:v.length>=VF.reps};if(!o.prou)return o;
   const de=a=>{const b=Math.min(...a);return{millor:b,mitjana:X.mean(a),caiguda:X.mean(a)/b-1,final:X.drop(a)}};Object.assign(o,de(v));const w=(abans||[]).filter(bo);if(w.length>=VF.reps)o.abans=de(w);return o}
- // Dues sèries només es comparen si són la mateixa: condicions registrades (o.cnd), metres, esprint, repeticions, estil, piscina, sortida i tipus.
- const clau=(i,o)=>[o.cnd||'',i.d,esprint(i),tipus(i),o.reps,o.st,o.pool,o.so].join('|');
- const api={MAX,FAT,PURA,esprint,tipus,interval,recuperacio,rep,avalua,clau};if(mod)module.exports=api;else root.VELOCITAT=api;
+ // Què fa que dues sèries siguin el mateix exercici. Que ho siguin no vol dir que es puguin comparar: això ho diu compara().
+ const clau=(i,o)=>[i.d,esprint(i),tipus(i),o.st,o.pool].join('|');
+ // a i b: {cnd:{mat,sor,rit,con,ini,par}, falten:[], reps, fetes, so}. Torna els motius pels quals no són comparables; buit si ho són.
+ // Dos valors desconeguts no són dues condicions iguals.
+ const T={mat:'material diferent',sor:'sortida diferent',ini:'inici del crono diferent',rit:'distribució del ritme diferent',con:'consigna diferent',par:'estructura diferent'};
+ function compara(a,b){const o=[],v=(x,k)=>String(x.cnd?.[k]??(k==='par'?0:''));if(a.falten.length)o.push('falta confirmar les condicions d’avui');if(b.falten.length)o.push('les d’aquell dia no estan confirmades');
+  for(const k of Object.keys(T))if((a.cnd?.[k]!=null||b.cnd?.[k]!=null)&&v(a,k)!==v(b,k)&&!(a.falten.includes(k)||b.falten.includes(k)))o.push(T[k]);
+  if(a.reps!==b.reps)o.push('repeticions diferents');else if(a.fetes!==b.fetes)o.push('no s’han fet les mateixes repeticions');if(!bo(a.so)||!bo(b.so))o.push('recuperació no registrada');else if(a.so!==b.so)o.push('recuperació diferent');return o}
+ const api={MAX,FAT,PURA,esprint,tipus,interval,recuperacio,rep,avalua,clau,compara};if(mod)module.exports=api;else root.VELOCITAT=api;
 })(typeof self!=='undefined'?self:this);

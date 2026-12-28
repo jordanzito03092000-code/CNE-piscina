@@ -9,10 +9,10 @@
  const clau=o=>[o.z,o.z==='RP'?+o.ref||0:0,+o.d,o.st,o.pool].join('|');
  // En quines condicions es neda. Un calibratge només val per a nedar complet, sense material, sortint de paret i a ritme constant: tota la resta és una altra cosa.
  const MAT=/pales|paletes|mnps|manoples|alet|\btub\b|elàstic|\bpull\b|planxa|\btaula\b|paraca|corda|\bgomes?\b|samarreta/i,PODI=/podi|poyet|sortida (de|des del) cursa/i,
-  VAR=/progressi|regressi|negati[uv]|segona meitat|descendent|ascendent|hipòxi|apnea|sense respirar|fraccion|trencat|cada una,? més ràpid|més ràpid(a|es)? que|(segon|últim)a?,? (el|la) més ràpid|últims? \d+ m? ?forts?/i;
+  VAR=/progressi|regressi|negati[uv]|segona meitat|descendent|ascendent|hipòxi|apnea|sense respirar|cada una,? més ràpid|més ràpid(a|es)? que|(segon|últim)a?,? (el|la) més ràpid|últims? \d+ m? ?forts?/i,PAR=/fraccion|trencat/i;
  // El que s'ha registrat als camps (o.cnd, shared/condicions.js) mana. El text només compta on no hi ha res registrat.
- const condicions=o=>{const t=o.txt||'',c=o.cnd||{};return{mat:Array.isArray(c.mat)?c.mat.length?1:0:o.mat&&o.mat.length||MAT.test(t)?1:0,des:c.sor||(PODI.test(t)?'podi':'paret'),k:o.k||'nedar',var:c.exe?c.exe==='constant'?0:1:VAR.test(t)?1:0}};
- const comparable=o=>{const c=condicions(o);return!c.mat&&c.des==='paret'&&c.k==='nedar'&&!c.var};
+ const condicions=o=>{const t=o.txt||'',c=o.cnd||{};return{mat:Array.isArray(c.mat)?c.mat.length?1:0:o.mat&&o.mat.length||MAT.test(t)?1:0,des:c.sor||(PODI.test(t)?'podi':'paret'),k:o.k||'nedar',var:c.rit?c.rit==='constant'?0:1:VAR.test(t)?1:0,par:c.par||PAR.test(t)?1:0,con:c.con||''}};
+ const comparable=o=>{const c=condicions(o);return!c.mat&&c.des==='paret'&&c.k==='nedar'&&!c.var&&!c.par&&!['maxim','lliure'].includes(c.con)};
  const ordena=h=>[...h].sort((a,b)=>a.at-b.at||String(a.id).localeCompare(b.id));
  // Cada calibratge és una llista de decisions que només creix: {id,at,t,teo,font,motiu,per}. t null vol dir «torna al teòric».
  const vigent=(l,o)=>{const x=(l||[]).find(x=>x.id===clau(o)),u=x&&ordena(x.hist).at(-1);return u&&bo(u.t)?{...u,n:x.hist.length}:null};
@@ -30,11 +30,15 @@
  // Unió de dues còpies: no es perd cap decisió de cap costat.
  function uneix(a,b){const M=new Map();for(const x of[...(a||[]),...(b||[])]){const y=M.get(x.id);M.set(x.id,y?{...y,hist:ordena([...new Map([...y.hist,...x.hist].map(h=>[h.id,h])).values()])}:{...x,hist:ordena(x.hist)})}return[...M.values()].sort((p,q)=>p.id.localeCompare(q.id))}
  // Ritmes executats fa poc que l'entrenador pot mirar. S'ajunten les repeticions de totes les sessions amb la mateixa clau i condicions, i es diu de quantes sessions surten.
- // Arribar al mínim només fa que es pugui ensenyar: calibrar és sempre una decisió de l'entrenador. D'un test no se'n dedueix la zona: z queda buida i la tria ell.
+ // Les repeticions amb totes les condicions confirmades (n, t…) i les altres (pend) no es barregen mai: només les confirmades compten per arribar al mínim (ok).
+ // Arribar al mínim només fa que es pugui proposar: calibrar és sempre una decisió de l'entrenador. D'un test no se'n dedueix la zona: z queda buida i la tria ell.
  function candidats({sessions=[],tests=[],sw,avui}){const lim=new Date(Date.parse(avui+'T12:00Z')-CA.dies*864e5).toISOString().slice(0,10),G=new Map(),dins=d=>d>=lim&&d<=avui;
-  const posa=(tipus,b,date,sid,nom,ts,conf)=>{const k=tipus+clau(b),g=G.get(k)||G.set(k,{tipus,...b,ts:[],conf:0,S:new Map()}).get(k);g.ts.push(...ts);if(conf)g.conf+=ts.length;const s=g.S.get(sid);g.S.set(sid,{date,nom,n:(s?.n||0)+ts.length})};
-  for(const h of sessions){if(h.discarded||h.test||!dins(h.date))continue;(h.sets||[]).forEach((q,si)=>{const re=h.cnd?.[si];if(!ZONES.includes(q.zone)||!comparable({txt:(q.desc||'')+' '+(q.note||''),k:q.kind,cnd:CD.registrat(q,re,sw)}))return;const v=h.logs.filter(g=>g.si===si&&g.sw===sw).map(g=>g.t).filter(bo);if(v.length)posa('sessio',{z:q.zone,ref:q.ref||0,d:q.dist,st:q.stroke,pool:h.pool||'25 m'},h.date,h.id||h.date+h.name,h.name,v,CD.confirmada(q,re,sw))})}
-  for(const t of tests){const v=(t.ts||[]).filter(bo),c=t.c||{};if(!dins(t.date)||!v.length||c.des==='podi'||c.mat?.length)continue;posa('test',{z:'',ref:0,d:c.d,st:c.st,pool:c.pool},t.date,t.id||t.date+c.r,`${c.r}×${c.d}`,v)}
-  return[...G.values()].filter(g=>g.ts.length>=CA.reps).map(({ts,S,conf,...g})=>{const l=[...S.values()].sort((a,b)=>b.date.localeCompare(a.date));return{...g,nom:l.length===1?l[0].nom:'',date:l[0].date,des:l.at(-1).date,ses:l.length,sids:[...S.keys()],...(g.tipus==='sessio'?{conf}:{}),n:ts.length,t:X.mean(ts),cv:X.cv(ts)}}).sort((a,b)=>b.date.localeCompare(a.date)||clau(a).localeCompare(clau(b)))}
+  const caixa=()=>({ts:[],S:new Map(),on:[],met:{}});
+  const posa=(tipus,b,date,sid,nom,ts,conf,si,met)=>{const k=tipus+clau(b),g=G.get(k)||G.set(k,{o:{tipus,...b},si:caixa(),no:caixa()}).get(k),q=g[conf?'si':'no'];q.ts.push(...ts);q.on.push({sid,si});for(const m of met||[])if(m)q.met[m]=(q.met[m]||0)+1;q.S.set(sid,{date,nom})};
+  for(const h of sessions){if(h.discarded||h.test||!dins(h.date))continue;(h.sets||[]).forEach((q,si)=>{const re=h.cnd?.[si],x=CD.nedat(q,re,sw);if(!ZONES.includes(q.zone)||!comparable({txt:(q.desc||'')+' '+(q.note||''),k:x.k,cnd:CD.registrat(q,re,sw)}))return;const v=h.logs.filter(g=>g.si===si&&g.sw===sw&&bo(g.t));if(v.length)posa('sessio',{z:q.zone,ref:q.ref||0,d:x.d,st:x.st,pool:h.pool||'25 m'},h.date,h.id||h.date+h.name,h.name,v.map(g=>g.t),CD.confirmada(q,re,sw),si,v.map(g=>g.entry))})}
+  // Un test es fa sempre amb les condicions triades abans de començar: ja són registrades.
+  for(const t of tests){const v=(t.ts||[]).filter(bo),c=t.c||{};if(!dins(t.date)||!v.length||c.des==='podi'||c.mat?.length)continue;posa('test',{z:'',ref:0,d:c.d,st:c.st,pool:c.pool},t.date,t.id||t.date+c.r,`${c.r}×${c.d}`,v,true,0,t.met)}
+  const resum=q=>{if(!q.ts.length)return null;const l=[...q.S.values()].sort((a,b)=>b.date.localeCompare(a.date));return{n:q.ts.length,t:X.mean(q.ts),cv:X.cv(q.ts),nom:l.length===1?l[0].nom:'',date:l[0].date,des:l.at(-1).date,ses:l.length,sids:[...q.S.keys()],met:q.met}};
+  return[...G.values()].filter(g=>g.si.ts.length+g.no.ts.length>=CA.reps).map(g=>{const s=resum(g.si),p=resum(g.no),ok=!!s&&s.n>=CA.reps;return{...g.o,...(s||{n:0,t:NaN,ses:0,sids:[],nom:'',met:{}}),ok,falten:Math.max(0,CA.reps-(s?.n||0)),pend:p&&{...p,on:g.no.on},date:ok?s.date:[s?.date,p?.date].filter(Boolean).sort().at(-1),des:ok?s.des:[s?.des,p?.des].filter(Boolean).sort()[0]}}).sort((a,b)=>b.ok-a.ok||b.date.localeCompare(a.date)||clau(a).localeCompare(clau(b)))}
  const api={ZONES,FONTS,condicions,comparable,aplica,resol,clau,vigent,vigents,falta,fixa,retira,uneix,candidats,ordena};if(mod)module.exports=api;else root.CALIBRA=api;
 })(typeof self!=='undefined'?self:this);

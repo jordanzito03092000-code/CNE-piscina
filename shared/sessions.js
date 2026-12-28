@@ -225,7 +225,7 @@
  function canviaDist(s,a,b){s=copia(s);const its=s.b.filter(x=>x.p).flatMap(x=>x.i),l=its.filter(i=>i.d===a);if(!l.length)return null;for(const i of l){const m=i.r*i.d;i.d=b;i.r=Math.max(1,Math.round(m/b));delete i.cdL;delete i.dcd;if(i.max>b)delete i.max}return s}
  // Condicions d'una sèrie, posades per l'entrenador. Si treu un material que era al text, el text tampoc el diu.
  const RM={pull:/ ?(amb )?\bpull( buoy)?\b/gi,pales:/ ?(amb )?\b(pales|paletes|manoples)\b/gi,aletes:/ ?(amb )?\baletes\b/gi,planxa:/ ?(amb )?\b(planxa|taula)\b/gi,tub:/ ?(amb )?\btub( frontal)?\b/gi};
- function posaCnd(i,k,v){const c={...(i.cnd||{})};if(v===undefined)delete c[k];else c[k]=v;const n=CD.neta(c);if(CD.buida(n))delete i.cnd;else i.cnd=n;
+ function posaCnd(i,k,v){const c={...(i.cnd||{})};if(v===undefined)delete c[k];else c[k]=v;if(k==='sor'&&v!=='llancada')delete c.ini;const n=CD.neta(c);if(CD.buida(n))delete i.cnd;else i.cnd=n;
   if(k==='mat'){const m=n.mat||[];for(const x of Object.keys(RM))if(!m.includes(x)&&i.txt)i.t=i.t.replace(RM[x],'').trim();if(!m.includes(i.mat)){if(i.mat==='pull'&&i.k==='pull')i.k='nedar';if(m[0])i.mat=m[0];else delete i.mat}}return i}
  const treuMat=(s,k)=>{s=copia(s);for(const i of s.b.flatMap(b=>b.i))if(i.cnd?.mat?.length&&(!k||i.cnd.mat.includes(k)))posaCnd(i,'mat',k?i.cnd.mat.filter(x=>x!==k):[]);else if(i.mat&&(!k||i.mat===k)){delete i.mat;if(i.k==='pull')i.k='nedar';if(i.txt)i.t=i.t.replace(/ ?(amb )?(pull|pales|aletes|planxa|tub frontal)\b/gi,'').trim()}return s};
  // Força al gimnàs el mateix dia: 15 % menys de metres intensos i una activació curta per portar la força a l'aigua.
