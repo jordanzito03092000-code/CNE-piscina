@@ -178,7 +178,7 @@ const NEW_LIBRARY=[
 # Tècnica
 4x100 tècnica crol r20" | 25 exercici i 75 nedar
 # Principal
-12x50 RP R200 crol r1' | Ritme de la segona meitat del 200, no el de la sortida
+12x50 RP R200 crol r1' | Ritme dels tres últims 50 del 200, sortint de paret. No el del primer 50
 # Complement
 6x100 AEL pull crol r15" | Respiració cada 3
 6x50 peus esquena r15"

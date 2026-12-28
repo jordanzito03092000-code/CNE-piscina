@@ -1,0 +1,16 @@
+// Revisió automàtica: els errors de càlcul surten sempre i no es confonen amb els avisos. node scripts/test-valida.cjs
+const fs=require('fs'),as=require('assert'),p=f=>fs.readFileSync(__dirname+'/../'+f,'utf8'),a=p('app.js'),i=a.indexOf('function parseTraining'),V=require('../shared/valida.js');
+const{L,N,parse}=new Function(p('library-data.js')+a.slice(i,a.indexOf('const metres=blocks'))+';return{L:[...NEW_LIBRARY,...BASE_LIBRARY,...CLUB_LIBRARY],N:NEW_LIBRARY,parse:parseTraining}')();
+const R=(text,o={})=>{const l={id:'x',name:'Prova',type:'AEM',cats:['Júnior'],text,...o};return V.revisa(l,parse(text))},E=r=>r.errors.map(x=>x.t).join(' | '),A=r=>r.avisos.map(x=>x.t).join(' | ');
+const base=x=>`# Escalfament\n600 crol suau\n# Principal\n${x}\n# Calma\n200 crol suau`;
+let r=R(base('10x100 AEM crol r15"'));as.equal(E(r),'');as.equal(r.dades.m,1800);as.deepEqual(r.dades.blocs.map(b=>b.m),[600,1000,200]);as.equal(r.dades.zones.AEM,1000);
+// Errors objectius
+as(/8×200/.test(E(R(base('6x200 AEM crol r20"'),{name:'8×200 mitjà'}))));as(/suma/.test(E(R(base('10x100 AEM crol r15"'),{name:'Total 2.000 m'}))));as(/3 blocs de 5/.test(E(R(base('12x50 AEM crol r15" | en 3 blocs de 5')))));
+as(/paret/.test(E(R(base('10x110 AEM crol r15"')))));as(/no deixa descansar/.test(E(R(base('10x100 AEM crol cd/1:05')))));as(/més curta/.test(E(R(base('6x200 RP R100 crol r1\''),{type:'RP'}))));as(/Cap|cap/.test(E(R(base('6x100 RP R800 esquena r1\''),{type:'RP'}))));
+as(/no hi ha cap metre/.test(E(R(base('10x100 AEM crol r15"'),{type:'AEI'}))));as(/podi/.test(E(R(base('12x50 RP R200 crol r1\' | Des del podi, ritme dels últims 50'),{type:'RP'}))));as(/No s’entén/.test(E(R('Sèrie 10x100 AEM\n'+base('10x100 AEM crol r15"')))));as.equal(E(R('Text lliure de l’entrenador\n'+base('10x100 AEM crol r15"'))),'');
+// Avisos: criteri, mai error
+for(const[x,o,q]of[['8x100 RP crol r1\'',{type:'RP'},/de quina prova/],['10x100 AEI crol r15"',{cats:['Benjamí'],type:'AEI'},/no toca encara/],['12x50 VEL crol r15"',{type:'VEL'},/curt/],['10x100 AEL crol r15" | a tope',{type:'AEL'},/al màxim/],['30x100 AEI crol r15"',{type:'AEI'},/topall/],['4x100 papallona AEM r20"',{cats:['Infantil']},/papallona/],['4x200 AEL pull crol amb pales r20"',{type:'AEL',cats:['Aleví']},/pales/]]){r=R(base(x),o);as(q.test(A(r)),x+' → '+A(r));as.equal(E(r),'',x)}
+as(/Tecnificació no té pales/.test(R(base('4x200 AEL pull crol amb pales r20"'),{type:'AEL'}).notes.join()));as(/50 m/.test(R(base('8x25 AEM crol r15"')).notes.join()));as.equal(R('').errors.length,1);
+// La biblioteca sencera no té cap error de càlcul. Els 16 nous continuen per validar: això no els aprova.
+for(const l of L){const q=V.revisa(l,parse(l.text));as.equal(E(q),'',l.id)}as.equal(N.length,16);as(N.every(l=>!('val'in l)));as(!('aprovat'in r));
+console.log('OK revisió:',L.length,'entrenaments');

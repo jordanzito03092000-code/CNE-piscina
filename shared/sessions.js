@@ -240,6 +240,6 @@
   if(st&&/canvi|cambia|passa|pasa|fes|haz/.test(t)){const q=copia(s);for(const i of q.b.filter(b=>b.p).flatMap(b=>b.i))if(i.k!=='suau'){if(i.txt){i.t='';delete i.txt}i.st=curt({st,nv:c.nv})&&i.d>50?'Lliure':st}return{s:q,msg:`Bloc principal de ${NOM[st]}${curt({st,nv:c.nv})?', amb les sèries llargues a crol':''}`}}
   if(z||/entren|propost/.test(t))return{vull:{z,dia,n:4,m:M}};
   return{no:'No ho he entès. Prova «Redueix el volum a 3.500 metres» o «Canvia les sèries de 100 per 150».'}}
- const api={classifica,valora,desc,OBJ,INTEN,volta,matGrup,escala,afegeix,ambForca,treuMat,ordena,copia,E,PET,NOM,ZN,MAT,RIT,INT,BASE,metres,munta,graella,comprova,proposa,ajusta,text,deText,descans,reparteix,ambRitme,potencia,rel,up5,I};
+ const api={LIM,TOPE,classifica,valora,desc,OBJ,INTEN,volta,matGrup,escala,afegeix,ambForca,treuMat,ordena,copia,E,PET,NOM,ZN,MAT,RIT,INT,BASE,metres,munta,graella,comprova,proposa,ajusta,text,deText,descans,reparteix,ambRitme,potencia,rel,up5,I};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.SESSIONS=api;
 })(typeof self!=='undefined'?self:this);
