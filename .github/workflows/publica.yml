@@ -1,0 +1,61 @@
+name: Proves i publicació
+# Cada canvi a main passa totes les proves. Si a Settings → Pages la font és «GitHub Actions», només es publica el que les ha superat.
+# Si la font encara és «Deploy from a branch», GitHub publica pel seu compte i aquest workflow només prova.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  proves:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.sha || github.ref_name }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Navegador de proves
+        run: npm install --no-save --prefix /tmp/pw playwright@1.63.0 && cd /tmp/pw && npx playwright install --with-deps chromium
+      - name: Proves (càlculs, permisos, privacitat, sincronització)
+        run: NODE_PATH=/tmp/pw/node_modules scripts/proves.sh totes
+  publica:
+    needs: proves
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    # Les publicacions fan cua; mai se'n cancel·la una a mig fer.
+    concurrency:
+      group: publica
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Comprova d'on publica GitHub Pages
+        id: font
+        run: echo "tipus=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type)" >> "$GITHUB_OUTPUT"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Prepara la web amb la versió
+        if: steps.font.outputs.tipus == 'workflow'
+        run: |
+          mkdir -p /tmp/web && git archive HEAD | tar -x -C /tmp/web
+          rm -rf /tmp/web/.github /tmp/web/scripts /tmp/web/nedadors/*.sql /tmp/web/nedadors/functions
+          printf '{"commit":"%s","at":"%s"}\n' "$(git rev-parse HEAD)" "$(date -u +%FT%TZ)" > /tmp/web/versio.json
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.font.outputs.tipus == 'workflow'
+        with:
+          path: /tmp/web
+      - uses: actions/deploy-pages@v4
+        if: steps.font.outputs.tipus == 'workflow'

@@ -8,6 +8,7 @@ on:
 permissions:
   contents: write
   pages: write
+  deployments: read
   id-token: write        # GitHub signa la crida a Supabase: no cal cap contrasenya
 concurrency:
   group: update-fan
@@ -15,11 +16,13 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
+    outputs:
+      nou: ${{ steps.desa.outputs.nou }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
       - name: Instal·la pdftotext
         run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
       - name: Llegeix el calendari i les normatives de la FAN
@@ -39,15 +42,45 @@ jobs:
         run: |
           URL=$(grep -oP "url:'\K[^']+" nedadors/config.js || true); KEY=$(grep -oP "key:'\K[^']+" nedadors/config.js || true)
           if [ -n "$URL" ] && [ -n "$KEY" ]; then curl -sS -X POST "$URL/rest/v1/rpc/ping" -H "apikey: $KEY" -H "Content-Type: application/json" -d '{}' || true; else echo "Supabase encara no configurat"; fi
-      - name: Desa els canvis
+      - name: Desa els canvis, només si n'hi ha i les proves passen
+        id: desa
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          if git diff --quiet -- fan-data.js inscripcions.ics minimes-estat.js; then echo "Sense canvis"; exit 0; fi
+          F="fan-data.js fan-estat.js inscripcions.ics minimes-estat.js"
+          if [ -z "$(git status --porcelain -- $F)" ]; then echo "Sense canvis: no cal cap commit ni cap publicació."; exit 0; fi
+          scripts/proves.sh rapides
           git config user.name "cne-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add fan-data.js inscripcions.ics minimes-estat.js
+          git add $F
           git commit -m "Actualitza calendari i inscripcions de la FAN"
-          git push
-          curl -sS -X POST -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/${{ github.repository }}/pages/builds" || true
+          # Si mentrestant algú ha publicat, es posa al damunt i es torna a provar.
+          for i in 1 2 3; do git push && break; [ $i = 3 ] && exit 1; git pull --rebase; done
+          echo "nou=1" >> "$GITHUB_OUTPUT"
+      # Abans aquí es demanava sempre una segona publicació: n'hi havia dues del mateix commit i GitHub en cancel·lava una.
+      # Ara només es demana si, passats 3 minuts, no n'ha començat cap.
+      - name: Comprova que el commit s'ha publicat
+        if: steps.desa.outputs.nou == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          R="repos/$GITHUB_REPOSITORY"; SHA=$(git rev-parse HEAD)
+          if [ "$(gh api "$R/pages" --jq .build_type)" = workflow ]; then echo "Ho publica el pas següent."; exit 0; fi
+          publicat() { ID=$(gh api "$R/deployments?sha=$SHA&environment=github-pages&per_page=1" --jq '.[0].id // empty'); [ -n "$ID" ] && [ "$(gh api "$R/deployments/$ID/statuses?per_page=1" --jq '.[0].state // empty')" = success ]; }
+          for i in $(seq 12); do publicat && { echo "Publicat: $SHA"; exit 0; }; sleep 15; done
+          [ "$(git ls-remote origin refs/heads/main | cut -f1)" = "$SHA" ] || { echo "Hi ha un commit més nou: es publicarà aquell."; exit 0; }
+          gh api -X POST "$R/pages/builds" >/dev/null
+          for i in $(seq 16); do publicat && { echo "Publicat: $SHA"; exit 0; }; sleep 15; done
+          echo "::error::El commit $SHA no s'ha publicat."; exit 1
       - name: Avisa si els resultats no s'han pogut desar
         if: steps.privat.outcome == 'failure'
         run: echo "El calendari s'ha actualitzat, però els resultats no han arribat a Supabase. Mira el pas anterior." && exit 1
+  # GitHub no engega altres workflows amb els commits del bot: la publicació s'ha de cridar.
+  publica:
+    needs: update
+    if: ${{ !cancelled() && needs.update.outputs.nou == '1' }}
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/publica.yml
