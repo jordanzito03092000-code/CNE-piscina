@@ -3,6 +3,7 @@
 // per: 'piscina' (entrenadors, CNE Piscina), 'coach' (entrenadors, app dels nedadors), 'gran', 'petit'.
 (function(root){
  const LLISTA=[
+  {id:'2026-12-29-calibra',d:'2026-12-29',per:['piscina'],t:'Ritmes a mida de cada nedador',x:'A la fitxa, a «Ritmes individuals», veus el ritme teòric i el que ha fet, i pots posar-li el seu. Queda apuntat d’on surt i no canvia cap marca.',v:'#resultats',b:'Obre els nedadors'},
   {id:'2026-12-28-ritmes',d:'2026-12-28',per:['piscina'],t:'Ritmes aeròbics més ben ajustats',x:'En 50 i 100, els ritmes AEL, AEM i AEI surten ara del 200 i són més lents. A velocitat, l’app avisa si el descans no arriba a quatre vegades el temps nedat.',v:'#ritmes',b:'Mira els ritmes'},
   {id:'2026-12-28-nereu',d:'2026-12-28',per:['piscina'],t:'Nereu, més precís, i calendari de tests',x:'Demana entrenaments per a una prova i te’ls dona del mateix estil. I als tests veus quina setmana convé fer cadascun, segons els cicles i les competicions.',v:'#tests',b:'Mira el calendari'},
   {id:'2026-12-28-seguiment',d:'2026-12-28',per:['piscina'],t:'Tests, debriefings i objectius',x:'A la fitxa de cada nedador apuntes l’objectiu, comentes cada cursa i segueixes els tests de control. La prioritat que marquis surt després a la planificació.',v:'#tests',b:'Fes un test'},

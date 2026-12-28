@@ -72,6 +72,8 @@ const paceAt=(ref,dist,z,pool=S.pool,stroke=S.stroke,cat=S.paceCat)=>{const D=RI
 const refDe=t=>Number((String(t||'').match(/\bR(\d{2,4})\b/)||[])[1])||0;
 function paceSet(ref,i,pool,stroke,cat){const D=i.ref||refDe(i.desc);if(!ref||i.zone!=='RP'||!D)return paceAt(ref,i.dist,i.zone,pool,stroke,cat);
  return RITMES.prova({t:ref.t*distRatio(pool,stroke,D,ref.d,cat),d:D},i.dist,RITMES.desDe((i.desc||'')+' '+(i.note||'')))?.t??NaN}
+// Ritme calibrat d'un nedador (shared/calibra.js) per a exactament aquesta repetició, o null. o: {z,ref,d,st,pool,txt}.
+const calDe=(id,o)=>CALIBRA.MATERIAL.test(o.txt||'')?null:CALIBRA.vigent(S.fit?.[clClau(id)]?.cal,o);
 const restLabel=r=>r?(r<60?r+'"':r%60?`${Math.floor(r/60)}'${r%60}"`:`${r/60}'`):'sense descans';
 
 // ——— Estat ———
@@ -193,7 +195,7 @@ function paintOut(){
   <div class="big-out"><div><span>Cada ${S.sdist} m</span><b class="zc-${z}">${fmt(per)}</b></div><div><span>Sortida cada</span><b>${mmss(send)}</b></div>
   <div class="wide"><span>Total ${S.reps*S.sdist} m</span><b>≈ ${mmss(send*S.reps)}</b></div></div>`;
  if(grp.length)h+=`<h3 style="margin-top:16px">Tot el grup · ${strokeName(S.stroke)} ${S.pool}</h3>
-  <table class="ptable"><thead><tr><th scope="col">Nedador</th><th scope="col">Cada ${S.sdist}</th><th scope="col">Sortida</th></tr></thead><tbody>${grp.map(g=>`<tr${g.sw.id===S.swimmer?' class="ref"':''}><td style="white-space:normal">${esc(g.sw.name)}</td><td class="zc-${z}"><b>${fmt(g.per)}</b></td><td>${mmss(roundUp5(g.per+S.rest))}</td></tr>`).join('')}</tbody></table>
+  <table class="ptable"><thead><tr><th scope="col">Nedador</th><th scope="col">Cada ${S.sdist}</th><th scope="col">Sortida</th></tr></thead><tbody>${grp.map(g=>`<tr${g.sw.id===S.swimmer?' class="ref"':''}><td style="white-space:normal">${esc(g.sw.name)}</td><td class="zc-${z}"><b>${fmt(g.per)}</b>${g.cal?'<small>calibrat</small>':''}</td><td>${mmss(roundUp5(g.per+S.rest))}</td></tr>`).join('')}</tbody></table>
   <p class="muted small">Sortida comuna (el més lent + descans): <b>${mmss(roundUp5(Math.max(...grp.map(g=>g.per))+S.rest))}</b></p>`;
  else if(S.swimmers.length)h+=`<p class="muted small">Cap nedador té referència de ${strokeName(S.stroke).toLowerCase()} en piscina de ${S.pool}. Desa-la des del camp de temps.</p>`;
  h+=`<p class="muted small">Sortida = temps de nedar + descans, arrodonida a 5 segons.</p><div class="actions"><button class="ghost" id="share">Comparteix</button></div>`;
@@ -202,7 +204,7 @@ function paintOut(){
 }
 // Com es neda aquest temps: el primer 50 surt del podi i els altres, de paret.
 function provaHTML(ref){const a=RITMES.repartiment(ref);if(!a)return'';const q=d=>fmt(RITMES.prova(ref,d).t);return`<h3 style="margin-top:16px">Ritme de la prova</h3><table class="ptable"><tbody><tr><td style="white-space:normal">Primer 50, des del podi</td><td><b>${fmt(a[0])}</b></td></tr><tr><td style="white-space:normal">Cada 50, des de paret</td><td><b>${fmt(a[1])}</b></td></tr><tr><td style="white-space:normal">Cada 25, des de paret</td><td><b>${q(25)}</b></td></tr></tbody></table><p class="muted small">Per entrenar el ritme de ${ref.d} es fan servir els temps de paret. Són una estimació: si tens els parcials del nedador, manen ells.</p>`}
-function groupRows(){return S.swimmers.map(sw=>{const r=refOf(sw,S.pool,S.stroke);return r?{sw,per:paceAt(r,S.sdist,S.zone,S.pool,S.stroke,catOfGroup(sw.group)||S.paceCat)}:null}).filter(Boolean).sort((a,b)=>a.per-b.per)}
+function groupRows(){return S.swimmers.map(sw=>{const r=refOf(sw,S.pool,S.stroke);const c=calDe(sw.id,{z:S.zone,d:S.sdist,st:S.stroke,pool:S.pool});return r||c?{sw,cal:c,per:c?.t??paceAt(r,S.sdist,S.zone,S.pool,S.stroke,catOfGroup(sw.group)||S.paceCat)}:null}).filter(Boolean).sort((a,b)=>a.per-b.per)}
 async function share(text){try{if(navigator.share){await navigator.share({text});return}}catch(e){if(e.name==='AbortError')return}
  try{await navigator.clipboard.writeText(text);toast('Copiat. Ja ho pots enganxar al WhatsApp.')}catch{toast('No s’ha pogut compartir.')}}
 
@@ -343,7 +345,7 @@ function drawWorkout(id){
  const ref=currentRef();const opts=[['','Sense ritmes'],...(ref?[['ref',`Ritmes: ${ref.d} ${strokeName(S.stroke).toLowerCase()} ${fmt(ref.t)}`]]:[]),...S.swimmers.filter(s=>Object.keys(s.refs||{}).length).map(s=>[s.id,s.name])];
  const want=S.wkRef??(ref?'ref':''),pick=opts.some(o=>o[0]===want)?want:'';
  const paceFor=i=>{if(/\bep\b|estil propi/i.test(i.desc||''))return null;if(!pick||!zoneF(i.zone)||!i.dist||['peus','pull','tècnica'].includes(i.kind))return null;const st=strokeOf(i.desc,l.style==='Estils'?'Estils':l.style)||'Lliure';
-  let r;if(pick==='ref'){if(st!==S.stroke&&!(st===l.style&&S.stroke===l.style))return null;r={...ref,pool:S.pool}}else{const sw=swimmerById(pick);r=refOf(sw,S.pool,st)||refOf(sw,S.pool,'Lliure');}
+  let r;if(pick==='ref'){if(st!==S.stroke&&!(st===l.style&&S.stroke===l.style))return null;r={...ref,pool:S.pool}}else{const sw=swimmerById(pick);const c=calDe(pick,{z:i.zone,ref:i.ref||refDe(i.desc),d:i.dist,st,pool:S.pool,txt:(i.desc||'')+' '+(i.note||'')});if(c)return c.t;r=refOf(sw,S.pool,st)}
   return r?paceSet(r,i,S.pool,st,pick==='ref'?S.paceCat:(catOfGroup(swimmerById(pick)?.group)||S.paceCat)):null};
  $('#main').innerHTML=`<button class="link back" id="back">‹ Biblioteca</button>
  <section class="card"><span class="badge zc-${esc(l.type)}">${esc(zoneName(l.type))}</span><h2>${esc(l.name)}</h2><p class="muted" style="margin:0">${metres(blocks)} m · ${esc(strokeName(l.style)||'')}${l.cats?' · '+esc(l.cats.join(', ')):''}</p>

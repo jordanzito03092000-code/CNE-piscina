@@ -44,7 +44,7 @@
    if(mi>min)posa('Durada',`no cap en ${min} minuts`,`${c} (${mi})`);if(tot>min*X.RIT[nv]*1.05)posa('Volum',`${m(tot)} són massa per als minuts que té`,c);
    for(const[i,g]of G.it){if(i.r<2)continue;const t=g.t0,q=`${i.r}×${i.d}${i.z?' '+nom(i.z):''}`,L=X.LIM[i.z],ned=!i.k||i.k==='nedar';
     const cm=i.cdL&&Math.max(...i.cdL);if(i.cdL&&ned&&L&&cm-t<3)posa(cm<t*.9?'Sortides!':'Sortides',`${q}: la sortida cada ${X.rel(cm)} no deixa descansar`,c);
-    else if(i.rest&&L&&ned){const r=i.rest/t;if(r<L[0])posa('Descans',`${q}: ${X.rel(i.rest)} de descans és curt per a aquesta intensitat`,c);else if(i.z!=='VEL'&&r>L[1]*1.15&&i.rest>25)posa('Descans',`${q}: ${X.rel(i.rest)} de descans és llarg i baixa l’estímul`,c)}}
+    else if(i.rest&&L&&ned){const r=i.rest/t;if(r<L[0])posa('Descans',`${q}: ${X.rel(i.rest)} de descans és curt. El marge orientatiu comença a ${X.rel(Math.ceil(t*L[0]/5)*5)}`,c);else if(i.z!=='VEL'&&r>L[1]*1.15&&i.rest>25)posa('Descans',`${q}: ${X.rel(i.rest)} de descans és llarg. El marge orientatiu acaba a ${X.rel(Math.round(t*L[1]/5)*5)}`,c)}}
    for(const z of['AEI','VO2','RP','VEL']){const v=its.filter(i=>i.z===z&&(!i.k||i.k==='nedar')).reduce((n,i)=>n+i.r*i.d,0),T=X.TOPE[z][nv];if(!v)continue;if(T===0)posa('Categoria',`${nom(z)} no toca encara a aquesta edat`,c);else if(v>T*1.15)posa('Categoria',`${m(v)} ${de(z)} superen el topall orientatiu de ${m(T)}`,c)}
    if(nv<3&&f.mat.includes('pales'))posa('Material','les pales, només a partir d’infantil',c);if(nv<4&&its.some(i=>i.st==='Papallona'&&i.d>(nv<2?25:50)&&i.k!=='peus'))posa('Categoria','papallona massa llarga per mantenir la tècnica',c)}
   for(const[x,cs]of per){const[k,t]=x.split('|');(k.endsWith('!')?e:a)(k.replace('!',''),`${cs.join(', ')}: ${t}`)}

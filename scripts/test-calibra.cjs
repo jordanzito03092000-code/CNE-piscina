@@ -1,0 +1,34 @@
+// Ritme teòric, calibrat i executat: no es barregen i no es perd cap decisió. Dades inventades. node scripts/test-calibra.cjs
+const K=require('../shared/calibra.js'),C=require('../shared/compliment.js'),CR=require('../shared/criteris.js'),as=require('assert'),J=require('../shared/junta.js');
+const o={z:'AEI',d:100,st:'Lliure',pool:'25 m'},f={tipus:'test',nom:'10×100',date:'2027-01-10',n:10},e=(id,at,t,x={})=>({id,at,t,font:f,...x});
+// Desa font, data, estil, distància, piscina i historial. Canviar-lo no esborra l'anterior.
+let l=K.fixa([],o,e('a',1,87.4,{teo:85.3,per:'C'}));as.deepEqual([l[0].z,l[0].d,l[0].st,l[0].pool],['AEI',100,'Lliure','25 m']);let v=K.vigent(l,o);as.equal(v.t,87.4);as.equal(v.teo,85.3);as.deepEqual(v.font,f);
+const l1=JSON.stringify(l);l=K.fixa(l,o,e('b',2,86.8));as.equal(K.vigent(l,o).t,86.8);as.equal(l.length,1);as.deepEqual(l[0].hist.map(h=>h.id),['a','b']);as.equal(JSON.stringify(K.fixa([],o,e('a',1,87.4,{teo:85.3,per:'C'}))),l1);
+// Només val per a exactament la mateixa repetició: res no s'estén a una altra zona, distància, estil o piscina.
+for(const x of[{z:'AEM'},{d:50},{d:200},{st:'Braça'},{pool:'50 m'},{z:'RP'}])as.equal(K.vigent(l,{...o,...x}),null,JSON.stringify(x));
+as.notEqual(K.clau({...o,z:'RP',ref:200,d:50}),K.clau({...o,z:'RP',ref:100,d:50}));as.equal(K.clau({...o,ref:0}),K.clau(o));
+// Tornar al teòric també queda escrit.
+const r=K.retira(l,o,{id:'c',at:3});as.equal(K.vigent(r,o),null);as.equal(r[0].hist.length,3);as.equal(K.vigents(r).length,0);as.equal(K.vigent(K.fixa(r,o,e('d',4,88)),o).t,88);as.equal(K.retira([],o,{id:'z',at:1}).length,0);
+// Incomplet: no es desa.
+for(const[x,y]of[[{...o,z:''},e('x',1,87)],[{...o,z:'VEL'},e('x',1,87)],[o,e('x',1,NaN)],[o,e('x',1,0)],[o,{...e('x',1,87),font:null}],[o,{...e('x',1,87),font:{tipus:'test',date:''}}],[o,{...e('x',1,87),font:{tipus:'observacio',date:'2027-01-10'}}],[{...o,z:'RP',ref:100,d:100},e('x',1,60)]])as.throws(()=>K.fixa([],x,y));
+as(K.fixa([],o,{...e('x',1,87),font:{tipus:'observacio',date:'2027-01-10'},motiu:'Tècnica'}));
+// Dos mòbils: cap decisió es perd, tampoc si un l'envia sense calibratges. Convergeixen en qualsevol ordre.
+const A=K.fixa(l,o,e('m1',10,86)),B=K.fixa(K.fixa(l,o,e('m2',11,85.9)),{...o,d:200},e('m3',12,175));as.deepEqual(K.uneix(A,B),K.uneix(B,A));as.equal(K.vigent(K.uneix(A,B),o).t,85.9);as.deepEqual(K.uneix(A,B)[0].hist.map(h=>h.id),['a','b','m1','m2']);as.deepEqual(K.uneix(l,undefined),l);as.deepEqual(K.uneix(undefined,undefined),[]);
+{const j=J.junta({cal:l},{cal:A},{cal:B});as.equal(j.conf.length,0);as(J.igual(K.uneix(j.v.cal,[]),K.uneix(A,B)))}
+// Executat: amb prou repeticions es proposa, mai es calibra sol; d'un test no se'n dedueix la zona.
+const set=x=>({reps:4,dist:100,zone:'AEI',stroke:'Lliure',kind:'nedar',desc:'crol',...x}),ses=(date,s,ts,x={})=>({date,name:'Sessió',pool:'25 m',sets:[s],logs:ts.map((t,i)=>({si:0,sw:'n1',rep:i+1,t})),...x}),cd=(s,t=[])=>K.candidats({sessions:s,tests:t,sw:'n1',avui:'2027-01-20'});
+let c=cd([ses('2027-01-15',set(),[88,88,89,87])]);as.equal(c.length,1);as.equal(c[0].t,88);as.equal(c[0].n,4);as.equal(c[0].z,'AEI');
+as.equal(cd([ses('2027-01-15',set(),[88,88])]).length,0);as.equal(cd([ses('2026-11-01',set(),[88,88,88])]).length,0);as.equal(cd([ses('2027-01-15',set(),[88,88,88],{discarded:true})]).length,0);as.equal(cd([ses('2027-01-15',set({zone:null}),[88,88,88])]).length,0);
+for(const x of[{desc:'crol amb pales'},{note:'Des del podi'},{kind:'peus'},{zone:'VEL'}])as.equal(cd([ses('2027-01-15',set(x),[88,88,88])]).length,0,JSON.stringify(x));
+as.equal(cd([ses('2027-01-15',set(),[88,88,88]),ses('2027-01-10',set(),[90,90,90])])[0].t,88);as.equal(K.candidats({sessions:[ses('2027-01-15',set(),[88,88,88])],sw:'un-altre',avui:'2027-01-20'}).length,0);
+c=cd([],[{date:'2027-01-12',c:{r:10,d:100,st:'Lliure',pool:'25 m',des:'paret',mat:[]},ts:Array(10).fill(86)}]);as.equal(c[0].z,'');as.throws(()=>K.fixa([],c[0],e('x',1,86)));as.equal(cd([],[{date:'2027-01-12',c:{r:10,d:100,st:'Lliure',pool:'25 m',des:'paret',mat:['pales']},ts:Array(10).fill(86)}]).length,0);
+// La zona és la prescrita: nedar un AEM a ritme d'AEI no el converteix en AEI.
+const s=set({reps:4,zone:'AEM',timed:true}),q=C.serie(s,{nedadors:[{id:'a',ts:[85.3,85.3,85.3,85.3],t:87.9}]});as.equal(s.zone,'AEM');as.equal(q.rit,'be');as(!('zona'in q)&&!('zone'in q));
+// Repeticions dins del marge sobre les programades. A velocitat i als tests al màxim, més ràpid no és cap fallada; a la resta, sí que es diu.
+as.deepEqual(C.dinsMarge([87,88,95,NaN],87.9,s),{dins:2,fetes:3,prog:4});as.equal(C.dinsMarge([87],NaN,s),null);as.equal(C.dinsMarge([80],87.9,s).dins,0);
+const V=set({zone:'VEL',timed:true}),n=t=>({nedadors:[{id:'a',ts:Array(4).fill(t),t:15}]});as.equal(C.dinsMarge([14,14,14,14],15,V).dins,4);let w=C.serie(V,n(14));as.equal(w.estat,'complert');as.equal(w.dins,1);as(/tècnica/.test(w.notes.join()));as.equal(C.serie(V,n(16)).estat,'desviat');
+as.equal(C.serie(set({zone:'VO2',max:1,timed:true}),n(14)).estat,'complert');as.equal(C.serie(set({zone:'VO2',timed:true}),n(14)).estat,'desviat');as.equal(C.serie(set({zone:'RP',timed:true}),n(14.5)).rit,'rapid');
+// L'objectiu desat amb la sèrie mana: canviar-lo després no canvia el que ja es va nedar.
+as.deepEqual(C.sessio({present:['a'],sets:[s,s],logs:[{si:0,sw:'a',rep:1,t:88},{si:1,sw:'a',rep:1,t:88}]},{objectiu:(id,x,i)=>[88,80][i]}).series.map(x=>x.rit),['be','lent']);
+as(!JSON.stringify(K).includes('mmp'));as.equal(CR.estat('ritme.candidat'),'pendent');
+console.log('calibratges: proves correctes');

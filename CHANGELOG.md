@@ -2,6 +2,16 @@
 
 Els canvis que veuen els usuaris també són a `shared/novetats.js`.
 
+## Pendent de publicar
+
+- Nereu ha contrastat els criteris signats: sis de validats. El descans de velocitat espera una revisió i continua com estava.
+- Ritme teòric, calibrat i executat, separats. El calibrat el desa l'entrenador, amb font, data i historial, i no toca cap marca.
+- El ritme executat ja no canvia sol el de la planificació quan és més lent: s'ensenya i es pot calibrar.
+- L'objectiu de cada sèrie en directe queda desat: un canvi posterior no canvia el que ja s'ha nedat.
+- A velocitat i als tests al màxim, anar més ràpid no surt com a desviació.
+- Els avisos de descans diuen on comença el marge i parlen d'orientació.
+- Correcció: si faltava la marca d'un estil, l'entrenament en directe i la biblioteca posaven el ritme del crol. Ara diuen que no n'hi ha.
+
 ## 2026-12-28
 
 ### Ritmes i recuperacions signats

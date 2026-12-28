@@ -41,6 +41,7 @@ Els mòduls de `shared/` funcionen igual al navegador i a Node. Per això es pro
 | `classif`, `tria` | Mínimes i proposta de proves |
 | `assist` | Horaris, llistes i percentatges |
 | `nereu`, `pregunta` | Nereu escrit: entén la pregunta i separa fets, deduccions, hipòtesis i dades que falten |
+| `calibra` | Ritmes calibrats: què falta per desar-los, quin val i historial |
 | `junta` | Unió de canvis de dos mòbils |
 
 `app.js` encara porta dues taules de referència, que són dades i no criteris: conversió entre distàncies per categoria (rànquings de la FCN) i la corba de World Aquatics.
@@ -52,7 +53,9 @@ Cada entrada de `shared/criteris.js` té nom, valor (`v`) o lloc on és (`a`), f
 - `nereu`: versió i document de la base de coneixement que l'ha contrastat.
 - `entrenador`: data en què l'entrenador responsable l'ha aprovat.
 
-Només és **validat** si hi són tots dos. `US` diu quins criteris hi ha darrere de cada recomanació, i `senseValidar()` escriu l'avís a la pantalla mentre en falti algun. Avui n'hi ha 25 i dos de validats: la pèrdua de ritme (3 %, i 2 % a ritme de prova) i la regularitat (2 %). Quatre més porten la signatura de l'entrenador i esperen el contrast de Nereu: percentatges de zona, repeticions curtes d'aeròbic, marge de ritme i recuperacions.
+Només és **validat** si hi són tots dos. `US` diu quins criteris hi ha darrere de cada recomanació, i `senseValidar()` escriu l'avís a la pantalla mentre en falti algun. Avui n'hi ha 27 i sis de validats: percentatges de zona, repeticions curtes d'aeròbic, marge de ritme, recuperacions, pèrdua i regularitat. El descans de velocitat porta la signatura de l'entrenador i espera el contrast de Nereu.
+
+Tres ritmes, sempre separats: el **teòric** (`shared/ritmes.js`), el **calibrat** (`shared/calibra.js`, el desa l'entrenador a `S.fit[clau].cal`, amb un historial que només creix) i l'**executat** (els temps de cada sessió). El calibrat mana sobre el teòric només a la mateixa zona, distància, estil i piscina.
 
 Per incorporar coneixement de Nereu:
 

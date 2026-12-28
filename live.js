@@ -29,8 +29,10 @@ function liveSets(l){
  return out}
 function targetFor(sw,set,pool){if(!set.timed||!sw)return NaN;
  // En un test, l'objectiu és la mitjana de l'últim test idèntic. Si no n'hi ha cap, no hi ha objectiu.
- if(C()?.test||set.test)return window.testObjectiu?.(sw.id,set.test||C().test)??NaN;const r=refOf(sw,pool,set.stroke)||refOf(sw,pool,'Lliure');
- return r?paceSet(r,set,pool,set.stroke,catOfGroup(sw.group)||'Absolut'):NaN}
+ if(C()?.test||set.test)return window.testObjectiu?.(sw.id,set.test||C().test)??NaN;const c=calSet(sw,set,pool);return c?c.t:teoricFor(sw,set,pool)}
+const calSet=(sw,set,pool)=>calDe(sw.id,{z:set.zone,ref:set.ref,d:set.dist,st:set.stroke,pool,txt:set.desc+' '+(set.note||'')});
+// Ritme teòric: sense marca d'aquest estil no n'hi ha. Abans s'agafava la de crol i sortia massa ràpid.
+function teoricFor(sw,set,pool){const r=refOf(sw,pool,set.stroke);return r?paceSet(r,set,pool,set.stroke,catOfGroup(sw.group)||'Absolut'):NaN}
 function mmpAt(sw,set,pool){const r=sw&&(refOf(sw,pool,set.stroke)||null);return r?paceAt(r,set.dist,'RP',pool,set.stroke,catOfGroup(sw.group)||'Absolut'):NaN}
 // Sortida per defecte: la que diu l'entrenament (@1:40); si no, el més lent + descans, arrodonit a 5 s.
 function defaultSendOff(c,set){if(set.sendOff)return set.sendOff;if(set.reps===1&&c.test)return 900;const ts=c.present.map(id=>targetFor(swimmerById(id),set,c.pool)).filter(Number.isFinite);
@@ -40,8 +42,11 @@ function defaultSendOff(c,set){if(set.sendOff)return set.sendOff;if(set.reps===1
 const C=()=>L.cur;const curSet=()=>C().sets[C().si];
 let blocat=false;
 function startSession(l,present){
- const c={id:uid(),date:todayISO(),startedAt:now(),workoutId:l.id,name:l.name,pool:S.pool||'25 m',present,sets:liveSets(l).map(s=>l.test?{...s,timed:true,test:l.test}:s),si:0,run:null,logs:[],undo:[],done:[],...(l.test?{test:l.test}:{})};
+ const c={id:uid(),date:todayISO(),startedAt:now(),workoutId:l.id,name:l.name,pool:S.pool||'25 m',present,sets:liveSets(l).map(s=>l.test?{...s,timed:true,test:l.test,...(['maxim','unic'].includes(CONTROL.PROTOCOLS.find(p=>p.id===l.test.p)?.tipus)?{max:1}:{})}:s),si:0,run:null,logs:[],undo:[],done:[],...(l.test?{test:l.test}:{})};
  c.si=Math.max(0,c.sets.findIndex(s=>s.timed));L.cur=c;lsave();openLive()}
+// L'objectiu de cada nedador queda desat amb la sèrie: si després canvia una marca o un calibratge, el que ja s'ha nedat no canvia de nota.
+function congela(c){if(c.obj?.[c.si])return;const set=c.sets[c.si];(c.obj??={})[c.si]=Object.fromEntries(c.present.map(id=>{const sw=swimmerById(id),t=targetFor(sw,set,c.pool),te=!set.test&&sw&&set.timed?teoricFor(sw,set,c.pool):NaN,cal=!set.test&&sw&&calSet(sw,set,c.pool);return[id,{...(Number.isFinite(t)?{t}:{}),...(Number.isFinite(te)?{teo:te}:{}),...(cal?{cal:1}:{})}]}))}
+const objDe=(c,i,id)=>c.obj?.[i]?c.obj[i][id]?.t??NaN:targetFor(swimmerById(id),c.sets[i],c.pool);
 // Temps de sortida de la rep k (0..) del nedador en posició i.
 const repStart=(run,i,k)=>run.t0+(k*run.sendOff+i*run.stagger)*1000;
 function logOf(id,k){const c=C();return c.logs.find(x=>x.si===c.si&&x.sw===id&&x.rep===k+1)}
@@ -65,8 +70,8 @@ function undo(){const c=C(),u=c.undo.pop();if(!u){toast('Res a desfer.');return}
  lsave();toast('Desfet.');paintLive()}
 const setComplete=()=>{const c=C(),set=curSet();return c.present.every(id=>c.logs.filter(x=>x.si===c.si&&x.sw===id).length>=set.reps)};
 function startRun(){const c=C(),set=curSet();const so=c.pendingSendOff??defaultSendOff(c,set);if(!so){toast('Posa la sortida (+5).');return}
- c.run={t0:now()+5000,sendOff:so,stagger:L.stagger,splits:{}};c.pendingSendOff=null;c.undo=[];lsave();wake();paintLive()}
-function finishSet(){const c=C();if(c.run)(c.fet??={})[c.si]={so:c.run.sendOff,dur:Math.max(0,Math.round((now()-c.run.t0)/1000))};blocat=false;c.run=null;if(!c.done.includes(c.si))c.done.push(c.si);c.view='resum';lsave();paintLive()}
+ c.run={t0:now()+5000,sendOff:so,stagger:L.stagger,splits:{}};c.pendingSendOff=null;c.undo=[];congela(c);lsave();wake();paintLive()}
+function finishSet(){const c=C();congela(c);if(c.run)(c.fet??={})[c.si]={so:c.run.sendOff,dur:Math.max(0,Math.round((now()-c.run.t0)/1000))};blocat=false;c.run=null;if(!c.done.includes(c.si))c.done.push(c.si);c.view='resum';lsave();paintLive()}
 function nextSet(){const c=C();let j=c.si+1;while(j<c.sets.length&&!c.sets[j].timed)j++;
  if(j>=c.sets.length){c.view='final';lsave();paintLive();return}c.si=j;c.view=null;lsave();paintLive()}
 function endSession(){const c=C();c.endedAt=c.endedAt||now();if(c.test)window.desaTest?.(c);L.history=[c,...L.history].slice(0,30);L.cur=null;lsave();closeLive();toast(c.test?'Test desat a la fitxa de cada nedador.':'Sessió desada.')}
@@ -131,6 +136,8 @@ function liveScreen(){const c=C(),set=curSet();
  <div class="lv-list" id="lvList">${c.present.map((id,i)=>rowHTML(c,id,i)).join('')}</div>
  <div class="lv-grow"></div>
  ${blocat?`<button class="lv-lock" id="lvLock">Pantalla bloquejada<small>Mantén premut per desbloquejar</small></button>`:`<div class="lv-bar"><button class="lv-btn2" id="lvUndo">Desfés</button><button class="lv-btn2" id="lvKeys">Teclat</button><button class="lv-btn2" id="lvLock">Bloqueja</button><button class="lv-btn2" id="lvEnd">Acaba</button></div>`}</div>`}
+// Els tres ritmes, cadascun amb el seu nom, i quantes repeticions han quedat dins del marge de la zona prescrita.
+function tresRitmes(c,set,r){const o=c.obj?.[c.si]?.[r.id],m=COMPLIMENT.dinsMarge(r.ts,o?.t,set);if(!m)return'';return`<small class="lv-mut lv-tres">${[set.test?`Test anterior ${fmt(o.t)}`:Number.isFinite(o.teo)?`Teòric ${fmt(o.teo)}`:'',o.cal?`Calibrat ${fmt(o.t)}`:'',`Fet ${fmt(r.st.mean)}`,`${m.dins} de ${m.prog} dins del marge`].filter(Boolean).join(' · ')}</small>`}
 function resumScreen(){const c=C(),set=curSet();
  const rows=c.present.map(id=>{const sw=swimmerById(id);const ts=[];for(let k=1;k<=set.reps;k++)ts.push(c.logs.find(x=>x.si===c.si&&x.sw===id&&x.rep===k)?.t);
   return {id,sw,ts,st:SER.stats(ts,mmpAt(sw,set,c.pool))}});
@@ -139,13 +146,13 @@ function resumScreen(){const c=C(),set=curSet();
  return `<div class="lv"><div class="lv-top"><span class="lv-mut">Sèrie acabada · desat al mòbil</span><button class="lv-btn" id="lvMenu">Menú</button></div>
  <h1 class="lv-h1">${esc(set.label)}</h1>
  <div class="lv-sum"><div class="lv-sumh"><span>Nedador</span><span>Mitjana</span><span>Variab.</span><span>% MMP</span><span>Pèrdua</span></div>
- ${rows.map(r=>{const md=SER.maxDrop(set.zone),warn=r.st.cv>SER.FLAGS.cv||r.st.drop>md;return `<button class="lv-sumr${warn?' warn':''}" data-fix="${esc(r.id)}"><span class="lv-sumg"><b>${esc(firstName(r.sw?.name))}</b><b>${fmt(r.st.mean)}</b><span class="${r.st.cv>SER.FLAGS.cv?'o':'g'}">${pctTxt(r.st.cv)}</span><span>${pctTxt(r.st.pct,0)}</span><span class="${r.st.drop>md?'o':'g'}">${Number.isFinite(r.st.drop)?(r.st.drop>=0?'+':'')+pctTxt(r.st.drop):'—'}</span></span><span class="lv-bars" aria-hidden="true">${bars(r.ts)}</span>${r.st.n<set.reps?`<small class="lv-mut">${r.st.n} de ${set.reps} temps · toca per afegir-ne</small>`:''}</button>`}).join('')}</div>
- <details class="lv-help"><summary>Què vol dir cada xifra</summary><p><b>Variabilitat:</b> com d’iguals són les reps. En aeròbic, menys del 2% és bo.</p><p><b>% MMP:</b> velocitat respecte a la millor marca portada a aquesta distància. AEL 75 · AEM 82,5 · AEI 85 · VO₂ 95.</p><p><b>Pèrdua:</b> 2 últimes reps contra les 2 primeres. Més d’un 3% (un 2% a ritme de prova) vol dir fatiga o sortida massa ràpida.</p></details>
+ ${rows.map(r=>{const md=SER.maxDrop(set.zone),warn=r.st.cv>SER.FLAGS.cv||r.st.drop>md;return `<button class="lv-sumr${warn?' warn':''}" data-fix="${esc(r.id)}"><span class="lv-sumg"><b>${esc(firstName(r.sw?.name))}</b><b>${fmt(r.st.mean)}</b><span class="${r.st.cv>SER.FLAGS.cv?'o':'g'}">${pctTxt(r.st.cv)}</span><span>${pctTxt(r.st.pct,0)}</span><span class="${r.st.drop>md?'o':'g'}">${Number.isFinite(r.st.drop)?(r.st.drop>=0?'+':'')+pctTxt(r.st.drop):'—'}</span></span><span class="lv-bars" aria-hidden="true">${bars(r.ts)}</span>${tresRitmes(c,set,r)}${r.st.n<set.reps?`<small class="lv-mut">${r.st.n} de ${set.reps} temps · toca per afegir-ne</small>`:''}</button>`}).join('')}</div>
+ <details class="lv-help"><summary>Què vol dir cada xifra</summary><p><b>Variabilitat:</b> com d’iguals són les reps. En aeròbic, menys del 2% és bo.</p><p><b>% MMP:</b> velocitat respecte a la millor marca portada a aquesta distància. AEL 75 · AEM 82,5 · AEI 85 · VO₂ 95.</p><p><b>Pèrdua:</b> 2 últimes reps contra les 2 primeres. Més d’un 3% (un 2% a ritme de prova) pot voler dir fatiga o una sortida massa ràpida, però no ho demostra.</p><p><b>Dins del marge:</b> repeticions a menys del 3% de l’objectiu (2% a ritme de prova). És una orientació, no una nota.</p></details>
  <div class="lv-grow"></div>
  <div class="lv-bar2"><button class="lv-btn2" id="lvAgain">Torna-la a fer</button><button class="lv-go" id="lvNextSet">${nxt?'Següent: '+esc(nxt.label):'Acaba l’entrenament'}</button></div></div>`}
 // Compliment: previst i fet, bloc a bloc. L'entrenador pot dir que un canvi era una adaptació; llavors no compta com a incompliment.
 const EST={complert:['✓','Com estava previst'],adaptat:['~','Adaptat'],incident:['!','Incidència'],desviat:['≠','Diferent del previst'],sense:['·','Sense dades']};
-const compliment=c=>COMPLIMENT.sessio(c,{objectiu:(id,set)=>targetFor(swimmerById(id),set,c.pool)});
+const compliment=c=>COMPLIMENT.sessio(c,{objectiu:(id,set,i)=>objDe(c,i,id)});
 window.liveCompliment=compliment;
 function complHTML(c,edit=true){const r=compliment(c),mt=v=>v.toLocaleString('ca')+' m';
  return `<div class="lv-cp"><div class="lv-tiles"><div><b>${r.pct==null?'—':r.pct+' %'}</b><span>dels metres amb dada</span></div><div><b>${mt(r.fet)}</b><span>de ${mt(r.prev)} previstos</span></div>${r.dur!=null?`<div><b>${r.dur} min</b><span>de durada</span></div>`:''}</div>
@@ -172,7 +179,7 @@ function bindLive(){const c=C(),on=(id,f)=>{const b=$('#'+id);if(b)b.onclick=f};
  {const k=$('#lvLock');if(k&&!blocat)k.onclick=()=>{blocat=true;paintLive()};else if(k){let t=0;const fi=()=>{clearTimeout(t);k.classList.remove('va')};k.onpointerdown=()=>{k.classList.add('va');t=setTimeout(()=>{blocat=false;paintLive()},900)};k.onpointerup=k.onpointerleave=k.onpointercancel=fi;k.oncontextmenu=e=>e.preventDefault();k.onkeydown=e=>{if(e.key==='Enter'){blocat=false;paintLive()}}}}
  bindFinal(c);
  on('lvMenu',menuSheet);on('lvStart',startRun);on('lvSkip',nextSet);on('lvUndo',undo);on('lvKeys',()=>keypad());on('lvEnd',()=>{if(confirm('Vols acabar aquesta sèrie ara?'))finishSet()});
- on('lvNextSet',nextSet);on('lvAgain',()=>{c.logs=c.logs.filter(x=>x.si!==c.si);c.done=c.done.filter(i=>i!==c.si);c.view=null;lsave();paintLive()});on('lvClose',endSession);
+ on('lvNextSet',nextSet);on('lvAgain',()=>{c.logs=c.logs.filter(x=>x.si!==c.si);c.done=c.done.filter(i=>i!==c.si);if(c.obj)delete c.obj[c.si];c.view=null;lsave();paintLive()});on('lvClose',endSession);
  const adj=(k,d)=>{if(k==='so'){const set=curSet();c.pendingSendOff=Math.max(5,(c.pendingSendOff??defaultSendOff(c,set))+d)}else L.stagger=Math.max(0,Math.min(30,L.stagger+d));lsave();paintLive()};
  on('soM',()=>adj('so',-5));on('soP',()=>adj('so',5));on('stM',()=>adj('st',-5));on('stP',()=>adj('st',5));
  const list=$('#lvList');if(list)list.onclick=e=>{const a=e.target.closest('[data-arr]'),s=e.target.closest('[data-sp]');if(s)tapSplit(s.dataset.sp);else if(a)tapArrive(a.dataset.arr)};

@@ -96,7 +96,7 @@
   return{n:e.nom,z:pet?c.z:c.z==='MRP'&&MRPS.includes(e.id)?'MRP':e.z,e:e.id,why:e.why+(pot&&!pet?' Hi ha treball de força avui: menys metres intensos i una activació curta per transferir-lo.':''),b:B}}
 
  // ——— Ritmes, recuperació i sortides ———
- const LIM=CR.v('sessio.recuperacio');
+ const LIM={...CR.v('sessio.recuperacio'),...CR.v('sessio.velocitat')};
  function descans(i,t){if(i.rest)return i.rest;if(i.z==='VEL')return Math.max(45,t*LIM.VEL[0]);if(i.k==='peus'||i.k==='tècnica'||i.z==='TEC')return i.d<=25?20:15;
   switch(i.z){case'AEL':return cl(t*.12,10,30);case'AEM':return cl(t*.15,10,40);case'AEI':return cl(t*.18,10,45);case'VO2':return cl(t*.6,25,120);case'RP':return i.ref<=50?Math.max(45,t*3.5):i.ref<=100?Math.max(30,t*1.2):i.ref<=200?Math.max(15,t*.5):Math.max(10,t*.25)}
   return i.r>1?15:0}
@@ -127,7 +127,7 @@
   const curtes=[],llargues=[],inv=[];for(const[i,g]of G.it){if(i.r<2)continue;const L=LIM[i.z];for(const f of g.fila.length?g.fila:[{cd:g.cd,t:g.t0,q:[]}]){const ra=(f.cd-f.t)/f.t;if(f.cd-f.t<4.9){const q=f.q.filter(x=>x.rec<4.9);inv.push(q.length?`${q.map(x=>x.x.n).join(', ')} a ${i.r}×${i.d}`:`${i.r}×${i.d}`)}else if(L&&i.z!=='VEL'&&(!i.k||i.k==='nedar')&&!(i.rest)&&ra<L[0]&&f.cd-f.t<9.9)curtes.push(`${i.r}×${i.d} ${i.z}`);else if(L&&(!i.k||i.k==='nedar')&&ra>L[1]&&f.cd-f.t>25)llargues.push(`${i.r}×${i.d} ${i.z}`)}
     if(i.z==='VEL'&&g.fila.concat(g.fila.length?[]:[{cd:g.cd,t:g.t0}]).some(f=>f.cd-f.t<(!i.k||i.k==='nedar'?f.t*L[0]-.01:30)))curtes.push(`${i.r}×${i.d} velocitat`)}
   const u=l=>[...new Set(l)].slice(0,2).join(' i ');put(!inv.length,'Sortides',inv.length?`No hi ha temps per descansar: ${u(inv)}`:'Tothom arriba amb temps de sortir');
-  put(!curtes.length&&!llargues.length,'Recuperació',curtes.length?`Massa curta per a la intensitat: ${u(curtes)}`:llargues.length?`Massa llarga per a la intensitat: ${u(llargues)}`:'Adequada a cada intensitat');
+  put(!curtes.length&&!llargues.length,'Recuperació',curtes.length?`Més curta que el marge orientatiu: ${u(curtes)}`:llargues.length?`Més llarga que el marge orientatiu: ${u(llargues)}`:'Dins dels marges orientatius');
   const cat=[];if(pet&&(z('AEI')||z('VO2')||z('RP')))cat.push('hi ha intensitat alta per a prebenjamí o benjamí');if(c.nv===2&&z('VO2'))cat.push('el VO₂ encara no toca a aleví');for(const k of['RP','VO2','AEI'])if(TOPE[k][c.nv]&&z(k)>TOPE[k][c.nv]*1.15)cat.push(`massa metres de ${k}: ${z(k)}`);if(c.nv<4&&its.some(i=>i.st==='Papallona'&&i.d>(pet?25:50)&&i.k!=='peus'&&i.z!=='RP'))cat.push('papallona massa llarga');put(!cat.length,'Categoria',cat.length?cat.join('; '):'Adequada a l’edat');
   const w=[];if(INT.includes(s.z)){if(INT.includes(c.ahir?.z))w.push(`ahir ja era intens (${c.ahir.z})`);if(INT.includes(c.dema?.z))w.push(`demà també és intens (${c.dema.z})`);if(c.intensos>3)w.push(`${c.intensos} dies intensos aquesta setmana`);if(potencia(c.dry)&&s.z==='VO2')w.push('coincideix amb força o potència')}if(c.comp?.dies<=2&&['VO2','AEI'].includes(s.z))w.push('la competició és massa a prop');put(!w.length,'Setmana',w.length?w.join('; '):'Encaixa amb els dies del voltant');
   const re=(c.fetes||[]).find(x=>x.e===s.e);const di=new Set(its.map(i=>i.k+i.st+i.z)).size;put(!re&&di>=3,'Varietat',re?`Mateixa estructura que ${re.dia}`:di<3?'Poques tasques diferents':'Estructura nova aquesta setmana');

@@ -163,7 +163,7 @@
   const st=p?.st||'Lliure',dist=s?.d||(z?p?.d||100:50);
   if(['VEL','TEC'].includes(z))return{...b,resp:z==='VEL'?'La velocitat es neda al màxim: no té un ritme calculat.':'La tècnica no es marca amb un ritme, sinó amb la qualitat del gest.'};
   if(!z&&!p?.d)return{...b,resp:'Digues-me la zona o la prova. Per exemple: «ritme AEI de 100» o «12×50 a ritme de 200».',prou:false};
-  const F=[],X=[];for(const k of ks){const d=cx.dades(k);if(!d)continue;if(z){const t=cx.zona?.(k,{dist,z,st});if(Number.isFinite(t))F.push([d.nom,t,'']);else X.push(d.nom);continue}
+  const F=[],X=[];for(const k of ks){const d=cx.dades(k);if(!d)continue;if(z){const t=cx.zona?.(k,{dist,z,st});if(Number.isFinite(t))F.push([d.nom,t,cx.calibrat?.(k,{dist,z,st})?' (calibrat)':'']);else X.push(d.nom);continue}
    const m=mill((d.marques||[]).filter(m=>m.t>0&&m.d===p.d&&m.st===st&&m.pool===(q.piscina||'25 m')&&(!m.date||m.date<=d.avui))),r=m&&R.prova(m,Math.min(dist,p.d));if(r)F.push([d.nom,r.t,r.font==='parcials'?' (amb els seus parcials)':'']);else X.push(d.nom)}
   F.sort((a,c)=>a[1]-c[1]);const que=z?`${dist} ${ESTIL[st]} a ${z==='VO2'?'VO₂':z}`:`cada ${dist} a ritme de ${p.d} ${ESTIL[st]}`,falta=X.length?[`Sense marca ${z?'de referència':`de ${p.d} ${ESTIL[st]} en piscina de ${q.piscina||'25 m'}`}: ${curta(X,8).join(', ')}`]:[];
   if(!F.length)return{...b,resp:`No puc calcular ${que}: falta la marca.`,falta,prou:false};if(F.length===1&&ks.length===1)return{...b,resp:`${cap(que)}: ${tm(F[0][1])}${F[0][2]}.`,inferencies:z?[]:['Sortint de paret. El primer tram de cursa, amb sortida, és més ràpid'],falta};
