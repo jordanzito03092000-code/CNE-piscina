@@ -1,0 +1,63 @@
+# Criteris esportius
+
+Aquest document surt de `shared/criteris.js`. No s'edita a mà: `node scripts/criteris-doc.cjs > CRITERIS.md`.
+
+Tres coses que no es barregen. Que el club aprovi un criteri no el fa científic, i que un principi tingui estudis no vol dir que el número exacte estigui demostrat ni que funcioni amb els nostres nedadors.
+
+## 1. Aprovats pel club
+
+Decisions operatives del CNE. Orienten i avisen; no bloquegen res.
+
+| Criteri | Valor | Entrenador | Nereu |
+|---|---|---|---|
+| Percentatge de velocitat de cada zona | `{AEL:0.75,AEM:0.825,AEI:0.85,VO2:0.95,RP:1}` | 28/12/2026 | v1.1, documents 02 a 05, dictamen del 28/12/2026 |
+| Repeticions curtes d’aeròbic: es neden al ritme d’una marca més llarga | `{zones:[AEL,AEM,AEI],d:200}` | 28/12/2026 | v1.1, documents 02 a 05, dictamen del 28/12/2026 |
+| Marge per donar per bo un ritme | `{RP:0.02,VEL:0.02,altres:0.03}` | 28/12/2026 | v1.1, documents 02 a 05, dictamen del 28/12/2026 |
+| Pèrdua de ritme que fa saltar l’avís | `{RP:0.02,altres:0.03}` | 24/12/2026 | v1.1, documents 04 i 05 |
+| Variació a partir de la qual el ritme és poc regular | `0.02` | 28/12/2026 | v1.1, document 05 |
+| Mínim per ensenyar un ritme executat com a proposta de calibratge. Mai l’aprova | `{reps:3,dies:42}` | 28/12/2026 | Pendent |
+| Recuperació mínima i màxima de cada zona, en proporció al temps nedat | `{AEL:[0.05,0.45],AEM:[0.05,0.4],AEI:[0.08,0.5],VO2:[0.3,1.6],RP:[0.1,8]}` | 28/12/2026 | v1.1, documents 02 a 05, dictamen del 28/12/2026 |
+| Descans a la paret en velocitat pura, segons els metres al màxim | `{trams:[[15,30,60],[25,60,180],[50,120,300]],pura:50,llarg:[4,14]}` | 28/12/2026 | v1.1, dictamen i fonts del 28/12/2026 |
+
+## 2. Amb fonament científic
+
+Les fonts sostenen el principi, no els números.
+
+**Descans a la paret en velocitat pura, segons els metres al màxim**
+
+- [Toubekis i col·laboradors, 2005, Eur J Appl Physiol 93(5-6):694-700](https://pubmed.ncbi.nlm.nih.gov/15778899/). 8×25 al màxim amb 45 o 120 segons. Parat a la paret es manté millor la velocitat que nedant suau. Un 50 posterior surt un 2,4 % més ràpid amb 120 segons. Límit: 16 nedadors. No compara 60 segons ni altres distàncies. Consultat: resum.
+- [Toubekis i col·laboradors, 2011, J Strength Cond Res 25(1)](https://doi.org/10.1519/JSC.0b013e3181b22a9a). 8×25 amb 120 segons. Parat o nedant molt suau (40 %) es manté millor que nedant al 60 %. Límit: 10 nedadors homes de competició, d’uns 18 anys. Cap infant. Consultat: resum.
+- [Maglischo, 2012, Training Zones Revisited, Journal of Swimming Research 20(2)](https://lida.sport-iat.de/ta/Record/4037660). Proposta de zones segons el tipus de fibra muscular. Límit: és un article de criteri, no un estudi dels descansos. Consultat: fitxa bibliogràfica.
+
+La resta de criteris no té cap estudi registrat aquí.
+
+## 3. Pendents de validació empírica
+
+Cap dels 28 criteris no s'ha comprovat encara amb dades reals del CNE, tampoc els aprovats. Quan se'n comprovi un, s'hi afegeix el camp `dades` amb la mostra i la data.
+
+## Encara sense aprovar
+
+Propostes de l'app. La pantalla diu que no estan validades.
+
+| Criteri | Valor | D'on surt |
+|---|---|---|
+| Marge respecte a la velocitat crítica | `{alt:1.05,baix:0.9}` | proposta de l’app |
+| Metres per minut segons l’edat | `[16,22,30,38,42,42]` | proposta de l’app |
+| Repeticions mínimes per descriure la caiguda en velocitat sota fatiga | `{reps:3}` | proposta de l’app. No hi ha cap llindar de caiguda: falten dades del club |
+| Metres intensos màxims per sessió i edat | `{RP:[0,0,500,800,1000,1000],VO2:[0,0,0,900,1200,1200],VEL:[250,300,400,500,500,500],AEI:[0,0,900,1500,2000,2000]}` | proposta de l’app |
+| Diferència de ritme màxima dins d’un carril | `1.07` | proposta de l’app |
+| Durada de referència de la sessió segons l’edat | `[60,60,75,105,105,105]` | proposta de l’app |
+| Quines sessions van bé per a cada prova | `shared/propostes.js`, `PLA` | proposta de l’app |
+| Com puja i baixa la càrrega dins d’un cicle | `{estable:[1],p21:[1,1.05,0.7],p31:[0.95,1,1.05,0.7]}` | proposta de l’app |
+| Part del volum que queda a l’afinament | `{0:[],1:[0.6],2:[0.75,0.5],3:[0.8,0.65,0.5]}` | proposta de l’app |
+| Repartiment de metres per zona segons el tipus de sessió | `{AEL:[85,15,0,0,0],AEM:[48,45,7,0,0],AEI:[45,20,35,0,0],VO2:[60,15,5,20,0],RP:[72,14,4,0,10]}` | proposta de l’app |
+| Duresa prevista de cada tipus de sessió | `{AEL:3,AEM:4,AEI:6,VO2:8,RP:7}` | proposta de l’app |
+| Ordre i durada dels cicles | `shared/plan.js`, `propose` | proposta de l’app |
+| Dies sense test abans i després d’una competició | `{A:[10,3],B:[4,3],C:[2,1]}` | proposta de l’app |
+| Setmanes entre dos tests iguals | `{min:4,max:6}` | proposta de l’app |
+| Quin test va amb cada cicle | `{base:[regular-10x100,control-400,vel-12x25],especific:[mrp-16x50,estil-8x50,max-6x100],competicio:[vel-12x25,estil-8x50],tecnica:[estil-8x50,vel-12x25]}` | proposta de l’app |
+| Sortides dels protocols de test | `shared/control.js`, `PROTOCOLS` | proposta de l’app |
+| Quan una marca és a prop de la mínima | `1.03` | proposta de l’app |
+| Fins on es mira una mínima per proposar una prova | `1.06` | proposta de l’app |
+| Proves per nedador si la normativa no posa límit | `3` | proposta de l’app |
+| Quan Nereu parla de millora, estabilitat o caiguda al final | `{estable:0.005,caiguda:0.04,sortida:0.88}` | proposta de l’app |

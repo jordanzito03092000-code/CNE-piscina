@@ -41,7 +41,8 @@ Els mòduls de `shared/` funcionen igual al navegador i a Node. Per això es pro
 | `classif`, `tria` | Mínimes i proposta de proves |
 | `assist` | Horaris, llistes i percentatges |
 | `nereu`, `pregunta` | Nereu escrit: entén la pregunta i separa fets, deduccions, hipòtesis i dades que falten |
-| `calibra` | Ritmes calibrats: què falta per desar-los, quin val i historial |
+| `calibra` | Ritmes calibrats: què falta per desar-los, quan es poden aplicar, historial i ordre de prioritat |
+| `velocitat` | Metres al màxim, velocitat pura o sota fatiga, i descans parat i suau |
 | `junta` | Unió de canvis de dos mòbils |
 
 `app.js` encara porta dues taules de referència, que són dades i no criteris: conversió entre distàncies per categoria (rànquings de la FCN) i la corba de World Aquatics.
@@ -53,9 +54,17 @@ Cada entrada de `shared/criteris.js` té nom, valor (`v`) o lloc on és (`a`), f
 - `nereu`: versió i document de la base de coneixement que l'ha contrastat.
 - `entrenador`: data en què l'entrenador responsable l'ha aprovat.
 
-Només és **validat** si hi són tots dos. `US` diu quins criteris hi ha darrere de cada recomanació, i `senseValidar()` escriu l'avís a la pantalla mentre en falti algun. Avui n'hi ha 27 i sis de validats: percentatges de zona, repeticions curtes d'aeròbic, marge de ritme, recuperacions, pèrdua i regularitat. El descans de velocitat va per metres al màxim (`esprint` i `descVel` a `shared/sessions.js`). El va proposar Nereu com a provisional i l'entrenador el va aprovar com a avís; no compta com a validat fins que Nereu en porti les fonts.
+Només és **validat** si hi són tots dos. `US` diu quins criteris hi ha darrere de cada recomanació, i `senseValidar()` escriu l'avís a la pantalla mentre en falti algun. Avui n'hi ha 28 i set de validats. **Validat vol dir contrastat i aprovat, no demostrat:** `CRITERIS.md`, que surt del registre, separa els aprovats pel club, els que tenen fonament científic (`cient`) i els que falta comprovar amb dades del CNE (`dades`; avui, tots).
 
-Tres ritmes, sempre separats: el **teòric** (`shared/ritmes.js`), el **calibrat** (`shared/calibra.js`, el desa l'entrenador a `S.fit[clau].cal`, amb un historial que només creix) i l'**executat** (els temps de cada sessió). El calibrat mana sobre el teòric només a la mateixa zona, distància, estil i piscina.
+**Velocitat** (`shared/velocitat.js`). `esprint` diu els metres al màxim i `tipus` si és pura, sota fatiga o per revisar (més de 50 m sense objectiu clar). L'interval de descans només s'aplica a la pura i compta el temps parat a la paret. El tram suau de dins de la repetició es registra a part: metres a la planificació i segons en directe, si es marca el final de l'esprint amb el parcial. Sota fatiga, `avalua` descriu la caiguda respecte de la millor repetició i la compara amb l'última sèrie idèntica. No posa nota: no hi ha llindar aprovat.
+
+**Ritmes.** Un sol camí, `resolRitme` a `sessions.js`, per a la planificació, el directe, la biblioteca i la llista de Ritmes. L'ordre és a `CALIBRA.resol`:
+
+1. Escrit per l'entrenador a la sèrie («ritme 1:20»).
+2. Calibrat vigent del nedador (`shared/calibra.js`, a `S.fit[clau].cal`, amb un historial que només creix).
+3. Teòric (`shared/ritmes.js`), des de la millor marca. Si no és de la mateixa prova i piscina o té més d'un any, surt com a estimat (≈). Una referència de Ritmes només es fa servir si no hi ha cap marca.
+
+L'**executat** no entra mai a l'ordre: amb 3 repeticions en 6 setmanes es pot ensenyar, amb el nombre de sessions d'on surt, i calibrar és sempre un gest de l'entrenador. Un calibratge només s'aplica a la mateixa zona, distància, estil i piscina, nedant complet, sense material, sortint de paret i a ritme constant (`CALIBRA.comparable`). Prebenjamí i benjamí només tenen el ritme que s'escrigui a la sèrie.
 
 Per incorporar coneixement de Nereu:
 

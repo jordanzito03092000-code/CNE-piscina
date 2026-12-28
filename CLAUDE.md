@@ -15,7 +15,7 @@ Són webs sense compilació: HTML, CSS i JavaScript servits per GitHub Pages, am
 2. **Res a producció sense el sí de l'entrenador responsable.** Es treballa en una branca. `main` és el que veuen els usuaris. El mateix val per al SQL de Supabase.
 3. **Cap recomanació esportiva es presenta com a validada** si no l'han contrastat Nereu i l'entrenador responsable. L'estat és a `shared/criteris.js` i la pantalla el diu.
 4. **Decideix l'entrenador.** L'app proposa. No aprova sessions, no canvia plans, resultats ni fitxes sense una confirmació.
-5. **Càlculs i criteris, separats.** Una fórmula va al seu mòdul de `shared/`. Un número que és una decisió d'entrenador va a `shared/criteris.js`.
+5. **Càlculs i criteris, separats.** Una fórmula va al seu mòdul de `shared/`. Un número que és una decisió d'entrenador va a `shared/criteris.js`, i després es regenera [CRITERIS.md](CRITERIS.md).
 6. **No s'inventen dades.** Si falta una marca, un parcial o una assistència, es diu que falta. Una estimació porta escrit que ho és.
 7. **Els nedadors no veuen mai l'entrenament ni el tipus de sessió.** Sí el calendari de competicions.
 8. **Les respostes de «Com estàs» no surten d'aquí:** ni a Nereu ni a cap model extern.

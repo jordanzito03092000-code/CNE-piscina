@@ -1,7 +1,13 @@
 // Criteris esportius del club, en un sol lloc i separats dels càlculs. Els mòduls de shared/ fan les operacions; aquí hi ha els números que són una decisió d'entrenador.
 // Un criteri només està VALIDAT quan l'han contrastat Nereu (`nereu`: versió i document) i l'entrenador responsable (`entrenador`: data). Si en falta un, l'app ho diu.
 // Per validar-ne un: s'omplen els dos camps en un commit. Per canviar-ne el valor: es canvia `v` i es tornen a buidar els dos camps. Provat a scripts/test-criteris.cjs.
+// Tres coses diferents, que CRITERIS.md separa: aprovat pel club (`entrenador`), amb fonament científic (`cient`: el principi, no el número) i comprovat amb dades del CNE (`dades`; avui, cap).
 (function(root){
+ // Fonts citades. `vist`: què se n'ha pogut llegir en comprovar-les.
+ const FONTS={
+  toubekis2005:{t:'Toubekis i col·laboradors, 2005, Eur J Appl Physiol 93(5-6):694-700',u:'https://pubmed.ncbi.nlm.nih.gov/15778899/',diu:'8×25 al màxim amb 45 o 120 segons. Parat a la paret es manté millor la velocitat que nedant suau. Un 50 posterior surt un 2,4 % més ràpid amb 120 segons.',limit:'16 nedadors. No compara 60 segons ni altres distàncies.',vist:'resum'},
+  toubekis2011:{t:'Toubekis i col·laboradors, 2011, J Strength Cond Res 25(1)',u:'https://doi.org/10.1519/JSC.0b013e3181b22a9a',diu:'8×25 amb 120 segons. Parat o nedant molt suau (40 %) es manté millor que nedant al 60 %.',limit:'10 nedadors homes de competició, d’uns 18 anys. Cap infant.',vist:'resum'},
+  maglischo2012:{t:'Maglischo, 2012, Training Zones Revisited, Journal of Swimming Research 20(2)',u:'https://lida.sport-iat.de/ta/Record/4037660',diu:'Proposta de zones segons el tipus de fibra muscular.',limit:'És un article de criteri, no un estudi dels descansos.',vist:'fitxa bibliogràfica'}};
  const L={
   // ——— Ritmes i intensitat ———
   'zones.factors':{n:'Percentatge de velocitat de cada zona',v:{AEL:.75,AEM:.825,AEI:.85,VO2:.95,RP:1},font:'configuració de l’app des de la primera versió',nereu:'v1.1, documents 02 a 05, dictamen del 28/12/2026',entrenador:'2026-12-28'},
@@ -10,13 +16,14 @@
   'zones.critica':{n:'Marge respecte a la velocitat crítica',v:{alt:1.05,baix:.9},font:'proposta de l’app'},
   'serie.perdua':{n:'Pèrdua de ritme que fa saltar l’avís',v:{RP:.02,altres:.03},font:'decisió de l’entrenador, provisional fins a revisar-la amb dades reals',nereu:'v1.1, documents 04 i 05',entrenador:'2026-12-24'},
   'serie.regularitat':{n:'Variació a partir de la qual el ritme és poc regular',v:.02,font:'proposta de l’app',nereu:'v1.1, document 05',entrenador:'2026-12-28'},
-  'ritme.candidat':{n:'Quan un ritme executat es pot proposar com a calibrat',v:{reps:3,dies:42},font:'proposta de l’app',entrenador:'2026-12-28'},
+  'ritme.candidat':{n:'Mínim per ensenyar un ritme executat com a proposta de calibratge. Mai l’aprova',v:{reps:3,dies:42},font:'proposta de l’app',entrenador:'2026-12-28'},
   // ——— Sessió ———
   'sessio.metres_minut':{n:'Metres per minut segons l’edat',v:[16,22,30,38,42,42],font:'proposta de l’app'},
   'sessio.recuperacio':{n:'Recuperació mínima i màxima de cada zona, en proporció al temps nedat',v:{AEL:[.05,.45],AEM:[.05,.4],AEI:[.08,.5],VO2:[.3,1.6],RP:[.1,8]},font:'proposta de l’app',nereu:'v1.1, documents 02 a 05, dictamen del 28/12/2026',entrenador:'2026-12-28'},
-  // Per metres nedats al màxim: [fins a, descans mínim, descans màxim] en segons. `llarg` és per a més de 50 m, on Nereu no diu res: en proporció al temps nedat, com ja estava signat.
-  // Nereu els dona com a provisionals i sense fonts: el camp `nereu` queda buit fins que les porti. Només fan sortir un avís.
-  'sessio.velocitat':{n:'Descans de velocitat segons els metres al màxim',v:{trams:[[15,30,60],[25,60,180],[50,120,300]],llarg:[4,14]},font:'proposta provisional de Nereu del 28/12/2026, sense fonts citades',entrenador:'2026-12-28'},
+  // Per metres nedats al màxim: [fins a, descans mínim a la paret, descans màxim] en segons. Les fonts sostenen que cal diferenciar els descansos; els segons exactes són una decisió del CNE.
+  // `pura`: per sobre d'aquests metres cal revisar l'objectiu abans de dir-ne velocitat pura. `llarg`: si l'entrenador ho confirma, en proporció al temps nedat.
+  'sessio.velocitat':{n:'Descans a la paret en velocitat pura, segons els metres al màxim',v:{trams:[[15,30,60],[25,60,180],[50,120,300]],pura:50,llarg:[4,14]},font:'criteri operatiu del CNE',nereu:'v1.1, dictamen i fonts del 28/12/2026',entrenador:'2026-12-28',cient:['toubekis2005','toubekis2011','maglischo2012']},
+  'velocitat.fatiga':{n:'Repeticions mínimes per descriure la caiguda en velocitat sota fatiga',v:{reps:3},font:'proposta de l’app. No hi ha cap llindar de caiguda: falten dades del club'},
   'sessio.topalls':{n:'Metres intensos màxims per sessió i edat',v:{RP:[0,0,500,800,1000,1000],VO2:[0,0,0,900,1200,1200],VEL:[250,300,400,500,500,500],AEI:[0,0,900,1500,2000,2000]},font:'proposta de l’app'},
   'sessio.carrils':{n:'Diferència de ritme màxima dins d’un carril',v:1.07,font:'proposta de l’app'},
   'sessio.minuts':{n:'Durada de referència de la sessió segons l’edat',v:[60,60,75,105,105,105],font:'proposta de l’app'},
@@ -39,9 +46,9 @@
   // ——— Seguiment ———
   'nereu.lectura':{n:'Quan Nereu parla de millora, estabilitat o caiguda al final',v:{estable:.005,caiguda:.04,sortida:.88},font:'proposta de l’app'}};
  // Quins criteris hi ha darrere de cada recomanació que surt a la pantalla.
- const US={sessio:['zones.factors','zones.curtes','sessio.metres_minut','sessio.recuperacio','sessio.velocitat','sessio.topalls','sessio.carrils','sessio.prova'],pla:['pla.progressio','pla.afinament','pla.zones','pla.duresa','pla.cicles'],
+ const US={sessio:['zones.factors','zones.curtes','sessio.metres_minut','sessio.recuperacio','sessio.velocitat','velocitat.fatiga','sessio.topalls','sessio.carrils','sessio.prova'],pla:['pla.progressio','pla.afinament','pla.zones','pla.duresa','pla.cicles'],
   tests:['tests.marge','tests.repeticio','tests.cicle','tests.sortides'],proves:['comp.aprop','comp.cami','comp.proves'],nereu:['nereu.lectura','sessio.prova']};
- const fixa=o=>{if(o&&typeof o==='object'){Object.values(o).forEach(fixa);Object.freeze(o)}return o};fixa(L);fixa(US);
+ const fixa=o=>{if(o&&typeof o==='object'){Object.values(o).forEach(fixa);Object.freeze(o)}return o};fixa(L);fixa(US);fixa(FONTS);
  const cal=id=>{if(!Object.hasOwn(L,id))throw new Error('criteri desconegut: '+id);return L[id]};
  const v=id=>cal(id).v;
  // 'validat' (tots dos) · 'nereu' o 'entrenador' (només un) · 'pendent' (cap)
@@ -49,5 +56,5 @@
  const pendents=us=>(us?US[us]:Object.keys(L)).filter(id=>estat(id)!=='validat');
  // Què s'ha de dir al costat d'una recomanació. '' només si tots els seus criteris estan validats.
  const avis=us=>pendents(us).length?'Proposta sense validar: els criteris encara els han de contrastar Nereu i l’entrenador.':'';
- const api={L,US,v,estat,pendents,avis};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.CRITERIS=api;
+ const api={L,US,FONTS,v,estat,pendents,avis};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.CRITERIS=api;
 })(typeof self!=='undefined'?self:this);

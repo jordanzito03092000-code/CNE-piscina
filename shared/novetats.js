@@ -3,6 +3,8 @@
 // per: 'piscina' (entrenadors, CNE Piscina), 'coach' (entrenadors, app dels nedadors), 'gran', 'petit'.
 (function(root){
  const LLISTA=[
+  {id:'2026-12-28-ordre-ritmes',d:'2026-12-28',per:['piscina'],t:'El mateix ritme a tot arreu',x:'Mana el que escrius a la sèrie, després el calibrat i després el de la marca. La referència de Ritmes només compta si no hi ha cap marca.',v:'#planificacio',b:'Obre la planificació'},
+  {id:'2026-12-28-fatiga',d:'2026-12-28',per:['piscina'],t:'Velocitat pura o sota fatiga',x:'Tria-ho a cada sèrie. Sota fatiga, en directe veus quant cau cada repetició i què va passar l’última vegada. El temps parat i el tram suau surten a part.',v:'#planificacio',b:'Obre la planificació'},
   {id:'2026-12-28-velocitat',d:'2026-12-28',per:['piscina'],t:'Descans de velocitat, segons l’esprint',x:'L’avís mira ara els metres nedats al màxim: 15, 25 o 50. Toca una sèrie de velocitat per canviar-los, o marca-la «amb fatiga» si el descans curt és buscat.',v:'#planificacio',b:'Obre la planificació'},
   {id:'2026-12-28-calibra',d:'2026-12-28',per:['piscina'],t:'Ritmes a mida de cada nedador',x:'A la fitxa, a «Ritmes individuals», veus el ritme teòric i el que ha fet, i pots posar-li el seu. El fan servir la planificació i l’entrenament en directe.',v:'#resultats',b:'Obre els nedadors'},
   {id:'2026-12-28-ritmes',d:'2026-12-28',per:['piscina'],t:'Ritmes aeròbics més ben ajustats',x:'En 50 i 100, els ritmes AEL, AEM i AEI surten ara del 200 i són més lents. A velocitat, l’app avisa si el descans no arriba a quatre vegades el temps nedat.',v:'#ritmes',b:'Mira els ritmes'},

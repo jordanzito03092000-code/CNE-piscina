@@ -20,7 +20,7 @@ Cada fase acaba amb proves i amb el vistiplau de l'entrenador responsable. No hi
 
 Nereu contrasta i l'entrenador responsable aprova, en aquest ordre:
 
-1. Zones, marges i recuperacions, perquè tot el que es proposa en depèn. **Fet el 28 de desembre, menys el descans de velocitat: els intervals per metres al màxim estan aprovats com a avís i falten les fonts de Nereu.** Les sèries de velocitat es poden marcar «amb fatiga».
+1. Zones, marges i recuperacions, perquè tot el que es proposa en depèn. **Aprovat pel club el 28 de desembre.** Els estudis sostenen que cal distingir el descans parat del suau, no els minuts exactes: vegeu [CRITERIS.md](CRITERIS.md).
 2. Metres per edat i topalls d'intensitat, sobretot de benjamí a infantil.
 3. Afinament, cicles i calendari de tests.
 4. Proves per competició i quines sessions van bé per a cada prova.
@@ -31,7 +31,8 @@ També els 16 entrenaments de la biblioteca marcats «per validar».
 
 - Càrrega real per nedador: metres i duresa del que ha fet, no del que estava previst.
 - Veure junts, per nedador, assistència, càrrega, tests i marques.
-- Revisar els llindars amb dades reals del club.
+- Revisar els llindars amb dades reals del club, criteri per criteri, i apuntar-ho al camp `dades`.
+- Velocitat sota fatiga: recollir sèries i decidir després si cal un llindar de caiguda.
 
 Condició: prou setmanes de llistes, sessions en directe i tests. Sense dades no se'n treuen conclusions.
 
