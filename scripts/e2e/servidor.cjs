@@ -3,7 +3,7 @@ const{execFileSync,execFile}=require('child_process'),fs=require('fs'),path=requ
 const ARREL=path.join(__dirname,'../..'),root=process.getuid()===0;
 const lit=v=>v===null||v===undefined?'null':"'"+(typeof v==='object'?JSON.stringify(v):String(v)).replace(/'/g,"''")+"'",ide=c=>{if(!/^[a-z_][a-z0-9_]*$/.test(c))throw new Error('columna '+c);return '"'+c+'"'};
 async function engega({fins='nuvol'}={}){
- const D=fs.mkdtempSync(path.join(os.tmpdir(),'cne-')),BIN='/usr/lib/postgresql/'+fs.readdirSync('/usr/lib/postgresql').sort().pop()+'/bin/',port=String(55100+process.pid%800);
+ const D=fs.mkdtempSync(path.join(os.tmpdir(),'cne-')),BIN='/usr/lib/postgresql/'+fs.readdirSync('/usr/lib/postgresql').sort().pop()+'/bin/',port=String(55100+(process.pid*7+(engega.n=(engega.n||0)+1))%4000);
  if(root)execFileSync('chown',['postgres',D]);const pg=(b,a)=>root?execFileSync('runuser',['-u','postgres','--',BIN+b,...a],{stdio:'ignore'}):execFileSync(BIN+b,a,{stdio:'ignore'});
  pg('initdb',['-D',D+'/db','-U','postgres','-A','trust']);pg('pg_ctl',['-D',D+'/db','-o',`-p ${port} -k ${D} -c listen_addresses='' -c fsync=off`,'-w','start']);
  const args=['-h',D,'-p',port,'-U','postgres','-v','ON_ERROR_STOP=1','-qAt'];
@@ -14,7 +14,7 @@ async function engega({fins='nuvol'}={}){
  const sessio=async uid=>{const t=await sql(`insert into auth.sessions(user_id) values(${lit(uid)}) returning id`);return{access_token:t,user:{id:uid}}};
  const on=f=>f.length?' where '+f.map(([o,c,v,w])=>o==='in'?`${ide(c)} in (${v.length?v.map(lit).join():'null'})`:o==='is'?`${ide(c)} is ${v===null?'null':v}`:o==='not'?`${ide(c)} is not null`:`${ide(c)} ${({eq:'=',neq:'<>',gte:'>=',lte:'<=',gt:'>',lt:'<'})[o]} ${lit(v)}`).join(' and '):'';
  const crides=[];
- async function atén(txt){const r=JSON.parse(txt);
+ const est={talla:false};async function atén(txt){const r=JSON.parse(txt);if(est.talla)return{data:null,error:{message:'Failed to fetch'}};
   try{const u=r.ses?await sql(`select user_id from auth.sessions where id=${lit(r.ses)}`):'';crides.push(r.rpc||r.q?.t||Object.keys(r)[0]);
    if(r.login){const id=await sql(`select id from auth.users where email=${lit(r.login.email)} and encrypted_password=extensions.crypt(${lit(r.login.password)},encrypted_password)`);return id?{data:await sessio(id),error:null}:{data:null,error:{message:'Invalid login credentials'}}}
    if('viu'in r)return{data:!!u,error:null};if(r.qui)return u?{data:{id:u},error:null}:{data:null,error:{code:'session_not_found',message:'x',status:403}};if(r.surt){await sql(`delete from auth.sessions where id=${lit(r.ses)}`);return{error:null}}
@@ -34,7 +34,7 @@ async function engega({fins='nuvol'}={}){
  const T={html:'text/html',js:'text/javascript',mjs:'text/javascript',css:'text/css',png:'image/png',webmanifest:'application/json',ics:'text/calendar',json:'application/json'};
  const web=http.createServer((q,s)=>{let p=decodeURIComponent(q.url.split('?')[0]);if(p.endsWith('/'))p+='index.html';const f=path.join(ARREL,p==='/nedadors/lib/supabase.js'?'scripts/e2e/client-fals.js':p);fs.readFile(f,(e,b)=>{if(e){s.writeHead(404);return s.end()}s.writeHead(200,{'content-type':(T[p.split('.').pop()]||'text/plain')+';charset=utf-8'});s.end(b)})});
  await new Promise(ok=>web.listen(0,'127.0.0.1',ok));
- return{sql,usuari,atén,crides,lit,url:`http://127.0.0.1:${web.address().port}/`,para(){web.closeAllConnections?.();web.close();try{pg('pg_ctl',['-D',D+'/db','-m','immediate','stop'])}catch{}fs.rmSync(D,{recursive:true,force:true})}}}
+ return{set talla(v){est.talla=v},sql,usuari,atén,crides,lit,url:`http://127.0.0.1:${web.address().port}/`,para(){web.closeAllConnections?.();web.close();try{pg('pg_ctl',['-D',D+'/db','-m','immediate','stop'])}catch{}fs.rmSync(D,{recursive:true,force:true})}}}
 let pw;try{pw=require('playwright')}catch{pw=require(path.join(execFileSync('npm',['root','-g'],{encoding:'utf8'}).trim(),'playwright'))}
 async function mobil(b,srv,{ample=390,sw=false}={}){const c=await b.newContext({viewport:{width:ample,height:800},serviceWorkers:sw?'allow':'block',acceptDownloads:true,isMobile:true,hasTouch:true,deviceScaleFactor:2});
  await c.exposeFunction('__sb',async t=>JSON.stringify(await srv.atén(t)));await c.route(u=>!u.href.startsWith(srv.url),r=>r.abort());return c}

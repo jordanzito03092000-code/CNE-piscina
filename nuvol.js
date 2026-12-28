@@ -46,6 +46,10 @@ const NUVOL=(()=>{
   try{if(!navigator.onLine)throw Object.assign(new Error('offline'),{xarxa:1});
    const sb=await nsGet(),{data:{session}}=await sb.auth.getSession();if(!session)throw new Error('sense sessió');
    const crida=async(f,a)=>{const{data,error}=await sb.rpc(f,a);if(error)throw error;return data};
+   // Fitxes que el servidor té i aquí falten sense que ningú les hagi esborrat (memòria del mòbil perduda): es tornen a baixar.
+   {const ara=docs(),buit=![...ara.keys()].some(k=>k.startsWith('ned|'));for(const[k,b]of Object.entries(N.base)){if(b.x||b.no||b.b===undefined||k.startsWith('live|')||ara.has(k)||N.morts[k])continue;
+     // Només tenia marques a mà i s'ha tret l'última: això sí que és esborrar.
+     if(k.startsWith('ned|')&&!b.b.fitxa&&!buit)N.morts[k]={v:b.v,at:Date.now()};else{delete N.base[k];N.des=null}}}
    // 1. Rebre. Un marge de 5 minuts evita perdre un canvi que s'estava desant alhora.
    const p=await crida('sync_pull',{p_since:N.des?new Date(Date.parse(N.des)-3e5).toISOString():null}),ara=docs();
    for(const r of p.rows){const k=r.kind+'|'+r.id,b=N.base[k],l=ara.get(k);if(b?.v===r.v||N.morts[k])continue;

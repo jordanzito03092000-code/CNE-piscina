@@ -43,6 +43,7 @@ function removeGone(){const gone=new Set(RD.gone||[]);if(!gone.size||!S.swimmers
  const out=S.swimmers.filter(isG);const ids=new Set(out.map(s=>s.id));
  const nMan=(S.manual||[]).filter(m=>gone.has(m.s)||ids.has(m.s)).length;
  if(!out.length&&!nMan)return;
+ if(typeof NUVOL!=='undefined')for(const k of gone)NUVOL.treu('ned',k);
  S.swimmers=S.swimmers.filter(s=>!isG(s));S.manual=(S.manual||[]).filter(m=>!gone.has(m.s)&&!ids.has(m.s));
  for(const ev of Object.values(S.plan||{}))for(const id of ids)delete ev[id];
  for(const k of Object.keys(S.relayOut||{}))S.relayOut[k]=S.relayOut[k].filter(id=>!ids.has(id));
