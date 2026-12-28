@@ -2,14 +2,14 @@
 
 Els canvis que veuen els usuaris també són a `shared/novetats.js`.
 
-## Pendent de publicar
+## 2026-12-28
+
+### Ritmes i recuperacions signats
 
 - Ritmes AEL, AEM i AEI de menys de 200 m: surten del ritme del 200 i no de la marca de 50 o de 100.
 - Velocitat: el descans mínim passa de dues a quatre vegades el temps nedat. Els entrenaments que no hi arriben porten avís i no es canvien sols.
 - L'entrenador responsable signa sis criteris. La regularitat passa a validada; els altres esperen Nereu.
 - Correcció: a la planificació, un 25 VO₂ sortia amb el temps d'un 50.
-
-## 2026-12-28
 
 ### Seguretat i privacitat
 - Els noms i les marques només es carreguen amb compte i s'esborren del mòbil en sortir.
