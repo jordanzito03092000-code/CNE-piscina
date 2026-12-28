@@ -87,9 +87,9 @@ const assert=require('assert'),{engega,mobil,chromium}=require('./servidor.cjs')
   await p.evaluate(()=>location.hash='#nereu');await p.waitForSelector('#nrQ');assert(/calendari de tests/i.test(await q('Quan toca fer un test?')));
   await p.evaluate(()=>{location.hash='#entrenaments'});await p.waitForTimeout(80);await foto('biblioteca');
   // Tot plegat arriba a un altre mòbil i s'esborra en sortir
-  for(let i=0;i<20&&(i<3||await p.evaluate(()=>NUVOL.pendents()));i++){await p.evaluate(()=>NUVOL.sincronitza());await p.waitForTimeout(100)}assert.equal(await p.evaluate(()=>NUVOL.pendents()),0);assert.deepEqual(errs,[]);await c.close();return w};
- // El primer deixa dades al servidor: els altres dos les substitueixen, com faria qualsevol mòbil.
- for(const w of process.env.AMPLE?[+process.env.AMPLE]:[360,390,430])await va(w);
+  for(let i=0;i<40&&(i<3||await p.evaluate(()=>NUVOL.pendents()+CUES.reduce((n,c)=>n+c.pendents(),0)));i++){await p.evaluate(async()=>{await NUVOL.sincronitza();for(const c of CUES)await c.sincronitza()});await p.waitForTimeout(100)}assert.equal(await p.evaluate(()=>NUVOL.pendents()+CUES.reduce((n,c)=>n+c.pendents(),0)),0);assert.deepEqual(errs,[]);await c.close();return w};
+ // El primer deixa fitxes al servidor: els altres dos les substitueixen, com faria qualsevol mòbil. El pla, no: cada amplada comença sense, perquè el test que confirma l'anterior no hi sigui.
+ for(const w of process.env.AMPLE?[+process.env.AMPLE]:[360,390,430]){await srv.sql('delete from public.train_plans');await va(w)}
  const c=await mobil(b,srv),p=await c.newPage();await p.goto(srv.url+'manifest.webmanifest');await p.evaluate(s=>{localStorage.setItem('cne-entrenadors-auth',JSON.stringify(s));localStorage.setItem('cne-nedadors-sync','{"on":true,"name":"C"}')},ses.data);await p.goto(srv.url);await p.waitForFunction(()=>typeof NUVOL!=='undefined'&&NUVOL.estat==='ok');
  const f=await p.evaluate(()=>Object.values(S.fit||{})[0]);assert(f.tests.length>=2&&f.deb.length>=1&&f.obj.length>=1,JSON.stringify(f));assert(+await srv.sql(`select count(*) from public.sync_docs where kind='ned'`)>=2);
  console.log('seguiment: proves correctes a 360, 390 i 430 px')}catch(e){console.error('HA FALLAT',e);process.exitCode=1}finally{await b.close();srv.para()}})();
