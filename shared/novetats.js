@@ -3,6 +3,7 @@
 // per: 'piscina' (entrenadors, CNE Piscina), 'coach' (entrenadors, app dels nedadors), 'gran', 'petit'.
 (function(root){
  const LLISTA=[
+  {id:'2026-12-28-compte',d:'2026-12-28',per:['piscina'],t:'Les dades dels nedadors, més protegides',x:'Els noms i les marques només surten si has entrat amb el teu compte, i s’esborren del mòbil quan en surts. A dalt veus si tot està desat: un ✓ vol dir que sí.'},
   {id:'2026-12-26-proposta',d:'2026-12-26',per:['piscina'],t:'Quines proves convé nedar',x:'A cada competició tens una proposta per nedador: mínimes a prop, marques que cal repetir i el que li agradaria nedar. Tu l’acceptes o la canvies.',v:'#competicions',b:'Mira-ho'},
   {id:'2026-12-26-classificacions',d:'2026-12-26',per:['piscina','gran'],t:'Classificacions de Catalunya i Espanya',x:{piscina:'Veus qui té el temps, qui l’ha de repetir i a qui li falta poc, amb els dies que queden per fer la marca a cada campionat.',gran:'A la teva fitxa veus els campionats on tens el temps o hi ets a prop, i quants dies queden per fer la marca.'},v:{piscina:'#resultats',gran:'perfil'},b:'Mira-ho'},
   {id:'2026-12-26-feedback',d:'2026-12-26',per:['coach'],t:'«Com estàs», d’un cop d’ull',x:'A Avui veus amb qui cal parlar, a qui vigilar i qui està bé. Toca un nom per llegir-ne la resposta i marca-la com a parlada.',v:'cAvui',b:'Mira-ho'},

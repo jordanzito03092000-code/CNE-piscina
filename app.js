@@ -232,11 +232,12 @@ function paintTabBadge(){const urgent=fanEvents().some(e=>e.deadline&&daysTo(e.d
 async function refreshFan(force){
  if(fanLoading)return;const age=S.fan?Date.now()-S.fan.at:Infinity;if(!force&&age<3*3600e3)return;
  fanLoading=true;paintStatus();
- try{const ev=await fanFetchAll();if(ev.length){S.fan={at:Date.now(),events:ev};save()}if(force)toast('Calendari actualitzat.')}
+ try{const ev=await fanFetchAll();if(ev.length>=Math.ceil((FAN_SNAPSHOT.events||[]).length*.6)){S.fan={at:Date.now(),events:ev};save()}if(force)toast('Calendari actualitzat.')}
  catch{if(force)toast('Sense connexió amb la FAN. Es mostra la darrera còpia.')}
  fanLoading=false;if(route().tab==='competicions')render();paintTabBadge();
 }
 function paintStatus(){const el=$('#fanStatus');if(!el)return;const when=S.fan?new Date(S.fan.at):D(FAN_SNAPSHOT.checked);
+ if(typeof calEstatPinta==='function')calEstatPinta();
  el.textContent=fanLoading?'Actualitzant des de fan.ad…':`Dades de fan.ad · ${S.fan?'actualitzat '+when.toLocaleString('ca',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'còpia del '+when.toLocaleDateString('ca')}`}
 function deadlineLine(e){const d=e.deadline;if(!d)return '';const n=daysTo(d.close),plat=esc(d.platform.split(' ')[0]);
  if(n<0)return `<p class="muted small" style="margin:6px 0 0">Inscripcions ${plat} tancades el ${dmy(d.close)}</p>`;
@@ -272,10 +273,10 @@ function drawComps(){
  const list=S.past?all.filter(e=>(e.end||e.start)<t).reverse():all.filter(e=>(e.end||e.start)>=t);
  const dls=upcomingDeadlines();
  let h=`${segHTML('when',[['0','Properes'],['1','Passades']],S.past?'1':'0').replace('class="seg"','class="seg big"')}
- ${!S.past&&dls.length?`<section class="card alert" aria-label="Inscripcions"><h3>Inscripcions a punt de tancar</h3>${dls.map(e=>{const n=daysTo(e.deadline.close);return `<div class="list-row"><div class="grow"><strong>${esc(e.title)}</strong><div class="muted small">${esc(e.deadline.platform.split(' ')[0])} · tanca ${dmy(e.deadline.close)}</div></div><span class="pill${n<=3?' urgent':''}">${n===0?'Avui':n===1?'Demà':n+' dies'}</span></div>`}).join('')}</section>`:''}${!S.past&&typeof seriesAlertHTML==='function'?seriesAlertHTML(all):''}`;
+ ${typeof calEstatHTML==='function'?calEstatHTML():''}${!S.past&&dls.length?`<section class="card alert" aria-label="Inscripcions"><h3>Inscripcions a punt de tancar</h3>${dls.map(e=>{const n=daysTo(e.deadline.close);return `<div class="list-row"><div class="grow"><strong>${esc(e.title)}</strong><div class="muted small">${esc(e.deadline.platform.split(' ')[0])} · tanca ${dmy(e.deadline.close)}</div></div><span class="pill${n<=3?' urgent':''}">${n===0?'Avui':n===1?'Demà':n+' dies'}</span></div>`}).join('')}</section>`:''}${!S.past&&typeof seriesAlertHTML==='function'?seriesAlertHTML(all):''}`;
  if(!list.length)h+=`<p class="empty">${S.past?'Encara no hi ha competicions passades aquesta temporada.':'No hi ha competicions properes publicades.'}</p>`;
  let month='';list.forEach((e,i)=>{const m=D(e.start);const key=MONTHS[m.getMonth()]+' '+m.getFullYear();if(key!==month){month=key;h+=`<div class="month">${key}</div>`}h+=evCard(e,!S.past&&i===0)});
- h+=`<div class="status"><span class="muted small" id="fanStatus"></span><button class="link" id="fanRefresh">Actualitza</button></div>
+ h+=`<div id="calEstat"></div><div class="status"><span class="muted small" id="fanStatus"></span><button class="link" id="fanRefresh">Actualitza</button></div>
  <section class="card"><h3>Avisos d’inscripció a l’iPhone</h3><p class="muted small" style="margin:0 0 10px">Subscriu-te una vegada al calendari d’inscripcions i l’iPhone t’avisarà 3 dies abans que tanqui cada inscripció. Les dates surten de les normatives de la FAN i s’actualitzen soles cada dia.</p><a class="btn" href="${ICS_URL}">Activa els avisos al Calendari</a><p class="muted small" style="margin:10px 0 0">En subscriure’t, desactiva l’opció «Eliminar alertes» perquè sonin els avisos.</p></section>`;
  $('#main').innerHTML=h;paintStatus();
  $$('#main details[data-k]').forEach(d=>{if(wasOpen.has(d.dataset.k))d.open=wasOpen.get(d.dataset.k)});

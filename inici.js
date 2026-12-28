@@ -5,6 +5,7 @@ function drawInici(){
  const t=todayISO(),evs=fanEvents();
  let h=typeof nouHTML==='function'?nouHTML():'';
  // 1. Avisos
+ if(typeof calEstatHTML==='function')h+=calEstatHTML();
  const dls=upcomingDeadlines();
  if(dls.length)h+=`<section class="card alert" aria-label="Inscripcions"><h3>Inscripcions a punt de tancar</h3>${dls.map(e=>{const n=daysTo(e.deadline.close);return `<a class="list-row" href="#competicions" style="color:inherit;text-decoration:none"><div class="grow"><strong>${esc(e.title)}</strong><div class="muted small">${esc(e.deadline.platform.split(' ')[0])} · tanca ${dmy(e.deadline.close)}</div></div><span class="pill${n<=3?' urgent':''}">${n===0?'Avui':n===1?'Demà':n+' dies'}</span></a>`}).join('')}</section>`;
  if(typeof seriesAlertHTML==='function')h+=seriesAlertHTML(evs);
