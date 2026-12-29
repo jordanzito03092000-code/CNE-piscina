@@ -10,6 +10,10 @@ insert into public.assist_groups(id,name,members) values('g1','Un','[{"k":"ana",
 set local role authenticated;select pg_temp.com('c1');
 insert into public.exercise_plans(swimmer_key,kind,ref,dose) values('ana','rut','r-maluc',null),('ana','ex','pectoral','1 × 20 s'),('biel','rut','r-suau',null);
 select pg_temp.falla($$insert into public.exercise_plans(swimmer_key,kind,ref) values('ana','altre','x')$$);
+select pg_temp.falla($$insert into public.exercise_plans(swimmer_key,kind,ref,items) values('ana','ex','esquat','{esquat}')$$);
+select pg_temp.falla($$insert into public.exercise_plans(swimmer_key,kind,ref,items) values('ana','rut','r-tronc','{<b>}')$$);
+select pg_temp.falla($$insert into public.exercise_plans(swimmer_key,kind,ref,items) values('ana','rut','r-tronc','{dead-bug,null}')$$);
+insert into public.exercise_plans(swimmer_key,kind,ref,items) values('biel','rut','r-tronc','{dead-bug,bird-dog,pont-glutis}'),('biel','rut','r-competir','{}');delete from public.exercise_plans where swimmer_key='biel' and items is not null;
 select pg_temp.falla($$insert into public.exercise_plans(swimmer_key,kind,ref) values('ana','ex','<b>')$$);
 select pg_temp.com('c2');
 do $$ begin assert (select count(*) from public.exercise_plans)=1,'només el seu grup'; end $$;

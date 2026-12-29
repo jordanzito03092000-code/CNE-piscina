@@ -4,11 +4,13 @@ Els canvis que veuen els usuaris també són a `shared/novetats.js`.
 
 ## Pendent de publicar · CNE Nedadors, Exercicis
 
-Branca `exercicis-redisseny`. No es publica fins que Nereu revisi el catàleg i l'entrenador responsable ho autoritzi.
+Branca `exercicis-redisseny`. Nereu hi ha donat un vistiplau metodològic condicionat (29/12/2026). No es publica fins que es comprovin les il·lustracions, la pràctica i l'accés, se signi i l'entrenador responsable ho autoritzi.
 
-- Biblioteca nova en quatre blocs: mobilitat a casa, activació, preparació física i estiraments. 46 fitxes i 12 rutines guiades amb temporitzador opcional. Substitueix les 28 fitxes anteriors.
+- Biblioteca nova en quatre blocs: mobilitat a casa, activació, preparació física i estiraments. 44 fitxes i 12 rutines guiades amb temporitzador opcional. Substitueix les 28 fitxes anteriors.
 - Il·lustracions noves per fases, amb la postura anterior, la fletxa del moviment i, on cal, l'error.
-- Tres nivells d'accés: a casa un cop après, amb supervisió i només prescrit. L'entrenador tria rutines i exercicis per a cada nedador. No s'afegeix res al pla ni es desa si s'ha fet.
+- Visibilitat, permís individual i supervisió, per separat. Veure una fitxa no autoritza a fer-la. La força sense l'entrenador demana la seva autorització i, als petits, un adult al costat.
+- Una rutina no prescriu ni autoritza res: se salta els exercicis que no compleixen l'accés. Set rutines deixen triar entre uns límits. Les durades són estimacions fins que es cronometrin.
+- L'entrenador tria rutines i exercicis per a cada nedador. No s'afegeix res al pla ni es desa si s'ha fet.
 - Fitxa, dosi i rutina se signen per separat a `VALIDAT`. Sense les dues signatures, el nedador no les veu.
 - SQL: `nedadors/exercicis.sql` (marxa enrere: `exercicis.down.sql`). Sense el SQL la biblioteca funciona, però no es pot triar res per a un nedador. La taula antiga `exercises` no es toca i l'app ja no la llegeix.
 

@@ -29,3 +29,5 @@
 .xq{font-size:18px}.xtemps{display:flex;align-items:center;gap:16px;margin:12px 0}.xtemps output{font:700 36px Outfit,sans-serif;font-variant-numeric:tabular-nums;min-width:3ch}.xmes summary{cursor:pointer;font-weight:600;min-height:44px;padding:10px 0}
 .xnav{display:grid;grid-template-columns:1fr 2fr;gap:10px;position:sticky;bottom:calc(-20px - env(safe-area-inset-bottom));background:var(--card);padding:12px 0 calc(16px + env(safe-area-inset-bottom))}.xnav .btn{min-height:54px}
 .xfi{padding:18vh 0;text-align:center}
+.xtr{border:0;padding:0;margin:12px 0}.xtr .xok{background:var(--bg);border-radius:14px;padding:8px 12px;font-weight:400}.xtr .xok .xd{width:72px;flex:none}.xtr .xok .sub,.xseq .sub{display:block;font-weight:400}.xtr .no,.xseq .no{opacity:.62}
+.xw:disabled{opacity:.55}
