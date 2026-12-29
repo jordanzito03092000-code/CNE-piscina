@@ -24,8 +24,10 @@
  // a i b: {cnd:{mat,sor,rit,con,ini,par}, falten:[], reps, fetes, so}. Torna els motius pels quals no són comparables; buit si ho són.
  // Dos valors desconeguts no són dues condicions iguals.
  const T={mat:'material diferent',sor:'sortida diferent',ini:'inici del crono diferent',rit:'distribució del ritme diferent',con:'consigna diferent',par:'estructura diferent'};
+ // En un esforç màxim la distribució és opcional. Si no consta en un dels dos, es poden mirar de costat, però no és una equivalència confirmada.
+ const reserva=(a,b)=>a.cnd?.rit==null||b.cnd?.rit==null?'distribució del ritme no registrada':'';
  function compara(a,b){const o=[],v=(x,k)=>String(x.cnd?.[k]??(k==='par'?0:''));if(a.falten.length)o.push('falta confirmar les condicions d’avui');if(b.falten.length)o.push('les d’aquell dia no estan confirmades');
-  for(const k of Object.keys(T))if((a.cnd?.[k]!=null||b.cnd?.[k]!=null)&&v(a,k)!==v(b,k)&&!(a.falten.includes(k)||b.falten.includes(k)))o.push(T[k]);
+  for(const k of Object.keys(T))if((a.cnd?.[k]!=null||b.cnd?.[k]!=null)&&!(k==='rit'&&reserva(a,b))&&v(a,k)!==v(b,k)&&!(a.falten.includes(k)||b.falten.includes(k)))o.push(T[k]);
   if(a.reps!==b.reps)o.push('repeticions diferents');else if(a.fetes!==b.fetes)o.push('no s’han fet les mateixes repeticions');if(!bo(a.so)||!bo(b.so))o.push('recuperació no registrada');else if(a.so!==b.so)o.push('recuperació diferent');return o}
- const api={MAX,FAT,PURA,esprint,tipus,interval,recuperacio,rep,avalua,clau,compara};if(mod)module.exports=api;else root.VELOCITAT=api;
+ const api={MAX,FAT,PURA,esprint,tipus,interval,recuperacio,rep,avalua,clau,compara,reserva};if(mod)module.exports=api;else root.VELOCITAT=api;
 })(typeof self!=='undefined'?self:this);

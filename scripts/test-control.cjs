@@ -7,4 +7,11 @@ for(const o of[{pool:'50 m'},{cd:170},{st:'Esquena'},{des:'podi'},{mat:['aletes'
 let e=T.evolucio([t('2026-11-01',[59,60,61,61,62,62]),t('2026-10-01',[61,62,63,63,64,65]),t('2026-11-15',[50,50,50,50,50,50],{pool:'50 m'}),t('2026-12-01',[58,58])]);
 as.equal(e.length,2);const g=e.find(x=>x.c.pool==='25 m');as.equal(g.tests.length,3);as.equal(g.complets,2);a(g.canvi,(365/6)/63-1);as(g.segur);as.equal(e.find(x=>x.c.pool==='50 m').canvi,null);
 as(!T.evolucio([t('a',[60,61,62,63,64,65]),t('b',[60,61,62,63,64,64.5])])[0].segur);as.equal(new Set(T.PROTOCOLS.map(p=>p.id)).size,6);for(const p of T.PROTOCOLS)as(p.d%25===0&&(p.r===1||p.cd>0)&&p.nota);
+// Validesa: sense confirmar, vàlid, incomplet o amb desviacions. Val l'última anotació i les anteriors es conserven
+const pr=(d,ts,...prots)=>({...t(d,ts),...(prots.length?{prots}:{})}),six=[60,61,62,63,64,65],sis=[58,59,60,61,62,63];
+as.deepEqual([pr('a',six),pr('a',six,{ok:1}),pr('a',[60],{ok:1}),pr('a',six,{ok:0,des:['mat']}),pr('a',six,{ok:0},{ok:1})].map(T.validesa),['pendent','valid','incomplet','desviat','valid']);
+// Un test vàlid no sempre calibra: el màxim és una referència; el regular, sí, un cop confirmat
+const cal=(p,...x)=>T.calibrable({...pr('a',six,...x),c:{...c,p}});as.deepEqual([cal('max-6x100',{ok:1}),cal('vel-12x25',{ok:1}),cal('control-400',{ok:1}),cal('regular-10x100',{ok:1}),cal('regular-10x100'),cal('regular-10x100',{ok:0}),cal('inventat',{ok:1})],['no','no','no','si','pendent','no','no']);
+// Amb desviacions es conserva però no es compara; si en falta confirmar un, el canvi és provisional
+{const x=(a,b,z)=>T.evolucio([pr('2026-10-01',six,...a),pr('2026-11-01',sis,...b),...(z?[pr('2026-12-01',[50,50,50,50,50,50],{ok:0})]:[])])[0];let g=x([],[]);as(g.canvi<0&&g.provisional);g=x([{ok:1}],[{ok:1}],1);as(!g.provisional);as.equal(g.tests.length,3);as.equal(g.ult.date,'2026-11-01');as.equal(g.ant.date,'2026-10-01');as.equal(x([{ok:0}],[{ok:1}]).canvi,null)}
 console.log('OK control');

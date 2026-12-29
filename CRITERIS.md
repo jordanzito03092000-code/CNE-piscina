@@ -37,17 +37,19 @@ Cap dels 28 criteris no s'ha comprovat encara amb dades reals del CNE, tampoc el
 
 ## Com es registra i es compara el que s'ha nedat
 
-Regles de qualitat de les dades, no llindars fisiològics. Nereu: contrast del 29/12/2026. Entrenador responsable: pendent.
+Regles de qualitat de les dades, no llindars fisiològics. Nereu: vistiplau del 29/12/2026. Entrenador responsable: pendent.
 
 - L’execució té tres dimensions independents. Estructura: contínua o fraccionada; surt de les repeticions i no es pregunta, i només es marca si hi ha parades dins de la repetició. Distribució del ritme: constant, progressiva, regressiva o variable. Consigna: ritme prescrit, esforç màxim o lliure; la prevista surt de la zona.
 - Una sortida llançada vol dir que el nedador ja es mou quan comença el crono. Es registra on comença. Els seus temps no s’equiparen als de paret ni als del pòdium.
 - Només es dona per confirmat el que l’entrenador ha dit després de nedar. El previst, el que diu el text i el que surt de la zona no ho són.
 - Per proposar un calibratge, les 3 repeticions en 6 setmanes han de tenir confirmats el material, la sortida, la distribució del ritme i la consigna. Les altres s’ensenyen a part i no compten. Sempre es diu de quantes sessions surten.
 - L’entrenador pot confirmar una sessió tancada si se’n recorda. Queda escrit quan i qui ho ha fet. L’app no ho dedueix mai.
-- Dues sèries de velocitat sota fatiga només es comparen si coincideixen estil, metres, esprint, piscina, repeticions previstes i fetes, sortida cada quant, estructura, material, sortida, distribució i consigna, tot confirmat. Dos valors desconeguts no són dues condicions iguals. En un esforç màxim la distribució no s’exigeix, però si consta ha de ser la mateixa.
+- Dues sèries de velocitat sota fatiga només es comparen si coincideixen estil, metres, esprint, piscina, repeticions previstes i fetes, sortida cada quant, estructura, material, sortida, distribució i consigna, tot confirmat. Dos valors desconeguts no són dues condicions iguals. En un esforç màxim la distribució és opcional: si consta en totes dues, ha de ser la mateixa; si no consta, la comparació és orientativa i no es presenta com una equivalència confirmada.
 - El descans programat, el calculat i el tram suau són tres dades. L’app no mesura cap descans i no ho diu mai.
 - Si s’ha nedat un altre estil, uns altres metres o amb un altre material, el ritme no es valora contra l’objectiu.
-- L’esforç que diu el nedador, de 0 a 10, és voluntari. No té cap llindar ni dispara cap avís. Complir un ritme no demostra que s’hagi produït l’estímul buscat.
+- Un test només està confirmat quan, en acabar o més tard, l’entrenador diu si s’ha complert el protocol. Haver triat les condicions abans de començar no és una confirmació. Amb desviacions es conserva i es veu, però no es compara. Cada anotació queda a l’historial.
+- Que un test sigui vàlid i que una repetició serveixi per calibrar una zona són coses diferents. Un test màxim vàlid és una referència de rendiment segons el seu protocol i no calibra cap zona directament. Un test de ritme regular es pot proposar si se n’ha confirmat el protocol, i la zona la tria l’entrenador. Una consigna lliure o màxima tampoc calibra.
+- La percepció d’esforç, de 0 a 10, és la valoració del nedador, encara que l’apunti l’entrenador. És voluntària. No té cap llindar ni dispara cap avís. Complir un ritme no demostra que s’hagi produït l’estímul buscat.
 
 ## Encara sense aprovar
 

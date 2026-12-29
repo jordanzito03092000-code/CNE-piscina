@@ -86,8 +86,9 @@ Cada sessió en directe (`sync_docs`, `kind='live'`) desa el que cal per compara
 | Recuperació | `fet[i].so` menys el temps nedat; el tram suau, amb el parcial del final de l'esprint |
 | Condicions previstes | `pool` i `sets[i].cnd`: `mat` (llista; `[]` vol dir sense material), `sor`, `rit`, `con`, i si cal `ini` i `par`. Un camp que falta és «no registrat» |
 | Condicions reals | `cnd[i].v` per a tothom i `cnd[i].per[nedador]` per a les excepcions. També `st`, `d` i `k` si l'estil, els metres o la manera de nedar no eren els previstos. No toca mai el previst. `post`: confirmacions fetes després |
+| Protocol d'un test | `ned.tests[].prots[]`: `ok`, `des`, `nota`, `at`, `per`. Només creix i val l'última. `CONTROL.validesa` diu si el test és vàlid; `CONTROL.calibrable`, si les repeticions poden calibrar una zona |
 | Com s'ha cronometrat | `logs[].entry`: `crono` (toc a l'app) o `teclat` (escrit a mà) |
-| Esforç que diu el nedador | `rpe[i][nedador]`, de 0 a 10, voluntari i sense cap avís. El de tota la sessió ja és a «Com estàs», que no surt d'allà |
+| Esforç segons el nedador | `rpe[i][nedador]`, de 0 a 10, voluntari i sense cap avís. El de tota la sessió ja és a «Com estàs», que no surt d'allà |
 | Calibratge posterior | `ned.cal[].hist[]`, amb `font.sids`: les sessions d'on surt |
 
 `obj` es fixa en començar la sèrie i no es recalcula. Les sessions d'abans que existís no en tenen i no es valoren per ritme.

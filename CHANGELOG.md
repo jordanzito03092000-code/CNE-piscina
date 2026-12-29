@@ -4,7 +4,7 @@ Els canvis que veuen els usuaris també són a `shared/novetats.js`.
 
 ## Pendent de publicar
 
-Només a la branca `consolidacio`. Nereu hi dona un vistiplau condicionat el 29 de desembre, amb ajustos ja fets. Espera l'aprovació de l'entrenador responsable.
+Només a la branca `consolidacio`. Nereu hi dona el vistiplau metodològic el 29 de desembre, amb els ajustos ja fets. Espera l'aprovació de l'entrenador responsable.
 
 - Cada sèrie pot registrar material (també combinat), com se surt, la distribució del ritme i la consigna. En una sortida llançada, també on comença el crono. L'estructura surt de les repeticions. Es posa a la planificació i es confirma o es canvia en acabar la sèrie, per a tothom o per a un nedador. El previst i el real es desen a part.
 - «Sense material» i «material no registrat» són coses diferents. El que només diu el text surt com a «del text».
@@ -14,7 +14,8 @@ Només a la branca `consolidacio`. Nereu hi dona un vistiplau condicionat el 29 
 - Les sèries sense cronometrar també es confirmen, a la pantalla final. Un botó ho fa amb totes les que tenen condicions previstes i s'han fet.
 - Si s'ha nedat un altre estil o uns altres metres, es pot dir, i el ritme no es valora.
 - Velocitat sota fatiga: només es compara amb una altra sèrie si tot està confirmat i és igual, també la recuperació. Si no, es diu per què.
-- L'esforç que diu el nedador, de 0 a 10, voluntari.
+- L'esforç segons el nedador, de 0 a 10, voluntari.
+- Tests: en acabar es diu si s'ha complert el protocol, o quins canvis hi ha hagut. També es pot fer després, i cada anotació es conserva. Un test amb desviacions no es compara. Un test màxim és una referència de rendiment i no calibra cap zona.
 - Les sessions d'abans no canvien: no tenen res registrat.
 - Correcció: en directe, una sèrie amb material escrit al text ensenyava un ritme que la planificació no posava. Ara cap dels dos en posa.
 

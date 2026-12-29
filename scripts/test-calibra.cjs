@@ -32,7 +32,10 @@ for(const x of[{zone:'AEM'},{stroke:'Braça'},{dist:50},{desc:'crol amb tub'},{d
 {const teo={t:86,mmp:140,est:true,av:'x'},cal={t:88};as.deepEqual((({t,font,teo,est})=>[t,font,teo,est])(K.resol({man:84,cal,teo})),[84,'manual',86,false]);as.deepEqual((({t,font,teo,est})=>[t,font,teo,est])(K.resol({cal,teo})),[88,'calibrat',86,false]);as.deepEqual((({t,font,teo,est})=>[t,font,teo,est])(K.resol({teo})),[86,'teoric',86,true]);as.equal(K.resol({}),null);as.equal(K.resol({teo:{t:NaN},man:0}),null);as.equal(K.resol({cal}).t,88)}
 as.deepEqual(cd([ses('2027-01-15',set(),[88,88],{id:'s1'}),ses('2027-01-18',set(),[88],{id:'s2'})])[0].sids.sort(),['s1','s2']);
 as.equal(K.candidats({sessions:[ses('2027-01-15',set(),[88,88,88])],sw:'un-altre',avui:'2027-01-20'}).length,0);
-c=cd([],[{date:'2027-01-12',c:{r:10,d:100,st:'Lliure',pool:'25 m',des:'paret',mat:[]},ts:Array(10).fill(86)}]);as.equal(c[0].z,'');as.throws(()=>K.fixa([],c[0],e('x',1,86)));as.equal(cd([],[{date:'2027-01-12',c:{r:10,d:100,st:'Lliure',pool:'25 m',des:'paret',mat:['pales']},ts:Array(10).fill(86)}]).length,0);
+// Test: triar les condicions no és confirmar-les, i un test màxim vàlid no calibra cap zona
+const TT=(p,prots,x={})=>[{id:'t1',date:'2027-01-12',c:{p,r:10,d:100,st:'Lliure',pool:'25 m',des:'paret',mat:[],...x},ts:Array(10).fill(86),...(prots?{prots}:{})}];
+c=cd([],TT('regular-10x100'));as.deepEqual([c[0].ok,c[0].n,c[0].pend.n,c[0].pend.on[0].sid],[false,0,10,'t1']);as.equal(cd([],TT('regular-10x100',[{ok:0,des:['desc']}])).length,0);as.equal(cd([],TT('max-6x100',[{ok:1}])).length,0);as.equal(cd([],TT('control-400',[{ok:1}])).length,0);as.equal(cd([],TT(undefined,[{ok:1}])).length,0);
+c=cd([],TT('regular-10x100',[{ok:1}]));as(c[0].ok);as.equal(c[0].z,'');as.throws(()=>K.fixa([],c[0],e('x',1,86)));as.equal(cd([],[{date:'2027-01-12',c:{p:'regular-10x100',r:10,d:100,st:'Lliure',pool:'25 m',des:'paret',mat:['pales']},ts:Array(10).fill(86),prots:[{ok:1}]}]).length,0);
 // La zona és la prescrita: nedar un AEM a ritme d'AEI no el converteix en AEI.
 const s=set({reps:4,zone:'AEM',timed:true}),q=C.serie(s,{nedadors:[{id:'a',ts:[85.3,85.3,85.3,85.3],t:87.9}]});as.equal(s.zone,'AEM');as.equal(q.rit,'be');as(!('zona'in q)&&!('zone'in q));
 // Repeticions dins del marge sobre les programades. A velocitat i als tests al màxim, més ràpid no és cap fallada; a la resta, sí que es diu.
