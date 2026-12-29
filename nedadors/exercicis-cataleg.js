@@ -5,6 +5,7 @@
 //  ind: '' · 'autoritza' (per fer-lo sense l'entrenador cal el seu permís individual) · 'prescriu' (cal prescripció individual sempre).
 //  sup: 1 = amb l'entrenador al costat, també si està prescrit.
 // dosiInd: la quantitat la posa l'entrenador a cada nedador; el catàleg no en proposa cap.
+// d: descans entre sèries, en segons, quan no hi ha v.
 // t: segons per al temporitzador (per costat si n'hi ha dos). v: [sèries, segons per sèrie, descans], només per estimar durades i dir el descans.
 // var: variants amb accés propi. A les rutines s'escriuen 'exercici:variant'.
 const EXCAT=(()=>{
@@ -93,46 +94,46 @@ const E=[
 // ——— Tronc ———
 {id:'dead-bug',b:'for',sub:'Tronc',nom:'Escarabat (dead bug)',obj:['tronc'],reg:['tronc'],mat:['estora'],niv:1,ctx:['casa','piscina','gimnas'],vis:'tots',ind:'autoritza',sup:0,
  objectiu:'Mantenir el tronc quiet mentre braços i cames es mouen.',natacio:'A l\'aigua braços i cames empenyen des d\'un tronc que no s\'ha de doblegar.',
- com:['Panxa amunt, braços al sostre i genolls sobre els malucs.','Treu l\'aire i allarga un braç i la cama contrària.','Torna i canvia.'],pista:'La lumbar no canvia de lloc.',dosi:'2 × 5-6 per costat, lents',v:[2,[50,65],[30,45]],
+ com:['Panxa amunt, braços al sostre i genolls sobre els malucs.','Treu l\'aire i allarga un braç i la cama contrària.','Torna i canvia.'],pista:'La lumbar no canvia de lloc.',dosi:'2 × 5-6 per costat, lents',v:[2,[50,65],[30,60]],
  err:['Separar la lumbar de terra','Aguantar la respiració'],facil:'Només toca a terra amb un taló, braços quiets.',prog:'Cama més a prop de terra.',pre:'Trobar la posició de la lumbar a terra.',font:['ofici']},
 {id:'bird-dog',b:'for',sub:'Tronc',nom:'Braç i cama contraris (bird dog)',obj:['tronc','escapula'],reg:['tronc','esquena'],mat:['estora'],niv:1,ctx:['casa','piscina','gimnas'],vis:'tots',ind:'autoritza',sup:0,
  objectiu:'Control del tronc contra el gir.',natacio:'Braç llarg endavant i maluc quiet: la mateixa idea que lliscar a crol.',
- com:['A quatre grapes, esquena llarga.','Allarga una cama i el braç contrari.','Aguanta un moment i torna sense caure de costat.'],pista:'Llarg, no alt.',dosi:'2 × 5-6 per costat, 3 segons',v:[2,[50,65],[30,45]],
+ com:['A quatre grapes, esquena llarga.','Allarga una cama i el braç contrari.','Aguanta un moment i torna sense caure de costat.'],pista:'Llarg, no alt.',dosi:'2 × 5-6 per costat, 3 segons',v:[2,[50,65],[30,60]],
  err:['Pujar massa la cama','Girar el maluc'],facil:'Només la cama o només el braç.',prog:'Ajunta colze i genoll abans de tornar a allargar.',pre:'Gat i vaca.',font:['ofici']},
 {id:'planxa-frontal',b:'for',sub:'Tronc',nom:'Planxa frontal',obj:['tronc'],reg:['tronc','espatlla'],mat:['estora'],niv:1,ctx:['piscina','gimnas'],vis:'tots',ind:'',sup:1,
  objectiu:'Aguantar una línia recta sense que el maluc caigui.',natacio:'Entrena la tensió per mantenir el cos alineat. No substitueix aprendre la posició a l\'aigua.',
- com:['Colzes sota les espatlles, genolls a terra.','Prem glutis i empeny el terra.','Aguanta la línia i respira. Amb els genolls a terra ja és l\'exercici sencer.'],pista:'Orella, maluc i genoll en línia.',dosi:'1 o 2 × 10-20 s',t:15,v:[[1,2],[10,20],[30,45]],
+ com:['Colzes sota les espatlles, genolls a terra.','Prem glutis i empeny el terra.','Aguanta la línia i respira. Amb els genolls a terra ja és l\'exercici sencer.'],pista:'Orella, maluc i genoll en línia.',dosi:'1 o 2 × 10-20 s',t:15,v:[[1,2],[10,20],[30,60]],
  err:['Maluc que cau o que puja','Aguantar temps amb mala posició'],facil:'Avantbraços en un banc.',prog:'Aixecar els genolls. Abans que més temps, més qualitat.',pre:'Bird dog controlat.',stop:'Es para quan el maluc cau, encara que quedi temps.',font:['ofici']},
 {id:'planxa-lateral',b:'for',sub:'Tronc',nom:'Planxa lateral',obj:['tronc','escapula'],reg:['tronc','espatlla'],mat:['estora'],niv:2,ctx:['gimnas','piscina'],vis:'grans',ind:'',sup:1,
  objectiu:'Control lateral del tronc i suport d\'espatlla.',natacio:'Ajuda a mantenir el cos llarg quan rota.',
- com:['De costat, colze sota l\'espatlla.','Empeny el terra i puja el maluc.','Aguanta la línia i respira.'],pista:'Empeny el terra lluny de l\'orella.',dosi:'2 × 8-15 s per costat',t:12,v:[2,[20,35],[30,45]],
+ com:['De costat, colze sota l\'espatlla.','Empeny el terra i puja el maluc.','Aguanta la línia i respira.'],pista:'Empeny el terra lluny de l\'orella.',dosi:'2 × 8-15 s per costat',t:12,v:[2,[20,35],[30,60]],
  err:['Enfonsar-se sobre l\'espatlla','Girar el pit cap a terra'],facil:'Genolls doblegats a terra.',prog:'Peus un sobre l\'altre, després braç amunt.',pre:'Planxa frontal amb bona línia.',stop:'Molèstia a l\'espatlla de suport.',font:['ofici']},
 {id:'fletxa-terra',b:'for',sub:'Tronc',nom:'Fletxa a terra',obj:['tronc','potencia'],reg:['tronc'],mat:['estora'],niv:2,ctx:['gimnas','piscina'],vis:'grans',ind:'',sup:1,
  objectiu:'Aguantar el tronc amb braços i cames lluny.',natacio:'És la forma que busquem després de la sortida i del viratge.',
- com:['Panxa amunt, genolls doblegats i lumbar a terra.','Allarga només els braços, o només les cames.','Ajunta-ho quan cada part surti bé sola.'],pista:'Costelles avall, respira.',dosi:'1 o 2 × 8-15 s',t:10,v:[[1,2],[8,15],[30,45]],
+ com:['Panxa amunt, genolls doblegats i lumbar a terra.','Allarga només els braços, o només les cames.','Ajunta-ho quan cada part surti bé sola.'],pista:'Costelles avall, respira.',dosi:'1 o 2 × 8-15 s',t:10,v:[[1,2],[8,15],[30,60]],
  err:['Lumbar que se separa','Coll en tensió','Aguantar la respiració'],facil:'Genolls doblegats i braços al sostre.',prog:'Primer els braços o primer les cames, mai tot de cop.',pre:'Escarabat amb la lumbar quieta.',stop:'Dolor lumbar.',font:['ofici']},
 {id:'antirotacio',b:'for',sub:'Tronc',nom:'Press antirotació amb goma',obj:['tronc'],reg:['tronc'],mat:['goma'],niv:2,ctx:['gimnas'],vis:'grans',ind:'',sup:1,
  objectiu:'Que el tronc no giri quan el tiren de costat.',natacio:'A crol i esquena les forces de braços i cames fan girar el cos. Cal poder-ho controlar.',
- com:['De costat a l\'ancoratge, mans al pit.','Estira els braços endavant.','Aguanta dos segons i torna.'],pista:'Melic endavant tota l\'estona.',dosi:'2 × 6-8 per costat, goma suau',v:[2,[50,70],[30,45]],
+ com:['De costat a l\'ancoratge, mans al pit.','Estira els braços endavant.','Aguanta dos segons i torna.'],pista:'Melic endavant tota l\'estona.',dosi:'2 × 6-8 per costat, goma suau',v:[2,[50,70],[30,60]],
  err:['Girar cap a la goma','Encongir les espatlles'],facil:'Més a prop de l\'ancoratge.',prog:'Peus més junts, o un genoll a terra.',pre:'Ancoratge comprovat per l\'entrenador.',font:['ofici']},
 // ——— Escàpula ———
 {id:'flexio-escapular',b:'for',sub:'Escàpula',nom:'Flexió escapular',obj:['escapula'],reg:['espatlla'],mat:['estora'],niv:1,ctx:['piscina','gimnas','casa'],vis:'tots',ind:'autoritza',sup:0,
  objectiu:'Separar i ajuntar les escàpules amb els colzes estirats.',natacio:'El serrat ajuda l\'escàpula a girar quan el braç va amunt.',
- com:['A quatre grapes, colzes estirats.','Deixa baixar el pit entre les espatlles.','Empeny el terra i puja l\'esquena alta.'],pista:'Els colzes no es dobleguen.',dosi:'2 × 8-10, lents',v:[2,[30,45],[30,45]],
+ com:['A quatre grapes, colzes estirats.','Deixa baixar el pit entre les espatlles.','Empeny el terra i puja l\'esquena alta.'],pista:'Els colzes no es dobleguen.',dosi:'2 × 8-10, lents',v:[2,[30,45],[30,60]],
  err:['Doblegar els colzes','Moure la lumbar'],facil:'La variant a la paret.',prog:'En planxa, només amb l\'entrenador al costat.',pre:'Cap.',stop:'Dolor de canell o d\'espatlla.',font:['ofici'],
  var:{paret:{nom:'Flexió escapular a la paret',mat:['paret'],dib:'escapular-paret',com:['Dret, mans a la paret i colzes estirats.','Deixa que el pit s\'acosti una mica a la paret.','Empeny i separa l\'esquena alta.'],pista:'Els colzes no es dobleguen.',err:['Doblegar els colzes','Moure tot el cos'],facil:'Peus més a prop de la paret.'}}},
 {id:'t-i-w',b:'for',sub:'Escàpula',nom:'T i W boca avall',obj:['escapula'],reg:['espatlla','esquena'],mat:['estora'],niv:2,ctx:['gimnas','piscina'],vis:'grans',ind:'',sup:1,
  objectiu:'Resistència de la musculatura que aguanta l\'escàpula.',natacio:'Complementa la feina repetida de la braçada.',
- com:['Boca avall, front sobre una tovallola.','W: colzes enrere. T: braços en creu.','Aixeca un dit, aguanta i baixa.'],pista:'Poc recorregut i coll tranquil.',dosi:'1 o 2 × 5-6 de cada, sense pes',v:[[1,2],[35,50],[45,60]],
+ com:['Boca avall, front sobre una tovallola.','W: colzes enrere. T: braços en creu.','Aixeca un dit, aguanta i baixa.'],pista:'Poc recorregut i coll tranquil.',dosi:'1 o 2 × 5-6 de cada, sense pes',v:[[1,2],[35,50],60],
  err:['Encongir les espatlles','Aixecar el pit per pujar més'],facil:'Només la W.',prog:'Una pausa més llarga a dalt.',pre:'Flexió escapular controlada.',stop:'Pessic o molèstia a l\'espatlla.',font:['mcka','yoma','ofici']},
 {id:'rotacio-externa',b:'for',sub:'Escàpula',nom:'Rotació externa amb goma',obj:['escapula'],reg:['espatlla'],mat:['goma','cinta'],niv:2,ctx:['gimnas','piscina'],vis:'grans',ind:'',sup:1,
  objectiu:'Força i resistència dels rotadors externs.',natacio:'La braçada treballa molt la rotació interna. Aquest és el complement. No garanteix que l\'espatlla no faci mal.',
- com:['Colze al costat, amb una tovallola plegada.','Gira la mà enfora.','Torna en tres segons.'],pista:'El colze no es mou.',dosi:'2 × 10-12 per braç, goma suau',v:[2,[80,100],[45,60]],
+ com:['Colze al costat, amb una tovallola plegada.','Gira la mà enfora.','Torna en tres segons.'],pista:'El colze no es mou.',dosi:'2 × 10-12 per braç, goma suau',v:[2,[80,100],60],
  err:['Girar el tronc','Goma massa dura','Doblegar el canell'],facil:'Sense goma, estirat de costat.',prog:'Tornada més lenta, abans que més goma.',pre:'Sense dolor d\'espatlla en repòs.',stop:'Qualsevol dolor a l\'espatlla.',font:['mcka','yoma']},
 // ——— Tracció i empenta ———
 {id:'rem-goma',b:'for',sub:'Tracció i empenta',nom:'Rem amb goma',obj:['traccio','escapula'],reg:['esquena','espatlla'],mat:['goma'],niv:1,ctx:['gimnas','piscina'],vis:'tots',ind:'',sup:1,
  objectiu:'Aprendre a estirar coordinant braç i escàpula.',natacio:'Força general d\'estirar. No imita la braçada ni ho pretén.',
- com:['Goma ancorada a l\'altura del pit.','Porta el colze enrere i deixa que l\'escàpula l\'acompanyi.','Torna frenant, també amb l\'escàpula.'],pista:'Colze i escàpula, alhora.',dosi:'2 × 8-12, goma suau',v:[2,[30,45],[45,60]],
+ com:['Goma ancorada a l\'altura del pit.','Porta el colze enrere i deixa que l\'escàpula l\'acompanyi.','Torna frenant, també amb l\'escàpula.'],pista:'Colze i escàpula, alhora.',dosi:'2 × 8-12, goma suau',v:[2,[30,45],60],
  err:['Ajuntar les escàpules amb força al final','Tirar el cos enrere','Encongir les espatlles'],facil:'Més a prop de l\'ancoratge.',prog:'Un braç, sense girar el tronc.',pre:'Goma i ancoratge comprovats per l\'entrenador.',font:['yoma','guo']},
 {id:'rem-invertit',b:'for',sub:'Tracció i empenta',nom:'Rem invertit a la barra',obj:['traccio'],reg:['esquena','tronc'],mat:['barra'],niv:2,ctx:['gimnas'],vis:'grans',ind:'',sup:1,
  objectiu:'Estirar el propi cos amb el tronc ferm.',natacio:'Força de tracció regulable, pas previ a la dominada.',
@@ -144,20 +145,20 @@ const E=[
  err:['Maluc que cau','Colzes oberts a 90°'],facil:'Mans a la paret, després en un banc.',prog:'Baixada en tres segons.',pre:'Planxa frontal amb bona línia.',stop:'Dolor al davant de l\'espatlla.',font:['guo','ofici']},
 {id:'dominada-ajuda',b:'for',sub:'Tracció i empenta',nom:'Dominada amb ajuda',obj:['traccio'],reg:['esquena','espatlla'],mat:['barra','goma'],niv:3,ctx:['gimnas'],vis:'assignat',ind:'prescriu',sup:1,
  objectiu:'Força de tracció vertical.',natacio:'Hi ha relació entre força del tren superior i velocitat, però que millorar-la faci nedar més ràpid no està clar.',
- com:['Penja\'t amb la goma d\'ajuda.','Baixa les escàpules i puja portant els colzes a les costelles.','Baixa controlant fins a estirar els braços.'],pista:'Colzes a les butxaques.',dosi:'La posa l\'entrenador per a cada nedador',dosiInd:1,
+ com:['Penja\'t amb la goma d\'ajuda.','Baixa les escàpules i puja portant els colzes a les costelles.','Baixa controlant fins a estirar els braços.'],pista:'Colzes a les butxaques.',dosi:'La posa l\'entrenador per a cada nedador',dosiInd:1,d:[60,90],
  err:['Balancejar-se','Deixar-se caure','Encongir les espatlles'],facil:'Rem invertit.',prog:'Menys ajuda.',pre:'Rem invertit controlat i cap molèstia d\'espatlla. Barra i goma comprovades per l\'entrenador.',stop:'Qualsevol dolor d\'espatlla o de colze.',font:['muniz','guo']},
 // ——— Cames ———
 {id:'esquat',b:'for',sub:'Cames',nom:'Esquat',obj:['cames'],reg:['cuixa','maluc'],mat:['cap'],niv:1,ctx:['gimnas','piscina','casa'],vis:'tots',ind:'autoritza',sup:0,
  objectiu:'Aprendre a ajupir-se i empènyer amb les dues cames.',natacio:'És el patró de la impulsió a la paret i la base per saltar.',
- com:['Peus a l\'amplada dels malucs, braços endavant.','Seu enrere i avall.','Empeny el terra i puja.'],pista:'Genolls cap als dits del peu.',dosi:'2 × 6-8, sense pes',v:[2,[25,35],[45,60]],
+ com:['Peus a l\'amplada dels malucs, braços endavant.','Seu enrere i avall.','Empeny el terra i puja.'],pista:'Genolls cap als dits del peu.',dosi:'2 × 6-8, sense pes',v:[2,[25,35],60],
  err:['Talons enlaire','Genolls endins','Esquena rodona'],facil:'Fins a tocar una cadira.',prog:'Braços en fletxa si no arqueges la lumbar.',pre:'Cap.',stop:'Dolor de genoll.',font:['guo','ofici']},
 {id:'frontissa',b:'for',sub:'Cames',nom:'Frontissa de maluc amb pal',obj:['cames','potencia'],reg:['maluc','cuixa','esquena'],mat:['pal'],niv:1,ctx:['gimnas','piscina'],vis:'tots',ind:'',sup:1,
  objectiu:'Doblegar pel maluc amb l\'esquena llarga.',natacio:'És la posició carregada al poyet i la preparació del salt.',
- com:['Pal tocant cap, esquena i sacre.','Porta el maluc enrere.','Torna prement els glutis.'],pista:'Tanca una porta amb el cul.',dosi:'2 × 6-8, sense pes',v:[2,[25,35],[45,60]],
+ com:['Pal tocant cap, esquena i sacre.','Porta el maluc enrere.','Torna prement els glutis.'],pista:'Tanca una porta amb el cul.',dosi:'2 × 6-8, sense pes',v:[2,[25,35],60],
  err:['Arrodonir l\'esquena','Convertir-ho en un esquat'],facil:'D\'esquena a la paret, tocar-la amb el cul.',prog:'Sense pal. Pes només amb prescripció.',pre:'Cap.',stop:'Dolor lumbar.',font:['ofici']},
 {id:'pont-glutis',b:'for',sub:'Cames',nom:'Pont de glutis',obj:['cames','tronc'],reg:['maluc','cuixa'],mat:['estora'],niv:1,ctx:['casa','gimnas','piscina'],vis:'tots',ind:'autoritza',sup:0,
  objectiu:'Estendre el maluc amb el gluti, no amb la lumbar.',natacio:'Estendre el maluc és part de la sortida, del viratge i de la cama de braça.',
- com:['Panxa amunt, peus a prop dels glutis.','Empeny amb els talons i puja el maluc.','Aguanta dos segons i baixa.'],pista:'Costelles avall a dalt de tot.',dosi:'2 × 8-10',v:[2,[35,50],[45,60]],
+ com:['Panxa amunt, peus a prop dels glutis.','Empeny amb els talons i puja el maluc.','Aguanta dos segons i baixa.'],pista:'Costelles avall a dalt de tot.',dosi:'2 × 8-10',v:[2,[35,50],60],
  err:['Pujar arquejant la lumbar','Obrir o tancar els genolls'],facil:'Recorregut més curt.',prog:'Un peu un moment enlaire, sense que caigui el maluc.',pre:'Cap.',stop:'Rampa darrere la cuixa: descansa.',font:['ofici']},
 {id:'gambada-enrere',b:'for',sub:'Cames',nom:'Gambada enrere',obj:['cames'],reg:['cuixa','maluc'],mat:['cap'],niv:2,ctx:['gimnas'],vis:'grans',ind:'',sup:1,
  objectiu:'Força i control a una cama.',natacio:'A la sortida amb un peu davant, cada cama fa una feina diferent.',
@@ -165,15 +166,15 @@ const E=[
  err:['Genoll que cau endins','Tirar el tronc endavant'],facil:'Agafat a la paret i sense baixar tant.',prog:'Pausa de dos segons a baix.',pre:'Esquat controlat.',stop:'Dolor de genoll.',font:['guo','ofici']},
 {id:'puntes-peu',b:'for',sub:'Cames',nom:'Puntes de peu',obj:['cames','turmell'],reg:['turmell'],mat:['paret'],niv:1,ctx:['gimnas','piscina','casa'],vis:'tots',ind:'autoritza',sup:0,
  objectiu:'Força del bessó en tot el recorregut.',natacio:'El turmell és l\'últim que empeny a la sortida i al viratge.',
- com:['Dret, una mà a la paret.','Puja recte, amb el pes repartit a l\'avantpeu.','Baixa en tres segons.'],pista:'Pes a tot l\'avantpeu, no en un sol dit.',dosi:'2 × 10-12',v:[2,[45,60],[45,60]],
+ com:['Dret, una mà a la paret.','Puja recte, amb el pes repartit a l\'avantpeu.','Baixa en tres segons.'],pista:'Pes a tot l\'avantpeu, no en un sol dit.',dosi:'2 × 10-12',v:[2,[45,60],60],
  err:['Rebotar','Tombar el peu cap enfora o cap endins'],facil:'Amb més suport de les mans.',prog:'A una cama, amb l\'entrenador.',pre:'Cap.',stop:'Dolor al taló o al tendó d\'Aquil·les.',font:['ofici']},
 {id:'adductors-pilota',b:'for',sub:'Cames',nom:'Prémer la pilota amb els genolls',obj:['cames'],reg:['cuixa','maluc'],mat:['pilota','estora'],niv:1,ctx:['gimnas','piscina'],vis:'assignat',ind:'prescriu',sup:1,
  objectiu:'Força suau dels adductors sense moviment.',natacio:'Només quan l\'entrenador hi veu un objectiu per a tu. No és un exercici per a tots els bracistes.',
- com:['Panxa amunt, pilota tova entre els genolls.','Prem a poc a poc.','Aguanta respirant i deixa anar.'],pista:'Prem fluix, com si l\'abracessis.',dosi:'1 o 2 × 5 contraccions lleugeres de 5 s',t:5,v:[[1,2],[35,45],[30,45]],
+ com:['Panxa amunt, pilota tova entre els genolls.','Prem a poc a poc.','Aguanta respirant i deixa anar.'],pista:'Prem fluix, com si l\'abracessis.',dosi:'1 o 2 × 5 contraccions lleugeres de 5 s',t:5,v:[[1,2],[35,45],60],
  err:['Prémer de cop','Aguantar la respiració'],facil:'Prémer molt suau.',prog:'Cames més estirades.',pre:'Sense dolor d\'engonal.',stop:'Dolor a l\'engonal.',font:['ofici']},
 {id:'os',b:'for',sub:'Cames',nom:'Caminar com l\'os',obj:['tronc','escapula'],reg:['tronc','espatlla'],mat:['estora'],niv:1,ctx:['gimnas','piscina'],vis:'tots',ind:'',sup:1,
  objectiu:'Coordinar mans i peus amb el tronc quiet, jugant.',natacio:'Coordinació creuada de braços i cames i suport d\'espatlla.',
- com:['Mans i peus a terra, genolls un pam enlaire.','Avança mà i peu contraris.','Passes curtes i silencioses.'],pista:'Que no caigui un got que portes a l\'esquena.',dosi:'2 × 5-8 m',v:[2,[20,35],[45,60]],
+ com:['Mans i peus a terra, genolls un pam enlaire.','Avança mà i peu contraris.','Passes curtes i silencioses.'],pista:'Que no caigui un got que portes a l\'esquena.',dosi:'2 × 5-8 m',v:[2,[20,35],60],
  err:['Pujar el maluc','Anar de pressa'],facil:'Genolls a terra.',prog:'Enrere i de costat.',pre:'Bird dog.',stop:'Dolor de canell.',font:['ofici']},
 // ——— Potència ———
 {id:'aterratge',b:'for',sub:'Potència',nom:'Aterratge: aprendre a frenar',obj:['potencia'],reg:['cuixa','maluc'],mat:['cap'],niv:2,ctx:['gimnas'],vis:'grans',ind:'',sup:1,
@@ -182,11 +183,11 @@ const E=[
  err:['Genolls endins','Deixar-se caure','Continuar movent-se'],facil:'Més lent i menys avall.',prog:'Baixar una mica més de pressa, sempre frenant.',pre:'Esquat i frontissa ben fets. Terra sec i calçat.',stop:'Dolor de genoll o de turmell.',font:['muniz','ofici']},
 {id:'salt-vertical',b:'for',sub:'Potència',nom:'Salt vertical',obj:['potencia'],reg:['cuixa','maluc'],mat:['cap'],niv:3,ctx:['gimnas'],vis:'assignat',ind:'prescriu',sup:1,
  objectiu:'Força ràpida de cames.',natacio:'Treballa l\'empenta de cames. Saltar més no garanteix sortir millor: la sortida s\'entrena també al poyet.',
- com:['Impuls curt i braços enrere.','Salta recte amunt.','Aterra quiet i descansa abans del següent.'],pista:'Cada salt, fresc i net.',dosi:'La posa l\'entrenador. Pocs salts, descans complet',dosiInd:1,
+ com:['Impuls curt i braços enrere.','Salta recte amunt.','Aterra quiet i descansa abans del següent.'],pista:'Cada salt, fresc i net.',dosi:'La posa l\'entrenador. Pocs salts, descans complet',dosiInd:1,d:[120,180],
  err:['Encadenar salts cansat','Aterrar amb els genolls endins'],facil:'Aterratge: caure i frenar.',prog:'Salt horitzontal.',pre:'Aterratge estable, sense dolor de genoll ni de taló.',stop:'Es para quan el salt o l\'aterratge empitjora.',font:['muniz','guo']},
 {id:'salt-horitzontal',b:'for',sub:'Potència',nom:'Salt horitzontal amb els peus junts',obj:['potencia'],reg:['cuixa','maluc'],mat:['cap'],niv:3,ctx:['gimnas'],vis:'assignat',ind:'prescriu',sup:1,
  objectiu:'Empènyer endavant i frenar bé.',natacio:'La sortida i el viratge empenyen més endavant que amunt.',
- com:['Impuls curt, pes al mig del peu.','Empeny el terra enrere.','Aterra amb els dos peus i aguanta.'],pista:'Llarg només si aterres quiet.',dosi:'La posa l\'entrenador. Pocs salts, descans complet',dosiInd:1,
+ com:['Impuls curt, pes al mig del peu.','Empeny el terra enrere.','Aterra amb els dos peus i aguanta.'],pista:'Llarg només si aterres quiet.',dosi:'La posa l\'entrenador. Pocs salts, descans complet',dosiInd:1,d:[120,180],
  err:['Caure endavant','Buscar distància sense control'],facil:'Salts curts, a mitja força.',prog:'La decideix l\'entrenador.',pre:'Salt vertical amb bon aterratge. Mai en terra moll.',stop:'Es para quan l\'aterratge empitjora.',font:['muniz']},
 // ——— Estiraments ———
 {id:'dorsal-genolls',b:'est',nom:'Dorsal de genolls',obj:['flex','espatlla'],reg:['esquena','espatlla'],mat:['estora'],niv:1,ctx:['casa','piscina'],vis:'tots',ind:'',sup:0,
@@ -196,7 +197,7 @@ const E=[
 {id:'brac-creuat',b:'est',nom:'Braç creuat davant del pit',obj:['flex','espatlla'],reg:['espatlla'],mat:['cap'],niv:1,ctx:['casa','piscina'],vis:'assignat',ind:'prescriu',sup:0,
  objectiu:'Estirar suau el darrere de l\'espatlla.',natacio:'Només si l\'entrenador hi ha vist una necessitat. No tothom el necessita.',
  com:['Creua el braç davant del pit.','Aguanta\'l per sobre del colze.','Espatlla avall i respira.'],pista:'Es nota al darrere, mai al davant.',dosi:'La posa l\'entrenador per a cada nedador',dosiInd:1,
- err:['Estirar del colze amb força','Pujar l\'espatlla'],facil:'Recolzat a la paret, per fixar l\'escàpula.',prog:'No en cal cap.',pre:'Una necessitat identificada per l\'entrenador i cap dolor.',stop:'Pessic al davant.',font:['yoma','behm']},
+ err:['Estirar del colze amb força','Pujar l\'espatlla'],facil:'Recolzat a la paret, per fixar l\'escàpula.',prog:'No en cal cap.',pre:'Comprovació individual de l\'entrenador: una necessitat clara, sense dolor ni signes d\'inestabilitat.',stop:'Pessic al davant.',font:['yoma','behm']},
 {id:'pectoral',b:'est',nom:'Pectoral al marc de la porta',obj:['flex','espatlla'],reg:['espatlla'],mat:['paret'],niv:2,ctx:['casa','gimnas'],vis:'assignat',ind:'prescriu',sup:1,
  objectiu:'Allargar el pectoral sense estirar el davant de l\'espatlla.',natacio:'Només quan l\'entrenador l\'ha posat per a tu. No tothom el necessita.',
  com:['Avantbraç al marc, colze sota l\'espatlla.','Fes una passa curta.','Atura\'t a la primera tensió al pit.'],pista:'Tensió al pit, no a l\'articulació.',dosi:'La posa l\'entrenador per a cada nedador',dosiInd:1,
@@ -215,21 +216,21 @@ const E=[
  err:['Arquejar la lumbar per arribar més lluny'],facil:'Coixí sota el genoll i sense avançar.',prog:'Braç del mateix costat amunt.',pre:'Cap.',stop:'Pessic a l\'engonal o dolor de genoll.',font:['donti','behm','ofici']},
 {id:'bessons',b:'est',nom:'Bessons a la paret',obj:['flex','turmell'],reg:['turmell'],mat:['paret'],niv:1,ctx:['casa','piscina'],vis:'tots',ind:'',sup:0,
  objectiu:'Allargar el bessó.',natacio:'Batuda i impulsos el deixen tibant, i això pot limitar el turmell.',
- com:['Mans a la paret.','Una cama enrere, taló a terra.','Acosta el cos fins a notar tensió.'],pista:'Taló enganxat, peu recte.',dosi:'1 o 2 × 20-30 s per cama',t:25,v:[[1,2],[45,65],15],
- err:['Girar el peu enfora','Aixecar el taló'],facil:'Peu més a prop.',prog:'Genoll una mica doblegat.',pre:'Cap.',stop:'Dolor al tendó d\'Aquil·les.',font:['donti','behm','ofici']},
+ com:['Mans a la paret.','Una cama enrere, genoll estirat i taló a terra.','Acosta el cos fins a notar tensió.'],pista:'Taló enganxat, peu recte.',dosi:'1 o 2 × 20-30 s per cama',t:25,v:[[1,2],[45,65],15],
+ err:['Girar el peu enfora','Aixecar el taló'],facil:'Peu més a prop.',prog:'La variant amb el genoll de darrere una mica doblegat i el taló a terra.',pre:'Cap.',stop:'Dolor al tendó d\'Aquil·les.',font:['donti','behm','ofici']},
 {id:'papallona-assegut',b:'est',nom:'Papallona assegut',obj:['flex','maluc'],reg:['maluc','cuixa'],mat:['estora'],niv:1,ctx:['casa'],vis:'tots',ind:'',sup:0,
  objectiu:'Obrir el maluc i allargar els adductors sense empènyer.',natacio:'Opcional, si et fa falta. No és obligatori per a cap bracista.',
  com:['Assegut, plantes dels peus juntes.','Esquena llarga.','Deixa que els genolls baixin sols.'],pista:'No els empenyis amb els colzes.',dosi:'1 o 2 × 20-30 s',t:25,v:[[1,2],[20,30],15],
  err:['Rebotar','Empènyer els genolls'],facil:'Assegut sobre un coixí, peus més lluny.',prog:'No en cal cap.',pre:'Cap.',stop:'Dolor a la cara interna del genoll o a l\'engonal.',font:['donti','behm','ofici']}];
 // Rutines. L'accés surt dels exercicis: posar una rutina no prescriu ni autoritza cap exercici.
-// fix: sempre hi són. tria: {de, min, max, def, no}: se'n tria de min a max; def, la proposta; no, parelles que repeteixen feina. cond: què cal abans.
+// fix: sempre hi són. tria: {de, min, max, def, no}: se'n tria de min a max; def, la proposta; avis, parelles que s'assemblen: es poden ajuntar, però no per defecte. cond: què cal abans.
 const RUT=[
  {id:'r-espatlla',b:'mob',vis:'grans',nom:'Espatlles i esquena',qui:'Nedadors que arriben justos a la fletxa.',fix:['gat-vaca','llibre-obert','extensio-cadira:paret','lliscament-paret']},
  {id:'r-maluc',b:'mob',vis:'grans',nom:'Malucs i turmells',qui:'Qui s\'ajup amb dificultat al poyet.',fix:['eixugaparabrises','cercles-maluc','genoll-paret','punta-flex']},
  {id:'r-petits',b:'mob',vis:'petits',nom:'Mou-te com un gat',qui:'Prebenjamí i Benjamí, amb la família a prop.',fix:['gat-vaca','llibre-obert','cercles-maluc','punta-flex']},
  {id:'r-entrenar',b:'act',vis:'tots',nom:'Abans d\'entrenar',qui:'Tothom, a la vora de la piscina i en terra sec.',fix:['marxa-genolls','cercles-bracos','lliscament-paret','esquat']},
  {id:'r-competir',b:'act',vis:'grans',nom:'Abans de la prova',qui:'Després de l\'escalfament a l\'aigua, abrigat, mentre esperes la prova.',fix:['marxa-genolls','cercles-bracos','gambada-rotacio','balanceig-cames'],tria:{de:['obrir-goma'],min:0,max:1,def:[],cond:{'obrir-goma':'Només si ja l\'has practicat entrenant. El dia de la prova no s\'estrena res.'}}},
- {id:'r-tronc',b:'for',vis:'grans',nom:'Tronc: aprendre a aguantar',qui:'Qui comença amb la preparació física. Tres exercicis per començar, quatre quan els controla.',fix:[],tria:{de:['dead-bug','planxa-frontal','bird-dog','pont-glutis','planxa-lateral'],min:3,max:4,def:['dead-bug','bird-dog','pont-glutis'],no:[['dead-bug','planxa-frontal']],cond:{'planxa-lateral':'Quan la planxa frontal ja surt amb bona línia.'}}},
+ {id:'r-tronc',b:'for',vis:'grans',nom:'Tronc: aprendre a aguantar',qui:'Qui comença amb la preparació física. Tres exercicis per començar, quatre quan els controla.',fix:[],tria:{de:['dead-bug','planxa-frontal','bird-dog','pont-glutis','planxa-lateral'],min:3,max:4,def:['dead-bug','bird-dog','pont-glutis'],avis:[['dead-bug','planxa-frontal']],cond:{'planxa-lateral':'Quan la planxa frontal ja surt amb bona línia.'}}},
  {id:'r-escapula',b:'for',vis:'grans',nom:'Escàpula i espatlla',qui:'Segons la necessitat i el que ja s\'ha nedat. Amb dolor d\'espatlla no es fa: primer cal valorar-lo.',fix:[],tria:{de:['flexio-escapular','rem-goma','rotacio-externa','t-i-w'],min:2,max:3,def:['flexio-escapular','rem-goma']}},
  {id:'r-cames',b:'for',vis:'grans',nom:'Cames: els patrons bàsics',qui:'Primer ajupir-se i doblegar pel maluc. La resta, quan això surt bé.',fix:['esquat','frontissa'],tria:{de:['puntes-peu','gambada-enrere','aterratge'],min:1,max:2,def:['puntes-peu'],cond:{'gambada-enrere':'Amb l\'esquat controlat.',aterratge:'Només amb l\'esquat i la frontissa ben fets.'}}},
  {id:'r-potencia',b:'for',vis:'assignat',nom:'Sortides i viratges',qui:'Qui ja domina els patrons i l\'aterratge. Frescos, mai després de nedar fort.',fix:['aterratge'],tria:{de:['salt-vertical','salt-horitzontal'],min:1,max:1,def:[]}},
@@ -254,7 +255,7 @@ const FORA=[
 // temps: rutines provades amb cronòmetre, {'r-maluc':'AAAA-MM-DD'}. Fins llavors la durada surt com a estimació.
 const VALIDAT={ex:{},dosi:{},rut:{},temps:{}};
 // Vistiplau metodològic de Nereu, condicionat. No és cap signatura i no obre res als nedadors.
-const DICTAMEN={data:'2026-12-29',falta:['Comprovar les il·lustracions','Provar els exercicis a la pràctica','Provar les condicions d\'accés']};
+const DICTAMEN={data:'2026-12-29',falta:['Que Nereu torni a mirar els dibuixos corregits','Provar els exercicis a la pràctica','Cronometrar les rutines','La validació final de l\'entrenador']};
 const EX=Object.fromEntries(E.map(e=>[e.id,e])),R=Object.fromEntries(RUT.map(r=>[r.id,r]));
 const signat=(k,id)=>{const v=VALIDAT[k][id];return !!(v&&v.nereu&&v.entrenador)};
 // 'exercici' o 'exercici:variant' → la fitxa amb els canvis de la variant. base és sempre la fitxa que se signa.
@@ -262,13 +263,15 @@ const peca=k=>{const[id,v]=k.split(':'),e=EX[id];if(!e)return null;if(!v)return{
 const totes=r=>[...r.fix,...(r.tria?.de||[])];
 // Per què no val una tria; '' si val.
 const falla=(r,l)=>{const t=r.tria;if(!t)return l.length?'No s\'hi pot triar res':'';if(new Set(l).size!==l.length||l.some(x=>!t.de.includes(x)))return 'Hi ha un exercici que no és de la rutina';
- if((t.no||[]).some(p=>p.every(x=>l.includes(x))))return 'Dos exercicis repeteixen la mateixa feina';return l.length<t.min||l.length>t.max?(t.min===t.max?`Tria'n ${t.min}`:`Tria'n de ${t.min} a ${t.max}`):''};
+ return l.length<t.min||l.length>t.max?(t.min===t.max?`Tria'n ${t.min}`:`Tria'n de ${t.min} a ${t.max}`):''};
+// Avís, no prohibició: no són equivalents ni incompatibles.
+const semblants=(r,l)=>(r.tria?.avis||[]).filter(p=>p.every(x=>l.includes(x))).map(p=>`${p.map(x=>EX[x].nom).join(' i ')} s'assemblen. Ajunta'ls només si hi ha un motiu.`).join(' ');
 const sequencia=(r,l)=>[...r.fix,...(r.tria?.de||[]).filter(x=>l.includes(x))];
 // Minuts estimats [mínim, màxim]: feina, descans entre sèries i canvi d'un exercici a l'altre. ind: hi falta la feina que només dosifica l'entrenador.
 const CANVI={for:[45,60],altres:[15,25]},dos=x=>[].concat(x,x).slice(0,Array.isArray(x)?2:undefined);
 const durada=(r,seq)=>{const s=[0,0];let ind=false;for(const k of seq){const e=peca(k);if(!e.v){ind=true;continue}const[n,w,d]=e.v.map(dos);for(const i of [0,1])s[i]+=n[i]*w[i]+(n[i]-1)*d[i]}
  const c=CANVI[r.b]||CANVI.altres;return{min:Math.max(1,Math.round((s[0]+(seq.length-1)*c[0])/60)),max:Math.max(1,Math.ceil((s[1]+(seq.length-1)*c[1])/60)),ind}};
 const minuts=(r,seq)=>{const{min,max,ind}=durada(r,seq);return `${min===max?min:min+'-'+max} min${ind?' més els salts':''}`};
-const descans=e=>{const d=e.b==='for'&&e.v&&e.v[2];return d?`Descansa ${[].concat(d).join('-')} s entre sèries, o més si et cal.`:''};
-return {FONTS,BLOCS,OBJ,REG,MAT,NIV,SUP,IND,VIS,PARA,E,RUT,FORA,VALIDAT,DICTAMEN,EX,R,signat,acces,peca,totes,falla,sequencia,durada,minuts,descans}})();
+const descans=e=>{const d=e.b==='for'&&(e.d||e.v&&e.v[2]);if(!d)return'';const l=[].concat(d),m=l[0]>=120;return `Descansa ${l.length<2?'uns ':''}${l.map(x=>m?x/60:x).join('-')} ${m?'min':'s'} entre sèries, o més si no t'has recuperat o la tècnica baixa.`};
+return {FONTS,BLOCS,OBJ,REG,MAT,NIV,SUP,IND,VIS,PARA,E,RUT,FORA,VALIDAT,DICTAMEN,EX,R,signat,acces,peca,totes,falla,semblants,sequencia,durada,minuts,descans}})();
 if(typeof module!=='undefined')module.exports=EXCAT;

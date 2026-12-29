@@ -61,9 +61,8 @@ function cap(){if(!co())return `<div class="card"><h2>Exercicis</h2><p class="su
 // ——— Entrenador: rutines i nedadors ———
 const vistaRutines=()=>C.BLOCS.map(b=>`<h3 class="xs">${b.t}</h3>`+C.RUT.filter(r=>r.b===b.id).map(r=>`<div class="card">${targetaR(r)}<p class="sub">${esc(r.qui)}</p>${estat('rut',r.id)}</div>`).join('')).join('');
 const peces=p=>p.items?.length?p.items.map(i=>C.EX[i]?.nom).filter(Boolean).join(', '):'';
-const triaHtml=(r,l,mode)=>`<fieldset class="xtr"><legend class="q">${esc(C.falla(r,[])||`Pots afegir-hi${r.tria.max>1?' fins a '+r.tria.max:''}`)}</legend>${r.tria.de.map(k=>{const e=C.peca(k),m=mode==='ned'?condicio(e,{ent:true}):'';return `<label class="xok${m?' no':''}"><input type="checkbox" data-xsel="${k}"${l.includes(k)?' checked':''}${m?' disabled':''}><span class="xd">${D.mini(e.dib)}</span><span><b>${esc(e.nom)}</b>${[r.tria.cond?.[k],m].filter(Boolean).map(x=>`<span class="sub">${esc(x)}</span>`).join('')}</span></label>`}).join('')}</fieldset>`;
-// Marca o desmarca, i treu la parella que repeteix la mateixa feina.
-function marca(r,l,k,si){l=l.filter(x=>x!==k);if(si)l=[...l.filter(x=>!(r.tria.no||[]).some(p=>p.includes(x)&&p.includes(k))),k];if(l.length>r.tria.max){toast(`Com a màxim, ${r.tria.max}`);return l.filter(x=>x!==k)}return l}
+const triaHtml=(r,l,mode)=>`<fieldset class="xtr"><legend class="q">${esc(C.falla(r,[])||`Pots afegir-hi${r.tria.max>1?' fins a '+r.tria.max:''}`)}</legend>${r.tria.de.map(k=>{const e=C.peca(k),m=mode==='ned'?condicio(e,{ent:true}):'';return `<label class="xok${m?' no':''}"><input type="checkbox" data-xsel="${k}"${l.includes(k)?' checked':''}${m?' disabled':''}><span class="xd">${D.mini(e.dib)}</span><span><b>${esc(e.nom)}</b>${[r.tria.cond?.[k],m].filter(Boolean).map(x=>`<span class="sub">${esc(x)}</span>`).join('')}</span></label>`}).join('')}${C.semblants(r,l)?`<p class="xavis suau">${esc(C.semblants(r,l))}</p>`:''}</fieldset>`;
+function marca(r,l,k,si){l=l.filter(x=>x!==k);if(si&&l.length>=r.tria.max){toast(`Com a màxim, ${r.tria.max}`);return l}return si?[...l,k]:l}
 function vistaNedadors(){const op=ned.map(n=>`<option value="${esc(n.k)}"${n.k===quin?' selected':''}>${esc(n.n)}</option>`).join(''),meu=pla.filter(p=>p.swimmer_key===quin);
  let h=`<div class="card"><label class="q" for="xNed">Nedador</label><select class="f" id="xNed"><option value="">Tria un nedador</option>${op}</select><p class="sub">Tria només el que li convé. No s'afegeix res al pla d'entrenament: si és càrrega de més, treu-la d'un altre lloc.</p></div>`;if(!quin)return h;
  const que=p=>{const e=C.EX[p.ref];return p.kind==='rut'?'Rutina':e.ind==='autoritza'?'Autoritzat per fer-lo sol':e.ind==='prescriu'?'Prescrit'+(e.sup?', amb l\'entrenador':''):C.acces(e)[1]};
@@ -85,7 +84,7 @@ async function desa(op,p){const q=op==='posa'?sb.from(TAULA).upsert(p):sb.from(T
 
 // ——— Fitxa ———
 const fases=(id)=>`<div class="xf">${D.fases(id).map((f,i)=>`<figure class="${f.mal?'mal':''}">${f.svg}<figcaption><b>${f.mal?'Així no':i+1}</b> ${esc(f.c)}</figcaption></figure>`).join('')}</div>`;
-const mov=id=>`<div class="xmov" hidden data-mov="${id}"><svg role="img" aria-label="Moviment sencer"></svg><p></p></div><button class="btn" data-xmov aria-expanded="false">▶ Veure el moviment</button>`;
+const mov=id=>!D.movil(id)?'':`<div class="xmov" hidden data-mov="${id}"><svg role="img" aria-label="Moviment sencer"></svg><p></p></div><button class="btn" data-xmov aria-expanded="false">▶ Veure el moviment</button>`;
 const llista=l=>`<ul class="xl">${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
 function avisAcces(e){if(co())return'';const f=fila('ex',e.id),a=petits?', amb un adult al costat':'';
  if(e.ind==='prescriu')return `<p class="xavis">L'entrenador te l'ha posat a tu.${e.sup?' Fes-lo només amb ell al costat.':''}</p>`;
@@ -100,7 +99,7 @@ function fitxa(id){const e=C.EX[id];if(!e||!veuEx(e))return;const d=dosiDe(e),ok
  <p class="xo">${esc(e.objectiu)}</p>${fases(id)}${mov(id)}
  <h3>Com es fa</h3><ol>${e.com.map(x=>`<li>${esc(x)}</li>`).join('')}</ol><p class="xpista">${esc(e.pista)}</p>
  ${Object.keys(e.var||{}).map(k=>variant(e,k)).join('')}
- <h3>Quant</h3><p>${d?esc(d):'Te la diu l\'entrenador.'}${d&&!ok&&!fila('ex',id)?.dose&&!e.dosiInd?' '+perSignar:''}</p>${d&&C.descans(e)?`<p class="sub">${C.descans(e)} Para la sèrie abans de perdre la tècnica.</p>`:''}
+ <h3>Quant</h3><p>${d?esc(d):'Te la diu l\'entrenador.'}${d&&!ok&&!fila('ex',id)?.dose&&!e.dosiInd?' '+perSignar:''}</p>${C.descans(e)?`<p class="sub">${C.descans(e)} Para la sèrie abans de perdre la tècnica.</p>`:''}
  <h3>A l'aigua</h3><p>${esc(e.natacio)}</p>
  <h3>Vigila</h3>${llista(e.err)}
  <div class="xdos"><div><h3>Més fàcil</h3><p>${esc(e.facil)}</p></div><div><h3>Més endavant, si t'ho diu l'entrenador</h3><p>${esc(e.prog)}</p></div></div>
@@ -130,7 +129,7 @@ function pas(){const{r,i}=rut,n=rut.seq.length;
   (mal?boto(1,esc(mal),1):!amb.length?'<p class="xavis">Ara no la pots començar: falten permisos de l\'entrenador.</p>':tots?boto(0,petits&&forca?'Hi ha un adult amb mi, comença':'Comença',1):boto(1,'L\'entrenador és aquí, comença',1)+(sol.length?boto(0,`${petits&&forca?'Amb un adult':'Sense l\'entrenador'}: només ${sol.length}`):'')))}
  if(i>=n)return mostra(dalt('')+`<div class="xfi"><h2>Ja està</h2><p>Si alguna cosa t'ha fet mal o no t'ha sortit bé, explica-ho a l'entrenador.</p><p class="sub">No cal repetir-la ni afegir-hi res més.</p><button class="btn main xw" data-xtanca>Tanca</button></div>`);
  const e=C.peca(rut.seq[i]),d=dosiDe(e),t=e.t&&d?e.t:0,prop=d&&!C.signat('dosi',e.base)&&!fila('ex',e.base)?.dose&&!e.dosiInd;
- mostra(dalt(` · ${i+1} de ${n}`)+`<div class="xprog" aria-hidden="true">${rut.seq.map((_,k)=>`<i class="${k<=i?'on':''}"></i>`).join('')}</div><h2>${esc(e.nom)}</h2>${fases(e.dib)}<p class="xpista">${esc(e.pista)}</p><p class="xq"><b>${d?esc(d):'La quantitat te la diu l\'entrenador'}</b>${prop?' '+perSignar:''}</p>${e.b==='for'?`<p class="sub">${d?C.descans(e)+' ':''}Para la sèrie abans de perdre la tècnica.</p>`:''}
+ mostra(dalt(` · ${i+1} de ${n}`)+`<div class="xprog" aria-hidden="true">${rut.seq.map((_,k)=>`<i class="${k<=i?'on':''}"></i>`).join('')}</div><h2>${esc(e.nom)}</h2>${fases(e.dib)}<p class="xpista">${esc(e.pista)}</p><p class="xq"><b>${d?esc(d):'La quantitat te la diu l\'entrenador'}</b>${prop?' '+perSignar:''}</p>${e.b==='for'?`<p class="sub">${C.descans(e)} Para la sèrie abans de perdre la tècnica.</p>`:''}
  <div class="xtemps"><output id="xTemps">${mm(t)}</output><button class="btn" data-xtemps="${t}">${t?'Temporitzador':'Cronòmetre'}</button></div>
  <details class="xmes"><summary>Com es fa</summary><ol>${e.com.map(x=>`<li>${esc(x)}</li>`).join('')}</ol><p class="sub">Més fàcil: ${esc(e.facil)}</p>${mov(e.dib)}</details>
  ${e.stop?`<p class="xpara"><b>Para.</b> ${esc(e.stop)}</p>`:''}
