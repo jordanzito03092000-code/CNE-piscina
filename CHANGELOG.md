@@ -2,6 +2,15 @@
 
 Els canvis que veuen els usuaris també són a `shared/novetats.js`.
 
+## 2026-12-29 · CNE Nedadors, fase 1
+
+Nereu en dona el vistiplau metodològic i l'entrenador responsable, el sí. Sense canvis a Supabase.
+
+- Pestanyes noves: Avui, Progrés, Competicions, Com estàs i Exercicis. La fitxa del nedador ja no és una pàgina a part: marques, resultats, tècnica, assoliments i entrenaments són a Progrés; el calendari i la tria de proves, a Competicions. L'entrenador continua veient la fitxa sencera.
+- Avui: el que treballa ara (validat per l'entrenador), l'objectiu que s'ha posat el nedador, la propera competició amb l'objectiu de l'entrenador, un sol progrés descriptiu i «Com estàs», voluntari. Les targetes sense res a dir no surten.
+- Nivells de l'app segons la categoria (Descobreix, Hàbits, Progrés, Rendiment, Avançat): configuren què es veu, no classifiquen el nedador. Mínimes i classificacions, plegades i des d'Infantil. Prebenjamí i Benjamí veuen què cal portar a la competició.
+- La capçalera es fa petita fora d'Avui. Els enllaços antics porten al lloc nou.
+
 ## 2026-12-29 · Planificació, fase 1
 
 Publicat amb l'autorització de l'entrenador responsable. Sense canvis a Supabase.
