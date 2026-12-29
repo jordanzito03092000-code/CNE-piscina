@@ -15,6 +15,7 @@ Publicat amb l'autorització de l'entrenador responsable. Sense canvis a Supabas
 - Una temporada sencera d'entrenaments es pot desar. Abans, a partir d'uns dos mesos el servidor rebutjava el pla sense que ningú ho veiés.
 - Els errors d'enviament es veuen a la capçalera, a Ajustos i a la planificació, i un no atura els altres.
 - «Torna al pla del cicle» ja no treu els entrenaments del dia.
+- Un canvi fet mentre la mateixa fitxa s'estava enviant ja no es dona per enviat: queda pendent i arriba després.
 - En desconnectar el compte s'espera l'enviament que hi hagi en marxa. Abans podia dir que quedaven canvis per enviar quan ja s'estaven enviant.
 
 ## 2026-12-29 · CNE Nedadors, fase 0

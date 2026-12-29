@@ -69,7 +69,8 @@ const NUVOL=(()=>{
     const r=await crida('sync_push',{p_kind:kind,p_id:id,p_data:null,p_base:m.v||0});
     if(r.result==='conflicte')m.v=r.v;// l'ha canviada un altre: qui esborra ho ha confirmat, es torna a provar amb la versió nova
     else{delete N.morts[k];N.base[k]={v:r.v,x:1}}desaN()}
-   const mal=[];for(const[k,d]of docs()){const kind=k.slice(0,k.indexOf('|')),id=k.slice(k.indexOf('|')+1),b=N.base[k];if(mateix(kind,b?.b,d))continue;
+   // S'envia i es dona per enviada una còpia: si l'entrenador canvia la fitxa mentre viatja, el canvi queda pendent i surt després.
+   const mal=[];for(const[k,viu]of docs()){const d=JSON.parse(JSON.stringify(viu)),kind=k.slice(0,k.indexOf('|')),id=k.slice(k.indexOf('|')+1),b=N.base[k];if(mateix(kind,b?.b,d))continue;
     // Si el servidor en rebutja una, les altres s'envien igual i aquella es diu.
     let r;try{r=await crida('sync_push',{p_kind:kind,p_id:id,p_data:d,p_base:b?.v||0})}catch(e){if(DESAT.xarxa(e)||/PGRST/.test(e?.code||''))throw e;console.warn('Sincronització, '+kind,e?.message);mal.push({k,t:kind==='live'?`l’entrenament en directe «${d.name}» ${DESAT.motiu(e)}`:kind==='own'?`l’entrenament «${d.name}» ${DESAT.motiu(e)}`:`${d.name} ${DESAT.motiu(e)}`});continue}
     if(r.result==='ok')N.base[k]={v:r.v,b:base(kind,d)};
