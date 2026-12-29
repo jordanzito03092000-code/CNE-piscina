@@ -2,6 +2,17 @@
 
 Els canvis que veuen els usuaris també són a `shared/novetats.js`.
 
+## 2026-12-29 · CNE Nedadors, fase 0
+
+Nereu en dona el vistiplau metodològic i l'entrenador responsable, el sí.
+
+- Fora l'objectiu que suggeria l'app (98 % de la millor marca). L'objectiu el decideix el nedador amb l'entrenador.
+- El nedador veu els dies que ha vingut a nedar, sense faltes ni percentatge. L'entrenador ho continua veient tot.
+- Fora les medalles automàtiques per nombre de millors marques: no es guardaven, es calculaven. Les millors marques continuen descrites (MMP). Es mantenen els assoliments de l'entrenador i la tècnica assolida.
+- «Com estàs» queda plegat si avui ja s'ha respost, amb el balanç a la vista. Es pot tornar a respondre.
+- La mínima oficial surt plegada i a part, fora del gràfic personal.
+- Fora la targeta «Properament» de vídeos.
+
 ## 2026-12-29
 
 Nereu en dona el vistiplau metodològic i l'entrenador responsable, el sí.
