@@ -2,6 +2,16 @@
 
 Els canvis que veuen els usuaris també són a `shared/novetats.js`.
 
+## Pendent de publicar · CNE Nedadors, Exercicis
+
+Branca `exercicis-redisseny`. No es publica fins que Nereu revisi el catàleg i l'entrenador responsable ho autoritzi.
+
+- Biblioteca nova en quatre blocs: mobilitat a casa, activació, preparació física i estiraments. 46 fitxes i 12 rutines guiades amb temporitzador opcional. Substitueix les 28 fitxes anteriors.
+- Il·lustracions noves per fases, amb la postura anterior, la fletxa del moviment i, on cal, l'error.
+- Tres nivells d'accés: a casa un cop après, amb supervisió i només prescrit. L'entrenador tria rutines i exercicis per a cada nedador. No s'afegeix res al pla ni es desa si s'ha fet.
+- Fitxa, dosi i rutina se signen per separat a `VALIDAT`. Sense les dues signatures, el nedador no les veu.
+- SQL: `nedadors/exercicis.sql` (marxa enrere: `exercicis.down.sql`). Sense el SQL la biblioteca funciona, però no es pot triar res per a un nedador. La taula antiga `exercises` no es toca i l'app ja no la llegeix.
+
 ## 2026-12-29 · CNE Nedadors, fase 2
 
 Criteri contrastat amb Nereu. Necessita `nedadors/desenvolupament.sql` a Supabase (marxa enrere: `desenvolupament.down.sql`). Sense el SQL, l'app funciona igual que a la fase 1.

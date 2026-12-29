@@ -179,7 +179,9 @@ El detall per nedador és a la sessió en directe, que només veu l'entrenador q
 
 El 28 de desembre es va comparar l'esquema de producció amb el que surt dels fitxers d'aquí: columnes, funcions, polítiques i disparadors de `public`. Coincideix, també després d'aplicar `acces` i `nuvol`. S'hi han afegit les polítiques d'exercicis, que només eren a producció.
 
-Ordre dels fitxers SQL: `supabase` → `exercicis-prod` → `assistencia` → `planificacio` → `perfil` → `acces` → `nuvol`. Tots estan aplicats. `setmanes` és una proposta i no ho està.
+Ordre dels fitxers SQL: `supabase` → `exercicis-prod` → `assistencia` → `planificacio` → `perfil` → `acces` → `nuvol`. Tots estan aplicats. `setmanes` és una proposta i no ho està. `exercicis` (`exercise_plans`: què ha triat l'entrenador per a cada nedador) tampoc.
+
+Exercicis de CNE Nedadors: el contingut, les fonts i les signatures són a `nedadors/exercicis-cataleg.js`; les postures, a `exercicis-dibuix.js`; la pantalla, a `exercicis.js`. `test-exercicis` comprova que cada fitxa sigui completa, que el dibuix no trepitgi el terra i que cap rutina demani menys supervisió que els seus exercicis.
 
 ## Publicació
 
