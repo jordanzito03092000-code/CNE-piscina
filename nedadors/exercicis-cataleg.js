@@ -145,8 +145,8 @@ const E=[
  err:['Maluc que cau','Colzes oberts a 90°'],facil:'Mans a la paret, després en un banc.',prog:'Baixada en tres segons.',pre:'Planxa frontal amb bona línia.',stop:'Dolor al davant de l\'espatlla.',font:['guo','ofici']},
 {id:'dominada-ajuda',b:'for',sub:'Tracció i empenta',nom:'Dominada amb ajuda',obj:['traccio'],reg:['esquena','espatlla'],mat:['barra','goma'],niv:3,ctx:['gimnas'],vis:'assignat',ind:'prescriu',sup:1,
  objectiu:'Força de tracció vertical.',natacio:'Hi ha relació entre força del tren superior i velocitat, però que millorar-la faci nedar més ràpid no està clar.',
- com:['Penja\'t amb la goma d\'ajuda.','Baixa les escàpules i puja portant els colzes a les costelles.','Baixa controlant fins a estirar els braços.'],pista:'Colzes a les butxaques.',dosi:'La posa l\'entrenador per a cada nedador',dosiInd:1,d:[60,90],
- err:['Balancejar-se','Deixar-se caure','Encongir les espatlles'],facil:'Rem invertit.',prog:'Menys ajuda.',pre:'Rem invertit controlat i cap molèstia d\'espatlla. Barra i goma comprovades per l\'entrenador.',stop:'Qualsevol dolor d\'espatlla o de colze.',font:['muniz','guo']},
+ com:['L\'entrenador fixa la goma a la barra i n\'aguanta l\'altre extrem.','Puja a un calaix estable, agafa la barra i posa els dos peus dins la goma.','Baixa les escàpules i puja portant els colzes a les costelles.','Baixa controlant fins a estirar els braços.','Per acabar, peus al calaix. L\'entrenador treu la goma sense deixar-la anar estirada.'],pista:'Colzes a les butxaques.',dosi:'La posa l\'entrenador per a cada nedador',dosiInd:1,d:[60,90],
+ err:['Balancejar-se','Deixar-se caure','Encongir les espatlles','Treure els peus de la goma sense l\'entrenador'],facil:'Rem invertit.',prog:'Menys ajuda.',pre:'Rem invertit controlat i cap molèstia d\'espatlla. L\'entrenador comprova la barra i la goma abans de cada sessió: sense talls ni esquerdes, i fixada com diu el fabricant.',stop:'Qualsevol dolor d\'espatlla o de colze.',font:['muniz','guo']},
 // ——— Cames ———
 {id:'esquat',b:'for',sub:'Cames',nom:'Esquat',obj:['cames'],reg:['cuixa','maluc'],mat:['cap'],niv:1,ctx:['gimnas','piscina','casa'],vis:'tots',ind:'autoritza',sup:0,
  objectiu:'Aprendre a ajupir-se i empènyer amb les dues cames.',natacio:'És el patró de la impulsió a la paret i la base per saltar.',
@@ -255,7 +255,7 @@ const FORA=[
 // temps: rutines provades amb cronòmetre, {'r-maluc':'AAAA-MM-DD'}. Fins llavors la durada surt com a estimació.
 const VALIDAT={ex:{},dosi:{},rut:{},temps:{}};
 // Vistiplau metodològic de Nereu, condicionat. No és cap signatura i no obre res als nedadors.
-const DICTAMEN={data:'2026-12-29',falta:['Que Nereu torni a mirar els dibuixos corregits','Provar els exercicis a la pràctica','Cronometrar les rutines','La validació final de l\'entrenador']};
+const DICTAMEN={data:'2026-12-29',falta:['Que Nereu confirmi el dibuix de la dominada','Provar els exercicis a la pràctica','Cronometrar les rutines','La validació final de l\'entrenador']};
 const EX=Object.fromEntries(E.map(e=>[e.id,e])),R=Object.fromEntries(RUT.map(r=>[r.id,r]));
 const signat=(k,id)=>{const v=VALIDAT[k][id];return !!(v&&v.nereu&&v.entrenador)};
 // 'exercici' o 'exercici:variant' → la fitxa amb els canvis de la variant. base és sempre la fitxa que se signa.
@@ -266,6 +266,10 @@ const falla=(r,l)=>{const t=r.tria;if(!t)return l.length?'No s\'hi pot triar res
  return l.length<t.min||l.length>t.max?(t.min===t.max?`Tria'n ${t.min}`:`Tria'n de ${t.min} a ${t.max}`):''};
 // Avís, no prohibició: no són equivalents ni incompatibles.
 const semblants=(r,l)=>(r.tria?.avis||[]).filter(p=>p.every(x=>l.includes(x))).map(p=>`${p.map(x=>EX[x].nom).join(' i ')} s'assemblen. Ajunta'ls només si hi ha un motiu.`).join(' ');
+// Imprescindibles: els fixos i els triats que calen per arribar al mínim. La resta de triats són opcionals.
+const imprescindible=(r,l,k)=>r.fix.includes(k)||l.length<=(r.tria?.min||0);
+// Imprescindibles que ara no es poden fer: si n'hi ha cap, la rutina no comença. pot(k): es pot fer.
+const manca=(r,l,pot)=>{const no=l.filter(k=>!pot(k));return[...r.fix.filter(k=>!pot(k)),...(l.length-no.length<(r.tria?.min||0)?no:[])]};
 const sequencia=(r,l)=>[...r.fix,...(r.tria?.de||[]).filter(x=>l.includes(x))];
 // Minuts estimats [mínim, màxim]: feina, descans entre sèries i canvi d'un exercici a l'altre. ind: hi falta la feina que només dosifica l'entrenador.
 const CANVI={for:[45,60],altres:[15,25]},dos=x=>[].concat(x,x).slice(0,Array.isArray(x)?2:undefined);
@@ -273,5 +277,5 @@ const durada=(r,seq)=>{const s=[0,0];let ind=false;for(const k of seq){const e=p
  const c=CANVI[r.b]||CANVI.altres;return{min:Math.max(1,Math.round((s[0]+(seq.length-1)*c[0])/60)),max:Math.max(1,Math.ceil((s[1]+(seq.length-1)*c[1])/60)),ind}};
 const minuts=(r,seq)=>{const{min,max,ind}=durada(r,seq);return `${min===max?min:min+'-'+max} min${ind?' més els salts':''}`};
 const descans=e=>{const d=e.b==='for'&&(e.d||e.v&&e.v[2]);if(!d)return'';const l=[].concat(d),m=l[0]>=120;return `Descansa ${l.length<2?'uns ':''}${l.map(x=>m?x/60:x).join('-')} ${m?'min':'s'} entre sèries, o més si no t'has recuperat o la tècnica baixa.`};
-return {FONTS,BLOCS,OBJ,REG,MAT,NIV,SUP,IND,VIS,PARA,E,RUT,FORA,VALIDAT,DICTAMEN,EX,R,signat,acces,peca,totes,falla,semblants,sequencia,durada,minuts,descans}})();
+return {FONTS,BLOCS,OBJ,REG,MAT,NIV,SUP,IND,VIS,PARA,E,RUT,FORA,VALIDAT,DICTAMEN,EX,R,signat,acces,peca,totes,falla,semblants,imprescindible,manca,sequencia,durada,minuts,descans}})();
 if(typeof module!=='undefined')module.exports=EXCAT;

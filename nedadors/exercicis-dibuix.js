@@ -65,6 +65,10 @@ function front(p,c,ex){const t=p.t??90,{n,s,h,cap}=puntsF(p);let o='';
  for(const k of ['AL','AR'])if(!dar.includes(k))o+=bs(k);return o}
 // ——— Entorn i material ———
 const GOMA='#d63a78';
+// Goma de bucle lligada a la barra: fa la volta per sobre, passa per dins d'ella mateixa i s'estreny. obert: abans d'estrènyer. x,y: centre de la barra; k: escala.
+const nus=(x,y,k,obert)=>{const h=obert?52:20,w=17,g=(d,c,a,cap='round')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${a}" stroke-linecap="${cap}" stroke-linejoin="round"/>`,
+ u=`M${-w} 0V${h-10}Q${-w} ${h} ${-w+10} ${h}H${w-10}Q${w} ${h} ${w} ${h-10}V0`,v=`M${-w} -8V8M${w} -8V8`,l='M-5 0V92M5 0V92',f=k<1?l.replace(/92/g,'40'):l;
+ return `<g transform="translate(${F(x)} ${F(-y)}) scale(${k})">${g(u,'#8f1f4d',11)+g(u,GOMA,8)+g(f,'#8f1f4d',9.5,'butt')+g(f,GOMA,7,'butt')}<path d="M${-w-14} 0H${w+14}" stroke="#7b8794" stroke-width="14"/>${g(v,'#8f1f4d',11)+g('M'+-w+' -8V14M'+w+' -8V14',GOMA,8)}</g>`};
 function fons(ex,p){let s='';for(const q of ex.m||[]){
  if(q.matalas)s+=`<rect x="${q.matalas[0]}" y="0" width="${q.matalas[1]}" height="5" rx="2" fill="#8fc0d3"/>`;
  if(q.paret!=null)s+=`<rect x="${q.paret}" y="-260" width="12" height="260" fill="#c3ced8"/>`;
@@ -83,7 +87,8 @@ function davant(ex,p,abans){let s='';const j=p.c||p.z?null:resol(p);for(const q 
  if(q.pal&&!abans){const a=ang(j.hip,j.sh),n=a+90;s+=lin(pol(pol(j.hip,n,13),a,-12),pol(pol(j.hip,n,13),a,90),'#94714a',4)}
  if(q.cinta&&!abans)s+=lin(j.a1[2],pol(j.l1[1],(j.l1[2]?ang(j.l1[1],j.l1[2]):0),7),'#7a4fb0',3.4);
  if(q.tovallola&&!abans)s+=`<rect x="${q.tovallola[0]-6}" y="${-q.tovallola[1]-9}" width="11" height="18" rx="4" fill="#fff" stroke="#b3bfca" stroke-width="1.5"/>`;
- if(q.gomap&&!abans){const y=Math.min(p.LL[1][1],p.LR[1][1])-12,x=q.gomap[0];s+=`<path d="M${Y([x-13,q.gomap[1]])}L${Y([x-19,y+10])}Q${Y([x-18,y-3])} ${Y([x,y-3])}Q${Y([x+18,y-3])} ${Y([x+19,y+10])}L${Y([x+13,q.gomap[1]])}" fill="none" stroke="${GOMA}" stroke-width="4.5" stroke-linejoin="round"/><path d="M${Y([x-13,q.gomap[1]+1])}H${x+13}" stroke="${GOMA}" stroke-width="10" stroke-linecap="round"/>`}
+ if(q.gomam&&abans){const[x,b,...m]=q.gomam;s+=lin([x-3,b-8],[m[0]-3,m[1]-3],GOMA,4.5)+lin([x+3,b-8],[m[0]+3,m[1]+3],GOMA,4.5)+nus(x,b,.42)}
+ if(q.gomap){const y=Math.min(p.LL[1][1],p.LR[1][1])-12,[x,b]=q.gomap;s+=abans?`<path d="M${Y([x-4,b-8])}L${Y([x-19,y+10])}M${Y([x+4,b-8])}L${Y([x+19,y+10])}" stroke="${GOMA}" stroke-width="4.5" stroke-linecap="round"/>`+nus(x,b,.42):`<path d="M${Y([x-19,y+10])}Q${Y([x-18,y-3])} ${Y([x,y-3])}Q${Y([x+18,y-3])} ${Y([x+19,y+10])}" fill="none" stroke="${GOMA}" stroke-width="4.5" stroke-linecap="round"/>`}
 }return s}
 const entorn=(ex,f)=>({...ex,m:f.m||ex.m,sup:f.sup??ex.sup});
 const cosSvg=(ex,p,c)=>davant(ex,p,1)+(p.z?zenit(p,c):p.c?front(p,c,ex):costat(p,c))+davant(ex,p);
@@ -182,7 +187,12 @@ X('rem-invertit',{m:[{matalas:[110,200]},{barra:[158,108]}],f:[{p:{hip:[204,32],
 {const F1={hip:[147.2,44.2],t:19.6,l1:{to:[62.5,14],ft:-62},a1:{to:[200,4],m:0}};
 X('flexions',{m:[M],mini:0,f:[{p:F1,c:'Mans sota les espatlles, cos en una línia'},{p:{hip:[152,19],t:2,l1:{to:[62.5,14],ft:-62},a1:{to:[200,4],m:0}},c:'Baixa tot alhora, colzes a uns 45° del cos',ar:'coll',cb:0,sep:[22,0]},{p:{...F1,hip:[150,26],t:41,b:-5,h:20},x:1,c:'El maluc cau i les espatlles pugen a les orelles'}]});}
 {const o={AL:[[142,186],[146,212]],AR:[[218,186],[214,212]]};
-X('dominada-ajuda',{m:[{barra:[110,216,250]},{gomap:[180,216]}],f:[{p:{c:[180,108],pt:-90,AL:[[152,187],[150,213]],AR:[[208,187],[210,213]],LL:[[172,64],[173,24]],LR:[[188,64],[187,24]]},c:'La goma penja de la barra i passa per sota dels dos peus: t\'empeny amunt',toc:[[180,9]]},{p:{c:[180,138],pt:-90,AL:[[143,180],[150,213]],AR:[[217,180],[210,213]],LL:[[172,94],[173,54]],LR:[[188,94],[187,54]]},toc:[[180,39]],c:'Puja portant els colzes cap a les costelles',ar:'maluc',cb:0,sep:[34,0]}]});}
+const b={barra:[110,216,250]},m=[b,{gomap:[180,216]}];
+ X('dominada-ajuda',{m,mini:2,f:[{est:1,m:[],sup:1,c:'L\'entrenador posa la goma: volta a la barra, la passa per dins d\'ella mateixa i l\'estreny al mig',dib:(c,[x,y,w,h])=>{const Q=[x+w*.27,x+w*.75],t=y+h*.3,k=w/210;
+   return Q.map((q,i)=>`<path d="M${F(q-w*.19)} ${F(t)}H${F(q+w*.19)}" stroke="#7b8794" stroke-width="${F(14*k)}" stroke-linecap="round"/>`+nus(q,-t,k,!i)).join('')+fl([Q[0]+32*k,-t-52*k],[Q[0]+32*k,-t-92*k])+fl([x+w*.47,-t-34*k],[x+w*.56,-t-34*k],'#0b2a5b')+`<g transform="translate(${F(Q[1])} ${F(t+112*k)})"><circle r="13" fill="${VERD}"/><path d="M-6 0L-2 5L6-5" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></g>`}},
+  {p:{c:[180,108],pt:-90,f:-1,AL:[[152,187],[150,213]],AR:[[208,187],[210,213]],LL:[[172,64],[173,24]],LR:[[188,64],[187,24]]},c:'Vist per darrere. Els dos peus dins la goma, que t\'empeny amunt. L\'entrenador, al costat',toc:[[180,9]]},
+  {p:{c:[180,138],pt:-90,f:-1,AL:[[143,180],[150,213]],AR:[[217,180],[210,213]],LL:[[172,94],[173,54]],LR:[[188,94],[187,54]]},toc:[[180,39]],c:'Puja portant els colzes cap a les costelles',ar:'maluc',cb:0,sep:[34,0]},
+  {est:1,m:[{caixa:[148,64,16]},b,{gomam:[180,216,258,150]}],p:{c:[180,108],pt:-90,f:-1,AL:[[152,187],[150,213]],AR:[[208,187],[210,213]],LL:[[171,66],[171,25]],LR:[[189,66],[189,25]]},c:'Per acabar, peus al calaix i mans a la barra. L\'entrenador aguanta la goma i la treu',mes:con([300,128],[280,138],8,6.5,'#2e7d5b')+con([282,137],[262,148],5,4,C.pell2)+rod([258,150],5.6,C.pell2)}]});}
 // Tren inferior
 {const o={hip:[150,54],t:60,h:68,l1:{to:[180,6]},a1:{g:[4,4]}};
 X('esquat',{mini:1,f:[{p:dret(180,{a1:{g:[-2,-2]}}),c:'Peus a l\'amplada dels malucs'},{p:o,c:'Seu enrere i avall. Talons a terra, genolls cap als dits',ar:'maluc',cb:.1},{p:{...o,t:34,b:9,h:20,l1:{to:[180,14],ft:-34}},x:1,c:'Talons enlaire i esquena rodona'}]});}

@@ -8,9 +8,10 @@ Branca `exercicis-redisseny`. Nereu hi ha donat un vistiplau metodològic condic
 
 - Biblioteca nova en quatre blocs: mobilitat a casa, activació, preparació física i estiraments. 44 fitxes i 12 rutines guiades amb temporitzador opcional. Substitueix les 28 fitxes anteriors.
 - Il·lustracions noves per fases, amb la postura anterior, la fletxa del moviment i, on cal, l'error.
+- Tercera revisió de Nereu: la dominada ensenya com es lliga la goma a la barra i com es treu, amb l'entrenador.
 - Segona revisió de Nereu: 17 il·lustracions corregides, amb vistes des de dalt o de cara on cal, punts de contacte en verd i extremitats contràries en taronja. Descansos de força segons l'exigència.
 - Visibilitat, permís individual i supervisió, per separat. Veure una fitxa no autoritza a fer-la. La força sense l'entrenador demana la seva autorització i, als petits, un adult al costat.
-- Una rutina no prescriu ni autoritza res: se salta els exercicis que no compleixen l'accés. Set rutines deixen triar entre uns límits. Les durades són estimacions fins que es cronometrin.
+- Una rutina no prescriu ni autoritza res. Cada exercici surt com a obligatori o opcional: si un d'obligatori està bloquejat, la rutina no comença i diu quin és; si és opcional, avisa que no es farà. Set rutines deixen triar entre uns límits. Les durades són estimacions fins que es cronometrin.
 - L'entrenador tria rutines i exercicis per a cada nedador. No s'afegeix res al pla ni es desa si s'ha fet.
 - Fitxa, dosi i rutina se signen per separat a `VALIDAT`. Sense les dues signatures, el nedador no les veu.
 - SQL: `nedadors/exercicis.sql` (marxa enrere: `exercicis.down.sql`). Sense el SQL la biblioteca funciona, però no es pot triar res per a un nedador. La taula antiga `exercises` no es toca i l'app ja no la llegeix.

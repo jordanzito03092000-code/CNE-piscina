@@ -1,6 +1,6 @@
 // Pestanya «Exercicis»: biblioteca, fitxes, rutines guiades i el que l'entrenador tria per a cada nedador.
 // El contingut és a exercicis-cataleg.js i els dibuixos a exercicis-dibuix.js. app.js hi connecta Supabase i els avisos amb connecta().
-// Veure una fitxa no autoritza a fer-la: condicio() diu què falta, i una rutina se salta els exercicis que no la compleixen.
+// Veure una fitxa no autoritza a fer-la: condicio() diu què falta, i una rutina no comença si un exercici imprescindible no la compleix.
 // No desa si s'ha fet una rutina ni quantes: no hi ha ratxes ni recomptes. No toca mai el pla d'entrenament.
 const Exercicis=(()=>{
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -73,7 +73,7 @@ function vistaNedadors(){const op=ned.map(n=>`<option value="${esc(n.k)}"${n.k==
  if(sel){const l=esR?C.sequencia(sel,nou.s||[]).map(C.peca):[sel],pre=[...new Set(l.map(e=>e.pre).filter(x=>x!=='Cap.'))],
    falta=esR?l.filter(e=>e.ind==='prescriu'&&!fila('ex',e.base)):[],sols=esR?l.filter(e=>e.ind==='autoritza'&&!fila('ex',e.base)):[];
   h+=`${esR?`<p class="sub">${esc(sel.qui)}</p>${sel.tria?triaHtml(sel,nou.s||[]):''}`:sel.ind==='autoritza'?'<p class="xavis suau">Si l\'afegeixes, l\'autoritzes a fer-lo sense tu. A Prebenjamí i Benjamí, amb un adult al costat.</p>':sel.ind==='prescriu'?`<p class="xavis suau">És una prescripció per a aquest nedador${sel.sup?'. Continua fent-se amb tu al costat':''}.</p>`:''}${pre.length?`<p class="q">Abans ha de complir</p><ul class="xl">${pre.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}`+
-   (falta.length?`<p class="xavis">La rutina no els prescriu. Li sortiran bloquejats fins que els afegeixis un per un: ${falta.map(e=>esc(e.nom)).join(', ')}.</p>`:'')+(sols.length&&sel.b!=='for'?`<p class="xavis suau">Sense tu al costat se saltarà: ${sols.map(e=>esc(e.nom)).join(', ')}.</p>`:'')+
+   (falta.length?`<p class="xavis">La rutina no els prescriu. Fins que els afegeixis un per un, no podrà ${falta.some(e=>C.imprescindible(sel,nou.s||[],e.clau||e.id))?'començar la rutina':'fer-los'}: ${falta.map(e=>esc(e.nom)).join(', ')}.</p>`:'')+(sols.length&&sel.b!=='for'?`<p class="xavis suau">Sense tu al costat no la podrà començar si no l'autoritzes a fer: ${sols.map(e=>esc(e.nom)).join(', ')}.</p>`:'')+
    (!esR&&sel.vis!=='tots'?'<p class="sub">A Prebenjamí i Benjamí no els surt, encara que l\'afegeixis.</p>':'')+
    (esR?'':`<label class="q" for="xDosi">Quantitat per a aquest nedador${sel.dosiInd?'':' (opcional)'}</label><input type="text" id="xDosi" maxlength="80" value="${esc(nou.d||'')}" placeholder="${sel.dosiInd?'La decideixes tu':esc(sel.dosi)}">`)+
    `<label class="xok"><input type="checkbox" id="xVist"> He vist que ho fa bé i sense dolor.</label><button class="btn main" data-xposa>Afegeix</button>`}
@@ -117,16 +117,18 @@ function rutina(id){const r=C.R[id];if(!r||!veuRut(r))return;const f=co()?null:f
  rut={r,i:-1,triat:!!t,sel:t||(r.tria?r.tria.def.filter(k=>!condicio(C.peca(k),{ent:true})):[]),seq:[]};pas()}
 // Què es pot fer ara de la rutina, amb l'entrenador al costat o sense. La força no s'ofereix mai sense ell.
 const factible=c=>C.sequencia(rut.r,rut.sel).filter(k=>!condicio(C.peca(k),c));
-function comenca(ent){const c=ent?{ent:true}:{adult:true};if(C.falla(rut.r,rut.sel)||(!ent&&rut.r.b==='for'))return;rut.seq=factible(c);if(!rut.seq.length)return;rut.i=0;pas()}
+const falten=c=>C.manca(rut.r,rut.sel,k=>!condicio(C.peca(k),c));
+function comenca(ent){const c=ent?{ent:true}:{adult:true};if(C.falla(rut.r,rut.sel)||(!ent&&rut.r.b==='for')||falten(c).length)return;rut.seq=factible(c);if(!rut.seq.length)return;rut.i=0;pas()}
 function pas(){const{r,i}=rut,n=rut.seq.length;
  const dalt=t=>`<div class="xh"><span class="sub" id="exDlgT">${esc(r.nom)}${t}</span><button class="xx" data-xtanca aria-label="Tanca">✕</button></div>`;
- if(i<0){const tot=C.sequencia(r,rut.sel),mal=C.falla(r,rut.sel),amb=factible({ent:true}),sol=r.b==='for'?[]:factible({adult:true}),triar=r.tria&&!rut.triat,forca=sol.some(k=>C.peca(k).ind==='autoritza');
-  const fila_=k=>{const e=C.peca(k),b=condicio(e,{ent:true}),s=b||condicio(e,{adult:true});return `<li class="${b?'no':''}"><span class="xd">${D.mini(e.dib)}</span><span>${esc(e.nom)}${s?`<span class="sub">${b?'Bloquejat. ':''}${esc(s)}</span>`:''}</span></li>`};
+ if(i<0){const tot=C.sequencia(r,rut.sel),mal=C.falla(r,rut.sel),fa=falten({ent:true}),fs=falten({adult:true}),amb=fa.length?[]:factible({ent:true}),sol=r.b==='for'||fs.length?[]:factible({adult:true}),triar=r.tria&&!rut.triat,forca=sol.some(k=>C.peca(k).ind==='autoritza');
+  const fila_=k=>{const e=C.peca(k),b=condicio(e,{ent:true}),s=b||condicio(e,{adult:true});return `<li class="${b?'no':''}"><span class="xd">${D.mini(e.dib)}</span><span>${esc(e.nom)}<span class="sub">${C.imprescindible(r,rut.sel,k)?'Obligatori':'Opcional'}${s?`. ${b?'Bloquejat. ':''}${esc(s)}`:''}</span></span></li>`},
+   noms=l=>l.map(k=>C.peca(k).nom).join(', '),fora=l=>tot.filter(k=>!l.includes(k)),salta=l=>fora(l).length?`<p class="sub">No es farà: ${esc(noms(fora(l)))} (opcional).</p>`:'';
   const boto=(ent,t,m)=>`<button class="btn${m?' main':''} xw" data-xinici="${ent}"${mal?' disabled':''}>${t}</button>`,tots=sol.length===tot.length&&amb.length===tot.length;
   return mostra(dalt('')+`<h2>${esc(r.nom)}</h2><p class="sub">${esc(r.qui)}</p>${tot.length&&!mal?`<p class="sub">${amb.length} ${amb.length===1?'exercici':'exercicis'} · ${temps_(r,amb.length?amb:tot)}</p>`:''}${C.signat('rut',r.id)?'':`<p>${perSignar}</p>`}
   <p class="xavis suau">Terra que no rellisqui i espai al voltant. Només exercicis que l'entrenador ja t'ha ensenyat.</p>
   ${(triar?r.fix:tot).length?`<ol class="xseq">${(triar?r.fix:tot).map(fila_).join('')}</ol>`:''}${triar?(r.b==='for'?'<p class="sub">Trieu-ho amb l\'entrenador.</p>':'')+triaHtml(r,rut.sel,'ned'):''}<p class="xpara">${esc(C.PARA)}</p>`+
-  (mal?boto(1,esc(mal),1):!amb.length?'<p class="xavis">Ara no la pots començar: falten permisos de l\'entrenador.</p>':tots?boto(0,petits&&forca?'Hi ha un adult amb mi, comença':'Comença',1):boto(1,'L\'entrenador és aquí, comença',1)+(sol.length?boto(0,`${petits&&forca?'Amb un adult':'Sense l\'entrenador'}: només ${sol.length}`):'')))}
+  (mal?boto(1,esc(mal),1):!amb.length?`<p class="xavis">Ara no la pots començar. ${fa.length?`Hi ha un exercici obligatori bloquejat: ${esc(noms(fa))}. Parla'n amb l'entrenador.`:'Falten permisos de l\'entrenador.'}</p>`:tots?boto(0,petits&&forca?'Hi ha un adult amb mi, comença':'Comença',1):boto(1,'L\'entrenador és aquí, comença',1)+salta(amb)+(sol.length?boto(0,`Comença ${petits&&forca?'amb un adult':'sense l\'entrenador'}`)+salta(sol):r.b==='for'?'':`<p class="xavis suau">Sense l'entrenador no la pots començar: ${esc(noms(fs))} ${fs.length>1?'són obligatoris':'és obligatori'}.</p>`)))}
  if(i>=n)return mostra(dalt('')+`<div class="xfi"><h2>Ja està</h2><p>Si alguna cosa t'ha fet mal o no t'ha sortit bé, explica-ho a l'entrenador.</p><p class="sub">No cal repetir-la ni afegir-hi res més.</p><button class="btn main xw" data-xtanca>Tanca</button></div>`);
  const e=C.peca(rut.seq[i]),d=dosiDe(e),t=e.t&&d?e.t:0,prop=d&&!C.signat('dosi',e.base)&&!fila('ex',e.base)?.dose&&!e.dosiInd;
  mostra(dalt(` · ${i+1} de ${n}`)+`<div class="xprog" aria-hidden="true">${rut.seq.map((_,k)=>`<i class="${k<=i?'on':''}"></i>`).join('')}</div><h2>${esc(e.nom)}</h2>${fases(e.dib)}<p class="xpista">${esc(e.pista)}</p><p class="xq"><b>${d?esc(d):'La quantitat te la diu l\'entrenador'}</b>${prop?' '+perSignar:''}</p>${e.b==='for'?`<p class="sub">${C.descans(e)} Para la sèrie abans de perdre la tècnica.</p>`:''}

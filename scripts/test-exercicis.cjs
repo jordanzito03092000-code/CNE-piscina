@@ -22,6 +22,9 @@ for(const r of C.RUT){const T=r.tria;for(const k of C.totes(r)){const e=C.peca(k
 // Escarabat i planxa: no junts per defecte, però tampoc prohibits (segona revisió de Nereu).
 {const r=C.R['r-tronc'],l=['dead-bug','planxa-frontal','bird-dog'];assert.equal(C.falla(r,l),'');assert(C.semblants(r,l)&&!C.semblants(r,r.tria.def))}
 assert(!C.R['r-cames'].tria.def.includes('aterratge'));
+// Un imprescindible bloquejat atura la rutina; un d'opcional, no.
+{const no=(...x)=>k=>!x.includes(k),m=(r,l,...x)=>C.manca(C.R[r],l,no(...x)).join();assert.equal(m('r-entrenar',[],'esquat'),'esquat');assert.equal(m('r-competir',['obrir-goma'],'obrir-goma'),'');assert.equal(m('r-potencia',['salt-vertical'],'salt-vertical'),'salt-vertical');assert.equal(m('r-potencia',['salt-vertical'],'aterratge'),'aterratge');
+ const t=['dead-bug','bird-dog','pont-glutis'];assert.equal(m('r-tronc',t,'bird-dog'),'bird-dog');assert.equal(m('r-tronc',[...t,'planxa-frontal'],'bird-dog'),'');assert(C.imprescindible(C.R['r-tronc'],t,'bird-dog')&&!C.imprescindible(C.R['r-competir'],['obrir-goma'],'obrir-goma'))}
 for(const[id,d]of Object.entries({'dead-bug':'30-60 s','planxa-frontal':'30-60 s',esquat:'uns 60 s','rem-goma':'uns 60 s',flexions:'60-90 s',aterratge:'60-90 s','salt-vertical':'2-3 min','salt-horitzontal':'2-3 min'}))assert(C.descans(C.EX[id]).startsWith(`Descansa ${d} `),id+': '+C.descans(C.EX[id]));
 assert(C.falla(C.R['r-potencia'],['salt-vertical','salt-horitzontal']));assert(!C.sequencia(C.R['r-competir'],[]).includes('obrir-goma'));assert(C.durada(C.R['r-potencia'],['aterratge','salt-vertical']).ind);
 for(const d of Object.values(C.VALIDAT.temps))assert(/^\d{4}-\d\d-\d\d$/.test(d));
