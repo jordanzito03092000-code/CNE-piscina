@@ -2,9 +2,9 @@
 
 Els canvis que veuen els usuaris també són a `shared/novetats.js`.
 
-## Pendent de publicar
+## 2026-12-29
 
-Només a la branca `consolidacio`. Nereu hi dona el vistiplau metodològic el 29 de desembre, amb els ajustos ja fets. Espera l'aprovació de l'entrenador responsable.
+Nereu en dona el vistiplau metodològic i l'entrenador responsable, el sí.
 
 - Cada sèrie pot registrar material (també combinat), com se surt, la distribució del ritme i la consigna. En una sortida llançada, també on comença el crono. L'estructura surt de les repeticions. Es posa a la planificació i es confirma o es canvia en acabar la sèrie, per a tothom o per a un nedador. El previst i el real es desen a part.
 - «Sense material» i «material no registrat» són coses diferents. El que només diu el text surt com a «del text».

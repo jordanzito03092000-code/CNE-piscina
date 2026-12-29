@@ -46,7 +46,7 @@
   // ——— Seguiment ———
   'nereu.lectura':{n:'Quan Nereu parla de millora, estabilitat o caiguda al final',v:{estable:.005,caiguda:.04,sortida:.88},font:'proposta de l’app'}};
  // Com es registra i es compara el que s'ha nedat. No són llindars: són regles de qualitat de les dades. `nereu` i `entrenador` volen dir el mateix que a dalt.
- const REGISTRE={nereu:'vistiplau del 29/12/2026',entrenador:'',l:[
+ const REGISTRE={nereu:'vistiplau del 29/12/2026',entrenador:'2026-12-29',l:[
   'L’execució té tres dimensions independents. Estructura: contínua o fraccionada; surt de les repeticions i no es pregunta, i només es marca si hi ha parades dins de la repetició. Distribució del ritme: constant, progressiva, regressiva o variable. Consigna: ritme prescrit, esforç màxim o lliure; la prevista surt de la zona.',
   'Una sortida llançada vol dir que el nedador ja es mou quan comença el crono. Es registra on comença. Els seus temps no s’equiparen als de paret ni als del pòdium.',
   'Només es dona per confirmat el que l’entrenador ha dit després de nedar. El previst, el que diu el text i el que surt de la zona no ho són.',

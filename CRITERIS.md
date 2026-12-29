@@ -37,7 +37,7 @@ Cap dels 28 criteris no s'ha comprovat encara amb dades reals del CNE, tampoc el
 
 ## Com es registra i es compara el que s'ha nedat
 
-Regles de qualitat de les dades, no llindars fisiològics. Nereu: vistiplau del 29/12/2026. Entrenador responsable: pendent.
+Regles de qualitat de les dades, no llindars fisiològics. Nereu: vistiplau del 29/12/2026. Entrenador responsable: 29/12/2026.
 
 - L’execució té tres dimensions independents. Estructura: contínua o fraccionada; surt de les repeticions i no es pregunta, i només es marca si hi ha parades dins de la repetició. Distribució del ritme: constant, progressiva, regressiva o variable. Consigna: ritme prescrit, esforç màxim o lliure; la prevista surt de la zona.
 - Una sortida llançada vol dir que el nedador ja es mou quan comença el crono. Es registra on comença. Els seus temps no s’equiparen als de paret ni als del pòdium.
