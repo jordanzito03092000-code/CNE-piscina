@@ -26,16 +26,14 @@ const assert=require('assert'),{engega,mobil,chromium}=require('./servidor.cjs')
 
   // Nedador
   const p=await obre('ona@example.com');
-  await ves(p,'marques');const ph=await p.locator('#goalIn').getAttribute('placeholder');assert(!/\d/.test(ph),'Marques: l\'app no ha de suggerir cap temps objectiu ('+ph+')');ok('Marques sense objectiu suggerit');
-  await toca(p,'#obreFitxa');await p.waitForTimeout(200);
-  const fx=await txt(p,'#v-perfil');
-  assert(!/\d/.test(await p.locator('#fxGoal').getAttribute('placeholder')),'Fitxa: cap temps suggerit');
+  await ves(p,'progres');const ph=await p.locator('#goalIn').getAttribute('placeholder');assert(!/\d/.test(ph),'Marques: l\'app no ha de suggerir cap temps objectiu ('+ph+')');ok('Marques sense objectiu suggerit');
+  const fx=await p.locator('#v-progres').textContent();
   assert(!/millors marques en una competició/.test(fx),'cap medalla automàtica per nombre de marques');
   assert(/Primer 200 estils sencer/.test(fx)&&/Fletxa sota l'aigua 5 m/.test(fx),'els assoliments de l\'entrenador i la tècnica assolida es mantenen');ok('Assoliments: només els de l\'entrenador');
-  assert(!/Falta|Justif\.|\d+ %/.test(await txt(p,'#v-perfil .fx-days')+await p.locator('#v-perfil .card',{has:p.locator('.fx-days')}).innerText()),'el nedador no veu faltes ni percentatge');
-  assert.equal(await p.locator('#v-perfil .fx-days .a, #v-perfil .fx-days .j').count(),0);assert(/Has vingut a nedar/.test(fx));ok('Assistència en positiu');
-  assert.equal(await p.locator('#fxCh line[stroke-dasharray]').count(),0,'sense objectiu, el gràfic personal no porta cap línia discontínua');
-  const mn=p.locator('#v-perfil details.fx-min');if(await mn.count()){assert(!(await mn.evaluate(d=>d.open)),'la mínima surt plegada');assert(/criteri de la federació/.test(await mn.textContent()));ok('Mínima oficial a part i plegada')}else ok('Sense mínima a prop: no surt');
+  const ent=await p.locator('#pg-ent').textContent();assert(!/Falta|Justif\.|\d+ %/.test(ent),'el nedador no veu faltes ni percentatge');
+  assert.equal(await p.locator('#pg-ent .fx-days .a, #pg-ent .fx-days .j').count(),0);assert(/Has vingut a nedar/.test(ent));ok('Assistència en positiu');
+  assert.equal(await p.locator('#chart line[stroke-dasharray]:not([opacity="0"])').count(),0,'sense objectiu, el gràfic personal no porta cap línia: tampoc la mínima');
+  const mn=p.locator('#pgOfi details.fx-min');if(await mn.count()){assert(!(await mn.evaluate(d=>d.open)),'la mínima surt plegada');assert(/criteri de la federació/.test(await mn.textContent()));ok('Mínima oficial a part i plegada')}else ok('Sense mínima a prop: no surt');
   await ves(p,'feedback');assert(await p.locator('#fbFet').isVisible()&&await p.locator('#dayForm').isHidden(),'Com estàs plegat si ja ha respost');
   await toca(p,'#fbCanvia');assert(await p.locator('#dayForm').isVisible()&&await p.locator('#fbFet').isHidden(),'pot tornar a respondre');
   await toca(p,'#fWeek');await toca(p,'#fDay');assert(await p.locator('#dayForm').isVisible(),'mentre torna a respondre, el formulari no es plega');ok('Com estàs plegat i reobrible');

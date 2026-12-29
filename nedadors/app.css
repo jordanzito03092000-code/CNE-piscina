@@ -244,3 +244,11 @@ details.fam summary{font-weight:600}
 .legend i.l{background:var(--lila)}.fx-cl{padding:10px 0;border-top:1px solid var(--line)}.fx-cl>div{display:flex;justify-content:space-between;align-items:center;gap:8px}.fx-e{border-radius:99px;padding:4px 10px;font-size:14px;font-weight:600;white-space:nowrap;border:1px solid var(--line)}.fx-e.ok{background:color-mix(in srgb,var(--ok) 20%,var(--card))}.fx-e.data{background:color-mix(in srgb,var(--lila) 20%,var(--card))}.fx-e.prop{background:color-mix(in srgb,var(--gold) 28%,var(--card))}
 .fb-fet{margin-top:12px}.fb-fet p{margin:0}
 .fx-min{margin-top:10px}.fx-min p{margin:6px 0 0}
+/* Avui, Progrés i Competicions (fase 1) */
+header.min{padding-bottom:14px}header.min .hello{display:none}
+.eye{display:flex;justify-content:space-between;gap:10px;margin:0 0 6px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.eye .de{text-transform:none;letter-spacing:0;font-weight:600;color:var(--gold-ink);text-align:right}
+#v-inici .card h3{font-size:17px}
+.pg-chips{margin:14px 0 0;padding:4px 2px 6px;flex-wrap:wrap;overflow:visible}
+.pg-tit{font-size:20px;margin:22px 4px 0}.pg-sub{margin:4px 4px 0}
+details.fx-ofi summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:6px}

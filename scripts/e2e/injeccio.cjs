@@ -45,8 +45,8 @@ const X=`"'><i data-inj>`,N=n=>n+' '+X;
   await p.evaluate(()=>{location.hash='#inici'});await p.click('#settingsBtn');await p.waitForTimeout(600);await obreTot(p);await mira(p,'ajustos');await p.context().close();const cne=ambText;
 
   // CNE Nedadors: el nedador i l'entrenador
-  for(const[m,vs]of[['ona@example.com',['inici','perfil','marques','resultats','feedback','videos']],['coord@example.com',['cAvui','cNed','cNotes','cEx','cCodis']]]){p=await obre('nedadors/','sb-proves-auth-token',await ses(m),p=>p.waitForSelector('#appView:not([hidden])'));await p.waitForTimeout(700);
-   for(const v of vs){await p.evaluate(v=>document.querySelector(`nav [data-v="${v}"]`)?.click(),v);if(v==='perfil')await p.click('#obreFitxa').catch(()=>{});await p.waitForTimeout(150);await obreTot(p);await mira(p,'nedadors '+v);
+  for(const[m,vs]of[['ona@example.com',['inici','progres','competicions','feedback','videos']],['coord@example.com',['cAvui','cNed','cNotes','cEx','cCodis']]]){p=await obre('nedadors/','sb-proves-auth-token',await ses(m),p=>p.waitForSelector('#appView:not([hidden])'));await p.waitForTimeout(700);
+   for(const v of vs){await p.evaluate(v=>document.querySelector(`nav [data-v="${v}"]`)?.click(),v);await p.waitForTimeout(150);await obreTot(p);await mira(p,'nedadors '+v);
     if(v==='cNed')for(const e of await p.$$('#v-cNed button')){await e.click({timeout:500}).catch(()=>{});await p.waitForTimeout(60);await obreTot(p);await mira(p,'nedadors fitxa')}
     if(v==='cAvui')for(const e of await p.$$('#v-cAvui button')){await e.click({timeout:500}).catch(()=>{});await mira(p,'nedadors avui')}}await p.context().close()}
   assert.deepEqual([...mal],[],'camps sense protegir:\n'+[...mal].join('\n'));assert.deepEqual(errs,[]);assert(cne>12&&ambText-cne>5,`el text de prova només ha sortit a ${cne}+${ambText-cne} pantalles`);
