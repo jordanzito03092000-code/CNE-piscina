@@ -61,7 +61,10 @@ function nsPaint(note,bad){const box=document.getElementById('nsBox');if(!box||n
   nsSetState({on:true,name:p.name});BOVEDA.recarrega()}catch(err){toast(/Invalid login/i.test(err.message||'')?'Correu o contrasenya incorrectes.':'No s’ha pogut connectar.')}}}
 // Sortir: primer s'envia tot. Si queda alguna cosa que només és en aquest mòbil, no es pot sortir sense desar-ne una còpia o dir-ho clarament.
 async function nsSurt(){const b=$('#nsOut');b.disabled=true;b.textContent='Enviant el que falta…';
- await Promise.race([Promise.allSettled([nsSync(true),NUVOL.tot()]),new Promise(ok=>setTimeout(ok,12000))]);
+ const fi=Date.now()+12000,espera=ms=>new Promise(ok=>setTimeout(ok,Math.max(0,ms)));
+ await Promise.race([Promise.allSettled([nsSync(true),NUVOL.tot()]),espera(12000)]);
+ // Si ja hi havia un enviament en marxa, se l'espera: el que encara s'està enviant no és un canvi que es perdi.
+ while(NUVOL.totalPendents()&&navigator.onLine&&Date.now()<fi){await espera(400);await Promise.race([NUVOL.tot(),espera(fi-Date.now())])}
  const n=NUVOL.totalPendents();if(!n){if(confirm('Tot està desat al compte. S’esborraran les dades dels nedadors d’aquest mòbil i les tornaràs a tenir quan entris. Vols sortir?'))await nsTanca();else nsPaint();return}
  const box=$('#nsBox');if(!box)return;nsPregunta=true;box.innerHTML=`<h3 style="margin-top:20px">Encara no pots sortir tranquil</h3><p>${n===1?'Hi ha <strong>1 canvi</strong> que només és':`Hi ha <strong>${n} canvis</strong> que només són`} en aquest mòbil. Si surts ara, es perden. Desa’n una còpia abans: la podràs recuperar des d’aquí mateix.</p><button id="nsC1" style="width:100%">1. Desa una còpia</button><button class="ghost" id="nsC2" disabled style="width:100%;margin-top:8px">2. Ja la tinc desada: surt i esborra</button><button class="ghost" id="nsC3" style="width:100%;margin-top:8px">Torna enrere</button>`;
  $('#nsC1').onclick=()=>{nsCopia();$('#nsC2').disabled=false};$('#nsC2').onclick=nsTanca;$('#nsC3').onclick=()=>{nsPregunta=false;nsPaint()}}
