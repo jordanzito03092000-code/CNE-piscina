@@ -2,9 +2,9 @@
 
 Els canvis que veuen els usuaris també són a `shared/novetats.js`.
 
-## Pendent de publicar
+## 2026-12-29 · Planificació, fase 1
 
-Fase 1 de la planificació. En branca, a l'espera de l'autorització de l'entrenador responsable.
+Publicat amb l'autorització de l'entrenador responsable. Sense canvis a Supabase.
 
 - L'entrenament del dia es comença en directe des de la planificació, amb el dia, el grup, la categoria, els nedadors i els carrils. Cada carril té les seves repeticions i la seva sortida.
 - Fer menys repeticions en un carril lent, si ja era el previst, no surt com a desviació.
@@ -15,6 +15,17 @@ Fase 1 de la planificació. En branca, a l'espera de l'autorització de l'entren
 - Una temporada sencera d'entrenaments es pot desar. Abans, a partir d'uns dos mesos el servidor rebutjava el pla sense que ningú ho veiés.
 - Els errors d'enviament es veuen a la capçalera, a Ajustos i a la planificació, i un no atura els altres.
 - «Torna al pla del cicle» ja no treu els entrenaments del dia.
+
+## 2026-12-29 · CNE Nedadors, fase 0
+
+Nereu en dona el vistiplau metodològic i l'entrenador responsable, el sí.
+
+- Fora l'objectiu que suggeria l'app (98 % de la millor marca). L'objectiu el decideix el nedador amb l'entrenador.
+- El nedador veu els dies que ha vingut a nedar, sense faltes ni percentatge. L'entrenador ho continua veient tot.
+- Fora les medalles automàtiques per nombre de millors marques: no es guardaven, es calculaven. Les millors marques continuen descrites (MMP). Es mantenen els assoliments de l'entrenador i la tècnica assolida.
+- «Com estàs» queda plegat si avui ja s'ha respost, amb el balanç a la vista. Es pot tornar a respondre.
+- La mínima oficial surt plegada i a part, fora del gràfic personal.
+- Fora la targeta «Properament» de vídeos.
 
 ## 2026-12-29
 

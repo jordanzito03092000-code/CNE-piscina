@@ -33,9 +33,9 @@ ${C.REGISTRE.l.map(x=>'- '+x).join('\n')}
 
 Contrast de Nereu del ${dia(C.PLANIFICACIO.data)}.
 
-### Decisions que ja aplica la vista prèvia
+### Decisions que ja aplica l'app
 
-Entren en vigor quan l'entrenador responsable n'autoritzi la publicació.
+Publicades amb l'autorització de l'entrenador responsable del 29/12/2026.
 
 ${C.PLANIFICACIO.decidit.map(x=>`- ${x.t} **${x.estat}.**`).join('\n')}
 

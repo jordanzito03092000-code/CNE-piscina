@@ -55,9 +55,9 @@ Regles de qualitat de les dades, no llindars fisiològics. Nereu: vistiplau del 
 
 Contrast de Nereu del 29/12/2026.
 
-### Decisions que ja aplica la vista prèvia
+### Decisions que ja aplica l'app
 
-Entren en vigor quan l'entrenador responsable n'autoritzi la publicació.
+Publicades amb l'autorització de l'entrenador responsable del 29/12/2026.
 
 - No hi ha cap ajust automàtic del volum. La regla que proposava baixar els quilòmetres si es feia menys del 93 % del pla s’ha tret. Es descriuen el volum previst, el registrat i la diferència, i es diu què no se sap. Fer menys metres dels previstos no vol dir necessàriament haver entrenat pitjor ni haver d’augmentar la càrrega després. **Decidit per Nereu.**
 - Assistir a una sessió no vol dir haver-ne fet tots els metres. Els metres de cada nedador es proposen a partir del que s’ha registrat i els confirma l’entrenador. El que no se sap no es posa. **Demanat per Nereu.**
