@@ -29,6 +29,26 @@ Regles de qualitat de les dades, no llindars fisiològics. Nereu: ${C.REGISTRE.n
 
 ${C.REGISTRE.l.map(x=>'- '+x).join('\n')}
 
+## Planificació
+
+Contrast de Nereu del ${dia(C.PLANIFICACIO.data)}.
+
+### Decisions que ja aplica la vista prèvia
+
+Entren en vigor quan l'entrenador responsable n'autoritzi la publicació.
+
+${C.PLANIFICACIO.decidit.map(x=>`- ${x.t} **${x.estat}.**`).join('\n')}
+
+### Pendent d'aprovar i de validar al CNE
+
+Criteris operatius proposats per Nereu. No són prescripcions universals demostrades científicament, i l'app encara no en fa servir cap.
+
+${C.PLANIFICACIO.pendent.map(x=>`- **${x.n}.** ${x.t}`).join('\n')}
+
+### Marc científic
+
+${C.PLANIFICACIO.fonts.map(f=>{const x=C.FONTS[f];return`- [${x.t}](${x.u}). ${x.diu} Límit: ${x.limit.replace(/^./,q=>q.toLowerCase())} Consultat: ${x.vist}.`}).join('\n')}
+
 ## Encara sense aprovar
 
 Propostes de l'app. La pantalla diu que no estan validades.

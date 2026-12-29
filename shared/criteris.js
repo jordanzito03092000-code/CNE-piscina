@@ -5,6 +5,8 @@
 (function(root){
  // Fonts citades. `vist`: què se n'ha pogut llegir en comprovar-les.
  const FONTS={
+  'ravé-2021':{t:'González-Ravé i col·laboradors, 2021, Int J Sports Physiol Perform 16(7):913-926',u:'https://pubmed.ncbi.nlm.nih.gov/33952709/',diu:'Revisió de com reparteixen la intensitat, el volum i els cicles els nedadors d’alt nivell. El repartiment canvia segons si són velocistes, de mig fons o de fons, i els cicles acostumen a anar per onades.',limit:'9 estudis, 3 d’intervenció i 6 d’observació, amb nedadors molt entrenats. No diu com ha d’entrenar un infant, i demana més estudis sobre la planificació per blocs i la inversa.',vist:'resum, en dos repositoris'},
+  'bergeron-2015':{t:'Bergeron i col·laboradors, 2015, consens del COI sobre el desenvolupament esportiu dels joves, Br J Sports Med 49(13):843',u:'https://bjsm.bmj.com/content/49/13/843',diu:'Recomana varietat, evitar l’especialització primerenca i mirar cada jove individualment, perquè creixen i maduren a ritmes molt diferents.',limit:'És un consens d’experts. Els mateixos autors diuen que falten dades de cada esport i de cada etapa.',vist:'article web, llegit en part'},
   toubekis2005:{t:'Toubekis i col·laboradors, 2005, Eur J Appl Physiol 93(5-6):694-700',u:'https://pubmed.ncbi.nlm.nih.gov/15778899/',diu:'8×25 al màxim amb 45 o 120 segons. Parat a la paret es manté millor la velocitat que nedant suau. Un 50 posterior surt un 2,4 % més ràpid amb 120 segons.',limit:'16 nedadors. No compara 60 segons ni altres distàncies.',vist:'resum'},
   toubekis2011:{t:'Toubekis i col·laboradors, 2011, J Strength Cond Res 25(1)',u:'https://doi.org/10.1519/JSC.0b013e3181b22a9a',diu:'8×25 amb 120 segons. Parat o nedant molt suau (40 %) es manté millor que nedant al 60 %.',limit:'10 nedadors homes de competició, d’uns 18 anys. Cap infant.',vist:'resum'},
   maglischo2012:{t:'Maglischo, 2012, Training Zones Revisited, Journal of Swimming Research 20(2)',u:'https://lida.sport-iat.de/ta/Record/4037660',diu:'Proposta de zones segons el tipus de fibra muscular.',limit:'És un article de criteri, no un estudi dels descansos.',vist:'fitxa bibliogràfica'}};
@@ -58,10 +60,26 @@
   'Un test només està confirmat quan, en acabar o més tard, l’entrenador diu si s’ha complert el protocol. Haver triat les condicions abans de començar no és una confirmació. Amb desviacions es conserva i es veu, però no es compara. Cada anotació queda a l’historial.',
   'Que un test sigui vàlid i que una repetició serveixi per calibrar una zona són coses diferents. Un test màxim vàlid és una referència de rendiment segons el seu protocol i no calibra cap zona directament. Un test de ritme regular es pot proposar si se n’ha confirmat el protocol, i la zona la tria l’entrenador. Una consigna lliure o màxima tampoc calibra.',
   'La percepció d’esforç, de 0 a 10, és la valoració del nedador, encara que l’apunti l’entrenador. És voluntària. No té cap llindar ni dispara cap avís. Complir un ritme no demostra que s’hagi produït l’estímul buscat.']};
+ // Planificació: què s'ha decidit i què està proposat i encara espera. Res de `pendent` fa cap càlcul a l'app. `estat` diu exactament qui ho ha dit.
+ const PLANIFICACIO={data:'2026-12-29',decidit:[
+  {t:'No hi ha cap ajust automàtic del volum. La regla que proposava baixar els quilòmetres si es feia menys del 93 % del pla s’ha tret. Es descriuen el volum previst, el registrat i la diferència, i es diu què no se sap. Fer menys metres dels previstos no vol dir necessàriament haver entrenat pitjor ni haver d’augmentar la càrrega després.',estat:'Decidit per Nereu'},
+  {t:'Assistir a una sessió no vol dir haver-ne fet tots els metres. Els metres de cada nedador es proposen a partir del que s’ha registrat i els confirma l’entrenador. El que no se sap no es posa.',estat:'Demanat per Nereu'},
+  {t:'Una adaptació prevista, com menys repeticions al carril lent, no és cap desviació: cada nedador es compara amb el que tenia previst.',estat:'Demanat per Nereu'},
+  {t:'Previst, registrat, estimat i desconegut són quatre coses i surten amb el seu nom.',estat:'Demanat per Nereu'},
+  {t:'Les zones són la intensitat prescrita o registrada. No confirmen la resposta fisiològica.',estat:'Demanat per Nereu'},
+  {t:'Les respostes personals de «Com estàs» no s’envien a Nereu. L’esforç declarat en una sèrie i la mitjana del grup són dades diferents i no es barregen. Que hagin respost tres nedadors no garanteix l’anonimat. Qualsevol canvi el decideix expressament l’entrenador responsable.',estat:'Norma vigent, confirmada per Nereu'}],
+ pendent:[
+  {n:'Objectius de cicle',t:'Desenvolupament aeròbic, velocitat pura, sosteniment de velocitat, ritme específic de prova, eficiència tècnica, sortides i viratges, força i potència, recuperació i afinament, desenvolupament integral. Cada objectiu necessita un criteri d’èxit propi: variable, referència, valor objectiu si escau i protocol d’avaluació. Sense llindars universals. L’objectiu es veu a la setmana i a la sessió, però no totes les sessions l’han de treballar.'},
+  {n:'Prioritats per fase',t:'Orientació que l’entrenador pot canviar, no una regla. Base: capacitat de treball, eficiència i habilitats generals. Específica: factors que limiten la prova, ritme i sosteniment. Competitiva: execució, preparació de la competició i gestió de la fatiga. Èmfasi tècnic: l’habilitat triada i passar-la al nedar. En cada fase es mantenen les altres qualitats, i la tècnica hi és tot l’any.'},
+  {n:'Prioritats per categoria',t:'Prebenjamí i benjamí: habilitats, varietat, coordinació, tècnica i experiències positives. Aleví: consolidar estils, eficiència, velocitat i resistència progressiva. Infantil: més individualització segons maduració, nivell i perfil. Júnior i absolut: especialització progressiva. Ni percentatges, ni volums, ni durades de cicle només per l’edat.'},
+  {n:'Tipus de variant',t:'Adaptació prevista, adaptació durant l’execució i tasca alternativa amb un altre objectiu. Totes poden ser decisions correctes, però no s’analitzen com si fossin equivalents, i un canvi no sempre conserva l’estímul.'},
+  {n:'Motius d’una variant',t:'Nivell o perfil esportiu, maduració, especialitat, càrrega acumulada o recuperació, objectiu tècnic individual, competició propera, incidència durant la sessió, limitacions logístiques i altres. El comentari és opcional i mai cal posar-hi dades sensibles.'},
+  {n:'Propostes de reajustament',t:'Han de dir els fets i d’on surten, l’objectiu afectat, la interpretació, el que falta, l’alternativa si es justifica, les conseqüències i els límits. Decideix l’entrenador. Si falten dades, no són compatibles o no hi ha criteri aprovat, no es proposa res. Cap compensació automàtica de volum ni diagnòstic de fatiga.'}],
+ fonts:['ravé-2021','bergeron-2015']};
  // Quins criteris hi ha darrere de cada recomanació que surt a la pantalla.
  const US={sessio:['zones.factors','zones.curtes','sessio.metres_minut','sessio.recuperacio','sessio.velocitat','velocitat.fatiga','sessio.topalls','sessio.carrils','sessio.prova'],pla:['pla.progressio','pla.afinament','pla.zones','pla.duresa','pla.cicles'],
   tests:['tests.marge','tests.repeticio','tests.cicle','tests.sortides'],proves:['comp.aprop','comp.cami','comp.proves'],nereu:['nereu.lectura','sessio.prova']};
- const fixa=o=>{if(o&&typeof o==='object'){Object.values(o).forEach(fixa);Object.freeze(o)}return o};fixa(L);fixa(US);fixa(REGISTRE);fixa(FONTS);
+ const fixa=o=>{if(o&&typeof o==='object'){Object.values(o).forEach(fixa);Object.freeze(o)}return o};fixa(L);fixa(US);fixa(REGISTRE);fixa(PLANIFICACIO);fixa(FONTS);
  const cal=id=>{if(!Object.hasOwn(L,id))throw new Error('criteri desconegut: '+id);return L[id]};
  const v=id=>cal(id).v;
  // 'validat' (tots dos) · 'nereu' o 'entrenador' (només un) · 'pendent' (cap)
@@ -69,5 +87,5 @@
  const pendents=us=>(us?US[us]:Object.keys(L)).filter(id=>estat(id)!=='validat');
  // Què s'ha de dir al costat d'una recomanació. '' només si tots els seus criteris estan validats.
  const avis=us=>pendents(us).length?'Proposta sense validar: els criteris encara els han de contrastar Nereu i l’entrenador.':'';
- const api={L,REGISTRE,US,FONTS,v,estat,pendents,avis};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.CRITERIS=api;
+ const api={L,REGISTRE,PLANIFICACIO,US,FONTS,v,estat,pendents,avis};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.CRITERIS=api;
 })(typeof self!=='undefined'?self:this);

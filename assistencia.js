@@ -6,8 +6,8 @@ const ORDRE=['Prebenjamí','Benjamí','Aleví','Infantil','Júnior','Absolut','M
 const JUST_BAIXA=true; // les justificades baixen el percentatge (pendent que en Jordan ho confirmi)
 const HIST=120;
 let D=BOVEDA.get(AKEY);D={groups:{},sess:{},...D};
-let draft=null,grp='',timer=null,busy=false,again=false,state='';
-const desa=()=>{const ok=BOVEDA.set(AKEY,D);if(!ok)toast('No s’ha pogut desar al mòbil.');return ok};
+let errors=[],sensePlaca=false,draft=null,grp='',timer=null,busy=false,again=false,state='';
+const desa=()=>{const ok=BOVEDA.set(AKEY,D);sensePlaca=!ok&&BOVEDA.obert();if(!ok)toast('No s’ha pogut desar al mòbil.');return ok};
 const canvia=()=>{const ok=desa();clearTimeout(timer);timer=setTimeout(sincronitza,1200);return ok};
 const grups=()=>Object.values(D.groups).filter(g=>!g.deleted).sort((a,b)=>a.name.localeCompare(b.name,'ca'));
 const totes=(a=-HIST,b=0)=>{const t=todayISO();return A.sessions(Object.values(D.groups),D.sess,A.addDays(t,a),A.addDays(t,b))};
@@ -25,6 +25,14 @@ const fila=s=>{const c=s.r&&s.r.done?A.count(s.r.l):null;
  return `<a class="list-row as-link" href="${href('llista',s.id)}"><div class="grow"><strong>${esc(s.g.name)}</strong><div class="muted small">${quan(s.d)} · ${s.t} a ${fi(s.t,s.min)}</div></div>${p}</a>`};
 
 // Els metres previstos surten de la planificació del grup; si no n'hi ha, dels metres habituals del grup.
+// Del directe a la llista: qui hi era i els metres confirmats surten de l'entrenament en directe. L'entrenador només ha de revisar i desar.
+// Si el grup té dues sessions el mateix dia, és la que començava més a prop.
+window.assistSessio=(g,d,at)=>{const h=new Date(at),mi=h.getHours()*60+h.getMinutes();return totes(A.addDays(d,0)===todayISO()?0:-HIST,0).filter(s=>s.g.id===g&&s.d===d).sort((a,b)=>Math.abs(aMin(a.t)-mi)-Math.abs(aMin(b.t)-mi))[0]||null};
+window.assistDesDirecte=c=>{const s=window.assistSessio(c.pla.g,c.date,c.startedAt);if(!s)return'';draft=null;return href('llista',s.id)};
+const delDirecte=s=>{const o={},L=(window.liveLlista?.(s.g.id,s.d)||[]).filter(c=>window.assistSessio(s.g.id,s.d,c.at)?.id===s.id);
+ for(const c of L){for(const k of c.abs)o[k]??={s:'a'};for(const q of c.qui){const a=o[q.k];o[q.k]={s:'p',n:q.n,m:q.m==null?a?.m??null:(a?.m||0)+q.m}}}
+ const p=Object.values(o).filter(x=>x.s==='p'),am=p.filter(x=>x.m!=null);return L.length?{l:o,n:p.length,nm:am.length,m:am.length?Math.round(am.reduce((t,x)=>t+x.m,0)/am.length):null,cats:[...new Set(L.map(c=>c.ct))]}:null};
+const senseMetres=(l,dir)=>Object.entries(l).filter(([k,x])=>x.s==='p'&&dir.l[k]?.m==null).length;
 const tocaAvui=s=>window.planDia?.(s.g.id,s.d)||null,previst=s=>tocaAvui(s)?.m??s.g.m;
 // Per a la planificació: grups, i metres fets per dia (m null = hi ha llista però algun dia sense metres).
 window.assistGrups=grups;
@@ -50,15 +58,22 @@ const V={
  sessions(){const l=totes().reverse(),p=A.pending(l,new Date()),f=l.filter(s=>s.r);
   return ['Sessions',`${p.length?`<section class="card alert"><h3>Pendents</h3>${p.map(fila).join('')}</section>`:''}<section class="card"><h3>Fetes</h3><p class="muted small" style="margin:0">Toca una sessió per rectificar-la.</p>${f.map(fila).join('')||'<p class="muted">Encara no hi ha cap llista.</p>'}</section>`]},
  llista(id){const s=totes(-HIST,14).find(x=>x.id===id);if(!s)return ['Llista','<p class="muted">Aquesta sessió ja no és a l’horari.</p>'];
-  if(draft?.id!==id)draft={id,l:s.r?.done?structuredClone(s.r.l):Object.fromEntries(A.due(s.g,s.d).map(m=>[m.k,{n:m.n,s:'p'}])),m:s.r?.m??s.r?.pm??previst(s)??0};
+  const dir=delDirecte(s);if(draft?.id!==id){draft={id,l:s.r?.done?structuredClone(s.r.l):Object.fromEntries(A.due(s.g,s.d).map(m=>[m.k,{n:m.n,s:dir?.l[m.k]?.s||'p'}])),
+   // Sense cap dada, els metres queden per dir: que hagin vingut no vol dir que s'hagi fet tot el previst.
+   m:s.r?.m??null};
+   if(dir&&!s.r?.done)for(const[k,x]of Object.entries(dir.l))if(x.s==='p'&&!draft.l[k]&&s.g.members.some(q=>q.k===k))draft.l[k]={n:x.n,s:'p',x:true};
+   // La mitjana del directe només es posa sola si hi ha els metres confirmats de tots els presents.
+   if(draft.m==null&&dir?.m!=null&&senseMetres(draft.l,dir)===0)draft.m=dir.m}
+  const pv=s.r?.pm??previst(s)??0;
   const c=A.count(draft.l),tots=Object.keys(draft.l).sort((a,b)=>draft.l[a].n.localeCompare(draft.l[b].n,'ca')),ks=tots.filter(k=>!draft.l[k].x),ex=tots.filter(k=>draft.l[k].x),altres=s.g.members.filter(m=>!draft.l[m.k]).sort((a,b)=>a.n.localeCompare(b.n,'ca')),feta=A.started(s,new Date());
   return ['Passar llista',`<h2 class="as-h">${esc(s.g.name)}</h2><p class="muted" style="margin:0 0 8px">${quan(s.d)} · ${s.t} a ${fi(s.t,s.min)}${s.r?(s.r.done?' · ja registrada':' · marcada com a no feta'):''}</p>${(p=>p?`<p class="muted small" style="margin:0 0 8px">Pla: ${esc(p.t)}, ${met(p.m)} ${p.z}</p>`:'')(tocaAvui(s))}
   <div class="as-sum"><span class="as-ok"><b>${c.p}</b> presents</span><span class="as-no"><b>${c.a}</b> absents</span><span class="as-ju"><b>${c.j}</b> justificats</span></div>
+  ${dir?`<p class="as-dir">${s.r?.done?'La llista ja estava passada. ':''}Del directe (${esc(dir.cats.join(', '))}): ${dir.n===1?'1 present':dir.n+' presents'}${ks.some(k=>!dir.l[k])?'. Els que no hi surten, revisa’ls':''}.</p>`:''}
   <section class="card">${ks.length?'<p class="muted small" style="margin:0 0 6px">Toca el nom de qui falta, o tria l’estat.</p>':s.g.members.length?'<p class="muted">Avui no toca a cap nedador d’aquest grup.</p>':`<p class="muted">Aquest grup encara no té nedadors.</p><a class="btn ghost" href="${href('grup',s.g.id)}">Afegeix-n’hi</a>`}
-  ${ks.map(k=>`<div class="as-sw"><button type="button" class="as-n" data-tog="${esc(k)}">${esc(draft.l[k].n)}</button><div class="as-seg" role="group" aria-label="${esc(draft.l[k].n)}">${['p','a','j'].map(e=>`<button type="button" class="${e}" data-st="${e}" data-k="${esc(k)}" aria-pressed="${draft.l[k].s===e}" aria-label="${EST[e]}">${{p:'Hi és',a:'Falta',j:'Justif.'}[e]}</button>`).join('')}</div></div>`).join('')}
+  ${ks.map(k=>`<div class="as-sw"><button type="button" class="as-n" data-tog="${esc(k)}">${esc(draft.l[k].n)}${dir?.l[k]?`<small>Directe${dir.l[k].m!=null?' · '+met(dir.l[k].m):dir.l[k].s==='a'?' · no hi era':''}</small>`:''}</button><div class="as-seg" role="group" aria-label="${esc(draft.l[k].n)}">${['p','a','j'].map(e=>`<button type="button" class="${e}" data-st="${e}" data-k="${esc(k)}" aria-pressed="${draft.l[k].s===e}" aria-label="${EST[e]}">${{p:'Hi és',a:'Falta',j:'Justif.'}[e]}</button>`).join('')}</div></div>`).join('')}
   ${ks.length?'<button type="button" class="ghost as-w" data-all style="margin-top:12px">Tots presents</button>':''}</section>
   ${ex.length||altres.length?`<section class="card"><h3>Avui no els toca</h3><p class="muted small" style="margin:0 0 6px">Si algú ha vingut igualment, toca’l. Compta com a dia extra i no canvia el seu percentatge.</p><div class="chips wrap">${ex.map(k=>`<button type="button" data-ex="${esc(k)}" aria-pressed="true">✓ ${esc(draft.l[k].n)}</button>`).join('')}${altres.map(m=>`<button type="button" class="ghost" data-ex="${esc(m.k)}" aria-pressed="false">${esc(m.n)}</button>`).join('')}</div></section>`:''}
-  ${feta?`<section class="card"><h3>Metres fets</h3><p class="muted small" style="margin:0 0 8px">Previstos: ${met(s.r?.pm??previst(s)??0)}</p><div class="as-step"><button type="button" class="ghost" data-m="-100" aria-label="100 metres menys">−</button><b>${met(draft.m)}</b><button type="button" class="ghost" data-m="100" aria-label="100 metres més">+</button></div></section>`:''}
+  ${feta?`<section class="card"><h3>Metres fets</h3><p class="muted small" style="margin:0 0 8px">Previstos: ${met(pv)}.${dir?dir.m!=null?` En directe, ${met(dir.m)} de mitjana de ${dir.nm===1?'1 nedador':dir.nm+' nedadors'} amb els metres confirmats.${(n=>n?` ${n===1?'D’1 present no en':`De ${n} presents no en`} sabem els metres.`:'')(senseMetres(draft.l,dir))}`:' Al directe no s’han confirmat els metres.':''}</p>${draft.m==null?`<p style="margin:0 0 8px"><b>Sense apuntar.</b> Si no ho saps, deixa-ho així.</p><div class="as-two">${pv?`<button type="button" class="ghost" data-mf="${pv}">Com el previst</button>`:''}<button type="button" class="ghost" data-mf="${dir?.m??(pv||3000)}">Posa’ls</button></div>`:`<div class="as-step"><button type="button" class="ghost" data-m="-100" aria-label="100 metres menys">−</button><b>${met(draft.m)}</b><button type="button" class="ghost" data-m="100" aria-label="100 metres més">+</button></div><button type="button" class="link" data-mf="">No ho sé</button>`}</section>`:''}
   ${tots.length?`<button type="button" class="as-w as-save" data-save>${s.r?.done?'Desa els canvis':'Desa la llista'}</button>`:''}
   ${feta&&s.r?.done!==false?'<button type="button" class="ghost as-w" data-no style="margin-top:22px">Aquesta sessió no es va fer</button>':''}`]},
  estadistiques(){const gs=grups(),g=gs.find(x=>x.id===grp)||gs[0];if(!g)return V.grups();
@@ -97,6 +112,7 @@ document.getElementById('main').addEventListener('click',e=>{if(route().tab!=='a
  else if(d.md){const m=g.members.find(x=>x.k===d.k);if(!m)return;const dia=Number(d.md),n=(m.days||[]).includes(dia)?m.days.filter(x=>x!==dia):[...(m.days||[]),dia].sort();if(n.length)m.days=n;else delete m.days;b.setAttribute('aria-pressed',n.includes(dia));g.dirty=Date.now();canvia()}
  else if('mtots'in d){const dg=[...new Set(A.current(g).map(x=>x.d))].sort();for(const m of g.members)if(!m.days)m.days=[...dg];g.dirty=Date.now();canvia();pinta()}
  else if('slv'in d){const x=A.current(g)[0];horari(g,[0,1,2,3,4].map(n=>({...x,d:n})))}
+ else if('mf'in d){draft.m=d.mf===''?null:+d.mf;pinta()}
  else if(d.m){draft.m=Math.min(15000,Math.max(0,draft.m+Number(d.m)));pinta()}
  else if('save'in d||'no'in d){const s=totes(-HIST,14).find(x=>x.id===draft.id);if(!s)return;
   if('no'in d)registra(s,{done:false,m:null,l:{}},'Sessió marcada com a no feta.');
@@ -123,15 +139,15 @@ const net=({dirty,srv,...x})=>x;
 async function sincronitza(){
  if(typeof nsState!=='function'||!nsState().on){state='local';return}if(busy){again=true;return}busy=true;
  try{const sb=await nsGet();const{data:{session}}=await sb.auth.getSession();if(!session){state='local';return}
-  for(const[k,m]of[['g',D.groups],['s',D.sess]])for(const x of Object.values(m)){if(!x.dirty||x.srv)continue;const marca=x.dirty;
-   const{data,error}=await sb.rpc('assist_push',{p_kind:k,p_row:net(x),p_base:x.v||0});if(error)throw error;
+  const mal=[];for(const[k,m]of[['g',D.groups],['s',D.sess]])for(const x of Object.values(m)){if(!x.dirty||x.srv)continue;const marca=x.dirty;
+   const{data,error}=await sb.rpc('assist_push',{p_kind:k,p_row:net(x),p_base:x.v||0});if(error){if(DESAT.xarxa(error)||/PGRST/.test(error.code||''))throw error;mal.push({n:k==='g'?'grup '+x.name:`llista del ${dmy(x.d)}`,t:DESAT.motiu(error)});console.warn('Assistència, '+x.id,error.message);continue}
    const y=m[x.id];if(!y)continue;
    if(data.result==='conflicte')y.srv=data.server;else{y.v=data.v;if(y.dirty===marca)delete y.dirty;else again=true}desa()}
   const{data,error}=await sb.rpc('assist_pull',{p_since:A.addDays(todayISO(),-HIST)});if(error)throw error;
-  A.merge(D.groups,data.groups);A.merge(D.sess,data.sessions);desa();state='ok'}
- catch(e){state=/PGRST202|assist_/.test((e&&(e.code+' '+e.message))||'')?'local':'error';console.warn('Assistència: no s’ha pogut sincronitzar',e)}
- finally{busy=false;const t=route().tab,v=lloc()[0];if(t==='inici'&&!document.querySelector('dialog[open]'))drawInici();else if(t==='assistencia'&&v!=='llista'&&v!=='grup')drawAssist();if(again){again=false;clearTimeout(timer);timer=setTimeout(sincronitza,1500)}}}
-(window.CUES??=[]).push({nom:'Assistència',pendents:perEnviar,conflictes:()=>conflictes().length,sincronitza});
+  A.merge(D.groups,data.groups);A.merge(D.sess,data.sessions);desa();state='ok';errors=mal}
+ catch(e){state=/PGRST202|assist_/.test((e&&(e.code+' '+e.message))||'')?'local':DESAT.xarxa(e)||!navigator.onLine?'sense':'error';console.warn('Assistència: no s’ha pogut sincronitzar',e)}
+ finally{busy=false;if(typeof NUVOL!=='undefined'){NUVOL.pinta();if(errors.length||['error','sense'].includes(state))NUVOL.reintenta()}const t=route().tab,v=lloc()[0];if(t==='inici'&&!document.querySelector('dialog[open]'))drawInici();else if(t==='assistencia'&&v!=='llista'&&v!=='grup')drawAssist();if(again){again=false;clearTimeout(timer);timer=setTimeout(sincronitza,1500)}}}
+(window.CUES??=[]).push({nom:'Assistència',pendents:perEnviar,conflictes:()=>conflictes().length,error:()=>sensePlaca?'Assistència: el mòbil no té espai. L’últim canvi només és a la pantalla, no tanquis l’app':errors.length?`Assistència: ${errors[0].n} ${errors[0].t}${errors.length>1?` i ${errors.length-1} més`:''}`:state==='error'&&navigator.onLine?'Assistència: no s’ha pogut enviar':'',sincronitza});
 addEventListener('online',sincronitza);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sincronitza()});
 setTimeout(sincronitza,2500);
 if(['assistencia','inici'].includes(route().tab))render();

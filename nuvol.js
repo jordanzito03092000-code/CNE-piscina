@@ -43,6 +43,8 @@ const NUVOL=(()=>{
  const pendents=()=>{let n=Object.keys(N.morts).length;for(const[k,d]of docs())if(!mateix(k.split('|')[0],N.base[k]?.b,d))n++;return n};
  // Altres mòduls amb cua pròpia: assistència i planificació.
  const cues=()=>(window.CUES||[]);
+ // Un mòdul que no ha pogut enviar una cosa ho ha de dir aquí: a la capçalera i a Ajustos.
+ const falla=()=>errors.length?`${errors.length===1?'1 fitxa no s’ha pogut enviar':errors.length+' fitxes no s’han pogut enviar'}: ${errors[0].t}`:cues().map(c=>c.error?.()).find(Boolean)||'';let errors=[];
  const totalPendents=()=>cues().reduce((n,c)=>n+c.pendents(),0)+pendents();
  function anota(kind,id,nom,conf){for(const c of conf)N.conf.unshift({kind,id,nom:nom||'',at:Date.now(),...c});N.conf.splice(60)}
  async function sincronitza(){
@@ -67,17 +69,18 @@ const NUVOL=(()=>{
     const r=await crida('sync_push',{p_kind:kind,p_id:id,p_data:null,p_base:m.v||0});
     if(r.result==='conflicte')m.v=r.v;// l'ha canviada un altre: qui esborra ho ha confirmat, es torna a provar amb la versió nova
     else{delete N.morts[k];N.base[k]={v:r.v,x:1}}desaN()}
-   for(const[k,d]of docs()){const kind=k.slice(0,k.indexOf('|')),id=k.slice(k.indexOf('|')+1),b=N.base[k];if(mateix(kind,b?.b,d))continue;
-    const r=await crida('sync_push',{p_kind:kind,p_id:id,p_data:d,p_base:b?.v||0});
+   const mal=[];for(const[k,d]of docs()){const kind=k.slice(0,k.indexOf('|')),id=k.slice(k.indexOf('|')+1),b=N.base[k];if(mateix(kind,b?.b,d))continue;
+    // Si el servidor en rebutja una, les altres s'envien igual i aquella es diu.
+    let r;try{r=await crida('sync_push',{p_kind:kind,p_id:id,p_data:d,p_base:b?.v||0})}catch(e){if(DESAT.xarxa(e)||/PGRST/.test(e?.code||''))throw e;console.warn('Sincronització, '+kind,e?.message);mal.push({k,t:kind==='live'?`l’entrenament en directe «${d.name}» ${DESAT.motiu(e)}`:kind==='own'?`l’entrenament «${d.name}» ${DESAT.motiu(e)}`:`${d.name} ${DESAT.motiu(e)}`});continue}
     if(r.result==='ok')N.base[k]={v:r.v,b:base(kind,d)};
     else if(r.result==='conflicte'){altre=true;if(r.data&&kind!=='live'){const j=J.junta(b?.b,docs().get(k)||d,r.data);anota(kind,id,d.name,j.conf);posa(kind,id,j.v);save();canvi=true;N.base[k]={v:r.v,b:base(kind,r.data)}}else N.base[k]={v:r.v}}
     // 'prohibit': aquest entrenador no porta aquest nedador. Es queda al mòbil i no bloqueja la resta.
     else N.base[k]={v:0,b:base(kind,d),no:1};
     desaN()}
-   estat='ok';intents=0;N.at=Date.now();desaN()}
+   errors=mal;estat='ok';if(!falla())intents=0;N.at=Date.now();desaN()}
   catch(e){const t=(e?.code||'')+' '+(e?.message||'');estat=/PGRST202|sync_pu/.test(t)?'local':e?.xarxa||/fetch|network|load failed/i.test(t)?'sense':'error';if(estat==='error')console.warn('Sincronització',t)}
   finally{ocupat=false;if(canvi&&!document.querySelector('dialog[open]')&&!document.activeElement?.matches('input,select,textarea'))render();pinta();
-   if(altre&&estat==='ok'){altre=false;aviat(800)}else if(estat==='sense'||estat==='error')torna()}}
+   if(altre&&estat==='ok'){altre=false;aviat(800)}else if(estat==='sense'||estat==='error'||falla())torna()}}
  // Reintents: cada cop més espaiats, i de seguida quan torna la connexió.
  function torna(){clearTimeout(timer);if(!navigator.onLine)return;timer=setTimeout(tot,ESPERA[Math.min(intents++,ESPERA.length-1)]*1000)}
  function aviat(ms=1500){if(!BOVEDA.obert())return;clearTimeout(timer);timer=setTimeout(sincronitza,ms);pinta()}
@@ -86,6 +89,7 @@ const NUVOL=(()=>{
  // Indicador de la capçalera.
  function text(){if(!BOVEDA.obert())return null;const n=totalPendents(),c=cues().reduce((n,q)=>n+(q.conflictes?.()||0),0);
   if(c)return['err','!',`${c===1?'1 canvi':c+' canvis'} de dos entrenadors per decidir`];
+  {const f=falla();if(f&&(navigator.onLine||/no té espai/.test(f)))return['err','!',f]}
   if(!navigator.onLine)return['sense',n||'–',n?`Sense connexió. ${n===1?'1 canvi desat':n+' canvis desats'} al mòbil, per enviar`:'Sense connexió. Tot el que tens està desat'];
   if(estat==='error')return['err','!',`No s’ha pogut enviar. ${n===1?'1 canvi segueix desat':n+' canvis segueixen desats'} al mòbil. Es tornarà a provar sol`];
   if(estat==='local')return n?['pend',n,`${n===1?'1 fitxa només és':n+' fitxes només són'} en aquest mòbil`]:['ok','✓','Tot desat'];
@@ -99,5 +103,5 @@ const NUVOL=(()=>{
   addEventListener('online',()=>{intents=0;tot()});addEventListener('offline',pinta);document.addEventListener('visibilitychange',()=>{if(!document.hidden)aviat(300)});
   setTimeout(sincronitza,2000)}
  setTimeout(pinta,0);
- return{docs,pendents,totalPendents,sincronitza,tot,aviat,treu,pinta,html,lliga,get estat(){return estat}}})();
+ return{docs,pendents,totalPendents,sincronitza,tot,aviat,treu,pinta,html,reintenta:torna,lliga,get estat(){return estat}}})();
 $('#sync').onclick=()=>$('#settingsBtn').click();

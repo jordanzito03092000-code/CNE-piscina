@@ -16,7 +16,17 @@ eq(P.day(p,W,C,'2027-01-03',ctx),null);eq(P.day(p,W,C,'2027-09-01',ctx),null);
 p.over['2027-01-04']=12;p.days['2027-01-06']={m:3000};p.days['2027-01-07']={off:1};W=P.weeks(p,C);const d0=ds(0);eq(W[0].km,12);eq(d0[2].m,3000);eq(d0[3].m,0);as(sum(d0)<12000+1000);
 // Pla i fet: només els dies amb metres; pendents i sense metres queden fora
 const r=P.compare(d0,{'2027-01-04':{m:2000},'2027-01-05':{m:0,no:true},'2027-01-06':{m:null}},'2027-01-08');eq([r.n,r.fm,r.falten,r.pm],[2,2000,1,d0[0].m+d0[1].m]);
-eq(P.adjust(p,W,0,{n:5,pm:100,fm:50}),null);eq(P.adjust(p,W,0,{n:8,pm:100,fm:95}),null);const a=P.adjust(p,W,0,{n:8,pm:100,fm:80});as(a&&a.q===80&&a.km<a.m.km);
+as(!('adjust' in P),'cap ajust automàtic de volum');
+// Els metres del dia són els dels entrenaments posats. Qui encara no en té queda estimat, i es diu.
+{const x={d:'2027-01-05',m:4000,z:'AEM',off:false},s=(m,z)=>({m,z,st:{Lliure:m}});
+ let y=P.real(x,[]);eq([y.m,y.m0,y.font,y.mse,y.mes],[4000,4000,'cicle',0,4000]);
+ y=P.real(x,[{id:'a',cat:'a',n:8,ses:s(3800,{AEM:3000,Suau:800})}]);eq([y.m,y.m0,y.font,y.mes,y.zs.AEM],[3800,4000,'sessio',0,3000]);
+ y=P.real(x,[{id:'a',cat:'a',n:5,pct:80,ses:s(3000,{AEL:3000})},{id:'b',cat:'b',n:15,ses:s(4200,{AEI:4200})}]);eq([y.m,y.font,Math.round(y.zs.AEL),Math.round(y.zs.AEI)],[3900,'sessio',750,3150]);
+ y=P.real(x,[{id:'a',cat:'a',n:10,pct:80,ses:null},{id:'b',cat:'b',n:10,ses:s(4200,{AEI:4200})}]);eq([y.m,y.font,y.parts[0].m,y.parts[0].ses,y.mse,y.mes],[3700,'mixt',3200,false,2100,1600]);
+ y=P.real(x,[{id:'a',cat:'a',n:0,ses:s(3000,{AEL:3000})}]);eq(y.m,3000);
+ const D=[P.real(x,[{id:'a',cat:'a',n:8,ses:s(3800,{AEM:3000,Suau:800})}]),P.real({...x,m:2000},[]),{...x,off:true,m:0}],z=P.zones(D);
+ eq([z.mse,z.mes,z.ses.AEM,Math.round(z.est.reduce((a,b)=>a+b,0)),z.st.Lliure],[3800,2000,3000,2000,3800]);
+ eq(z.mse+z.mes,D[0].m+D[1].m,'zones i metres sumen el mateix')}
 // Divendres sol o tres dies: mai falla
 for(const dies of[[4],[0,2,4],[0,1,2,3,4,5,6]])as([0,1,2,3,4,5,6].map(k=>P.day(p,W,C,require('../shared/assist.js').addDays('2027-01-11',k),{...ctx,dies:()=>dies})).filter(Boolean).length===dies.length);
 console.log('planificació: proves correctes');

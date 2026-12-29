@@ -31,11 +31,18 @@
   const t=cu(add(d,1))?['Activació curta i sortides','RP','Mobilitat, 10 min']:cu(add(d,2))?['Recuperació i tècnica','AEL','']:TD[w.m.k][dies.length>4?n%5:Math.min(4,n)];
   const pes=k=>{const x=add(w.mon,k);return SH[k]*(cu(x)?0:cu(add(x,1))?.65:cu(add(x,2))?.9:1)},T=dies.reduce((s,k)=>s+pes(k),0)||1,z=o.z||t[1];
   const base=ctx.min(d)||p.min||90;
-  return{d,n,w,off:!!o.off,m:o.off?0:o.m??Math.round(w.km*10*pes(n)/T)*100,min:o.off?0:o.min??Math.round(base*Math.min(1,.62+.38*w.t)*(w.m.k==='transicio'?.6:1)/5)*5,z,r:o.r??ZR[z],t:o.t??t[0],dry:o.dry??t[2],lib:o.lib||null,ed:!!p.days[d]}}
+  return{d,n,w,off:!!o.off,m:o.off?0:o.m??Math.round(w.km*10*pes(n)/T)*100,min:o.off?0:o.min??Math.round(base*Math.min(1,.62+.38*w.t)*(w.m.k==='transicio'?.6:1)/5)*5,z,r:o.r??ZR[z],t:o.t??t[0],dry:o.dry??t[2],lib:o.lib||null,ed:Object.keys(o).some(k=>k!=='ses'&&k!=='fo')}}
  // Pla i fet. fets: {dia:{m,min,no}}; m null = llista sense metres. Els dies sense dades queden fora dels dos costats.
  function compare(ds,fets,avui){const pas=ds.filter(x=>x.d<avui&&!x.off&&x.m!==0),ok=pas.filter(x=>fets[x.d]&&fets[x.d].m!=null);
   return{pm:ok.reduce((s,x)=>s+x.m,0),fm:ok.reduce((s,x)=>s+fets[x.d].m,0),n:ok.length,falten:pas.length-ok.length}}
- const zones=ds=>{const z=[0,0,0,0,0];for(const x of ds)if(!x.off)ZD[x.z].forEach((q,i)=>z[i]+=x.m*q/100);return z};
+ // Metres d'un dia. Si hi ha entrenaments posats, manen ells; les categories que encara no en tenen compten pel cicle i queden com a estimades.
+ // parts: [{id,cat,n,pct,ses:{m,z,st}|null}], n = nedadors. El dia és la mitjana per nedador. m0 és l'objectiu del cicle o el que ha posat l'entrenador.
+ function real(x,parts){if(!x)return x;const o={...x,m0:x.m,font:'cicle',parts:[],mse:0,mes:x.m};if(x.off||!parts.some(q=>q.ses))return o;
+  const T=parts.reduce((s,q)=>s+(q.n||0),0),w=q=>T?(q.n||0)/T:1/parts.length;o.parts=parts.map(q=>({id:q.id,cat:q.cat,n:q.n,m:q.ses?q.ses.m:Math.round(x.m*(q.pct??100)/1000)*10,ses:!!q.ses}));
+  o.mse=0;o.mes=0;o.zs={};o.st={};parts.forEach((q,i)=>{if(!q.ses){o.mes+=o.parts[i].m*w(q);return}o.mse+=q.ses.m*w(q);for(const[k,f]of[['zs','z'],['st','st']])for(const[a,v]of Object.entries(q.ses[f]||{}))o[k][a]=(o[k][a]||0)+v*w(q)});
+  o.m=Math.round(o.mse+o.mes);o.font=parts.every(q=>q.ses)?'sessio':'mixt';return o}
+ // Zones i estils: a part el que surt dels entrenaments posats i el que s'estima pel tipus de dia.
+ const zones=ds=>{const r={ses:{},st:{},est:[0,0,0,0,0],mse:0,mes:0};for(const x of ds){if(x.off)continue;const e=x.mes??x.m;r.mse+=x.mse||0;r.mes+=e;ZD[x.z].forEach((q,i)=>r.est[i]+=e*q/100);for(const[k,t]of[['zs',r.ses],['st',r.st]])for(const[a,v]of Object.entries(x[k]||{}))t[a]=(t[a]||0)+v}return r};
 
  // Proposta de cicles a partir de la durada i de les competicions A. És un punt de partida: tot es pot canviar.
  const G={base:['Base','Fer créixer la base aeròbica sense perdre velocitat curta.','p31',1],especific:['Específic','Acostar les sèries al ritme de les proves.','p31',1.05],competicio:['Competició','Arribar fresc i amb la cursa assajada.','estable',.9],transicio:['Setmana de descans','Recuperar-se i nedar per gust.','estable',.5]};
@@ -49,8 +56,6 @@
   A.forEach(([w,c],i)=>{const L=w-cur+1;if(L<1)return;macs.push(('Fins a '+c.t).slice(0,40));mac++;const k=Math.min(3,L);pre(L-k);put('competicio',k);cur=w+1;const seg=(A[i+1]?A[i+1][0]+1:N)-cur;if(seg>=4||(!A[i+1]&&seg>0)){put('transicio',1);cur++}});
   if(cur<N){macs.push(A.length?'Final de temporada':'Temporada');mac++;const r=N-cur;if(r<4)put('base',r);else{for(let q=r-1,k=0;q>0;k++){const w=q>=8?4:q>5?Math.ceil(q/2):q;put(k%2?'especific':'base',w,`${k%2?'Específic':'Base'} ${(k>>1)+1}`);q-=w}put('transicio',1)}}
   return{macs,m:out}}
- // Ajust calculat: si les últimes setmanes s'ha fet menys del 93 % del pla, el proper cicle surt del que realment s'ha nedat.
- function adjust(p,W,now,cmp){if(cmp.n<6||!cmp.pm)return null;const q=Math.round(cmp.fm/cmp.pm*100);if(q>=93)return null;const mi=W[now]?.mi;if(mi==null)return null;const m=p.m.slice(mi+1).find(x=>x.k!=='transicio');if(!m)return null;const km=Math.round(m.km*(q+5)/100);return km<m.km?{q,m,km}:null}
- const api={diff,monday,PT,FT,ZD,ZR,weeks,day,compare,zones,propose,adjust};
+ const api={diff,monday,PT,FT,ZD,ZR,weeks,day,compare,real,zones,propose};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.PLAN=api;
 })(typeof self!=='undefined'?self:this);

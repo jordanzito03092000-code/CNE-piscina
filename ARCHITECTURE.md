@@ -1,6 +1,6 @@
 # Arquitectura
 
-Estat del 28 de desembre de 2026.
+Estat del 29 de desembre de 2026.
 
 ## Vista general
 
@@ -32,10 +32,10 @@ Els mòduls de `shared/` funcionen igual al navegador i a Node. Per això es pro
 |---|---|
 | `ritmes` | Ritme de prova amb parcials o estimat, sortida i recuperació, velocitat crítica |
 | `serie` | Mitjana, variació, % de la marca i pèrdua d'una sèrie |
-| `compliment` | Previst i fet, sèrie a sèrie |
+| `compliment` | Previst i fet, sèrie a sèrie i nedador a nedador, segons el carril |
 | `control` | Protocols de test i evolució, només entre tests fets en les mateixes condicions |
 | `calendari-tests` | Quin test i quin dia, segons els cicles i les competicions |
-| `plan` | Cicles, setmanes, afinament, previst i fet |
+| `plan` | Cicles, setmanes, afinament, metres i zones reals del dia, previst i fet |
 | `sessions`, `proves`, `propostes` | Munten i comproven sessions, per dia o per prova |
 | `valida` | Errors de càlcul i avisos d'un entrenament |
 | `classif`, `tria` | Mínimes i proposta de proves |
@@ -44,6 +44,7 @@ Els mòduls de `shared/` funcionen igual al navegador i a Node. Per això es pro
 | `calibra` | Ritmes calibrats: què falta per desar-los, quan es poden aplicar, historial i ordre de prioritat |
 | `condicions` | Material, sortida, distribució del ritme i consigna: registrat, llegit del text o no registrat; previst i real; les tres recuperacions |
 | `velocitat` | Metres al màxim, velocitat pura o sota fatiga, i descans parat i suau |
+| `desat` | Com es parteix, s'ajunta i es compara la planificació per desar-la |
 | `junta` | Unió de canvis de dos mòbils |
 
 `app.js` encara porta dues taules de referència, que són dades i no criteris: conversió entre distàncies per categoria (rànquings de la FCN) i la corba de World Aquatics.
@@ -114,7 +115,8 @@ Tot gira al voltant de la **clau del nedador**: l'identificador de la FAN o `man
 | Tests, debriefings, objectius de l'entrenador | dins de la mateixa fitxa | nedador | Entrenadors |
 | Marques oficials, sèries | `club_data` | nedador | `fan-import` |
 | Assistència | `assist_groups`, `assist_sessions`, `assist_marks` | grup, dia, hora + nedador | Entrenadors |
-| Planificació, tests confirmats, sessions del dia | `train_plans` | grup | Entrenadors |
+| Planificació, tests confirmats | `train_plans` | grup | Entrenadors |
+| Entrenaments de cada setmana | `train_plans` | grup + `~` + dilluns | Entrenadors |
 | Sessions en directe, entrenaments propis | `sync_docs` tipus `live` i `own` | compte | El mateix entrenador |
 | Tècnica, assoliments, objectiu de competició | `tech_reviews`, `swimmer_awards`, `comp_focus` | nedador | Entrenadors |
 | Preferències de proves | `event_prefs` | nedador + competició | El nedador |
@@ -140,6 +142,32 @@ La duresa de «Com estàs» només arriba a la planificació com a mitjana de gr
 3. Cada document té versió. Si dos mòbils han canviat el mateix, `junta` uneix el que és compatible i pregunta la resta.
 4. Sense compte no es carrega cap nom. En sortir, s'esborren del mòbil. Si el servidor retira l'accés, també.
 
+5. Si el servidor rebutja una fila, les altres s'envien igual. L'error es queda escrit a la capçalera, a Ajustos i a la planificació fins que s'arregla, i es torna a provar cada cop més espaiat.
+
+### La planificació d'una temporada
+
+Abans tots els entrenaments anaven dins de la fila del pla. El servidor no accepta plans de 300 kB o més i, amb tres categories, s'hi arribava als dos mesos: el pla deixava d'enviar-se i ningú ho deia. Ampliar el límit només ho hauria endarrerit.
+
+- **Al servidor:** el pla (cicles, dates, prioritats) en una fila i els entrenaments de cada setmana en una altra (`shared/desat.js`). Una setmana plena fa unes desenes de kB, i la mida ja no depèn de la durada de la temporada. No cal cap taula nova.
+- **A la xarxa:** primer es demanen només les versions i es baixa el que ha canviat.
+- **Al mòbil:** les 8 setmanes d'abans i les 8 de després, senceres. De la resta queda el resum (metres, zones i estils) i es baixen quan s'obren. Mai es treu una setmana que encara no és al servidor.
+- **Dos entrenadors:** cada dia i categoria es compara sol. Si han canviat el mateix entrenament, es pregunta quin val.
+- **Plans d'abans:** es parteixen sols. El pla sense entrenaments només s'envia quan totes les seves setmanes ja són al servidor.
+- **Tornar a la versió anterior:** el que ja és al mòbil s'hi continua veient, però la versió anterior no sap llegir les files de setmana. Les dades no es perden.
+- **Permisos:** ara funciona per al coordinador. Per a un entrenador amb només alguns grups cal `nedadors/setmanes.sql`, una proposta que **no està aplicada**.
+
+### Del pla al directe i a la llista
+
+`sessions.js` prepara la sessió del dia amb els presents i `live.js` la desa amb `pla` (`g` grup, `d` dia planificat, `cat` categoria, `abs` qui faltava) i, a cada sèrie, `carr`: repeticions, sortida i nedadors de cada carril. `fet[i].sos` són les sortides reals de cada carril. El previst de cada nedador és el del seu carril.
+
+`met` són els metres de cada nedador, només quan l'entrenador els confirma. Surten de les repeticions amb temps i de les sèries que ha dit que s'han fet (`COMPLIMENT.nedador`). La llista d'assistència llegeix qui hi era i els metres confirmats, i l'entrenador la revisa i la desa. Sense dades, els metres queden sense apuntar.
+
+El detall per nedador és a la sessió en directe, que només veu l'entrenador que l'ha fet. A la llista, que veuen tots, hi va la mitjana.
+
+### Una sola xifra de metres
+
+`PLAN.real` diu els metres d'un dia: els dels entrenaments posats i, per a les categories que encara no en tenen, els del cicle, marcats com a estimats. El dia és la mitjana per nedador. Setmana, mes, any, zones, estils i llista surten d'aquí. L'objectiu del cicle es conserva a part (`m0`) i és el que fan servir les propostes.
+
 ## Permisos
 
 - Totes les taules tenen RLS i `anon` no en llegeix cap fila.
@@ -150,7 +178,7 @@ La duresa de «Com estàs» només arriba a la planificació com a mitjana de gr
 
 El 28 de desembre es va comparar l'esquema de producció amb el que surt dels fitxers d'aquí: columnes, funcions, polítiques i disparadors de `public`. Coincideix, també després d'aplicar `acces` i `nuvol`. S'hi han afegit les polítiques d'exercicis, que només eren a producció.
 
-Ordre dels fitxers SQL: `supabase` → `exercicis-prod` → `assistencia` → `planificacio` → `perfil` → `acces` → `nuvol`. Tots estan aplicats.
+Ordre dels fitxers SQL: `supabase` → `exercicis-prod` → `assistencia` → `planificacio` → `perfil` → `acces` → `nuvol`. Tots estan aplicats. `setmanes` és una proposta i no ho està.
 
 ## Publicació
 
@@ -164,7 +192,7 @@ Ordre dels fitxers SQL: `supabase` → `exercicis-prod` → `assistencia` → `p
 |---|---|---|
 | Càlculs | `scripts/test-*.cjs` | Cada motor, els criteris i que no hi hagi dades de nedadors |
 | Permisos | `scripts/test-*.sql` | Qui pot llegir i escriure cada taula, aplicar i desfer |
-| Navegador | `scripts/e2e/` | Privacitat, sincronització, seguiment i text maliciós, amb les dues apps |
+| Navegador | `scripts/e2e/` | Privacitat, sincronització, capacitat d'una temporada, del pla al directe i a la llista, seguiment i text maliciós, amb les dues apps |
 
 ## Nereu amb model extern
 

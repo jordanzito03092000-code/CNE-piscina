@@ -51,6 +51,37 @@ Regles de qualitat de les dades, no llindars fisiològics. Nereu: vistiplau del 
 - Que un test sigui vàlid i que una repetició serveixi per calibrar una zona són coses diferents. Un test màxim vàlid és una referència de rendiment segons el seu protocol i no calibra cap zona directament. Un test de ritme regular es pot proposar si se n’ha confirmat el protocol, i la zona la tria l’entrenador. Una consigna lliure o màxima tampoc calibra.
 - La percepció d’esforç, de 0 a 10, és la valoració del nedador, encara que l’apunti l’entrenador. És voluntària. No té cap llindar ni dispara cap avís. Complir un ritme no demostra que s’hagi produït l’estímul buscat.
 
+## Planificació
+
+Contrast de Nereu del 29/12/2026.
+
+### Decisions que ja aplica la vista prèvia
+
+Entren en vigor quan l'entrenador responsable n'autoritzi la publicació.
+
+- No hi ha cap ajust automàtic del volum. La regla que proposava baixar els quilòmetres si es feia menys del 93 % del pla s’ha tret. Es descriuen el volum previst, el registrat i la diferència, i es diu què no se sap. Fer menys metres dels previstos no vol dir necessàriament haver entrenat pitjor ni haver d’augmentar la càrrega després. **Decidit per Nereu.**
+- Assistir a una sessió no vol dir haver-ne fet tots els metres. Els metres de cada nedador es proposen a partir del que s’ha registrat i els confirma l’entrenador. El que no se sap no es posa. **Demanat per Nereu.**
+- Una adaptació prevista, com menys repeticions al carril lent, no és cap desviació: cada nedador es compara amb el que tenia previst. **Demanat per Nereu.**
+- Previst, registrat, estimat i desconegut són quatre coses i surten amb el seu nom. **Demanat per Nereu.**
+- Les zones són la intensitat prescrita o registrada. No confirmen la resposta fisiològica. **Demanat per Nereu.**
+- Les respostes personals de «Com estàs» no s’envien a Nereu. L’esforç declarat en una sèrie i la mitjana del grup són dades diferents i no es barregen. Que hagin respost tres nedadors no garanteix l’anonimat. Qualsevol canvi el decideix expressament l’entrenador responsable. **Norma vigent, confirmada per Nereu.**
+
+### Pendent d'aprovar i de validar al CNE
+
+Criteris operatius proposats per Nereu. No són prescripcions universals demostrades científicament, i l'app encara no en fa servir cap.
+
+- **Objectius de cicle.** Desenvolupament aeròbic, velocitat pura, sosteniment de velocitat, ritme específic de prova, eficiència tècnica, sortides i viratges, força i potència, recuperació i afinament, desenvolupament integral. Cada objectiu necessita un criteri d’èxit propi: variable, referència, valor objectiu si escau i protocol d’avaluació. Sense llindars universals. L’objectiu es veu a la setmana i a la sessió, però no totes les sessions l’han de treballar.
+- **Prioritats per fase.** Orientació que l’entrenador pot canviar, no una regla. Base: capacitat de treball, eficiència i habilitats generals. Específica: factors que limiten la prova, ritme i sosteniment. Competitiva: execució, preparació de la competició i gestió de la fatiga. Èmfasi tècnic: l’habilitat triada i passar-la al nedar. En cada fase es mantenen les altres qualitats, i la tècnica hi és tot l’any.
+- **Prioritats per categoria.** Prebenjamí i benjamí: habilitats, varietat, coordinació, tècnica i experiències positives. Aleví: consolidar estils, eficiència, velocitat i resistència progressiva. Infantil: més individualització segons maduració, nivell i perfil. Júnior i absolut: especialització progressiva. Ni percentatges, ni volums, ni durades de cicle només per l’edat.
+- **Tipus de variant.** Adaptació prevista, adaptació durant l’execució i tasca alternativa amb un altre objectiu. Totes poden ser decisions correctes, però no s’analitzen com si fossin equivalents, i un canvi no sempre conserva l’estímul.
+- **Motius d’una variant.** Nivell o perfil esportiu, maduració, especialitat, càrrega acumulada o recuperació, objectiu tècnic individual, competició propera, incidència durant la sessió, limitacions logístiques i altres. El comentari és opcional i mai cal posar-hi dades sensibles.
+- **Propostes de reajustament.** Han de dir els fets i d’on surten, l’objectiu afectat, la interpretació, el que falta, l’alternativa si es justifica, les conseqüències i els límits. Decideix l’entrenador. Si falten dades, no són compatibles o no hi ha criteri aprovat, no es proposa res. Cap compensació automàtica de volum ni diagnòstic de fatiga.
+
+### Marc científic
+
+- [González-Ravé i col·laboradors, 2021, Int J Sports Physiol Perform 16(7):913-926](https://pubmed.ncbi.nlm.nih.gov/33952709/). Revisió de com reparteixen la intensitat, el volum i els cicles els nedadors d’alt nivell. El repartiment canvia segons si són velocistes, de mig fons o de fons, i els cicles acostumen a anar per onades. Límit: 9 estudis, 3 d’intervenció i 6 d’observació, amb nedadors molt entrenats. No diu com ha d’entrenar un infant, i demana més estudis sobre la planificació per blocs i la inversa. Consultat: resum, en dos repositoris.
+- [Bergeron i col·laboradors, 2015, consens del COI sobre el desenvolupament esportiu dels joves, Br J Sports Med 49(13):843](https://bjsm.bmj.com/content/49/13/843). Recomana varietat, evitar l’especialització primerenca i mirar cada jove individualment, perquè creixen i maduren a ritmes molt diferents. Límit: és un consens d’experts. Els mateixos autors diuen que falten dades de cada esport i de cada etapa. Consultat: article web, llegit en part.
+
 ## Encara sense aprovar
 
 Propostes de l'app. La pantalla diu que no estan validades.
