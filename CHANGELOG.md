@@ -2,6 +2,15 @@
 
 Els canvis que veuen els usuaris també són a `shared/novetats.js`.
 
+## 2026-12-29 · CNE Nedadors, fase 2
+
+Criteri contrastat amb Nereu. Necessita `nedadors/desenvolupament.sql` a Supabase (marxa enrere: `desenvolupament.down.sql`). Sense el SQL, l'app funciona igual que a la fase 1.
+
+- Objectius acordats de procés o de resultat, un o dos alhora, amb passos i data de revisió. Es veuen per separat el que diu el nedador (Sí, A vegades, Encara no), el que confirma l'entrenador i el resultat mesurat a partir de les marques.
+- Comentaris de l'entrenador: es poden desar sense publicar i retirar. El nedador només veu l'últim publicat, a Avui.
+- L'entrenador tria el nivell de l'app i si es veuen les mínimes. Si no en tria cap, mana la categoria. El nivell no és cap valoració.
+- Els objectius assolits surten als assoliments. El nedador no escriu text lliure nou.
+
 ## 2026-12-29 · CNE Nedadors, fase 1
 
 Nereu en dona el vistiplau metodològic i l'entrenador responsable, el sí. Sense canvis a Supabase.

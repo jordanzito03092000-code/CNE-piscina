@@ -10,7 +10,7 @@ async function engega({fins='nuvol'}={}){
  pg('initdb',['-D',D+'/db','-U','postgres','-A','trust']);pg('pg_ctl',['-D',D+'/db','-o',`-p ${port} -k ${D} -c listen_addresses='' -c fsync=off`,'-w','start']);
  const args=['-h',D,'-p',port,'-U','postgres','-v','ON_ERROR_STOP=1','-qAt'];
  const sql=q=>new Promise((ok,ko)=>{const p=execFile('psql',[...args,'-v','VERBOSITY=verbose'],{maxBuffer:5e7},(e,o,err)=>{if(!e)return ok(o.trim());const m=err.match(/ERROR:\s+(\w{5}):\s*(.*)/);ko(Object.assign(new Error(m?m[2]:err),{code:m?.[1]}))});p.stdin.end(q)});
- const fitxers=['scripts/sql/stub-supabase.sql','nedadors/supabase.sql','scripts/sql/exercicis-prod.sql','nedadors/assistencia.sql','nedadors/planificacio.sql','nedadors/perfil.sql','nedadors/acces.sql','nedadors/nuvol.sql'];
+ const fitxers=['scripts/sql/stub-supabase.sql','nedadors/supabase.sql','scripts/sql/exercicis-prod.sql','nedadors/assistencia.sql','nedadors/planificacio.sql','nedadors/perfil.sql','nedadors/acces.sql','nedadors/nuvol.sql','nedadors/desenvolupament.sql'];
  const fi=fitxers.findIndex(f=>f.includes('/'+fins+'.'));for(const f of fitxers.slice(0,fi+1))execFileSync('psql',[...args,'-f',path.join(ARREL,f)],{stdio:['ignore','ignore','pipe']});
  const usuari=async(id,code,email,rol,nom,sw)=>sql(`insert into public.invites(code,role,name,swimmer_id) values(${lit(code)},${lit(rol)},${lit(nom)},${lit(sw)});insert into auth.users(id,email,encrypted_password,raw_user_meta_data) values(${lit(id)},${lit(email)},extensions.crypt('contrasenya1',extensions.gen_salt('bf',4)),${lit({code})});`);
  const sessio=async uid=>{const t=await sql(`insert into auth.sessions(user_id) values(${lit(uid)}) returning id`);return{access_token:t,user:{id:uid}}};
@@ -30,7 +30,9 @@ async function engega({fins='nuvol'}={}){
     else{const l=[].concat(z.v),ks=[...new Set(l.flatMap(Object.keys))];const tp=Object.fromEntries((await sql(`select column_name||'='||udt_name from information_schema.columns where table_schema='public' and table_name=${lit(z.t)}`)).split('\n').map(x=>x.split('=')));
      const val=(k,v)=>Array.isArray(v)&&tp[k]==='_text'?`array[${v.map(lit)}]::text[]`:v===undefined?'default':lit(v);
      const pk=z.oc||(await sql(`select string_agg(a.attname,',') from pg_index i join pg_attribute a on a.attrelid=i.indrelid and a.attnum=any(i.indkey) where i.indrelid=${lit(t)}::regclass and i.indisprimary`));
-     q=`insert into ${t}(${ks.map(ide)}) values ${l.map(o=>'('+ks.map(k=>val(k,o[k])).join()+')').join()}${z.op==='upsert'?` on conflict(${pk}) do update set ${ks.map(k=>`${ide(k)}=excluded.${ide(k)}`)}`:''};select 'null'`}}
+     const ins=`insert into ${t}(${ks.map(ide)}) values ${l.map(o=>'('+ks.map(k=>val(k,o[k])).join()+')').join()}${z.op==='upsert'?` on conflict(${pk}) do update set ${ks.map(k=>`${ide(k)}=excluded.${ide(k)}`)}`:''}`;
+     // .insert(...).select(...): torna les files desades, com PostgREST amb return=representation.
+     q=z.ret?`with d as (${ins} returning ${z.ret==='*'?'*':z.ret.split(',').map(c=>ide(c.trim())).join()}) select coalesce(jsonb_agg(to_jsonb(d)),'[]') from d`:ins+`;select 'null'`}}
    const o=(await sql(cap+q+';commit;')).split('\n').pop();let data=o?JSON.parse(o):null;if(r.q?.un)data=data?.[0]??null;return{data,error:null}}
   catch(e){return{data:null,error:{code:e.code,message:e.message}}}}
  const T={html:'text/html',js:'text/javascript',mjs:'text/javascript',css:'text/css',png:'image/png',webmanifest:'application/json',ics:'text/calendar',json:'application/json'};

@@ -119,6 +119,7 @@ Tot gira al voltant de la **clau del nedador**: l'identificador de la FAN o `man
 | Entrenaments de cada setmana | `train_plans` | grup + `~` + dilluns | Entrenadors |
 | Sessions en directe, entrenaments propis | `sync_docs` tipus `live` i `own` | compte | El mateix entrenador |
 | Tècnica, assoliments, objectiu de competició | `tech_reviews`, `swimmer_awards`, `comp_focus` | nedador | Entrenadors |
+| Objectius acordats, comentaris de l'entrenador, com veu l'app | `swimmer_goals`, `coach_notes`, `swimmer_settings` (`nedadors/desenvolupament.sql`) | nedador | Entrenadors. El nedador només llegeix el seu via `my_profile` (sense esborranys ni arxivats) i marca la seva percepció amb `goal_percep` |
 | Preferències de proves | `event_prefs` | nedador + competició | El nedador |
 | Com estàs, objectius propis | `feedback`, `goals` | compte del nedador | El nedador |
 | Notes anònimes | `anon_notes` | cap | El nedador, sense identificar |
