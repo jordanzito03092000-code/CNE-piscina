@@ -16,7 +16,9 @@ const assert=require('assert'),{engega,mobil,chromium}=require('./servidor.cjs')
   const ses=async m=>(await srv.atén(JSON.stringify({login:{email:m,password:'contrasenya1'}}))).data;
   const obre=async(m,ample=390)=>{const c=await mobil(b,srv,{ample}),p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));p.on('dialog',d=>d.dismiss());await p.goto(srv.url+'manifest.webmanifest');
    await p.evaluate(s=>{localStorage.setItem('sb-proves-auth-token',JSON.stringify(s));localStorage.setItem('cne-ned-intro-'+s.user.id,'1')},await ses(m));
-   await p.goto(srv.url+'nedadors/');await p.waitForSelector('#appView:not([hidden])');await p.waitForTimeout(600);await p.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));return p};
+   await p.goto(srv.url+'nedadors/');await p.waitForSelector('#appView:not([hidden])');
+   // Amb tota la bateria alhora, les dades poden trigar: s'espera que la pantalla Avui estigui pintada.
+   await p.waitForFunction(()=>!document.getElementById('nextCard').hidden,null,{timeout:20000});await p.waitForTimeout(300);await p.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));return p};
   const toca=async(p,s)=>{await p.waitForSelector(s,{state:'attached'});await p.evaluate(s=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());document.querySelector(s).click()},s);await p.waitForTimeout(300)};
   const vis=(p,s)=>p.locator(s).isVisible();
 

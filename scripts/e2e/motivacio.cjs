@@ -18,7 +18,8 @@ const assert=require('assert'),{engega,mobil,chromium}=require('./servidor.cjs')
   const ses=async m=>(await srv.atén(JSON.stringify({login:{email:m,password:'contrasenya1'}}))).data;
   const obre=async m=>{const c=await mobil(b,srv),p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));p.on('dialog',d=>d.dismiss());await p.goto(srv.url+'manifest.webmanifest');
    await p.evaluate(s=>{localStorage.setItem('sb-proves-auth-token',JSON.stringify(s));for(const k of ['ona-f',''])localStorage.setItem('cne-ned-intro-'+k,'1')},await ses(m));
-   await p.goto(srv.url+'nedadors/');await p.waitForSelector('#appView:not([hidden])');await p.waitForSelector('section.view.on',{state:'attached'});await p.waitForTimeout(600);await p.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));return p};
+   await p.goto(srv.url+'nedadors/');await p.waitForSelector('#appView:not([hidden])');
+   await p.waitForFunction(()=>!document.getElementById('navCo').hidden&&document.getElementById('swList')?.children.length||!document.getElementById('nextCard').hidden,null,{timeout:20000});await p.waitForTimeout(300);await p.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));return p};
   const ves=(p,v)=>toca(p,`nav [data-v="${v}"]`);
   const txt=(p,s)=>p.locator(s).innerText();
   // Amb tota la bateria en paral·lel, l'avís de novetats pot arribar tard: es tanca abans de cada toc.
