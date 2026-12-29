@@ -178,7 +178,8 @@ main.addEventListener('click',e=>{const b=e.target.closest('[data-ses]');if(!b||
 main.addEventListener('submit',e=>{if(!e.target.matches('.ses-ord'))return;e.preventDefault();const t=e.target.querySelector('input').value.trim();if(t){document.activeElement?.blur();ordre(t)}});
 main.addEventListener('toggle',e=>{if(e.target.dataset?.sesn!=null)U.sesN=e.target.open?1:0},true);
 // Ritme escrit per a tota la sèrie. Buit: torna al de cadascú.
-main.addEventListener('toggle',e=>{if(e.target.matches?.('.ses-cnd'))cndObert=e.target.open},true);
+// En el mateix toc, no amb «toggle», que arriba després: si entremig es repinta (una sincronització), el plafó es tancaria sol.
+main.addEventListener('click',e=>{const d=e.target.closest('.ses-cnd>summary')?.parentElement;if(d)cndObert=!d.open},true);
 main.addEventListener('input',e=>{if(e.target.id==='sesR'&&/^\d+$/.test(e.target.value.replace(/[:,]/g,'')))e.target.value=digitsToTime(e.target.value)});
 main.addEventListener('change',e=>{if(e.target.id!=='sesR')return;const a=ara(),s=a?.s&&X.copia(a.s),[bi,ii]=obert.split(',').map(Number),bl=s?.b[bi];if(!bl?.i[ii])return;const v=e.target.value.trim(),t=v?parseTime(v):0;if(v&&!(t>=5&&t<3600))return toast('Revisa el temps.');const vo=X.volta(bl);for(const i of bl.i.filter((_,n)=>n%vo.p===ii))if(t)i.rit=Math.round(t*10)/10;else delete i.rit;posa(a,s,t?'Ritme posat a la sèrie':'Ritme de cadascú')});
 main.addEventListener('change',e=>{if(e.target.id!=='sesB'||!e.target.value)return;const a=ara();if(!a?.s)return;const s=X.copia(a.s),[t,...r]=e.target.value.split('|'),id=r.join('|');let bl;
