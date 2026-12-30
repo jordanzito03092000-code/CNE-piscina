@@ -13,9 +13,16 @@ insert into public.coach_access(user_id,tot,grups) values('00000000-0000-0000-00
  on conflict(user_id) do update set tot=excluded.tot,grups=excluded.grups;
 insert into public.assist_groups(id,name,members) values('g1','Un','[{"k":"ana","n":"Ana"}]'),('g2','Dos','[{"k":"biel","n":"Biel"},{"k":"gala","n":"Gala"}]');
 
--- Nedadors: cadascú envia la seva. Només opcions, o opcions i text.
+-- Pilot: per defecte ningú no la té. Sense activar, el servidor no n'accepta cap.
 set local role authenticated;
 select pg_temp.com('a1');
+do $$ begin assert not public.my_reflexio_activa() and public.my_profile()->>'vista' is null; end $$;
+select pg_temp.falla($$insert into public.comp_reflections(comp_key,fet) values('c0','si')$$);
+select pg_temp.com('d2');select pg_temp.falla($$insert into public.swimmer_settings(swimmer_key,reflexio) values('ana',true)$$);  -- un entrenador que no la porta, no
+select pg_temp.com('c1');insert into public.swimmer_settings(swimmer_key,reflexio) values('ana',true),('biel',true),('gala',true);
+
+-- Nedadors: cadascú envia la seva. Només opcions, o opcions i text.
+select pg_temp.com('a1');do $$ begin assert public.my_profile()#>>'{vista,reflexio}'='true'; end $$;
 insert into public.comp_reflections(comp_key,comp_title,comp_date,fet,millora,accio,t1,t2,t3) values('c1','Trofeu Inventat','2026-12-19','part','{viratges}','{viratges}','La sortida, sí','Els viratges','Viratges a cada sèrie');
 select pg_temp.falla($$insert into public.comp_reflections(comp_key,fet) values('c1','si')$$);                      -- una per competició
 select pg_temp.falla($$insert into public.comp_reflections(comp_key,millora) values('c2','{inventat}')$$);           -- només les opcions previstes
@@ -48,11 +55,15 @@ reset role;update public.assist_groups set members='[]';set local role authentic
 select pg_temp.com('d2');do $$ begin assert pg_temp.n()=0; end $$;
 
 -- L'entrenador diu que no hi escrigui text: el servidor tampoc no l'accepta, però sí les opcions.
-select pg_temp.com('c1');insert into public.swimmer_settings(swimmer_key,reflexio_text) values('ana',false);
+select pg_temp.com('c1');update public.swimmer_settings set reflexio_text=false where swimmer_key='ana';
 select pg_temp.com('a1');
 select pg_temp.falla($$insert into public.comp_reflections(comp_key,t2) values('c5','Text')$$);
 insert into public.comp_reflections(comp_key,fet,accio) values('c5','si','{ritme}');
 do $$ begin assert public.my_profile()#>>'{vista,text}'='false'; end $$;
+-- Si l'entrenador l'apaga, ja no en pot enviar més (les que ha enviat es mantenen fins que les esborri).
+select pg_temp.com('c1');update public.swimmer_settings set reflexio=false where swimmer_key='ana';
+select pg_temp.com('a1');select pg_temp.falla($$insert into public.comp_reflections(comp_key) values('c7')$$);
+select pg_temp.com('c1');update public.swimmer_settings set reflexio=true where swimmer_key='ana';select pg_temp.com('a1');
 -- La nedadora esborra la seva.
 delete from public.comp_reflections where comp_key='c5';do $$ begin assert pg_temp.n()=1; end $$;
 

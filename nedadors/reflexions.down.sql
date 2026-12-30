@@ -42,5 +42,6 @@ drop trigger if exists neteja on public.comp_reflections;
 drop function if exists public.comp_reflections_neteja();
 drop table if exists public.comp_reflections;
 drop function if exists public.my_reflexio_text();
-alter table public.swimmer_settings drop column if exists reflexio_text;
+drop function if exists public.my_reflexio_activa();
+alter table public.swimmer_settings drop column if exists reflexio_text, drop column if exists reflexio;
 commit;

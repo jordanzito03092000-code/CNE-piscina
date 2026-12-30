@@ -37,6 +37,7 @@ Cal que l'assessor valori si hi ha transferències internacionals (Supabase i Gi
 
 ## Reflexió després de la competició (fase 3)
 
+- **Prova pilot:** per defecte no la té ningú. L'entrenador l'activa nedador per nedador (`swimmer_settings.reflexio`), i el servidor no n'accepta cap de qui no la tingui activada. Si l'apaga, les ja enviades es mantenen fins que el nedador les esborri.
 - Apareix a Avui els 10 dies després d'una competició on ha nedat. És voluntària: «Ara no» l'amaga.
 - Les tres preguntes de Nereu, amb opcions per tocar. Text lliure (fins a 280 caràcters per resposta) a partir del nivell 3, i l'entrenador ho pot canviar per a cada nedador (`swimmer_settings.reflexio_text`). El servidor rebutja el text si l'entrenador ha dit que no. Nereu remarca que el nivell no determina el permís legal ni la maduresa.
 - **No es comparteix per defecte.** El nedador tria «Envia-ho a l'entrenador» o «No compartir amb el club». La segona opció tanca sense guardar res: ni al servidor ni al mòbil (provat a `scripts/e2e/reflexio.cjs`, que mira totes les peticions del navegador i l'emmagatzematge local). Les reflexions enviades tampoc no es copien al mòbil.

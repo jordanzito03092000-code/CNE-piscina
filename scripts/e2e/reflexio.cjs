@@ -19,11 +19,13 @@ const assert=require('assert'),{engega,mobil,chromium}=require('./servidor.cjs')
   const obre=async m=>{const c=await mobil(b,srv),p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));p.on('dialog',d=>d.accept());p.on('request',r=>cos.push(r.url()+' '+(r.postData()||'')));
    await p.goto(srv.url+'manifest.webmanifest');await p.evaluate(s=>{localStorage.setItem('sb-proves-auth-token',JSON.stringify(s));localStorage.setItem('cne-ned-intro-'+s.user.id,'1')},await ses(m));
    await p.goto(srv.url+'nedadors/');await p.waitForSelector('#appView:not([hidden])');
-   await p.waitForFunction(()=>!document.getElementById('navCo').hidden&&document.getElementById('swList')?.children.length||!document.getElementById('reflCard').hidden||!document.getElementById('reflList').hidden,null,{timeout:20000});await p.waitForTimeout(300);return p};
+   await p.waitForFunction(()=>!document.getElementById('navCo').hidden&&document.getElementById('swList')?.children.length||!document.getElementById('nextCard').hidden||!document.getElementById('reflCard').hidden||!document.getElementById('reflList').hidden||document.getElementById('calCard')&&!document.getElementById('calCard').hidden,null,{timeout:20000});await p.waitForTimeout(300);return p};
   const toca=async(p,s,t='')=>{await p.waitForSelector(s,{state:'attached'});await p.evaluate(([s,t])=>{[...document.querySelectorAll(s)].find(e=>e.textContent.includes(t)).click()},[s,t]);await p.waitForTimeout(400)};
   const inj=async p=>assert.equal(await p.locator('[data-inj]').count(),0,'un text s\'ha convertit en codi');
   const guardat=p=>p.evaluate(()=>JSON.stringify({...localStorage})+JSON.stringify({...sessionStorage}));
 
+  // Pilot: només qui l'entrenadora ha activat. Pau encara no.
+  await srv.sql(`insert into public.swimmer_settings(swimmer_key,reflexio) values('ona-f',true)`);
   // Ona (Infantil): la targeta surt a Avui. Escriu i tria «No compartir amb el club».
   let p=await obre('ona@example.com');
   assert(/Trofeu Inventat/.test(await p.locator('#reflCard').innerText())&&!/Trofeu Vell/.test(await p.locator('#reflCard').innerText()),'només la competició recent');
@@ -60,12 +62,15 @@ const assert=require('assert'),{engega,mobil,chromium}=require('./servidor.cjs')
   await p.reload();await p.waitForFunction(()=>!document.getElementById('reflCard').hidden,null,{timeout:20000});await toca(p,'[data-rfob]');
   assert.equal(await p.locator('#refl textarea').count(),0,'l\'entrenadora ha dit només opcions');await toca(p,'#refl [data-rftanca]');ok('Esborrada; i sense text quan l\'entrenador ho decideix');
 
-  // Pau (Benjamí): sense text lliure, frases per a petits. «Ara no» amaga la targeta.
-  const k=await obre('pau@example.com');await toca(k,'[data-rfob]');
+  // Pau (Benjamí): sense activar no en veu res. L'entrenadora l'activa des de la fitxa; aleshores, sense text lliure.
+  let k=await obre('pau@example.com');assert(await k.locator('#reflCard').isHidden(),'sense activar, cap reflexió');
+  await toca(q,'nav [data-v="cNed"]');await toca(q,'[data-sw]','Pau Inventat');await q.waitForSelector('#dvRf');assert.equal(await q.locator('#dvTx').count(),0,'el text només es tria si està activa');
+  await q.selectOption('#dvRf','1');await espera(`select reflexio::text from public.swimmer_settings where swimmer_key='pau-i'`,'true');await q.waitForSelector('#dvTx');
+  await k.reload();await k.waitForFunction(()=>!document.getElementById('reflCard').hidden,null,{timeout:20000});await toca(k,'[data-rfob]');
   assert.equal(await k.locator('#refl textarea').count(),0,'els petits no escriuen text lliure');assert(/el teu entrenador i qui faci servir aquest compte a casa/.test(await k.locator('#refl').innerText()));
   await toca(k,'#refl [data-rfg="fet"] [data-rfv="si"]');await toca(k,'#refl [data-rfenv]');await espera(N,'1');
   await espera(`select fet||coalesce(t1,'-') from public.comp_reflections`,'si-');
-  await k.evaluate(()=>{});ok('Els petits només trien opcions');
+  await k.evaluate(()=>{});ok('Prova pilot: només qui activa l\'entrenadora; els petits només trien opcions');
   assert.deepEqual(errs,[],'errors a la pàgina');
   console.log('Reflexió: tot correcte')}
  catch(e){console.error('HA FALLAT',e,errs);process.exitCode=1}finally{await b.close();srv.para()}})();

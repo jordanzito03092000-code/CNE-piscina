@@ -20,9 +20,14 @@ create table public.comp_reflections (
   unique (user_id, comp_key)
 );
 
--- Si l'entrenador diu que no, el servidor tampoc no accepta text. Null = segons el nivell (ho decideix l'app).
-alter table public.swimmer_settings add column reflexio_text boolean;
+-- Pilot: la reflexió només la té qui l'entrenador ha activat un per un (reflexio = true). Per defecte, ningú.
+-- Text: si l'entrenador diu que no, el servidor tampoc no l'accepta. Null = segons el nivell (ho decideix l'app).
+alter table public.swimmer_settings add column reflexio boolean, add column reflexio_text boolean;
 
+create function public.my_reflexio_activa() returns boolean language sql stable security definer set search_path = '' as $$
+  select coalesce((select s.reflexio from public.profiles p join public.swimmer_settings s on s.swimmer_key = p.swimmer_id where p.id = auth.uid()), false) $$;
+revoke all on function public.my_reflexio_activa() from public, anon;
+grant execute on function public.my_reflexio_activa() to authenticated;
 create function public.my_reflexio_text() returns boolean language sql stable security definer set search_path = '' as $$
   select s.reflexio_text from public.profiles p join public.swimmer_settings s on s.swimmer_key = p.swimmer_id where p.id = auth.uid() $$;
 revoke all on function public.my_reflexio_text() from public, anon;
@@ -34,7 +39,7 @@ grant select, insert, delete on public.comp_reflections to authenticated;
 -- Llegeixen: el mateix compte i els entrenadors que porten el nedador (igual que «Com estàs»). Ningú no la pot canviar.
 create policy "reflexions: llegir" on public.comp_reflections for select to authenticated using (user_id = auth.uid() or public.can_user(user_id));
 create policy "reflexions: enviar" on public.comp_reflections for insert to authenticated with check (
-  user_id = auth.uid() and exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'nedador')
+  user_id = auth.uid() and exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'nedador') and public.my_reflexio_activa()
   and (coalesce(public.my_reflexio_text(), true) or (t1 is null and t2 is null and t3 is null)));
 create policy "reflexions: esborrar la meva" on public.comp_reflections for delete to authenticated using (user_id = auth.uid());
 
@@ -83,6 +88,6 @@ begin
       from public.swimmer_goals o where o.swimmer_key = k and o.status <> 'arxivat'), '[]'),
     'notes', coalesce((select jsonb_agg(jsonb_build_object('t', n.txt, 'd', n.published_at::date) order by n.published_at desc)
       from (select * from public.coach_notes where swimmer_key = k and published_at is not null order by published_at desc limit 3) n), '[]'),
-    'vista', (select jsonb_build_object('nivell', v.nivell, 'minimes', v.minimes, 'text', v.reflexio_text) from public.swimmer_settings v where v.swimmer_key = k));
+    'vista', (select jsonb_build_object('nivell', v.nivell, 'minimes', v.minimes, 'reflexio', v.reflexio, 'text', v.reflexio_text) from public.swimmer_settings v where v.swimmer_key = k));
 end $$;
 commit;
