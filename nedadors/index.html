@@ -16,6 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="exercicis.css">
 <link rel="stylesheet" href="../shared/novetats.css">
 </head>
 <body>
@@ -211,36 +212,11 @@
   </div>
 </section>
 
-<!-- NEDADOR: VÍDEOS -->
-<section class="view" id="v-videos">
-  <div class="card"><h2>Exercicis</h2><p class="sub">Mobilitat, estiraments i força fora de l'aigua, triats pels entrenadors.</p>
-    <div class="chips wrap" id="exChips" role="group" aria-label="Tipus"></div>
-    <p class="sub" id="exWhen" style="margin:6px 2px 0"></p></div>
-  <div id="exList"></div>
-</section>
+<!-- NEDADOR: EXERCICIS -->
+<section class="view" id="v-videos"><div id="exNed"></div></section>
 
 <!-- ENTRENADOR: EXERCICIS -->
-<section class="view" id="v-cEx">
-  <div class="card"><h2>Exercicis</h2><p class="sub">El que veuen els nedadors a la pestanya «Exercicis». Els petits només veuen els de «Tots» i «Petits».</p>
-    <div class="row" style="margin-top:10px"><button class="btn main" id="exNew">＋ Nou exercici</button></div></div>
-  <form class="card" id="exForm" hidden>
-    <h2 id="exFormT">Nou exercici</h2>
-    <label class="q" for="exTitle">Nom</label><input type="text" id="exTitle" maxlength="80" required>
-    <div class="goal" style="grid-template-columns:1fr 1fr"><div><label class="q" for="exCat">Tipus</label><select class="f" id="exCat"><option value="mobilitat">Mobilitat</option><option value="estiraments">Estiraments</option><option value="forca">Força</option></select></div>
-    <div><label class="q" for="exLevel">Per a</label><select class="f" id="exLevel"><option value="tots">Tots</option><option value="petits">Petits (Prebenj.-Benj.)</option><option value="grans">Grans (Aleví en amunt)</option></select></div></div>
-    <label class="q" for="exDose">Quantitat</label><input type="text" id="exDose" maxlength="200" placeholder="Ex.: 3 × 12 o 20-30 s">
-    <label class="q" for="exSteps">Com es fa (una frase per línia)</label><textarea id="exSteps" maxlength="3000"></textarea>
-    <label class="q" for="exWater">A l'aigua (per què serveix)</label><textarea id="exWater" maxlength="600"></textarea>
-    <label class="q" for="exCaution">Compte (opcional)</label><input type="text" id="exCaution" maxlength="400">
-    <label class="q" for="exVideo">Vídeo o foto des del mòbil (opcional, màx. 50 MB)</label><input type="file" id="exVideo" accept="video/*,image/*">
-    <label class="q" for="exUrl">O enllaç a un vídeo (YouTube...)</label><input type="text" id="exUrl" inputmode="url" maxlength="400">
-    <div class="row" style="gap:10px"><label style="flex:1"><span class="sub">Des del minut</span><input type="text" id="exFrom" inputmode="numeric" placeholder="1:35" maxlength="8"></label><label style="flex:1"><span class="sub">Fins al minut</span><input type="text" id="exTo" inputmode="numeric" placeholder="2:10" maxlength="8"></label></div>
-    <p class="sub">Si el vídeo és llarg, posa el tros que vols i el nedador només veurà aquella part.</p>
-    <p class="sub" id="exVidNow"></p>
-    <div class="row" style="margin-top:12px"><button class="btn main" type="submit">Desa</button><button class="btn" type="button" id="exCancel">Cancel·la</button></div>
-  </form>
-  <div id="exCoachList"></div>
-</section>
+<section class="view" id="v-cEx"><div id="exCo"></div></section>
 
 <!-- ENTRENADOR: AVUI -->
 <section class="view" id="v-cAvui">
@@ -313,6 +289,7 @@
 
 <!-- GUIA DE BENVINGUDA -->
 <dialog id="nereu" aria-labelledby="nrT"><div class="nr-h"><span class="nr-ic">🌊</span><div><h2 id="nrT">Nereu</h2><span class="sub">T'ajuda a trobar les paraules</span></div><button class="linkb" id="nrX" aria-label="Tanca">✕</button></div><div class="nr-dots" id="nrDots"></div><div id="nrBody"></div><p class="sub nr-foot">Nereu no envia res: només et proposa paraules i les tries tu.</p></dialog>
+<dialog id="fx" class="ex3" aria-labelledby="fxN"></dialog><dialog id="lupa" class="ex3" aria-label="Imatge ampliada"></dialog>
 <dialog id="intro" aria-labelledby="inTitle">
   <div class="in-dots" id="inDots" aria-hidden="true"></div>
   <div id="inBody"></div>
@@ -329,8 +306,8 @@
 <script src="../shared/criteris.js"></script>
 <script src="../shared/classif.js"></script>
 <script src="../shared/assist.js"></script>
-<script src="exercicis-base.js"></script>
-<script src="exanim.js"></script>
+<script src="exercicis-dades.js"></script>
+<script src="exercicis.js"></script>
 <script src="../shared/novetats.js"></script>
 <script src="app.js"></script>
 </body>

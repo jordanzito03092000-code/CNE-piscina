@@ -42,6 +42,12 @@ També els 16 entrenaments de la biblioteca marcats «per validar».
 
 Condició: prou setmanes de llistes, sessions en directe i tests. Sense dades no se'n treuen conclusions.
 
+**Exercicis en 3D**, publicats el 30 de desembre de 2026. Falta:
+
+- Prova de comprensió amb nedadors de diferents categories i repàs de les animacions per part de Nereu.
+- Signatura de les quantitats per l'entrenador responsable (`DOSI_SIGNADA`).
+- Rutines, tria i permís individual dins de l'app, que necessiten SQL **(cal aprovació)**.
+
 ## 4. Nereu amb la base de coneixement
 
 - Seccions aprovades, amb versió, a disposició de les propostes.

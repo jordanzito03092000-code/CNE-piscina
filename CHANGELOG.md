@@ -2,6 +2,17 @@
 
 Els canvis que veuen els usuaris també són a `shared/novetats.js`.
 
+## 2026-12-30 · Exercicis en 3D a CNE Nedadors
+
+Publicat amb l'autorització de l'entrenador responsable. Nereu accepta les 56 fitxes i les dosis com a referències inicials orientatives. Sense canvis a Supabase.
+
+- 56 fitxes amb figura 3D animada i dos angles: 21 per fer sol un cop apresos, 12 variants senzilles per a casa i 23 del repertori de l'entrenador, que els nedadors no veuen. Prebenjamí i Benjamí només veuen les de la seva edat.
+- Pausa, mitja velocitat, pantalla completa i imatges ampliables. La velocitat és per mirar el moviment, no marca cap ritme.
+- Cada fitxa diu quines condicions té: permís individual, només si l'entrenador el posa, o amb un adult. Veure una fitxa no autoritza a fer l'exercici.
+- Les quantitats surten com a orientatives fins que l'entrenador responsable les signa a `DOSI_SIGNADA` (`nedadors/exercicis-dades.js`).
+- Substitueix la biblioteca anterior i el formulari per crear exercicis. La taula `exercises` de Supabase no s'ha tocat. `exercicis-base.js` i `exanim.js` ja no es carreguen.
+- Fora d'aquesta versió: rutines, tria i permisos per nedador dins de l'app.
+
 ## 2026-12-30 · Planificació més curta
 
 Sense canvis a Supabase ni als criteris.

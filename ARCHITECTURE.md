@@ -1,6 +1,6 @@
 # Arquitectura
 
-Estat del 29 de desembre de 2026.
+Estat del 30 de desembre de 2026.
 
 ## Vista general
 
@@ -67,6 +67,13 @@ Només és **validat** si hi són tots dos. `US` diu quins criteris hi ha darrer
 3. Teòric (`shared/ritmes.js`), des de la millor marca. Si no és de la mateixa prova i piscina o té més d'un any, surt com a estimat (≈). Una referència de Ritmes només es fa servir si no hi ha cap marca.
 
 L'**executat** no entra mai a l'ordre: amb 3 repeticions en 6 setmanes i totes les condicions confirmades es pot proposar, amb el nombre de sessions d'on surt. Les repeticions sense confirmar surten a part (`pend`) i no compten, i calibrar és sempre un gest de l'entrenador. Un calibratge només s'aplica a la mateixa zona, distància, estil i piscina, nedant complet, sense material, sortint de paret i a ritme constant (`CALIBRA.comparable`). Prebenjamí i benjamí només tenen el ritme que s'escrigui a la sèrie.
+
+### Exercicis en sec (CNE Nedadors)
+
+- `nedadors/exercicis-dades.js`: les 56 fitxes. `grup` diu on surt (`sol`, `casa`, `club`), `aut` quin permís cal i `petits` si és per a Prebenjamí i Benjamí. `DOSI_SIGNADA` és buit fins que l'entrenador responsable signa cada quantitat.
+- `nedadors/exercicis.js`: catàleg i fitxa. El filtre de qui veu què és `veu()`. És presentació, no seguretat: els textos són públics i no porten cap dada de ningú.
+- `nedadors/ex3d/`: `id-0.mp4` i `id-1.mp4` (els dos angles, amb la mateixa línia de temps), `id-0.jpg` i `id-1.jpg`, `id-f1` a `id-f3` (passos) i `id-no` (error). Fets amb figura MakeHuman (CC0) i Blender. El `sw.js` els desa quan es miren; si es refan, cal pujar `MEDIA`.
+- No desa res, no crida Supabase i no toca el pla. La taula `exercises` ja no es fa servir.
 
 ### Condicions de cada sèrie
 

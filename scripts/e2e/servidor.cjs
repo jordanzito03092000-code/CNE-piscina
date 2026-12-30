@@ -35,7 +35,7 @@ async function engega({fins='nuvol'}={}){
      q=z.ret?`with d as (${ins} returning ${z.ret==='*'?'*':z.ret.split(',').map(c=>ide(c.trim())).join()}) select coalesce(jsonb_agg(to_jsonb(d)),'[]') from d`:ins+`;select 'null'`}}
    const o=(await sql(cap+q+';commit;')).split('\n').pop();let data=o?JSON.parse(o):null;if(r.q?.un)data=data?.[0]??null;return{data,error:null}}
   catch(e){return{data:null,error:{code:e.code,message:e.message}}}}
- const T={html:'text/html',js:'text/javascript',mjs:'text/javascript',css:'text/css',png:'image/png',webmanifest:'application/json',ics:'text/calendar',json:'application/json'};
+ const T={html:'text/html',js:'text/javascript',mjs:'text/javascript',css:'text/css',png:'image/png',jpg:'image/jpeg',mp4:'video/mp4',webmanifest:'application/json',ics:'text/calendar',json:'application/json'};
  const web=http.createServer((q,s)=>{let p=decodeURIComponent(q.url.split('?')[0]);if(p.endsWith('/'))p+='index.html';const f=path.join(ARREL,p==='/nedadors/lib/supabase.js'?'scripts/e2e/client-fals.js':p);fs.readFile(f,(e,b)=>{if(e){s.writeHead(404);return s.end()}s.writeHead(200,{'content-type':(T[p.split('.').pop()]||'text/plain')+';charset=utf-8'});s.end(b)})});
  await new Promise(ok=>web.listen(0,'127.0.0.1',ok));
  return{set talla(v){est.talla=v},sql,usuari,atén,crides,lit,url:`http://127.0.0.1:${web.address().port}/`,para(){web.closeAllConnections?.();web.close();try{pg('pg_ctl',['-D',D+'/db','-m','immediate','stop'])}catch{}fs.rmSync(D,{recursive:true,force:true})}}}
