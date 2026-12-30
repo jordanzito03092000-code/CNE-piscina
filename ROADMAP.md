@@ -46,6 +46,7 @@ Condició: prou setmanes de llistes, sessions en directe i tests. Sense dades no
 
 - Prova de comprensió amb nedadors de diferents categories i repàs de les animacions per part de Nereu.
 - Signatura de les quantitats per l'entrenador responsable (`nedadors/exercicis-validacions.js`).
+- Preparació física (branca `sistema-fisic`, sense publicar): Nereu ha de revisar la classificació, els graus de transferència, les regles d'avís i la tanda A de fitxes noves. Després, la pantalla del constructor de rutines.
 - Rutines, tria i permís individual dins de l'app, que necessiten SQL **(cal aprovació)**.
 
 ## 4. Nereu amb la base de coneixement
