@@ -112,8 +112,9 @@ async function loadSwimmer(){const p=S.me;
  if(pr.error)toast('Ara no es poden carregar les teves marques. Torna-ho a provar d\'aquí a una estona.');
  posaNedador(sync,pr.data);
  loadExercises().then(x=>{EX=x;renderExercises()});
- const[f,g]=await Promise.all([sb.from('feedback').select('*').eq('user_id',p.id).gte('day',daysAgo(60)).order('day'),sb.from('goals').select('*').eq('user_id',p.id)]);
- S.fb=f.data||[];S.goals=Object.fromEntries((g.data||[]).map(x=>[x.event,+x.time]));
+ const[f,g,rf]=await Promise.all([sb.from('feedback').select('*').eq('user_id',p.id).gte('day',daysAgo(60)).order('day'),sb.from('goals').select('*').eq('user_id',p.id),sb.from('comp_reflections').select('*').eq('user_id',p.id).order('created_at',{ascending:false})]);
+ // Reflexions (fase 3): si la taula no hi és, no surten. Mai es copien al mòbil.
+ S.refl=rf.error?null:rf.data||[];S.fb=f.data||[];S.goals=Object.fromEntries((g.data||[]).map(x=>[x.event,+x.time]));
  desaCopia(!pr.error&&!g.error);renderSwimmer()}
 function desaCopia(ok=true){if(ok&&S.me?.role==='nedador')copia({at:Date.now(),me:S.me,sync:S.sync,prof:S.prof,goals:S.goals})}
 function posaNedador(sync,prof){const p=S.me;S.sync=sync||null;S.prof=prof||{};S.prof.objectius=(S.prof.objectius||[]).map(dvObj);posaResultats(S.prof.resultats);
@@ -166,6 +167,7 @@ function renderInici(){renderNou();const td=iso(new Date()),P=S.prof||{},k=S.kid
   ${ob?`<div class="note" style="margin-top:8px"><b>Objectiu de l’entrenador:</b> ${esc(ob)}</div>`:''}<div class="row" style="margin-top:10px">${tria?'<button class="btn goldb" data-go="competicions">Tria les proves</button>':''}<button class="btn" data-go="competicions">Calendari</button></div>`}
  // Comentari de l'entrenador: l'últim que ha publicat.
  const nt=(P.notes||[])[0];$('noteCard').hidden=!nt;if(nt)$('noteCard').innerHTML=`<p class="eye"><span>${k?'L’entrenador et diu':'Comentari de l’entrenador'}</span><span class="de">${dLlarg(nt.d)}</span></p><p class="dv-q">${esc(nt.t)}</p>`;
+ rfTarja();rfLlista();
  // Un sol progrés: l'última millora d'una marca anterior, o l'última tècnica assolida. Descriptiu, sense medalles.
  const mi=S.marks.filter(m=>m.d>=SEASON_START&&S.marks.some(o=>o.ev===m.ev&&o.d<m.d)&&S.marks.filter(o=>o.ev===m.ev&&o.d<m.d).every(o=>m.t<o.t)).sort((x,y)=>x.d<y.d?1:-1)[0],
   ass=(tec?.items||[]).find(x=>x.l===3);let pr='';
@@ -484,7 +486,7 @@ function introSteps(){const n=(S.me?.name||'').split(' ')[0];const st=[
  st.push(['avui','Avui',`<p>A <strong>Avui</strong> tens el que treballes ara, el teu objectiu, la propera competició i un progrés teu. Només surt el que té alguna cosa a dir.</p>`],
  ['mark','El teu progrés',`<p>A <strong>Progrés</strong> tens les marques, la tècnica que t'ha validat l'entrenador, els assoliments i els dies que has vingut a nedar.</p><ol><li>Tria una prova a dalt.</li><li>Toca el gràfic per veure cada cursa, o <strong>«Reprodueix l'evolució»</strong>.</li><li>Si vols, escriu un <strong>objectiu</strong> i mira quant et falta.</li></ol><p class="sub">Només et comparem amb tu.</p>`],
  ['fb','Com estàs?',S.kids?`<p>Després d'entrenar, a <strong>Com estàs</strong> hi ha unes preguntes amb cares: si tenies ganes de venir, com tenies el cos, si estaves preocupat, com has dormit i com de difícil ha estat. Si no trobes com dir-ho, toca <strong>🌊 Nereu</strong> i t'ajudarà.</p><p>A baix, la família pot afegir com l'ha vist (és opcional).</p><p class="sub">Només ho llegeixen els entrenadors i ens ajuda a ajustar els entrenaments.</p>`:`<p>Després d'entrenar, si vols, respon <strong>Com estàs</strong>: com tens el cos, com tens el cap i com de dur ha estat. És un minut. Si no trobes les paraules, toca <strong>🌊 Nereu</strong>.</p><p>A sota veuràs el teu balanç i una graella de colors dels últims dies.</p><p>Un cop per setmana pots explicar com ha anat la setmana.</p><p class="sub">Només ho llegeixen els teus entrenadors i ens ajuda a ajustar els entrenaments.</p>`],
- ['anon','Nota anònima',`<p>A <strong>Com estàs</strong>, a baix de tot, hi ha la <strong>nota anònima</strong>: si vols dir-nos alguna cosa sense dir qui ets.</p><p class="sub">No es guarda el teu nom. Si et passa alguna cosa greu, parla-ho també amb un adult de confiança.</p>`],
+ ['anon','Nota sense nom',`<p>A <strong>Com estàs</strong>, a baix de tot, hi ha la <strong>nota sense nom</strong>: si vols dir-nos alguna cosa sense dir qui ets.</p><p class="sub">No es guarda el teu nom ni el teu compte. Si et passa alguna cosa greu, parla-ho també amb un adult de confiança.</p>`],
  ['comp','Competicions',`<p>A <strong>Competicions</strong> veuràs el calendari, amb les importants marcades amb una estrella, les proves que nedaràs i, quan surtin, la <strong>sèrie i el carril</strong>. També hi pots dir quines proves t'agradaria nedar.</p><p>Els resultats de cada cursa són a <strong>Progrés</strong>.</p><p><strong>Som-hi!</strong></p>`]);
  return st}
 let inI=0,inS=[];
@@ -695,7 +697,7 @@ function renderFitxa(){const p=S.me,sw=SWIM[p.swimmer_id];
 function fxPinta(){const F=FX;if(!F)return;if(!fxEvs(F).includes(F.ev))F.ev=fxEvs(F)[0]||null;
  if(!F.coach){$('pg-tec').innerHTML=fxTecnica(F);$('pg-ass').innerHTML=fxAssolits(F);$('pg-ent').innerHTML=fxEntrenos(F);$('cmPrefs').innerHTML=fxCompes(F)+(S.nivell<2?fxMaleta():'');pgOfi();return}
  const el=$('swFitxa');if(!el)return;
- const parts=F.coach?[...(F.prof.dv?[fxDesenv]:[]),fxMarques,fxClassif,fxEntrenos,fxTecnica,fxCompes,fxAssolits]:F.gran?[fxMarques,fxClassif,fxEntrenos,fxTecnica,fxCompes,fxAssolits]:[fxAssolits,fxTecnica,fxMarques,fxCompes,fxEntrenos];
+ const parts=F.coach?[...(F.prof.dv?[fxDesenv]:[]),...(F.prof.refl?[fxReflexions]:[]),fxMarques,fxClassif,fxEntrenos,fxTecnica,fxCompes,fxAssolits]:F.gran?[fxMarques,fxClassif,fxEntrenos,fxTecnica,fxCompes,fxAssolits]:[fxAssolits,fxTecnica,fxMarques,fxCompes,fxEntrenos];
  el.innerHTML=parts.map(f=>f(F)).join('');fxChart()}
 // Mínimes oficials i classificacions: a part de les marques personals, plegades, i des del nivell 3 (Progrés).
 function pgOfi(){const el=$('pgOfi');if(!el)return;const F=FX;if(!F||F.coach||!S.minimes||!S.ev){el.innerHTML='';return}
@@ -798,6 +800,7 @@ function fxDesenv(F){const v=F.prof.vista||{},cat=category(F.any),def=NIVELLS[ca
  return `<section class="card" id="fxDv"><h2>Desenvolupament</h2>
  <label class="q" for="dvNiv">Com veu l’app</label><select class="f" id="dvNiv" data-dvniv>${[`<option value=""${v.nivell?'':' selected'}>Segons la categoria: ${def}. ${NIV_NOM[def-1]}</option>`].concat(NIV_NOM.map((n,i)=>`<option value="${i+1}"${v.nivell===i+1?' selected':''}>${i+1}. ${n}</option>`)).join('')}</select>
  <label class="q" for="dvMin">Mínimes oficials</label><select class="f" id="dvMin" data-dvmin><option value=""${v.minimes==null?' selected':''}>Segons el nivell</option><option value="1"${v.minimes===true?' selected':''}>Les veu</option><option value="0"${v.minimes===false?' selected':''}>No les veu</option></select>
+ ${F.prof.refl?`<label class="q" for="dvTx">Respostes escrites a la reflexió</label><select class="f" id="dvTx" data-dvtx><option value=""${v.reflexio_text==null?' selected':''}>Segons el nivell (${(v.nivell||def)>=3?'sí':'no'})</option><option value="1"${v.reflexio_text===true?' selected':''}>Pot escriure</option><option value="0"${v.reflexio_text===false?' selected':''}>Només opcions</option></select><p class="sub" style="margin-top:4px">Decideix-ho amb la família. El nivell no diu si està preparat per escriure.</p>`:''}
  <p class="sub" style="margin-top:6px">El nivell només canvia quanta informació veu. No és cap valoració del nedador.</p>
  <h3 style="margin-top:16px">Objectius acordats</h3>${obs.length?obs.map(o=>`<div class="dv-o${o.status==='assolit'?' fet':''}"><div class="dv-cap"><strong>${esc(o.title)}</strong><span class="pill">${o.kind==='proces'?'Procés':'Resultat'}${o.status==='assolit'?' · assolit':''}</span></div>
   ${o.kind==='resultat'?`<p style="margin:2px 0 0">${esc(o.ev)} en ${fmt(o.target)}</p>${dvMesura(F,o)}`:''}
@@ -828,24 +831,78 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
  if(d.dvnote){const txt=$('dvNo').value.trim();if(!txt)return $('dvNo').focus();b.disabled=true;const{data,error}=await sb.from('coach_notes').insert({swimmer_key:F.k,txt,published_at:d.dvnote==='pub'?new Date().toISOString():null}).select('id,txt,published_at,created_at').single();b.disabled=false;
   if(error)return toast(errMsg(error));P.notesAll.unshift(data);fxPinta();toast(d.dvnote==='pub'?'Publicat: ja el pot llegir':'Desat sense publicar');return}
  if(d.dvnp){const[id,pub]=d.dvnp.split(','),n=P.notesAll.find(x=>x.id===+id),v=pub==='1'?new Date().toISOString():null;const{error}=await sb.from('coach_notes').update({published_at:v}).eq('id',n.id);if(error)return toast(errMsg(error));n.published_at=v;fxPinta()}});
-document.addEventListener('change',async e=>{if(!FX?.coach)return;const t=e.target,F=FX;if(!('dvniv' in t.dataset)&&!('dvmin' in t.dataset))return;
- const row={swimmer_key:F.k,nivell:+$('dvNiv').value||null,minimes:$('dvMin').value===''?null:$('dvMin').value==='1',updated_at:new Date().toISOString()};
- const{error}=await sb.from('swimmer_settings').upsert(row);if(error)return toast(errMsg(error));F.prof.vista={nivell:row.nivell,minimes:row.minimes};toast('Desat')});
+document.addEventListener('change',async e=>{if(!FX?.coach)return;const t=e.target,F=FX;if(!('dvniv' in t.dataset)&&!('dvmin' in t.dataset)&&!('dvtx' in t.dataset))return;
+ const row={swimmer_key:F.k,nivell:+$('dvNiv').value||null,minimes:$('dvMin').value===''?null:$('dvMin').value==='1',updated_at:new Date().toISOString()};if($('dvTx'))row.reflexio_text=$('dvTx').value===''?null:$('dvTx').value==='1';
+ const{error}=await sb.from('swimmer_settings').upsert(row);if(error)return toast(errMsg(error));F.prof.vista={...F.prof.vista,...row};toast('Desat')});
+
+// ══ FASE 3: reflexió després de la competició (dictamen de privacitat de Nereu, 30/12/2026) ══
+// No es comparteix si el nedador no ho decideix. La que no s'envia no surt mai del mòbil i no es guarda enlloc: viu només en aquesta finestra.
+// Les enviades no es copien al mòbil. Sense FLAG: abans d'activar-lo cal documentar-lo i revisar-lo.
+const RF_OP={sortida:'La sortida',viratges:'Els viratges',ritme:'El ritme',arribada:'L’arribada',respiracio:'La respiració',tecnica:'La tècnica',cap:'Res en concret'},RF_FET={si:'Sí, ho he fet',part:'Una part',no:'Encara no'};
+const RF_Q=['Què has aconseguit fer del que havies preparat?','Què canviaries o milloraries la propera vegada?','Quina acció concreta vols treballar a partir d’ara?'];
+const RF_URG='Aquesta app no és un servei d’urgències i ningú no la mira a tota hora. Si no et sents segur, parla-ho amb un adult de confiança. En una urgència, truca al 112 o a la Policia, al 110.';
+const rfText=()=>S.prof.vista?.text??S.nivell>=3;
+// Competicions dels últims 10 dies on ha nedat (sèries o marques), una per dia.
+function rfComps(){const td=iso(new Date()),de=daysAgo(10),m=new Map(),P=S.prof||{};
+ for(const d of P.series||[])if(d.date<td&&d.date>=de&&!m.has(d.date))m.set(d.date,{key:d.date+'~'+String(d.title||'').slice(0,100),title:d.title,date:d.date,ev:d.ev});
+ for(const c of P.resultats?.comps||[])if(c.date<td&&c.date>=de&&!m.has(c.date))m.set(c.date,{key:c.date+'~'+String(c.title||'').slice(0,100),title:c.title,date:c.date,ev:null});
+ return[...m.values()].sort((a,b)=>a.date<b.date?1:-1)}
+const RFNO=()=>'cne-ned-refl-no-'+S.me?.id,rfNo=()=>{try{return JSON.parse(localStorage.getItem(RFNO()))||[]}catch(e){return[]}};
+function rfTarja(){const el=$('reflCard');if(!el)return;const c=S.refl&&!S.sense?rfComps().find(c=>!S.refl.some(r=>r.comp_key===c.key)&&!rfNo().includes(c.key)):null;el.hidden=!c;if(!c)return;
+ el.innerHTML=`<p class="eye"><span>Després de la competició</span><span class="de">${dLlarg(c.date)}</span></p><h3>${esc(c.title||'Competició')}</h3><p class="sub">${S.kids?'Si vols, explica com t’ha anat. Són tres preguntes curtes.':'Si vols, pensa com t’ha anat. Són tres preguntes i les pots deixar en blanc.'}</p>
+ <div class="row" style="margin-top:8px"><button class="btn main" data-rfob="${esc(c.key)}">Hi penso</button><button class="btn" data-rfno="${esc(c.key)}">Ara no</button></div>`}
+function rfObre(key){const c=rfComps().find(x=>x.key===key);if(!c)return;const tx=rfText(),k=S.kids,fo=c.ev&&S.prof.focus?.[c.ev],d=$('refl');
+ const op=(n,set,multi)=>`<div class="chips wrap" role="group" data-rfg="${n}" data-multi="${multi?1:''}">${Object.entries(set).map(([v,l])=>`<button type="button" class="chip" data-rfv="${v}" aria-pressed="false">${l}</button>`).join('')}</div>`;
+ const ta=i=>tx?`<textarea class="rf-t" id="rfT${i}" maxlength="280" rows="2" placeholder="${k?'Si vols, escriu-ho':'Si vols, amb les teves paraules (opcional)'}"></textarea>`:'';
+ d.innerHTML=`<h2 id="rfH">${esc(c.title||'Competició')}</h2><p class="sub" style="margin-top:-4px">${dLlarg(c.date)} · tot és voluntari</p>
+ ${fo?`<p class="rf-fo"><span class="sub">Havíeu preparat:</span> ${esc(fo)}</p>`:''}
+ <label class="q">1. ${RF_Q[0]}</label>${op('fet',RF_FET)}${ta(1)}
+ <label class="q">2. ${RF_Q[1]}</label>${op('millora',RF_OP,1)}${ta(2)}
+ <label class="q">3. ${RF_Q[2]}</label>${op('accio',RF_OP,1)}${ta(3)}
+ <div class="rf-qui"><p><b>Ningú no ho veu si no ho envies.</b></p><p class="sub">${k?'Si ho envies, ho veuen el teu entrenador i qui faci servir aquest compte a casa.':'Si ho envies, ho llegeixen els entrenadors que et porten i, si compartiu el compte, també a casa. Es guarda a Supabase, en un servidor de la Unió Europea, i no s’envia a Nereu ni a cap intel·ligència artificial. Només es donaria a algú altre si la llei ho obligués. La pots esborrar quan vulguis.'}</p></div>
+ <div class="row" style="margin-top:10px"><button class="btn main" data-rfenv="${esc(c.key)}">Envia-ho a l’entrenador</button><button class="btn" data-rftanca>No compartir amb el club</button></div>
+ <p class="sub" style="margin-top:8px">«No compartir amb el club» tanca sense guardar res, ni aquí ni al servidor.</p>
+ <p class="sub rf-urg">${RF_URG}</p>`;
+ d.showModal();d.scrollTop=0}
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.rfob)return rfObre(d.rfob);
+ if(d.rfno){try{localStorage.setItem(RFNO(),JSON.stringify([...rfNo(),d.rfno].slice(-30)))}catch(x){}rfTarja();return}
+ if(d.rfv){const g=b.parentNode;if(!g.dataset.multi)g.querySelectorAll('button').forEach(x=>x!==b&&x.setAttribute('aria-pressed','false'));const on=b.getAttribute('aria-pressed')!=='true';
+  if(on&&g.dataset.multi)g.querySelectorAll('button').forEach(x=>{if((d.rfv==='cap')!==(x.dataset.rfv==='cap'))x.setAttribute('aria-pressed','false')});b.setAttribute('aria-pressed',on);return}
+ if('rftanca' in d){const r=$('refl');r.innerHTML='';r.close();return}
+ if(d.rfenv){const r=$('refl'),c=rfComps().find(x=>x.key===d.rfenv),tria=n=>[...r.querySelectorAll(`[data-rfg="${n}"] [aria-pressed=true]`)].map(x=>x.dataset.rfv),t=i=>{const v=$('rfT'+i)?.value.trim();return v||null};
+  const rec={comp_key:c.key,comp_title:c.title||null,comp_date:c.date,fet:tria('fet')[0]||null,millora:tria('millora'),accio:tria('accio'),t1:t(1),t2:t(2),t3:t(3)};
+  if(!rec.fet&&!rec.millora.length&&!rec.accio.length&&!rec.t1&&!rec.t2&&!rec.t3)return toast('No hi has posat res. Si no vols, tria «No compartir amb el club».');
+  b.disabled=true;const{data,error}=await sb.from('comp_reflections').insert(rec).select().single();b.disabled=false;
+  if(error)return toast(senseXarxa(error)?'Sense connexió: no s’ha enviat i no s’ha guardat.':errMsg(error));
+  S.refl.unshift(data);r.innerHTML='';r.close();rfTarja();rfLlista();toast('Enviat. Gràcies!');return}
+ if(d.rfdel){if(!confirm('Vols esborrar aquesta reflexió? L’entrenador ja no la veurà.'))return;const{error}=await sb.from('comp_reflections').delete().eq('id',+d.rfdel);if(error)return toast(errMsg(error));
+  S.refl=S.refl.filter(x=>x.id!==+d.rfdel);rfLlista();rfTarja();toast('Esborrada')}});
+const rfCos=(r,qui)=>{const l=a=>a.map(x=>RF_OP[x]||x).join(', ');return `${r.fet||r.t1?`<p><span class="sub">1.</span> ${r.fet?RF_FET[r.fet]+'. ':''}${r.t1?esc(r.t1):''}</p>`:''}${r.millora.length||r.t2?`<p><span class="sub">2.</span> ${r.millora.length?l(r.millora)+'. ':''}${r.t2?esc(r.t2):''}</p>`:''}${r.accio.length||r.t3?`<p><span class="sub">3.</span> ${r.accio.length?l(r.accio)+'. ':''}${r.t3?esc(r.t3):''}</p>`:''}`};
+// Competicions: les reflexions que ha enviat, per esborrar-les si vol.
+function rfLlista(){const el=$('reflList');if(!el)return;el.hidden=!S.refl?.length;if(!S.refl?.length)return;
+ el.innerHTML=`<h2>Les teves reflexions</h2><p class="sub">Les que has enviat a l’entrenador. Les pots esborrar.</p>${S.refl.map(r=>`<div class="rf-i"><div class="dv-cap"><strong>${esc(r.comp_title||'Competició')}</strong><span class="sub">${r.comp_date?dLlarg(r.comp_date):''}</span></div>${rfCos(r)}<button class="btn" data-rfdel="${r.id}">Esborra-la</button></div>`).join('')}`}
+// Fitxa de l'entrenador: les reflexions que li han enviat, i el protocol a la vista.
+function fxReflexions(F){const L=F.prof.refl;if(!L)return'';
+ return `<section class="card" id="fxRf"><h2>Reflexions de competició</h2><p class="sub">Només les que ${fxPrimer(F)} ha decidit enviar. No passen per cap avís automàtic.</p>
+ ${L.length?L.slice(0,6).map(r=>`<div class="rf-i"><div class="dv-cap"><strong>${esc(r.comp_title||'Competició')}</strong><span class="sub">${r.comp_date?dLlarg(r.comp_date):''}</span></div>${rfCos(r)}</div>`).join(''):'<p class="sub">Encara no n’ha enviat cap.</p>'}
+ <details class="rf-prot"><summary>Si llegeixes alguna cosa que et preocupa</summary><ol><li>Escolta, protegeix i deriva. No investiguis, no l’interroguis i no parlis amb qui podria ser responsable.</li><li>Possible abús sexual o maltractament físic: Policia, 110 o 872 000 (protocol PAI). No esperis a l’endemà.</li><li>Situació de risc: protocol PAS del Govern, amb el formulari.</li><li>Avisa la persona de referència del club, però no esperis per actuar si és urgent.</li></ol>
+ <p class="sub"><a href="https://www.govern.ad/ca/tematiques/familia-collectius-i-assumptes-socials/collectius/infancia-i-joventut/infancia/notificacio-d-una-situacio-de-risc-d-un-infant-o-adolescent" target="_blank" rel="noopener">Protocols oficials del Govern d’Andorra</a></p></details></section>`}
 
 // Entrenador: carrega la fitxa d'un nedador.
 async function fxObreCoach(p,sy,marks,goals){const k=p.swimmer_id,el=$('swFitxa');if(!k){el.innerHTML='<div class="card"><p class="sub">Aquest compte no està enllaçat amb cap nedador i no té fitxa.</p></div>';return}
  el.innerHTML='<div class="card"><p class="sub">Carregant la fitxa…</p></div>';
- const q=await Promise.all([sb.from('assist_groups').select('id,name,sched,members,deleted'),sb.from('assist_marks').select('session_id,status,extra').eq('swimmer_key',k),sb.from('tech_reviews').select('id,items,published_at').eq('swimmer_key',k).order('published_at',{ascending:false,nullsFirst:true}).limit(2),sb.from('swimmer_awards').select('id,title,day').eq('swimmer_key',k),sb.from('comp_focus').select('ev,txt').eq('swimmer_key',k),sb.from('event_prefs').select('ev,prefs').eq('swimmer_key',k),sb.from('coach_sync').select('plan').eq('swimmer_key',k).maybeSingle(),sb.from('swimmer_goals').select('*').eq('swimmer_key',k).order('id'),sb.from('coach_notes').select('id,txt,published_at,created_at').eq('swimmer_key',k).order('id',{ascending:false}).limit(10),sb.from('swimmer_settings').select('nivell,minimes').eq('swimmer_key',k).maybeSingle()]);
+ const q=await Promise.all([sb.from('assist_groups').select('id,name,sched,members,deleted'),sb.from('assist_marks').select('session_id,status,extra').eq('swimmer_key',k),sb.from('tech_reviews').select('id,items,published_at').eq('swimmer_key',k).order('published_at',{ascending:false,nullsFirst:true}).limit(2),sb.from('swimmer_awards').select('id,title,day').eq('swimmer_key',k),sb.from('comp_focus').select('ev,txt').eq('swimmer_key',k),sb.from('event_prefs').select('ev,prefs').eq('swimmer_key',k),sb.from('coach_sync').select('plan').eq('swimmer_key',k).maybeSingle(),sb.from('swimmer_goals').select('*').eq('swimmer_key',k).order('id'),sb.from('coach_notes').select('id,txt,published_at,created_at').eq('swimmer_key',k).order('id',{ascending:false}).limit(10),sb.from('swimmer_settings').select('*').eq('swimmer_key',k).maybeSingle(),sb.from('comp_reflections').select('*').eq('user_id',p.id).order('created_at',{ascending:false}).limit(20)]);
  // Objectius, comentaris i vista (fase 2): si les taules encara no hi són, la fitxa surt igual, sense aquesta part.
  const er=q.slice(0,7).find(x=>x.error);if(er){el.innerHTML='<div class="card"><p class="sub">No s’ha pogut carregar la fitxa. Torna-ho a provar.</p></div>';toast(errMsg(er.error));return}
- const dv=!q.slice(7).some(x=>x.error);
- const[g,m,t,a,f,pr,pl,ob,nt,vi]=q.map(x=>x.error?null:x.data),gs=g.filter(x=>!x.deleted&&x.members.some(y=>y.k===k)).map(x=>({id:x.id,name:x.name,sched:x.sched,days:x.members.find(y=>y.k===k).days})),mk=Object.fromEntries(m.map(x=>[x.session_id,x]));
+ const dv=!q.slice(7,10).some(x=>x.error),rfl=q[10].error?null:q[10].data;
+ const[g,m,t,a,f,pr,pl,ob,nt,vi]=q.slice(0,10).map(x=>x.error?null:x.data),gs=g.filter(x=>!x.deleted&&x.members.some(y=>y.k===k)).map(x=>({id:x.id,name:x.name,sched:x.sched,days:x.members.find(y=>y.k===k).days})),mk=Object.fromEntries(m.map(x=>[x.session_id,x]));
  const ids=[...new Set([...gs.map(x=>x.id),...m.map(x=>x.session_id.split('|')[1])])];
  const s=ids.length?await sb.from('assist_sessions').select('id,group_id,day,time,minutes,done,done_m').in('group_id',ids).gte('day',SEASON_START):{data:[]};
  if($('swFitxa')!==el)return;const pub=t.find(x=>x.published_at),dr=t.find(x=>!x.published_at),sw=SWIM[k],any=sw?.year||sy?.year||null;
  FX={k,nom:p.name,any,sexe:sw?.sex||'',gran:!['Prebenjamí','Benjamí'].includes(category(any)),coach:true,marks,goals,plan:pl?.plan||[],dt:dr?.items||null,ev:null,
   prof:{grups:gs,sessions:(s.data||[]).filter(x=>mk[x.id]||gs.some(y=>y.id===x.group_id)).map(x=>({id:x.id,g:x.group_id,d:x.day,t:x.time,min:x.minutes,done:x.done,m:x.done_m,s:mk[x.id]?.status||null,x:mk[x.id]?.extra||false})),
-   tecnica:pub?{items:pub.items,day:iso(new Date(pub.published_at))}:null,assoliments:a.map(x=>({id:x.id,t:x.title,d:x.day})),focus:Object.fromEntries(f.map(x=>[x.ev,x.txt])),prefs:Object.fromEntries(pr.map(x=>[x.ev,x.prefs])),objectius:(ob||[]).map(dvObj),notesAll:nt||[],vista:vi||null,dv}};
+   tecnica:pub?{items:pub.items,day:iso(new Date(pub.published_at))}:null,assoliments:a.map(x=>({id:x.id,t:x.title,d:x.day})),focus:Object.fromEntries(f.map(x=>[x.ev,x.txt])),prefs:Object.fromEntries(pr.map(x=>[x.ev,x.prefs])),objectius:(ob||[]).map(dvObj),notesAll:nt||[],vista:vi||null,dv,refl:rfl}};
  fxPinta()}
 // L'esborrany es desa sol, un enviament darrere l'altre perquè l'últim canvi sigui el que queda.
 let fxCua=Promise.resolve();

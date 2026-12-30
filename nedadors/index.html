@@ -72,6 +72,7 @@
   <div class="card" id="goalHome" hidden></div>
   <div class="card" id="nextCard" hidden></div>
   <div class="card" id="noteCard" hidden></div>
+  <div class="card" id="reflCard" hidden></div>
   <div class="card" id="progCard" hidden></div>
   <div class="card" id="todayCard"></div>
 </section>
@@ -119,6 +120,7 @@
 <section class="view" id="v-competicions">
   <div class="card" id="calCard" hidden><h2>Calendari</h2><div id="nextComp"></div></div>
   <div id="cmPrefs"></div>
+  <div class="card" id="reflList" hidden></div>
 </section>
 
 <!-- NEDADOR: COM ESTÀS -->
@@ -198,16 +200,16 @@
     <div id="fbWords"></div>
   </div>
   <div class="card anon">
-    <h2>Nota anònima</h2>
-    <p class="sub">Si vols explicar-nos alguna cosa sense dir qui ets. La nota es guarda sense el teu nom ni el teu compte, i per això no et podrem respondre directament.</p>
+    <h2>Nota sense nom</h2>
+    <p class="sub">Si vols explicar-nos alguna cosa sense dir qui ets. La nota es guarda sense el teu nom ni el teu compte, i per això no et podrem respondre. Però pel que expliques o pel dia algú et podria reconèixer, i el servidor guarda uns dies un registre tècnic de les connexions.</p>
     <form id="anonForm">
       <label class="q" for="anonCat">Sobre què?</label>
       <select class="f" id="anonCat"><option>Entrenaments</option><option>Competicions</option><option>Ambient al grup</option><option>Entrenadors</option><option>Una altra cosa</option></select>
       <label class="q" for="anonTxt">La teva nota</label>
       <textarea id="anonTxt" maxlength="2000" required></textarea>
-      <div class="row" style="margin-top:12px"><button class="btn goldb" type="submit">Envia de forma anònima</button></div>
+      <div class="row" style="margin-top:12px"><button class="btn goldb" type="submit">Envia-la sense nom</button></div>
     </form>
-    <p class="sub" style="margin-top:12px">Si et passa alguna cosa greu o no et sents segur, parla-ho amb un adult de confiança. En una urgència, truca al 112.</p>
+    <p class="sub" style="margin-top:12px">Aquesta app no és un servei d’urgències i ningú no la mira a tota hora. Si no et sents segur, parla-ho amb un adult de confiança. En una urgència, truca al 112 o a la Policia, al 110.</p>
   </div>
 </section>
 
@@ -255,7 +257,7 @@
 
 <!-- ENTRENADOR: NOTES -->
 <section class="view" id="v-cNotes">
-  <div class="card"><h2>Notes anònimes</h2><p class="sub">Sense nom ni compte. Només les veuen els entrenadors.</p><div id="anonList"></div></div>
+  <div class="card"><h2>Notes sense nom</h2><p class="sub">Sense nom ni compte. Només les veu el coordinador. Pel que expliquen, algú es podria reconèixer: tracta-les amb cura.</p><div id="anonList"></div></div>
 </section>
 
 <!-- ENTRENADOR: CODIS -->
@@ -283,10 +285,12 @@
       <li>El nom del nedador, el correu del compte i qui ha donat el consentiment.</li>
       <li>El que el nedador envia a «Com estàs» (energia, son, ànim, duresa, molèsties i comentaris) i els seus objectius.</li>
       <li>L'assistència als entrenaments, la valoració tècnica dels entrenadors, els assoliments i les proves que li agradaria nedar.</li>
-      <li>Les notes anònimes, sense cap dada de qui les envia.</li>
+      <li>Les reflexions després de les competicions, només si el nedador decideix enviar-les. Les pot esborrar quan vulgui, i passats 12 mesos s’esborren soles.</li>
+      <li>Les notes sense nom, sense el compte de qui les envia. El servidor guarda uns dies un registre tècnic de les connexions.</li>
     </ul>
     <p>Les marques surten dels resultats que publica la Federació Andorrana de Natació. Aquí cada nedador només veu les seves.</p>
-    <p>Només els entrenadors del club poden veure el feedback. Els nedadors no es poden veure entre ells ni enviar-se missatges. Les dades es guarden a Supabase, en un servidor de la Unió Europea.</p>
+    <p>El que escriu el nedador ho llegeixen els entrenadors que el porten i el coordinador. Si la família comparteix el compte, també ho pot llegir qui hi entri. Els nedadors no es poden veure entre ells ni enviar-se missatges.</p>
+    <p>Les dades es guarden a Supabase, en un servidor de la Unió Europea. L’app la serveix GitHub Pages. Res del que escriu el nedador s’envia a Nereu ni a cap intel·ligència artificial. Només es donaria a algú altre si la llei ho obligués.</p>
     <p>Per veure, corregir o esborrar les dades, o retirar el consentiment, parla amb els entrenadors: esborren el compte i totes les dades.</p>
     <p class="sub">Text provisional: el club l'ha de revisar abans de fer servir l'app.</p>
     <button class="btn" id="privBack">Tanca</button>
@@ -313,6 +317,7 @@
 
 <!-- GUIA DE BENVINGUDA -->
 <dialog id="nereu" aria-labelledby="nrT"><div class="nr-h"><span class="nr-ic">🌊</span><div><h2 id="nrT">Nereu</h2><span class="sub">T'ajuda a trobar les paraules</span></div><button class="linkb" id="nrX" aria-label="Tanca">✕</button></div><div class="nr-dots" id="nrDots"></div><div id="nrBody"></div><p class="sub nr-foot">Nereu no envia res: només et proposa paraules i les tries tu.</p></dialog>
+<dialog id="refl" aria-labelledby="rfH"></dialog>
 <dialog id="intro" aria-labelledby="inTitle">
   <div class="in-dots" id="inDots" aria-hidden="true"></div>
   <div id="inBody"></div>
