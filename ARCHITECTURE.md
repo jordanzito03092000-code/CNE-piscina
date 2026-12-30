@@ -73,6 +73,8 @@ L'**executat** no entra mai a l'ordre: amb 3 repeticions en 6 setmanes i totes l
 - `nedadors/exercicis-dades.js`: les 56 fitxes. `grup` diu on surt (`sol`, `casa`, `club`), `aut` quin permís cal i `petits` si és per a Prebenjamí i Benjamí. `DOSI_SIGNADA` és buit fins que l'entrenador responsable signa cada quantitat.
 - `nedadors/exercicis.js`: catàleg i fitxa. El filtre de qui veu què és `veu()`. És presentació, no seguretat: els textos són públics i no porten cap dada de ningú.
 - `nedadors/ex3d/`: `id-0.mp4` i `id-1.mp4` (els dos angles, amb la mateixa línia de temps), `id-0.jpg` i `id-1.jpg`, `id-f1` a `id-f3` (passos) i `id-no` (error). Fets amb figura MakeHuman (CC0) i Blender. El `sw.js` els desa quan es miren; si es refan, cal pujar `MEDIA`.
+- `nedadors/exercicis-bio.js`: classificació de cada fitxa (cinc àrees, regió, articulacions, patró, músculs, objectius compatibles, relació amb la natació amb el seu grau), estat de cada part i moment de cada pas del vídeo. Una fitxa pot sortir a diverses àrees; només n'hi ha una.
+- `shared/dosi.js`: perfils de dosificació de referència i comprovació de coherència. Diu què no té sentit i què surt de la referència. No proposa càrregues ni les augmenta.
 - No desa res, no crida Supabase i no toca el pla. La taula `exercises` ja no es fa servir.
 
 ### Condicions de cada sèrie
