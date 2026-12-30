@@ -1,15 +1,23 @@
 // Fitxes candidates: completes, coherents i fora del catàleg fins que es validin.
-const a=require('assert'),fs=require('fs'),path=require('path'),D=require('../shared/dosi.js'),B=require('../nedadors/exercicis-bio.js'),T=require('../nedadors/candidats/tanda-a.js'),R=path.join(__dirname,'..'),F=T.FITXES,X=T.BIO,hi=id=>B.BIO[id]||X[id];
-a.equal(F.length,20);a.deepEqual(F.filter(f=>f.ajornada).map(f=>f.id),['rotacio-alcades']);
+const a=require('assert'),fs=require('fs'),path=require('path'),D=require('../shared/dosi.js'),B=require('../nedadors/exercicis-bio.js'),TA=require('../nedadors/candidats/tanda-a.js'),TB=require('../nedadors/candidats/tanda-b.js'),R=path.join(__dirname,'..'),F=[...TA.FITXES,...TB.FITXES],X={...TA.BIO,...TB.BIO},hi=id=>B.BIO[id]||X[id];
+a.equal(TA.FITXES.length,20);a.equal(Object.keys(X).length,F.length,'cap identificador repetit');a.deepEqual(F.filter(f=>f.ajornada).map(f=>f.id),['rotacio-alcades']);
 for(const f of F){const b=X[f.id],i=f.id;a(!B.BIO[i],i+' ja és al catàleg');a(!f.mira||B.BIO[f.mira],i+' mira');for(const k of['nom','tipus','perque','no','si','atura','dec'])a(f[k],i+' '+k);a(f.com.length===3&&f.angles.length===2,i);
- a(B.PATRONS[b.pat]&&b.sec.every(x=>B.PATRONS[x])&&b.motors.length&&b.pos&&b.sup.length&&b.res.length&&b.rpla&&b.fases.every(x=>x[0]&&x[1])&&b.mov.every(x=>x[0]&&x[1]),i+' biomecànica');a(b.apt.every(k=>D.PERFILS[k]),i);a(b.caps.every(c=>B.CAPACITATS[c]),i);
+ a(B.PATRONS[b.pat]&&b.sec.every(x=>B.PATRONS[x])&&b.motors.length&&b.pos&&b.sup.length&&b.res.length&&b.ext&&(b.eix.length||b.pla==='sense recorregut')&&b.fases.every(x=>x[0]&&x[1])&&b.mov.every(x=>x[0]&&x[1]),i+' biomecànica');a(b.apt.every(k=>D.PERFILS[k]),i);a(b.caps.every(c=>B.CAPACITATS[c]),i);
  for(const[k,x]of b.rel)a(B.LLIGAMS[k]&&hi(x)&&x!==i,i+' '+x);for(const r of b.req)a(!r.ex||hi(r.ex),i+' '+r.ex);for(const t of b.transf)a(t.g>1&&t.mec&&t.lim,i+': cap candidata té suport científic propi');
- if(!b.dosi.presc){const r=D.comprova({perfil:b.obj,ser:b.dosi.ser,q:b.dosi.q,u:b.dosi.u,per:b.dosi.per,des:b.dosi.des,prescrit:true},b);a.deepEqual([r.errors,r.avisos],[[],[]],i);const P=D.PERFILS[b.obj];if(P.us.includes(b.dosi.u))a(b.dosi.q[0]>=P.q[0]&&b.dosi.q.at(-1)<=P.q[1],i+' fora del rang orientatiu')}
+ const mira=(d,variant,obj)=>{if(!d||d.presc)return;const r=D.comprova({perfil:obj,variant,ser:d.ser,q:d.q,u:d.u,per:d.per,des:d.des,mant:d.mant,exc:d.exc,prescrit:true},b);if(obj===b.obj)a.deepEqual([r.errors,r.avisos,r.falten],[[],[],[]],i+' '+variant);const P=D.PERFILS[obj];if(P.us.includes(d.u))a(d.q[0]>=P.q[0]&&d.q.at(-1)<=P.q[1],i+' '+variant+' fora del rang orientatiu')};mira(b.dosi,'',b.obj);
+ // Cada variant, el seu permís, la seva dificultat i la seva dosi. Si no en té, no n'hereta cap.
+ for(const v of b.vars){mira(v.dosi,v.id,(v.apt||b.apt)[0]);if(v.apt)a(v.apt.every(k=>b.apt.includes(k)),i+' '+v.id+' objectiu');if(TB.BIO[i]){a(f.vac[v.id],i+' '+v.id+' sense accés propi');if(v.dosi)a(v.def?JSON.stringify(v.dosi)===JSON.stringify(b.dosi):true,i+': la variant de la fitxa i la fitxa diuen la mateixa dosi');else if(!b.dosi.presc)a.equal(D.deVariant(b,v.id),null,i+' '+v.id)}}
+ if(/rotació/.test(b.mov.filter(m=>!/escàpula/.test(m[0])).map(m=>m[1]).join())&&!/esquats/.test(b.fam))a(b.eix.some(e=>e[0]),i+': falta escriure l\'eix')
  a(f.grup==='club'||!b.apt.some(k=>D.PERFILS[k].presc),i)}
+// Tanda B: seguretat.
+for(const f of TB.FITXES){const b=X[f.id],i=f.id;a(!f.petits&&(f.grup==='club'||f.aut),i+': cap fitxa de força és autònoma sense autorització');a(!/tr[ií]ceps.*(cadira|banc)|company|apnea|fallada/i.test(f.nom+f.com.join()),i);a(b.par&&b.par.length>1,i+' paràmetres de dificultat')}
+for(const i of['flexio-peus-elevats','burpee-salt','salt-fletxa','salt-caixa']){const f=F.find(x=>x.id===i);a(f.aut==='prescriu'&&f.grup==='club'&&X[i].dosi.presc,i+': només prescrita i supervisada')}
+a(X['burpee-sense-salt'].pat==='cos'&&!X['burpee-sense-salt'].sec.includes('sal')&&X['burpee-salt'].sec.includes('sal')&&X['burpee-salt'].req.some(r=>r.ex==='burpee-sense-salt'&&r.o));a(X['salt-caixa'].res.length&&/Mai per edat/.test(F.find(f=>f.id==='salt-caixa').nota));a(TB.BIO.escaladors.vars.find(v=>v.id==='rapid').dosi===null);
+for(const f of F)for(const t of X[f.id].transf)a(!(t.c==='coor'&&t.h==='impuls'),'jumping jacks no es relaciona amb la sortida');
 const f=id=>F.find(x=>x.id===id),o=(id,k)=>X[id].req.some(r=>r.k===k&&r.o);
 for(const id of['cactus-actiu','fletxa-activa','noranta-noranta','canells-grapes'])a.equal(f(id).aut,'autoritza',id);
 a(f('jumping-jacks').grup==='club'&&o('jumping-jacks','tec')&&o('jumping-jacks','mat')&&/2 recepcions/.test(f('jumping-jacks').nota));a(!X['jacks-sense-salt'].sec.includes('sal'));a(o('desplacament-lateral','mat')&&!X['desplacament-lateral'].transf.length);
-a(!X['rotacio-asseguda'].rel.some(r=>r[1]==='extensio-cadira'));a(/rotació interna quan el peu va enfora/.test(X['rotacio-maluc-activa'].mov[0][1]));a(!F.some(x=>/cercle gran|espatlles avall|obliga/i.test(x.com.join())));
+a(f('fletxa-activa').petits&&!f('cactus-actiu').petits,'fletxa dempeus i cactus no es tracten igual');a(!/darrere/.test(f('rotacio-dempeus').com.join()));a(X['desplacament-lateral'].vars.length===2);a(X['canells-sense-carrega'].mov.some(m=>/pronació/.test(m[1]))&&/palmells/.test(f('canells-sense-carrega').com.join()));a(!X['rotacio-asseguda'].rel.some(r=>r[1]==='extensio-cadira'));a(/rotació interna quan el peu va enfora/.test(X['rotacio-maluc-activa'].mov[0][1]));a(!F.some(x=>/cercle gran|espatlles avall|obliga/i.test(x.com.join())));
 // Cap pantalla les carrega.
 for(const p of['index.html','sw.js','nedadors/index.html','nedadors/sw.js'])a(!/candidats/.test(fs.readFileSync(path.join(R,p),'utf8')),p);
-console.log('candidats: proves correctes');
+console.log(`candidats: tanda A ${TA.FITXES.length}, tanda B ${TB.FITXES.length} fitxes i ${TB.FITXES.reduce((n,f)=>n+X[f.id].vars.length,0)} variants`);

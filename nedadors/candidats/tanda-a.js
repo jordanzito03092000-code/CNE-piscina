@@ -1,7 +1,6 @@
-// Tanda A: fitxes candidates, amb les correccions de Nereu del 30/12/2026. Cap pantalla les carrega: no són al catàleg, no tenen animació i cap dosi no està signada.
-// El dictamen accepta 17 de les 18 propostes i n'ajorna una. Dues es parteixen (jumping jacks i canells): per això hi ha 19 candidates i 1 ajornada.
-// Mateix format que exercicis-bio.js, amb els textos: nom · tip tipus · mira la fitxa que s'hi assembla · perque · com (tres passos) · no · si · atura · ang angles · acc accés (sol, autoritza, prescriu, entrenador) · petits · nota què compta com a repetició · dec què ha canviat.
-const B=require('../exercicis-bio.js'),CRU={},BIO=B.llegeix(`# cercles-alterns | esc nat | sup | 1 | cercles-bracos
+// Tanda A: 19 fitxes candidates i 1 d'ajornada, amb les correccions del tercer dictamen de Nereu del 30/12/2026.
+// Cap pantalla les carrega: no són al catàleg, no tenen animació validada i cap dosi no està signada. Format: llegeix.js i exercicis-bio.js.
+module.exports=require('./llegeix.js')(`# cercles-alterns | esc nat | sup | 1 | cercles-bracos
 nom: Rotacions alternes de braços
 tip: Variant
 mira: cercles-bracos
@@ -9,7 +8,9 @@ perque: La fitxa actual mou els dos braços alhora. Alternar demana coordinar i 
 pat: mob+aro
 mov: espatlla = circumducció, un braç i després l'altre; escàpula = rotació superior i inferior; columna = posició estable
 pla: multiplanar
-rpla: el pes del braç, que canvia durant el cercle
+eix: espatlla = canvia durant el cercle, local
+for: gravetat, vertical cap avall, sobre els braços. El seu efecte canvia durant el cercle
+stb: evitar que el tronc giri, al pla transversal
 res: pes del segment
 mot: deltoide; pectoral major i dorsal ample; serrat anterior i trapezi
 est: abdominals; manegot dels rotadors
@@ -39,7 +40,9 @@ perque: El braç creuat és un estirament estàtic i només prescrit. Això és 
 pat: mob+esc
 mov: espatlla = adducció i abducció horitzontal; escàpula = protracció i retracció
 pla: transversal
-rpla: vertical, pel pes dels braços
+eix: espatlla = longitudinal del tronc, global
+for: gravetat, vertical cap avall, sobre els braços. No resisteix el moviment, que és horitzontal
+stb: tronc quiet
 res: pes del segment
 mot: pectoral major i deltoide anterior en creuar; deltoide posterior, romboides i trapezi mitjà en obrir
 est: deltoide, que aguanta el pes dels braços; abdominals
@@ -47,7 +50,7 @@ fas: creuar = concèntrica del pectoral, baixa intensitat; obrir = concèntrica 
 pos: dret
 sup: dos peus
 obj: act>mob
-rel: com cercles-bracos
+rel: com cercles-bracos; com protraccio-retraccio
 cap: mobe
 tr: mobe>papallona.recobrament:3
 dosi: 1 x 8-10 rep/total
@@ -68,7 +71,9 @@ perque: La fitxa actual es fa amb el colze al costat. Aquí el braç és separat
 pat: rot+esc
 mov: espatlla = rotació externa i interna amb el braç separat; escàpula = inclinació posterior
 pla: sagital, al voltant de l'eix del braç
-rpla: vertical, pel pes de l'avantbraç
+eix: espatlla = longitudinal de l'húmer, local. Amb el braç separat del cos, aquest eix queda gairebé horitzontal
+for: gravetat, vertical cap avall, sobre l'avantbraç
+stb: no arquejar la lumbar, al pla sagital
 res: pes del segment, sense resistència externa
 mot: infraespinós; rodó menor
 est: deltoide, que aguanta el braç; trapezi mitjà i inferior
@@ -77,7 +82,7 @@ pos: dret
 sup: dos peus
 obj: mob>tec act
 req: tec! rotació activa amb el colze al costat, controlada @rotacio-activa; ses! cap molèstia d'espatlla
-rel: pro rotacio-activa; com w-dret
+rel: reg rotacio-activa; com w-dret; pro rotacio-alcades
 cap: mobe; cmot
 tr: cmot>crol.recobrament:3; cmot>papallona.recobrament:3
 dosi: 1 x 6-8 rep/total
@@ -96,28 +101,30 @@ tip: Nova
 mira: gambada-rotacio
 perque: La gambada amb rotació demana equilibri i cames. Aquesta es fa a peu dret.
 pat: mob+din
-mov: columna toràcica = rotació; maluc = rotació, amb el peu del darrere que acompanya; pelvis = gira una mica, controlada
+mov: columna toràcica = rotació; maluc = rotació, amb els peus que acompanyen; pelvis = gira una mica, controlada
 pla: transversal
-rpla: poca exigència: la inèrcia dels braços i del tronc
+eix: columna toràcica = longitudinal del tronc, local; maluc = longitudinal del fèmur, local; cos sencer = vertical, global
+for: gravetat, vertical cap avall. No resisteix el gir: el frenen la inèrcia i els músculs
+stb: pelvis i genolls, que acompanyen sense bloquejar-se
 res: pes del segment
 mot: oblics; rotadors del tronc
 est: extensors de la columna; gluti major i mitjà
 fas: girar = concèntrica; frenar = excèntrica curta; tornar = concèntrica cap a l'altre costat
 pos: dret
-sup: dos peus; el del darrere pivota sobre la punta
+sup: dos peus, un al costat de l'altre, que poden pivotar
 obj: act>mob
-rel: var gambada-rotacio; com llibre-obert
+rel: var gambada-rotacio; com llibre-obert; alt rotacio-asseguda
 cap: mobt
 tr: mobt>crol.rotacio:3; mobt>esquena.rotacio:3
 dosi: 1 x 6-8 rep/costat
-com: Peus amples com el maluc, braços creuats al pit. / Gira el pit i deixa que el peu del darrere pivoti. / Torna al mig i canvia de costat.
+com: Peus amples com el maluc, braços creuats al pit. / Gira el pit i deixa que els peus pivotin sols. / Torna al mig i canvia de costat.
 no: Llançar els braços i girar amb els peus clavats.
 si: Gira el pit, i la pelvis només acompanya.
 atura: Dolor d'esquena o de genoll.
 ang: De cara / Des de dalt en diagonal
 acc: sol
 petits: sí
-dec: El peu pivota de manera natural i la pelvis va controlada.
+dec: Tret «peu del darrere»: al començament no n'hi ha cap d'avançat. Els peus poden pivotar de manera natural.
 # jumping-jacks | esc for | tot | 2 | jacks
 nom: Jumping jacks
 tip: Nova
@@ -126,7 +133,9 @@ perque: Afegeix coordinació de braços i cames i contactes suaus. La marxa no t
 pat: loc+sal
 mov: maluc = abducció i adducció; espatlla = abducció i adducció; turmell = flexió plantar i dorsal; genoll = flexió curta en rebre
 pla: frontal
-rpla: vertical, pel pes del cos en rebre
+for: gravetat, vertical cap avall
+stb: genolls i turmells, al pla frontal
+imp: impuls contra el terra, cap amunt i lleument de costat
 res: pes del cos
 mot: bessons i soli; abductors i adductors del maluc; deltoide
 sin: quàdriceps
@@ -135,10 +144,9 @@ fas: impuls = concèntrica dels bessons i el soli; recepció = excèntrica curta
 pos: dret
 sup: dos peus, amb fase aèria curta
 obj: act>
-req: tec! aterratge estable, silenciós i amb els genolls alineats @aterratge; mat! terra sec, llis, que no rellisca i amb espai; mat! calçat esportiu; ses! sense dolor de genoll, turmell ni taló
-rel: pro jacks-sense-salt; com aterratge
+req: tec! frenada des de puntetes estable, silenciosa i amb els genolls alineats @aterratge; mat! terra sec, llis, que no rellisca i amb espai; mat! calçat esportiu; ses! sense dolor de genoll, turmell ni taló
+rel: reg jacks-sense-salt; com aterratge
 cap: coor
-tr: coor>sortida.impuls:3
 dosi: 1-2 x 5-6 rep/total des30-60
 nota: Una repetició és un cicle: obrir i tancar. Cada cicle té 2 recepcions, o sigui 10-12 recepcions per sèrie.
 com: Salt baix, obre cames i braços. / Aterra tou, genolls seguint els peus. / Torna al mig al mateix ritme.
@@ -148,7 +156,7 @@ atura: Dolor al genoll, al turmell o al taló.
 ang: De cara / De costat
 acc: entrenador
 petits: no
-dec: L'aterratge ha de ser comprovat, amb supervisió i en un lloc adequat. Es compta en cicles i es diuen a part les recepcions. La quantitat equival a la d'abans, 10-12 contactes. Proposo treure'l dels petits fins que l'aterratge estigui comprovat.
+dec: L'aterratge ha de ser comprovat, amb supervisió i en un lloc adequat. Es compta en cicles i es diuen a part les recepcions. Acceptats 5-6 cicles per sèrie, amb supervisió. El salt s'incorpora per competència individual, no només per edat. Tret l'impuls de sortida.
 # jacks-sense-salt | esc | tot | 1 | jacks
 nom: Jacks sense salt
 tip: Variant
@@ -157,7 +165,8 @@ perque: La mateixa coordinació de braços i cames sense impacte. Sempre hi ha u
 pat: loc
 mov: maluc = abducció i adducció; espatlla = abducció i adducció; turmell = es manté pla
 pla: frontal
-rpla: vertical, pel pes dels braços
+for: gravetat, vertical cap avall, sobre braços i cama
+stb: pelvis i cama de suport, al pla frontal
 res: pes del segment
 mot: gluti mitjà i menor en obrir; adductors en tancar; deltoide
 est: abdominals; gluti mitjà de la cama de suport
@@ -166,7 +175,7 @@ pos: dret
 sup: un peu o dos, sempre en contacte
 obj: act>
 req: mat! terra sec i que no rellisca
-rel: reg jumping-jacks; com marxa-genolls
+rel: pro jumping-jacks; com marxa-genolls
 cap: coor
 dosi: 1-2 x 4-5 rep/costat des30-60
 nota: Una repetició és obrir amb una passa i tancar. No hi ha cap recepció de salt.
@@ -177,7 +186,7 @@ atura: Dolor de genoll, de maluc o d'espatlla.
 ang: De cara / De costat
 acc: sol
 petits: sí
-dec: Fitxa nova que demana el dictamen. Potencialment autònoma, sense salt.
+dec: Acceptats 4-5 per costat.
 # desplacament-lateral | esc for | inf | 1 | desplacaments
 nom: Desplaçament lateral
 tip: Nova
@@ -186,7 +195,9 @@ perque: Al catàleg no hi ha cap desplaçament en pla frontal.
 pat: loc+uni
 mov: maluc = abducció i adducció; genoll = flexió mantinguda; turmell = flexió plantar i dorsal curta
 pla: frontal
-rpla: vertical, pel pes del cos
+for: gravetat, vertical cap avall
+stb: genolls i pelvis, al pla frontal
+imp: el peu, contra el terra i de costat
 res: pes del cos
 mot: gluti mitjà i menor; quàdriceps; adductors en ajuntar la cama
 sin: gluti major
@@ -195,8 +206,9 @@ fas: empènyer = concèntrica dels abductors de la cama que empeny; rebre = fren
 pos: dret, genolls una mica doblegats
 sup: un peu o dos, alternant
 obj: act>tec
+var: passes* = Passes curtes i controlades, sempre amb un peu a terra >act tec; rapid = Canvis de ritme o de direcció ràpids. Altres condicions: prescrit, amb l'entrenador, frenada comprovada i calçat. Sense dosi pròpia >tec
 req: mat! terra sec, que no rellisca, lluny de la piscina i amb espai lliure per a la distància
-rel: com os
+rel: com os; com gambada-lateral
 cap: eq; coor
 dosi: 1-2 x 5-8 m/costat des30-60
 com: Genolls una mica flexionats. / Empeny de costat, peus sense creuar-se. / Mantén el maluc a la mateixa alçada.
@@ -206,7 +218,7 @@ atura: Dolor al genoll o a l'engonal.
 ang: De cara / De costat
 acc: sol
 petits: sí
-dec: L'espai sec i suficient és un requisit obligatori. Sense cap transferència específica a la natació.
+dec: Separades la variant de passes controlades i la ràpida, amb condicions diferents. L'espai sec i suficient és un requisit obligatori. Sense cap transferència específica a la natació.
 # rotacio-alcades | for | sup | 3 | rotadors-externs
 nom: Rotació externa a diferents alçades
 tip: Ajornada
@@ -215,7 +227,10 @@ perque: Mateix gest amb goma, amb el colze a alçades diferents.
 pat: rot+esc
 mov: espatlla = rotació externa amb el braç a diferents graus d'abducció
 pla: transversal amb el colze baix; sagital amb el colze enlaire
-rpla: la direcció de la goma, segons l'ancoratge
+eix: espatlla = longitudinal de l'húmer, local
+for: la goma, en la seva direcció, cap a l'ancoratge, a més de la gravetat
+stb: tronc i escàpula quiets
+imp: la mà, contra la goma
 res: goma
 mot: infraespinós; rodó menor
 est: trapezi mitjà i inferior; serrat anterior; deltoide
@@ -224,7 +239,7 @@ pos: dret
 sup: dos peus
 obj: tec>fg
 req: tec! rotació externa amb goma i colze al costat @rotacio-externa; tec! cactus actiu controlat, sense goma @cactus-actiu; ses! cap molèstia d'espatlla; mat! goma i ancoratge comprovats
-rel: pro rotacio-externa
+rel: reg rotacio-externa; reg cactus-actiu
 cap: frot
 dosi: prescrita rep/braç
 com: Goma suau i ben ancorada. / Colze quiet a l'alçada que t'han dit. / Obre fins on controlis i torna lent.
@@ -243,7 +258,9 @@ perque: La paret guia el moviment. Sense paret, el nedador ha de controlar les c
 pat: mob+esc
 mov: espatlla = elevació en el pla escapular; escàpula = rotació superior i inclinació posterior; columna = posició estable
 pla: escapular, entre el sagital i el frontal
-rpla: vertical, pel pes dels braços
+eix: espatlla = perpendicular al pla escapular, local
+for: gravetat, vertical cap avall, sobre els braços
+stb: no arquejar la lumbar, al pla sagital
 res: pes del segment
 mot: deltoide; supraespinós; serrat anterior i trapezi
 est: manegot dels rotadors; abdominals
@@ -252,7 +269,7 @@ pos: dret
 sup: dos peus
 obj: mob>act
 req: tec lliscament de braços a la paret @lliscament-paret
-rel: var lliscament-paret; com fletxa-paret
+rel: var lliscament-paret; com fletxa-paret; com cercles-alterns
 cap: mobe; esc
 tr: mobe>crol.recobrament:3; mobe>sortida.fletxa:2
 dosi: 1-2 x 6-8 rep/total exc3
@@ -273,7 +290,9 @@ perque: El mateix moviment de l'omòplat, sense suport ni càrrega. Serveix per 
 pat: esc
 mov: escàpula = protracció i retracció; colze = extensió mantinguda
 pla: transversal
-rpla: vertical, pel pes dels braços: no resisteix el moviment de l'omòplat
+eix: escàpula = llisca sobre el tòrax, sense un sol eix, local
+for: gravetat, vertical cap avall, sobre els braços. No resisteix el moviment de l'omòplat
+stb: tronc quiet
 res: pes del segment
 mot: serrat anterior endavant; romboides i trapezi mitjà enrere
 est: deltoide, que aguanta els braços; abdominals
@@ -281,7 +300,7 @@ fas: endavant = concèntrica del serrat, baixa exigència; enrere = concèntrica
 pos: dret
 sup: dos peus
 obj: tec>act
-rel: reg flexio-escapular; com creuaments
+rel: pro flexio-escapular; com creuaments
 cap: esc
 tr: esc>crol.recobrament:3
 dosi: 1-2 x 8-10 rep/total des30-60
@@ -301,7 +320,8 @@ perque: La paret dona una referència al darrere. Aquí l'alineació la controla
 pat: pos+fta+esc
 mov: espatlla = flexió còmoda i, després, posició mantinguda; escàpula = rotació superior; columna = posició estable
 pla: sagital
-rpla: vertical, poca exigència
+for: gravetat, vertical cap avall, sobre els braços
+stb: no arquejar la lumbar, al pla sagital
 res: pes del segment
 mot: deltoide, serrat anterior i trapezi, que pugen els braços
 est: abdominals; gluti major; quàdriceps
@@ -310,7 +330,7 @@ pos: dret, sense paret
 sup: dos peus, amb els talons a terra
 obj: iso>tec
 req: tec! fletxa a la paret sense compensar amb la lumbar @fletxa-paret; ses! cap molèstia d'espatlla
-rel: pro fletxa-paret; com fletxa-terra
+rel: reg fletxa-paret; com fletxa-terra
 cap: post; mobe
 tr: mobe>sortida.fletxa:2; mobe>viratge.fletxa:2; post>subaquatic.posicio:3
 dosi: 1-2 x 8-10 s/total des30-60
@@ -320,8 +340,8 @@ si: Esquena llarga i respiració normal.
 atura: Pessic a l'espatlla o dolor d'esquena.
 ang: De costat / De cara
 acc: autoritza
-petits: no
-dec: Autorització individual, talons a terra per defecte i sense obligació d'ajuntar les mans. Als petits, la de la paret.
+petits: sí
+dec: Oberta també als petits, amb la fletxa a la paret comprovada abans, autorització individual i un adult al costat. Talons a terra i sense obligació d'ajuntar les mans.
 # rotacio-toracica-grapes | mob esc | core | 2 | rotacio-toracica
 nom: Rotació toràcica a quatre grapes
 tip: Variant
@@ -330,7 +350,9 @@ perque: Mateix objectiu que el llibre obert, amb més feina de l'espatlla de sup
 pat: mob+asi+esc
 mov: columna toràcica = rotació i lleugera extensió; escàpula de suport = posició estable; maluc = posició estable
 pla: transversal
-rpla: vertical, pel pes del tronc i del braç
+eix: columna toràcica = longitudinal del tronc, local
+for: gravetat, vertical cap avall, sobre el tronc i el braç
+stb: pelvis i espatlla de suport, al pla transversal
 res: pes del segment
 mot: rotadors del tronc; oblics
 sin: extensors de la columna
@@ -360,7 +382,9 @@ perque: Per treballar la rotació toràcica quan no es pot estar a terra. Assegu
 pat: mob
 mov: columna toràcica = rotació; pelvis = posició estable
 pla: transversal
-rpla: cap resistència important al gir
+eix: columna toràcica = longitudinal del tronc, local
+for: gravetat, vertical cap avall. No resisteix el gir
+stb: pelvis quieta a la cadira
 res: pes del segment
 mot: oblics; rotadors del tronc
 est: extensors de la columna
@@ -389,7 +413,9 @@ perque: L'eixugaparabrises passa d'un costat a l'altre. Aquesta s'atura a cada c
 pat: mob
 mov: maluc de davant = flexió, abducció i rotació externa; maluc de darrere = rotació interna; tronc = inclinació curta des del maluc
 pla: multiplanar
-rpla: vertical, pel pes de les cames i del tronc
+eix: maluc, en canviar de costat = longitudinal del fèmur, local; maluc, en inclinar el tronc = mediolateral de la pelvis, local
+for: gravetat, vertical cap avall, sobre cames i tronc
+stb: columna llarga en inclinar-se
 res: pes del segment
 mot: rotadors interns i externs del maluc, cadascun al seu costat
 est: abdominals; extensors de la columna
@@ -399,7 +425,7 @@ pos: assegut a terra
 sup: pelvis; cames; mans si cal
 obj: mob>
 req: tec! eixugaparabrises sense molèstia @eixugaparabrises; ses! comprovació individual, sense dolor de genoll ni d'engonal
-rel: pro eixugaparabrises; com rotacio-maluc-activa
+rel: reg eixugaparabrises; com rotacio-maluc-activa
 cap: mobm
 tr: mobm>brasa.puntada:3
 dosi: 1-2 x 5-6 rep/costat
@@ -419,7 +445,9 @@ perque: Els cercles barregen direccions. Aquí es treballa només la rotació, a
 pat: mob
 mov: maluc = rotació interna quan el peu va enfora, i rotació externa quan el peu va endins; genoll = flexió mantinguda
 pla: multiplanar
-rpla: vertical, pel pes de la cama
+eix: maluc = longitudinal del fèmur, local
+for: gravetat, vertical cap avall, sobre la cama
+stb: cuixa quieta a la cadira
 res: pes del segment
 mot: gluti menor, fibres anteriors del mitjà i tensor de la fàscia lata en la rotació interna; rotadors externs profunds en la rotació externa
 est: abdominals; quàdriceps i isquiotibials, que mantenen el genoll doblegat
@@ -440,7 +468,7 @@ atura: Dolor al genoll o a l'engonal.
 ang: De cara / En diagonal
 acc: sol
 petits: sí
-dec: Peu enfora és rotació interna del fèmur, i peu endins, externa. Ara es diu a cada fase.
+dec: L'eix és el longitudinal del fèmur. Peu enfora és rotació interna del fèmur, i peu endins, externa. Ara es diu a cada fase.
 # adductors-grapes | mob esc nat | inf | 1 | adductors
 nom: Adductors a quatre grapes
 tip: Nova
@@ -449,7 +477,8 @@ perque: La papallona és un estirament estàtic. Això és mobilitat dinàmica a
 pat: mob+add
 mov: maluc = flexió i extensió amb la cama en abducció; genoll de la cama estirada = extensió còmoda; columna = posició estable
 pla: sagital, amb la cama al pla frontal
-rpla: vertical, pel pes del cos
+for: gravetat, vertical cap avall
+stb: columna llarga i pelvis sense girar
 res: pes del cos repartit
 mot: gluti major; extensors del maluc
 sin: adductors, en tornar
@@ -477,11 +506,13 @@ tip: Variant
 mira: flexor-maluc
 perque: La fitxa actual aguanta 20-30 s. Aquesta entra i surt, i no manté l'estirament abans de nedar.
 pat: mob
-mov: maluc del darrere = extensió curta; pelvis = retroversió suau; genoll de davant = flexió
+mov: maluc del darrere = extensió curta; pelvis = neutra o lleugera retroversió, sense forçar-la; genoll de davant = flexió
 pla: sagital
-rpla: vertical, pel pes del cos
+for: gravetat, vertical cap avall
+stb: pelvis, als plans sagital i frontal
+imp: el peu de davant, contra el terra
 res: pes del cos repartit
-mot: extensors de la cama de davant, que controlen l'avanç; abdominals i gluti, si es busca la retroversió
+mot: extensors de la cama de davant, que controlen l'avanç; abdominals i gluti, que col·loquen la pelvis
 est: gluti mitjà; quàdriceps de la cama de davant
 tei: psoes ilíac i recte femoral de la cama del darrere
 fas: avançar = depèn de la tècnica: la gravetat hi ajuda i la cama de davant frena; tornar = concèntrica de la cama de davant
@@ -493,14 +524,14 @@ rel: var flexor-maluc; com gambada-curta
 cap: mobm
 tr: mobm>subaquatic.batuda:3; mobm>crol.batuda:3
 dosi: 1-2 x 6-8 rep/costat
-com: Un genoll a terra, sobre una cosa tova. / Pelvis neutra, porta el maluc endavant. / Torna i repeteix sense arquejar.
+com: Un genoll a terra, sobre una cosa tova. / Pelvis neutra o una mica cap enrere, sense forçar-la. Porta el maluc endavant. / Torna i repeteix sense arquejar.
 no: Arquejar la zona lumbar en comptes de moure el maluc.
 si: Es nota al davant del maluc.
 atura: Dolor al genoll de terra o a l'esquena.
 ang: De costat / En diagonal
 acc: sol
 petits: sí
-dec: L'avanç ja no s'atribueix a una contracció concèntrica del gluti. La relació amb l'ondulació queda com a batuda, en hipòtesi.
+dec: Consigna de la pelvis unificada. L'avanç ja no s'atribueix a una contracció concèntrica del gluti. La relació amb l'ondulació queda com a batuda, en hipòtesi.
 # cercles-turmell | mob esc nat | inf | 1 | turmell
 nom: Cercles de turmell
 tip: Nova
@@ -509,7 +540,9 @@ perque: La punta i flexió treballa un sol pla. Els cercles hi afegeixen inversi
 pat: mob+tal
 mov: turmell = flexió plantar i dorsal; peu = inversió i eversió
 pla: multiplanar
-rpla: el pes del peu, poca exigència
+eix: turmell i peu = canvia durant el cercle, local
+for: gravetat, vertical cap avall, sobre el peu. Poca exigència
+stb: cama quieta
 res: pes del segment
 mot: tibial anterior i posterior; peroneals; bessons i soli
 est: quàdriceps, que manté la cama quieta
@@ -536,7 +569,9 @@ perque: Cap fitxa prepara els canells. Aquesta es fa sense recolzar-hi pes.
 pat: mob
 mov: canell = flexió, extensió i desviacions; avantbraç = pronació i supinació
 pla: multiplanar
-rpla: el pes de la mà, poca exigència
+eix: canell = dos eixos, el de flexió i extensió i el de desviació, local; avantbraç, pronació i supinació = longitudinal de l'avantbraç, local
+for: gravetat, vertical cap avall, sobre la mà. Poca exigència
+stb: avantbraç recolzat al costat
 res: pes del segment
 mot: flexors i extensors del canell; pronadors i supinadors
 est: bíceps i braquial, que mantenen el colze doblegat
@@ -544,18 +579,18 @@ fas: tot el recorregut = alterna motors, a baixa intensitat
 pos: dret o assegut, colzes doblegats
 sup: dos peus
 obj: mob>act
-rel: reg canells-grapes
+rel: pro canells-grapes
 cap: cap
 dosi: 1 x 6-8 rep/sentit
-nota: Els dos canells alhora.
-com: Colzes doblegats, mans relaxades. / Fes cercles còmodes amb les mans. / Canvia de sentit.
+nota: Els dos canells alhora. Girar els palmells es compta a part, 6-8 cops amunt i avall.
+com: Colzes al costat, mans relaxades. / Fes cercles còmodes amb les mans, i canvia de sentit. / Amb el colze quiet, gira els palmells amunt i avall.
 no: Forçar el canell amb l'altra mà.
-si: Els avantbraços quasi no es mouen.
+si: En els cercles es mou el canell. En girar els palmells, l'avantbraç.
 atura: Dolor o formigueig a la mà.
 ang: De cara / De costat
 acc: sol
 petits: sí
-dec: Separada de la versió amb suport, com demana el dictamen. Sense transferència a la natació.
+dec: La pronació i la supinació es fan a part: són de l'avantbraç, no del canell. Separada de la versió amb suport, com demana el dictamen. Sense transferència a la natació.
 # canells-grapes | esc mob | sup | 2 | canells
 nom: Canells a quatre grapes
 tip: Variant
@@ -564,7 +599,10 @@ perque: Acostuma el canell a rebre pes abans de planxes i flexions.
 pat: mob+asi
 mov: canell = extensió i tornada, amb la mà fixa a terra; espatlla = es desplaça una mica endavant
 pla: sagital
-rpla: vertical, pel pes del cos repartit a les mans
+eix: canell = mediolateral de la mà, local
+for: gravetat, vertical cap avall, sobre les mans
+stb: espatlla de suport i tronc quiets
+imp: les mans, contra el terra
 res: pes del cos repartit
 mot: flexors del canell i dels dits, que controlen l'avanç
 est: serrat anterior; tríceps; abdominals
@@ -573,7 +611,7 @@ pos: quatre grapes
 sup: mans; genolls
 obj: act>mob
 req: tec! mobilitat de canells sense pes i ensenyat per l'entrenador @canells-sense-carrega; ses! sense dolor de canell
-rel: pro canells-sense-carrega; com flexio-escapular
+rel: reg canells-sense-carrega; com flexio-escapular; com rotacio-toracica-grapes
 cap: cap
 dosi: 1 x 6-8 rep/total
 com: Quatre grapes, dits oberts. / Porta una mica de pes endavant. / Torna i repeteix sense aixecar la palma.
@@ -583,6 +621,4 @@ atura: Dolor o formigueig a la mà.
 ang: De costat / Des de dalt en diagonal
 acc: autoritza
 petits: no
-dec: Demana aprenentatge previ. He posat autorització individual: a confirmar.`,CRU);
-const FITXES=Object.entries(BIO).map(([id,b])=>{const c=b.cru,p=x=>(x||'').split(' / ').filter(Boolean),acc=c.acc.split('; ');delete b.cru;return{id,nom:c.nom,tipus:c.tip,mira:c.mira||'',perque:c.perque,com:p(c.com),no:c.no,si:c.si,atura:c.atura,angles:p(c.ang),nota:c.nota||'',dec:c.dec,ajornada:c.tip==='Ajornada',grup:acc.includes('entrenador')?'club':'sol',aut:acc.find(x=>x==='autoritza'||x==='prescriu')||'',petits:c.petits==='sí'}});
-module.exports={FITXES,BIO};
+dec: Acceptada l'autorització individual, després d'aprendre'l i de comprovar-lo en persona.`);

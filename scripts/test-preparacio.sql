@@ -35,6 +35,17 @@ select pg_temp.falla($$insert into public.prep_prescriptions(swimmer_key,items,r
 select pg_temp.falla($$insert into public.prep_prescriptions(swimmer_key,items,review_on) values('ana',jsonb_build_array(pg_temp.ex('esquat')-'obj'),current_date+30)$$);
 select pg_temp.falla($$insert into public.prep_prescriptions(swimmer_key,items,review_on,created_by) values('ana',jsonb_build_array(pg_temp.ex('esquat')),current_date+30,'00000000-0000-0000-0000-0000000000c2')$$);
 select pg_temp.falla($$insert into public.prep_prescriptions(swimmer_key,items,review_on,replaces) values('biel',jsonb_build_array(pg_temp.ex('esquat')),current_date+30,(select v from t where k='p1'))$$);
+-- Força màxima, hipertròfia i potència: sense la intensitat, la capacitat o la velocitat, no s'assigna.
+savepoint intens;
+do $$ declare d jsonb:='{"resist":"motxilla","rir":"3","capRep":"12","capData":"2026-12-01","vel":"controlada"}';o text;c text; begin
+  foreach o in array array['fm','hip'] loop
+    insert into public.prep_prescriptions(swimmer_key,items,review_on) values('ana',jsonb_build_array(jsonb_set(pg_temp.ex('esquat')||jsonb_build_object('obj',o),'{dosi}',(pg_temp.ex('esquat')->'dosi')||d)),current_date+30);
+    foreach c in array array['resist','rir','capRep','capData'] loop perform pg_temp.falla(format('insert into public.prep_prescriptions(swimmer_key,items,review_on) values(''ana'',%L,current_date+30)',jsonb_build_array(jsonb_set(pg_temp.ex('esquat')||jsonb_build_object('obj',o),'{dosi}',((pg_temp.ex('esquat')->'dosi')||d)-c)))); end loop;
+  end loop;
+  insert into public.prep_prescriptions(swimmer_key,items,review_on) values('ana',jsonb_build_array(jsonb_set(pg_temp.ex('esquat')||'{"obj":"pot"}','{dosi,vel}','"rapida"')),current_date+30);
+end $$;
+select pg_temp.falla($$insert into public.prep_prescriptions(swimmer_key,items,review_on) values('ana',jsonb_build_array(pg_temp.ex('esquat')||'{"obj":"pot"}'),current_date+30)$$);
+rollback to intens;
 
 -- Entrenadora d'un sol grup: només el seu nedador, a cada taula.
 select pg_temp.com('c2');

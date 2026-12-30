@@ -33,7 +33,8 @@ create table public.prep_restrictions (
 );
 create index on public.prep_restrictions (swimmer_key, ex, id desc);
 
--- Prerequisits comprovats per l'entrenador, i permís per fer un exercici sol. Val l'última fila.
+-- Prerequisits tècnics comprovats per l'entrenador, i permís per fer un exercici sense ell. Val l'última fila.
+-- El material, l'ancoratge, el terra i com es troba el nedador es miren cada dia i no es desen: només valen per a aquella sessió.
 create table public.prep_checks (
   id bigint generated always as identity primary key,
   swimmer_key text not null check (char_length(swimmer_key) between 1 and 80),
@@ -57,7 +58,7 @@ create table public.prep_prescriptions (
   swimmer_key text not null check (char_length(swimmer_key) between 1 and 80),
   routine_id bigint, routine_v int,                                      -- d'on surt, si ve d'una rutina
   items jsonb not null check (jsonb_typeof(items) = 'array' and jsonb_array_length(items) between 1 and 20 and pg_column_size(items) < 40000),
-                                                                          -- [{ex, variant, obj, h:{petjades}, nom, com, no, dosi:{ser,q,u,per,des,resist,assist,intens,rir,vel,mant,exc,fi}, mode:'sol'|'adult'|'entrenador'}]
+                                                                          -- [{ex, variant, obj, h:{petjades}, nom, com, no, dosi:{ser,q,u,per,des,resist,assist,intens,rir,capRep,capData,vel,mant,exc,fi}, mode:'sol'|'adult'|'entrenador'}]
   accepted jsonb not null default '[]' check (jsonb_typeof(accepted) = 'array' and pg_column_size(accepted) < 8000),
                                                                           -- advertències acceptades: [{regla, v, on, motiu, quan}]
   starts_on date not null default current_date,
@@ -89,6 +90,9 @@ begin
     if coalesce(i #>> '{dosi,per}', '') not in ('total','costat','cama','peu','braç','posició','sentit','cama i sentit') then raise exception 'PER'; end if;
     if coalesce(i #>> '{dosi,fi}', '') not in ('quantitat','tecnica','velocitat','respiracio') then raise exception 'FI'; end if;  -- la fallada no hi és
     if coalesce(i ->> 'obj', '') = '' or i ->> 'variant' is null then raise exception 'OBJECTIU'; end if;
+    -- Força màxima, hipertròfia i potència: una prescripció incompleta no s'assigna. Si els números quadren ho mira shared/dosi.js.
+    if i ->> 'obj' in ('fm','hip') and (coalesce(i #>> '{dosi,resist}', '') = '' or coalesce(i #>> '{dosi,rir}', i #>> '{dosi,intens}', '') !~ '^[0-9]{1,3}$' or coalesce(i #>> '{dosi,capRep}', '') !~ '^[0-9]{1,3}$' or coalesce(i #>> '{dosi,capData}', '') = '') then raise exception 'INTENSITAT'; end if;
+    if i ->> 'obj' = 'pot' and coalesce(i #>> '{dosi,vel}', '') = '' then raise exception 'INTENSITAT'; end if;
     if coalesce(i ->> 'mode', '') not in ('sol','adult','entrenador') then raise exception 'MODE'; end if;
     if public.prep_restricted(new.swimmer_key, i ->> 'ex') then raise exception 'RESTRICCIO'; end if;
   end loop;

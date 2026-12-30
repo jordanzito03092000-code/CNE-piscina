@@ -5,46 +5,64 @@
  // u: què es compta. per: a què correspon la quantitat, sempre dit. Cap unitat no es converteix en una altra: segons i repeticions no es comparen.
  const UNITATS={rep:'Repeticions',s:'Segons',min:'Minuts',resp:'Respiracions',m:'Metres',contacte:'Contactes amb el terra'},CURTA={rep:'repeticions',s:'s',min:'minuts',resp:'respiracions',m:'m',contacte:'contactes'};
  const FACTOR={total:1,costat:2,cama:2,peu:2,'braç':2,sentit:2,'posició':2,'cama i sentit':4};
- // presc: en menors, només amb valoració i prescripció. int: depèn de la intensitat, i les repeticions soles no la diuen. mes: «o més» descans. us: unitats que admet.
+ // presc: en menors, només amb valoració i prescripció. int: depèn de la intensitat, i les repeticions soles no la diuen. rir: repeticions en reserva que hi són coherents, criteri operatiu pendent de Nereu. mes: «o més» descans. us: unitats que admet.
  const PERFILS={
   act:{t:'Activació',ser:[1,2],us:['rep'],q:[4,12],des:null},
   tec:{t:'Aprenentatge tècnic',ser:[1,2],us:['rep'],q:[4,10],des:[30,60]},
   fg:{t:'Força general',ser:[1,3],us:['rep'],q:[6,12],des:[60,120]},
-  fm:{t:'Força màxima',ser:[2,4],us:['rep'],q:[3,5],des:[120,240],mes:true,presc:true,int:'carrega'},
-  hip:{t:'Hipertròfia',ser:[2,3],us:['rep'],q:[8,15],des:[60,180],presc:true,int:'carrega'},
+  fm:{t:'Força màxima',ser:[2,4],us:['rep'],q:[3,5],des:[120,240],mes:true,presc:true,int:'carrega',rir:[1,4]},
+  hip:{t:'Hipertròfia',ser:[2,3],us:['rep'],q:[8,15],des:[60,180],presc:true,int:'carrega',rir:[1,4]},
   fr:{t:'Força-resistència',ser:[1,3],us:['rep'],q:[12,20],des:[45,90]},
   pot:{t:'Potència',ser:[2,4],us:['rep','contacte'],q:[3,5],des:[120,180],mes:true,presc:true,int:'velocitat'},
   iso:{t:'Estabilitat isomètrica',ser:[1,3],us:['s'],q:[8,30],des:[30,60]},
   mob:{t:'Mobilitat activa',ser:[1,2],us:['rep'],q:[5,10],des:null},
   flex:{t:'Flexibilitat estàtica',ser:[1,2],us:['s'],q:[20,30],des:null}};
  // El que pot descriure una dosi a més de sèries i quantitat. Tot és opcional tret del que demana completa(). Res no s'omple sol.
- const CAMPS={resist:'Resistència o dificultat de la variant',assist:'Assistència',intens:'Intensitat relativa estimada',rir:'Repeticions en reserva',vel:'Intenció de velocitat',tut:'Temps sota tensió',mant:'Segons aguantant cada repetició',exc:'Segons de baixada',desRep:'Descans entre repeticions',des:'Descans entre sèries',desEx:'Descans entre exercicis',fi:'Quan s\'acaba',prio:'Objectiu prioritari'};
+ const CAMPS={resist:'Resistència o dificultat de la variant',assist:'Assistència',intens:'Intensitat relativa estimada, en % del màxim',rir:'Repeticions en reserva',capRep:'Repeticions que se li han vist fer bé amb aquesta resistència',capData:'Dia que es van veure',vel:'Intenció de velocitat',tut:'Temps sota tensió',mant:'Segons aguantant cada repetició',exc:'Segons de baixada',desRep:'Descans entre repeticions',des:'Descans entre sèries',desEx:'Descans entre exercicis',fi:'Quan s\'acaba',prio:'Objectiu prioritari'};
+ // Quatre nivells que no s'han de confondre. Només els dos últims es poden donar a un nedador.
+ const NIVELLS={general:'Orientació general per objectiu',variant:'Dosi de referència d\'una variant',validada:'Dosi validada per a una variant, un objectiu i un perfil',individual:'Prescripció individual'};
  // Quan s'acaba una sèrie. La fallada muscular no hi és, i no s'accepta.
  const FINALS={quantitat:'En fer la quantitat prevista',tecnica:'Quan canvia la tècnica',velocitat:'Quan baixa la velocitat',respiracio:'Quan no es pot respirar bé'};
  const ll=a=>a==null?null:Array.isArray(a)?a:[a],a0=a=>a[0],a1=a=>a[a.length-1],dins=(v,r)=>a0(v)>=a0(r)&&a1(v)<=a1(r),rang=a=>a0(a)===a1(a)?`${a0(a)}`:`${a0(a)}-${a1(a)}`,num=x=>typeof x==='number'&&isFinite(x)&&x>0,nums=x=>{const l=ll(x);return!!l&&l.length>0&&l.length<3&&l.every(num)&&a0(l)<=a1(l)};
  const total=d=>FACTOR[d.per]&&d.q!=null?ll(d.q).map(n=>n*FACTOR[d.per]):null;
  const text=d=>!d?'':d.presc&&!d.q?'La posa l\'entrenador':`${d.ser?rang(ll(d.ser))+' × ':''}${rang(ll(d.q))} ${CURTA[d.u]}${d.per&&d.per!=='total'?` per ${d.per}`:''}${d.mant?`, aguantant ${rang(ll(d.mant))} s`:''}${d.exc?`, baixant en ${rang(ll(d.exc))} s`:''}${d.des?` · descans ${rang(ll(d.des))} s`:''}`;
- // Una prescripció ha de portar una dosi sencera. Torna què hi falta.
- function completa(d,obj){if(!d)return['la dosi'];const f=[],P=PERFILS[obj];if(!P)f.push('l\'objectiu');if(!nums(d.ser))f.push('les sèries');if(!nums(d.q))f.push('la quantitat');if(!UNITATS[d.u])f.push('la unitat');if(!FACTOR[d.per])f.push('si és per costat o en total');if(!FINALS[d.fi])f.push('quan s\'acaba');
-  if(nums(d.ser)&&a1(ll(d.ser))>1&&!nums(d.des))f.push('el descans');if(P?.int==='carrega'){if(!d.resist)f.push('la resistència');if(d.rir==null&&!d.intens)f.push('la intensitat estimada o les repeticions en reserva')}if(P?.int==='velocitat'&&!d.vel)f.push('la intenció de velocitat');return f}
+ // La dosi d'una variant. Si la variant no en té, no se li dona la de la fitxa.
+ const deVariant=(bio,id)=>{if(!id)return bio.dosi;const v=bio.vars?.find(x=>x.id===id);return!v?null:v.dosi||(v.def||!bio.vars.some(x=>x.def)?bio.dosi:null)};
+ // El que la fitxa especifica és obligatori a la prescripció.
+ const exigeix=d=>['mant','exc','assist'].filter(k=>d?.[k]);
+ // La intensitat ha de quadrar amb la resistència i amb el que se li ha vist fer al nedador. No es demana cap prova màxima ni arribar a la fallada.
+ // El percentatge es passa a repeticions amb la fórmula d'Epley, que és una estimació.
+ function intensitat(d,obj){const P=PERFILS[obj],falten=[],errors=[];if(P?.int!=='carrega')return{falten,errors,rir:null};const q=nums(d.q)?a1(ll(d.q)):null,c=d.capRep;
+  if(!d.resist)falten.push('la resistència');if(d.rir==null&&(d.intens==null||d.intens===''))falten.push('la intensitat estimada o les repeticions en reserva');if(!num(c))falten.push('quantes repeticions se li han vist fer bé amb aquesta resistència');else if(!d.capData)falten.push('quin dia es van veure');
+  let r=d.rir??null;if(r!=null&&!(typeof r==='number'&&isFinite(r)))errors.push('Les repeticions en reserva han de ser un número.');else if(r==null&&d.intens!=null&&d.intens!==''){if(!(num(d.intens)&&d.intens<100))errors.push('La intensitat relativa ha de ser un percentatge del màxim estimat, no una paraula.');else if(q!=null)r=Math.floor(30*(100/d.intens-1))-q}
+  if(errors.length||r==null||q==null)return{falten,errors,rir:null};
+  if(r<P.rir[0])errors.push('Amb aquesta resistència i aquestes repeticions s\'arribaria a la fallada, o gairebé.');else if(r>P.rir[1])errors.push(`Amb ${r} repeticions en reserva, la resistència és massa lleugera per dir-ne ${P.t.toLowerCase()}.`);
+  if(num(c)){if(q>c)errors.push(`Es demanen ${q} repeticions i només se li n'han vist fer bé ${c}.`);else if(r<=P.rir[1]&&q+r<c)errors.push(`No quadra: se li han vist fer bé ${c} repeticions, i això en dona ${q+r} com a màxim.`)}
+  return{falten,errors,rir:r}}
+ // Una prescripció ha de portar una dosi sencera. Torna què hi falta. ref: la dosi de la fitxa o de la variant, que diu què més és obligatori.
+ const NOMS={mant:'els segons aguantant cada repetició',exc:'els segons de baixada',assist:'quina assistència'};
+ function completa(d,obj,ref){if(!d)return['la dosi'];const f=[],P=PERFILS[obj];if(!P)f.push('l\'objectiu');if(!nums(d.ser))f.push('les sèries');if(!nums(d.q))f.push('la quantitat');if(!UNITATS[d.u])f.push('la unitat');if(!FACTOR[d.per])f.push('si és per costat o en total');if(!FINALS[d.fi])f.push('quan s\'acaba');
+  if(nums(d.ser)&&a1(ll(d.ser))>1&&!nums(d.des))f.push('el descans');for(const k of exigeix(ref))if(k==='assist'?!d.assist:!nums(d[k]))f.push(NOMS[k]);f.push(...intensitat(d,obj).falten);if(P?.int==='velocitat'&&!d.vel)f.push('la intenció de velocitat');return f}
  // Quina dosi val per a aquest nedador i d'on surt. Una prescripció individual no treu mai una restricció.
- function resol({restriccions=[],prescripcio=null,especifica=null,validada=false,perfil=''}={}){
+ function resol({restriccions=[],prescripcio=null,especifica=null,ref=especifica,validada=false,perfil=''}={}){
   const act=restriccions.filter(r=>r&&r.activa!==false);if(act.length)return{origen:'restriccio',dosi:null,motius:act.map(r=>r.t)};
-  if(prescripcio){const f=completa(prescripcio,perfil);return f.length?{origen:'incompleta',dosi:null,motius:[`A la prescripció li falta ${f.join(', ')}.`]}:{origen:'prescripcio',dosi:prescripcio,motius:[]}}
-  if(especifica&&!especifica.presc&&validada)return{origen:'especifica',dosi:especifica,motius:[]};
+  if(prescripcio){const f=completa(prescripcio,perfil,ref),e=intensitat(prescripcio,perfil).errors;return f.length||e.length?{origen:f.length?'incompleta':'incoherent',dosi:null,motius:[...(f.length?[`A la prescripció li falta ${f.join(', ')}.`]:[]),...e]}:{origen:'prescripcio',nivell:'individual',dosi:prescripcio,motius:[]}}
+  if(especifica&&!especifica.presc&&validada)return{origen:'especifica',nivell:'validada',dosi:especifica,motius:[]};
   // El rang general orienta l'entrenador. No és una dosi per donar a ningú.
-  return{origen:PERFILS[perfil]?'orientatiu':'cap',dosi:null,motius:[especifica?.presc?'Només la pot posar l\'entrenador.':'Falta una dosi validada o prescrita.']}}
+  return{origen:PERFILS[perfil]?'orientatiu':'cap',nivell:especifica&&!especifica.presc?'variant':PERFILS[perfil]?'general':'',dosi:null,motius:[especifica?.presc?'Només la pot posar l\'entrenador.':'Falta una dosi validada o prescrita.']}}
  const senseInt=P=>P.int==='velocitat'?'Falta dir la intenció de velocitat: salts fluixos no són potència.':`Les repeticions, per si soles, no permeten determinar que aquest treball sigui ${/^[aeiouh]/i.test(P.t)?'d\'':'de '}${P.t.toLowerCase()}.`;
- // p: {perfil, ser, q, u, per, des, i els de CAMPS, prescrit}. bio: {apt, obj, dosi}. Torna errors (no es pot desar), avisos (decideix l'entrenador) i infos.
- function comprova(p,bio){const P=PERFILS[p.perfil],errors=[],avisos=[],infos=[],E=bio.dosi&&!bio.dosi.presc?bio.dosi:null;if(!P)return{errors:['Falta l\'objectiu.'],avisos,infos};
+ // p: {perfil, ser, q, u, per, des, i els de CAMPS, prescrit}. bio: {apt, obj, dosi}. Torna errors (no és vàlid), avisos (decideix l'entrenador), infos i falten: el que cal per assignar-ho. Un esborrany es pot desar incomplet.
+ function comprova(p,bio){const P=PERFILS[p.perfil],errors=[],avisos=[],infos=[],falten=[],F=deVariant(bio,p.variant),E=F&&!F.presc?F:null;if(!P)return{errors:['Falta l\'objectiu.'],avisos,infos,falten};
   const ref=E&&p.perfil===(bio.obj||bio.apt[0]),u=p.u||(ref?E.u:P.us[0]),per=p.per||(ref?E.per:'total'),ser=ll(p.ser),q=ll(p.q),des=ll(p.des);
   if(!UNITATS[u]||!FACTOR[per])errors.push('Unitat desconeguda.');
   if(!bio.apt.includes(p.perfil))errors.push(`«${P.t}» no és compatible amb aquest exercici.`);
   if(P.presc&&!p.prescrit)errors.push(`«${P.t}» en menors només amb valoració i prescripció de l'entrenador.`);
   if(p.fi==='fallada')errors.push('La fallada muscular no es fa servir com a objectiu.');
-  if(P.int==='carrega'&&(!p.resist||p.rir==null&&!p.intens)||P.int==='velocitat'&&!p.vel)avisos.push(senseInt(P));
-  if(errors.length)return{errors,avisos,infos};
-  const falten=[ser?'':'les sèries',q?'':'la quantitat'].filter(Boolean);if(falten.length){infos.push(`No es pot valorar: falten ${falten.join(' i ')}.`);return{errors,avisos,infos}}
+  const I=intensitat(p,p.perfil);errors.push(...I.errors);if(I.falten.length||P.int==='velocitat'&&!p.vel){avisos.push(senseInt(P));falten.push(...(I.falten.length?I.falten:['la intenció de velocitat']))}
+  if(p.prescrit)for(const k of exigeix(F||bio.dosi))if(k==='assist'?!p.assist:!nums(p[k]))falten.push(NOMS[k]);
+  if(errors.length)return{errors,avisos,infos,falten};
+  if(!F)infos.push('Aquesta variant no té dosi pròpia. La de la fitxa no li val.');
+  const no=[ser?'':'les sèries',q?'':'la quantitat'].filter(Boolean);if(no.length){infos.push(`No es pot valorar: falten ${no.join(' i ')}.`);return{errors,avisos,infos,falten}}
   const mira=(R,ur,nom,des_)=>{if(R.ser&&!dins(ser,R.ser))avisos.push(`Sèries fora ${nom} (${rang(R.ser)}).`);if(!dins(q,R.q))avisos.push(`Quantitat fora ${nom} (${rang(R.q)} ${CURTA[ur]}).`);
    if(des_&&a1(ser)>1){const n=nom.replace(/^del /,'el ').replace(/^de /,'');if(!des)infos.push('No consta el descans.');else if(a0(des)<a0(des_))avisos.push(`Descans més curt que ${n} (${rang(des_)} s).`);else if(a1(des)>a1(des_)&&!R.mes)infos.push(`Descans més llarg que ${n} (${rang(des_)} s).`)}};
   // Per a l'objectiu de la fitxa mana la seva dosi. Per a un altre objectiu no val: només orienta el rang.
@@ -52,7 +70,7 @@
   else if(!P.us.includes(u))infos.push(`No hi ha rang general en ${CURTA[u]} per a «${P.t}». No es converteix.`);
   else{mira(P,u,'del rang orientatiu',P.des);if(!avisos.length)infos.push('Dins del rang orientatiu.')}
   if(FACTOR[per]>1)infos.push(`Per sèrie surten ${rang(total({q,per}))} ${CURTA[u]} en total.`);
-  return{errors,avisos,infos}}
+  return{errors,avisos,infos,falten}}
  const resum=k=>{const P=PERFILS[k];return`${rang(P.ser)} × ${rang(P.q)} ${P.us.map(u=>CURTA[u]).join(' o ')} · descans ${P.des?rang(P.des)+' s'+(P.mes?' o més':''):'segons necessitat'}`};
- const D={UNITATS,CURTA,FACTOR,PERFILS,CAMPS,FINALS,total,text,completa,resol,comprova,resum,senseInt};if(typeof module!=='undefined')module.exports=D;else root.DOSI=D;
+ const D={UNITATS,CURTA,FACTOR,PERFILS,CAMPS,FINALS,NIVELLS,deVariant,exigeix,intensitat,total,text,completa,resol,comprova,resum,senseInt};if(typeof module!=='undefined')module.exports=D;else root.DOSI=D;
 })(typeof self!=='undefined'?self:this);
