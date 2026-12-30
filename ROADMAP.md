@@ -46,7 +46,7 @@ Condició: prou setmanes de llistes, sessions en directe i tests. Sense dades no
 
 - Prova de comprensió amb nedadors de diferents categories i repàs de les animacions per part de Nereu.
 - Signatura de les quantitats per l'entrenador responsable (`nedadors/exercicis-validacions.js`).
-- Preparació física (branca `sistema-fisic`, sense publicar): aplicat el segon dictamen de Nereu del 30 de desembre. Falta que revisi les 21 fitxes de la tanda B, els textos canviats, el criteri de repeticions en reserva i les animacions, i que l'entrenador responsable signi permisos i dosis. Després, la pantalla del constructor de rutines.
+- Preparació física (branca `sistema-fisic`, sense publicar): aplicat el dictamen de Nereu sobre la tercera entrega. Falta que torni a mirar les fitxes corregides de la tanda B i les animacions en moviment, i que l'entrenador responsable signi permisos i dosis. Després, la pantalla del constructor de rutines.
 - Rutines, tria i permís individual dins de l'app, que necessiten SQL **(cal aprovació)**.
 
 ## 4. Nereu amb la base de coneixement

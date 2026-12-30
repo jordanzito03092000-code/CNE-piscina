@@ -1,4 +1,4 @@
-// Tanda B: força i condicionament, per famílies i variants. PROPOSTA, pendent que Nereu la revisi.
+// Tanda B: força i condicionament, per famílies i variants. CANDIDATES, amb les correccions del dictamen de Nereu del 31/12/2026. No és cap validació definitiva ni cap autorització per publicar.
 // Ja són al catàleg i no es repeteixen: flexions convencionals, salt horitzontal, rem, dominada. Fora: fons de tríceps amb cadira o banc i estiraments assistits.
 // Cap pantalla les carrega: no són al catàleg, no tenen animació validada i cap dosi no està signada. Format: llegeix.js i exercicis-bio.js.
 module.exports=require('./llegeix.js')(`# flexio-inclinada | for | sup | 2 | flexions
@@ -11,9 +11,11 @@ mov: espatlla = abducció i adducció horitzontal; colze = flexió i extensió; 
 pla: transversal i sagital
 for: gravetat, vertical cap avall. Com més alt és el suport, menys pes va a les mans
 stb: evitar que el maluc caigui, al pla sagital
-imp: les mans, contra el suport
 res: pes del cos, segons l'alçada del suport
-par: alçada del suport; amplada de les mans; velocitat de baixada
+par: alçada del suport, individual per a cada nedador; amplada de les mans; velocitat de baixada
+imp: les mans empenyen el suport avall i endavant
+rea: el suport empeny les mans amunt i enrere; el terra, els peus
+dsp: el cos s'acosta al suport i se n'allunya en bloc
 mot: pectoral major; tríceps; deltoide anterior
 sin: serrat anterior
 est: abdominals; gluti major; manegot dels rotadors
@@ -22,11 +24,12 @@ pos: inclinat endavant, mans en un suport ferm
 sup: mans al suport; puntes dels peus
 obj: fg>tec
 req: tec flexions a la paret amb el cos en bloc @flexions-paret; mat! suport ferm que no es mou, i terra que no rellisca
-rel: reg flexions-paret; pro flexions; alt flexio-genolls
+rel: reg flexions-paret; pro flexions; alt flexio-genolls; pro flexio-baixada
 var: alt* = Suport a l'alçada del maluc [1-2 x 6-8 rep/total des60-90]; baix = Suport a l'alçada del genoll [1-2 x 6-8 rep/total des60-90]
 vac: alt = autoritza 2; baix = entrenador 2
 cap: femp; tronc
 dosi: 1-2 x 6-8 rep/total des60-90
+nota: L'alçada del suport s'ajusta a cada nedador. No és un nivell fix de dificultat.
 com: Mans al suport, sota les espatlles, i cos recte. / Porta el pit cap al suport, tot alhora. / Empeny i torna sencer.
 no: Deixar caure el maluc o avançar el cap.
 si: Pit i maluc arriben alhora.
@@ -34,7 +37,7 @@ atura: Dolor d'espatlla, de colze o de canell.
 ang: De costat / En diagonal
 acc: autoritza
 petits: no
-dec: Dues alçades amb validació separada. L'alçada la tria l'entrenador pel que veu, no per l'edat.
+dec: Acceptada amb les dues variants. L'alçada és individual, i la tria l'entrenador pel que veu, no per l'edat.
 # flexio-genolls | for | sup | 2 | flexions
 nom: Flexions amb els genolls a terra
 tip: Variant
@@ -45,9 +48,11 @@ mov: espatlla = abducció i adducció horitzontal; colze = flexió i extensió; 
 pla: transversal i sagital
 for: gravetat, vertical cap avall
 stb: línia d'espatlles a genolls, al pla sagital
-imp: les mans, contra el terra
 res: pes del cos, reduït pel suport dels genolls
 par: distància dels genolls a les mans; amplada de les mans; velocitat de baixada
+imp: les mans empenyen el terra avall
+rea: el terra empeny mans i genolls amunt
+dsp: el cos baixa i puja en bloc, de genolls a cap
 mot: pectoral major; tríceps; deltoide anterior
 sin: serrat anterior
 est: abdominals; gluti major; manegot dels rotadors
@@ -59,14 +64,14 @@ req: tec flexió escapular controlada @flexio-escapular; mat superfície tova pe
 rel: alt flexio-inclinada; pro flexions; com flexio-baixada
 cap: femp
 dosi: 1-2 x 6-8 rep/total des60-90
-com: Genolls a terra i línia recta fins a les espatlles. / Baixa el pit entre les mans. / Empeny sense doblegar el maluc.
+com: Genolls a terra. Genolls, maluc i espatlles fan una sola línia. / Baixa el pit entre les mans, tot alhora. / Empeny sense doblegar el maluc.
 no: Deixar el maluc enrere i moure només el pit.
 si: Genolls, maluc i espatlles, en línia.
 atura: Dolor d'espatlla, de colze o de canell.
 ang: De costat / En diagonal
 acc: autoritza
 petits: no
-dec: Alternativa a la inclinada, no pas anterior: triar-ne una depèn de si costa més el tronc o els braços.
+dec: Acceptada. L'alineació de genolls, maluc i espatlles surt a la primera consigna i es marca a l'animació.
 # flexio-baixada | for | sup | 2 | flexions
 nom: Baixada de flexió controlada
 tip: Variant
@@ -77,9 +82,11 @@ mov: espatlla = abducció horitzontal; colze = flexió; escàpula = retracció
 pla: transversal i sagital
 for: gravetat, vertical cap avall
 stb: evitar que el maluc caigui, al pla sagital
-imp: les mans, contra el terra, per frenar
 res: pes del cos
 par: durada de la baixada; amplada de les mans
+imp: les mans empenyen el terra avall per frenar
+rea: el terra empeny les mans amunt, i això frena la baixada
+dsp: el cos baixa en bloc. Es torna amb els genolls a terra
 mot: pectoral major; tríceps; deltoide anterior
 sin: serrat anterior
 est: abdominals; gluti major; manegot dels rotadors
@@ -87,19 +94,19 @@ fas: baixar = excèntrica; pujar amb els genolls = concèntrica amb menys càrre
 pos: boca avall, cos en línia
 sup: mans; puntes dels peus en baixar; genolls en pujar
 obj: tec>fg
-req: tec! planxa frontal amb bona línia @planxa-frontal; tec flexió escapular controlada @flexio-escapular
-rel: pro flexions; com flexio-genolls
+req: tec! planxa amb els braços estesos i bona línia @planxa-alta; tec! flexió inclinada o amb els genolls a terra ben feta @flexio-inclinada
+rel: pro flexions; com flexio-genolls; reg flexio-inclinada
 cap: femp; tronc
 dosi: 1-2 x 4-5 rep/total des60 exc3
 nota: Una repetició és una baixada. Es torna amunt amb els genolls a terra.
-com: Cos en línia, mans sota les espatlles. / Baixa en tres segons, tot alhora. / Posa els genolls a terra i torna amunt.
+com: Cos en línia, mans sota les espatlles. / Baixa en tres segons, tot alhora, fins a terra. / Posa els genolls a terra i empeny per tornar. No cal fer la pujada sencera.
 no: Deixar-se caure al final.
 si: La baixada va igual de lenta fins a baix.
 atura: Dolor d'espatlla o de colze.
 ang: De costat / En diagonal
 acc: entrenador
 petits: no
-dec: Justificada com a pas cap a la flexió sencera. El treball excèntric pot deixar adoloriment: poc volum i mai per primer cop just abans de competir.
+dec: Acceptada amb condicions: planxa amb els braços estesos i una flexió més fàcil, dominades. L'animació ensenya com es torna sense forçar. Poc volum: el treball excèntric pot deixar adoloriment.
 # flexio-peus-elevats | for | sup | 3 | flexions
 nom: Flexions amb els peus elevats
 tip: Variant
@@ -109,10 +116,12 @@ pat: emp+ant
 mov: espatlla = abducció horitzontal i una mica de flexió; colze = flexió i extensió; escàpula = retracció i protracció
 pla: transversal i sagital
 for: gravetat, vertical cap avall. Com més alts són els peus, més pes va a les mans
-stb: evitar que el maluc caigui, al pla sagital
-imp: les mans, contra el terra
+stb: evitar que el maluc caigui (sagital) i que els omòplats se separin del tòrax
 res: pes del cos, segons l'alçada dels peus
-par: alçada dels peus; amplada de les mans; velocitat de baixada
+par: alçada dels peus, individual per a cada nedador; amplada de les mans; velocitat de baixada
+imp: les mans empenyen el terra avall
+rea: el terra empeny les mans amunt; el suport, els peus
+dsp: el cos baixa i puja en bloc
 mot: deltoide anterior; pectoral major; tríceps
 sin: serrat anterior
 est: abdominals; gluti major; manegot dels rotadors
@@ -120,10 +129,11 @@ fas: baixar = excèntrica; empènyer = concèntrica
 pos: boca avall, peus en un suport ferm
 sup: mans; puntes dels peus al suport
 obj: fg>fm hip
-req: tec! flexions senceres ben fetes @flexions; ses! cap molèstia d'espatlla; mat! suport dels peus que no es mou
+req: tec! flexions senceres ben fetes @flexions; tec! control dels omòplats en la flexió escapular @flexio-escapular; ses! cap molèstia d'espatlla; mat! suport dels peus que no es mou
 rel: reg flexions
 cap: femp; tronc
 dosi: prescrita rep/total des60-90
+nota: No és força màxima per si sola. Només ho seria si, per a aquell nedador, l'entrenador valora que la resistència és elevada.
 com: Peus al suport, mans a terra sota les espatlles. / Baixa amb el cos en bloc. / Empeny fins a dalt sense arquejar.
 no: Arquejar la lumbar quan ja costa.
 si: L'última surt igual que la primera.
@@ -131,7 +141,7 @@ atura: Dolor d'espatlla o quan canvia la línia del cos.
 ang: De costat / En diagonal
 acc: prescriu; entrenador
 petits: no
-dec: Només prescrita i supervisada. Sense dosi general. Força màxima o hipertròfia, només si la resistència ho justifica.
+dec: Prescripció i supervisió. Alçada individual, suport estable i control dels omòplats.
 # crunch | for | core | 1 | crunch
 nom: Crunch controlat
 tip: Nova
@@ -144,6 +154,9 @@ for: gravetat, vertical cap avall, sobre el cap i el tòrax
 stb: pelvis quieta i coll sense estirar
 res: pes del segment
 par: posició dels braços; durada de la baixada
+imp: l'esquena baixa i la pelvis premen el terra avall
+rea: el terra les empeny amunt
+dsp: el cap i els omòplats pugen i baixen
 mot: recte de l'abdomen
 sin: oblics
 est: flexors profunds del coll
@@ -159,13 +172,13 @@ cap: ftronc
 tr: ftronc>viratge.gir:3; ftronc>subaquatic.ondulacio:3
 dosi: 1-2 x 6-8 rep/total des60
 com: Panxa amunt, genolls doblegats. / Treu l'aire i aixeca els omòplats. / Baixa a poc a poc fins a recolzar el cap.
-no: Estirar el cap amb les mans.
-si: La lumbar no se separa del terra.
+no: Estirar el cap amb les mans o agafar impuls.
+si: La lumbar no se separa del terra i respires sense parar.
 atura: Dolor d'esquena o de coll.
 ang: De costat / En diagonal
 acc: autoritza
 petits: no
-dec: No substitueix el treball de control del tronc. Poc recorregut i sense buscar cremor ni moltes repeticions.
+dec: Acceptat. Flexionar el tronc de manera controlada no és perjudicial per si mateix. No substitueix el treball de control del tronc.
 # crunch-invers | for | core | 2 | crunch
 nom: Crunch invers
 tip: Variant
@@ -178,6 +191,9 @@ for: gravetat, vertical cap avall, sobre cames i pelvis
 stb: espatlles i cap quiets
 res: pes del segment
 par: angle dels genolls; recorregut de la pelvis; durada de la baixada
+imp: l'esquena alta i els braços premen el terra avall
+rea: el terra els empeny amunt
+dsp: la pelvis s'enrotlla cap al pit, puja uns centímetres i baixa
 mot: recte de l'abdomen; oblics
 sin: flexors del maluc, que mantenen les cames
 est: musculatura de les espatlles contra el terra
@@ -190,14 +206,14 @@ rel: var crunch; com dead-bug
 cap: ftronc
 tr: ftronc>viratge.gir:3; ftronc>subaquatic.ondulacio:3
 dosi: 1-2 x 5-6 rep/total des60 exc3
-com: Panxa amunt, genolls sobre el maluc. / Enrotlla la pelvis i separa-la una mica del terra. / Baixa en tres segons sense arquejar.
-no: Fer impuls amb les cames.
+com: Panxa amunt, genolls sobre el maluc. / Enrotlla la pelvis i separa-la uns centímetres del terra. / Baixa en tres segons sense arquejar.
+no: Balancejar les cames per agafar impuls.
 si: Puja la pelvis, no les cames.
 atura: Dolor d'esquena, o si la lumbar s'arqueja en baixar.
 ang: De costat / En diagonal
 acc: autoritza
 petits: no
-dec: La baixada en tres segons forma part de la fitxa, i per tant és obligatòria a la prescripció.
+dec: Acceptat. L'elevació de la pelvis és curta. La baixada en tres segons és obligatòria a la prescripció.
 # planxa-alta | for esc | core | 2 | planxa-alta
 nom: Planxa amb els braços estesos
 tip: Nova
@@ -208,9 +224,11 @@ mov: columna i maluc = posició estable; colze = estès; escàpula = protracció
 pla: sense recorregut
 for: gravetat, vertical cap avall
 stb: evitar que el maluc caigui, al pla sagital
-imp: les mans, contra el terra
 res: pes del cos
 par: suport de genolls o de peus; alçada de les mans; separació dels peus
+imp: mans i peus o genolls empenyen el terra o el suport avall
+rea: el terra o el suport els empeny amunt
+dsp: el cos no es mou
 mot: cap recorregut. Recte de l'abdomen i oblics mantenen la línia
 est: serrat anterior; tríceps; gluti major; quàdriceps
 fas: aguantar = predomini isomètric
@@ -224,6 +242,7 @@ vac: banc = autoritza 1; genolls = autoritza 1; peus = entrenador 2
 cap: tronc; esc
 tr: tronc>crol.tronc:2; tronc>subaquatic.posicio:3
 dosi: 1-2 x 10-15 s/total des30-60
+vcom: genolls = Mans sota les espatlles i genolls a terra. / Genolls, maluc i espatlles fan una sola línia. / Aguanta la línia i respira.
 com: Mans sota les espatlles, dits oberts. / Empeny el terra i prem els glutis. / Aguanta la línia i respira.
 no: Deixar caure el maluc o enfonsar-se entre les espatlles.
 si: Orella, maluc i taló, en línia.
@@ -231,7 +250,7 @@ atura: Dolor de canell o d'espatlla, o quan el maluc cau.
 ang: De costat / En diagonal
 acc: entrenador
 petits: no
-dec: Tres variants amb dosi i validació separades. No hereten la dosi de la planxa frontal.
+dec: Acceptada amb les tres variants, cada una amb la seva dosi i la seva validació. La línia bona arriba fins als genolls o fins als peus, segons la variant, i l'animació ho marca.
 # planxa-pes | for esc | core | 2 | planxa-alta
 nom: Planxa amb transferències de pes
 tip: Variant
@@ -241,10 +260,12 @@ pat: aro+ant+esc
 mov: espatlla = petits desplaçaments sobre la mà; columna i pelvis = posició estable
 pla: frontal, amb poc recorregut
 for: gravetat, vertical cap avall. El repartiment entre les mans canvia
-stb: evitar que el tronc giri (transversal) i que el maluc caigui (sagital)
-imp: la mà que rep el pes, contra el terra
+stb: evitar que el tronc giri (transversal) i que el maluc caigui sense control (sagital)
 res: pes del cos
 par: separació dels peus; recorregut; pausa a cada costat
+imp: una mà empeny el terra més que l'altra, avall
+rea: el terra empeny més la mà que rep el pes
+dsp: el cos es desplaça una mica de costat, sense girar
 mot: musculatura de l'espatlla i de l'escàpula del costat que rep
 est: oblics; recte de l'abdomen; serrat anterior; gluti major
 fas: portar el pes = contraccions curtes que s'alternen; tronc = predomini isomètric
@@ -256,14 +277,14 @@ rel: reg planxa-alta; pro planxa-tocs
 cap: rot; tronc
 tr: rot>crol.rotacio:3
 dosi: 1-2 x 4-6 rep/costat des60 mant2
-com: Planxa amb els braços estesos, peus separats. / Porta el pes a una mà, sense aixecar l'altra. / Espera dos segons i canvia.
-no: Girar el maluc cap al costat que rep.
-si: Per fora quasi no es veu res.
+com: Planxa amb els braços estesos, peus separats. / Porta el cos una mica de costat, cap a una mà, sense aixecar l'altra. / Espera dos segons i canvia.
+no: Girar el tronc o deixar caure el maluc.
+si: El cos es desplaça una mica. No gira.
 atura: Dolor de canell o d'espatlla.
 ang: De cara / De costat
 acc: entrenador
 petits: no
-dec: Prepara els tocs d'espatlla. La pausa de dos segons és obligatòria a la prescripció.
+dec: Acceptada. El desplaçament lateral del cos forma part del moviment. El que s'evita és el gir i la caiguda de la pelvis.
 # planxa-tocs | for | core | 3 | planxa-alta
 nom: Tocs d'espatlla en planxa
 tip: Variant
@@ -274,22 +295,25 @@ mov: colze del braç que toca = flexió i extensió; espatlla del braç que toca
 pla: sagital i transversal, el braç
 for: gravetat, vertical cap avall. En treure una mà, vol girar el tronc cap al costat lliure
 stb: evitar que el tronc giri (transversal) i que el maluc caigui (sagital)
-imp: la mà de suport, contra el terra
 res: pes del cos
 par: separació dels peus; alçada de les mans; pausa al toc
+imp: la mà de suport i els peus empenyen el terra o el suport avall
+rea: la reacció a una sola mà queda fora del mig del cos, i això vol girar el tronc
+dsp: una mà va a l'espatlla contrària i torna
 mot: bíceps i braquial, que dobleguen el colze; deltoide anterior i pectoral major, que porten la mà
 est: oblics; recte de l'abdomen; serrat anterior, tríceps i manegot del braç de suport; gluti major
 fas: braç que toca = concèntrica en anar, frenada en tornar; braç de suport i tronc = predomini isomètric
 pos: planxa amb els braços estesos
 sup: una mà, alternant; puntes dels peus
 obj: tec>fr
-req: tec! transferències de pes sense girar el maluc @planxa-pes; ses! canells i espatlles sense molèstia
+req: tec! transferències de pes sense girar el tronc @planxa-pes; tec! planxa amb els braços estesos, amb el mateix suport que farà servir @planxa-alta; ses! canells i espatlles sense molèstia
 rel: reg planxa-pes; reg toc-espatlla-paret; com planxa-brac
 var: banc = Mans en un suport ferm i alt [1-2 x 4-5 rep/costat des60]; terra* = Mans a terra [1-2 x 4-5 rep/costat des60]
 vac: banc = entrenador 2; terra = entrenador 3
 cap: rot; tronc
 tr: rot>crol.rotacio:3; tronc>crol.tronc:2
 dosi: 1-2 x 4-5 rep/costat des60
+nota: Prerequisit de cada variant. Mans altes: aguantar bé la planxa amb les mans al mateix suport. Mans a terra: aguantar-la amb els peus a terra i fer bé els tocs amb les mans altes.
 com: Planxa amb els braços estesos, peus separats. / Toca l'espatlla contrària, a poc a poc. / Recolza la mà i canvia.
 no: Balancejar el maluc d'un costat a l'altre.
 si: Et podrien posar un got a l'esquena.
@@ -297,7 +321,7 @@ atura: Dolor de canell o d'espatlla, o quan el maluc gira.
 ang: De cara / De costat
 acc: entrenador
 petits: no
-dec: No és la mateixa fitxa que la de la paret: suport, càrrega i permís són diferents.
+dec: Acceptades la inclinada i la de terra, amb prerequisits propis. No és la fitxa de la paret: suport, càrrega i permís són diferents.
 # planxa-brac | for esc | core | 3 | planxa-alta
 nom: Planxa amb elevació de braç
 tip: Variant
@@ -308,9 +332,11 @@ mov: espatlla que puja = flexió; escàpula = rotació superior; columna i pelvi
 pla: sagital, el braç
 for: gravetat, vertical cap avall, sobre el braç allargat
 stb: evitar que el tronc giri (transversal) i que la lumbar s'arquegi (sagital)
-imp: la mà de suport, contra el terra
 res: pes del cos
 par: separació dels peus; suport de genolls o de peus; pausa
+imp: la mà de suport i els peus o genolls empenyen el terra avall
+rea: la reacció a una sola mà queda fora del mig del cos, i això vol girar el tronc
+dsp: un braç va endavant i torna
 mot: deltoide i trapezi, que eleven el braç
 sin: serrat anterior
 est: oblics; recte de l'abdomen; manegot i tríceps del braç de suport; gluti major
@@ -318,13 +344,14 @@ fas: allargar el braç = concèntrica; aguantar = isomètrica; tornar = excèntr
 pos: planxa amb els braços estesos
 sup: una mà, alternant; genolls o puntes dels peus, segons la variant
 obj: tec>
-req: tec! tocs d'espatlla sense girar @planxa-tocs; ses! canells i espatlles sense molèstia
+req: tec! planxa amb els braços estesos i bona línia, amb el mateix suport que farà servir @planxa-alta; ses! canells i espatlles sense molèstia
 rel: com planxa-tocs; com bird-dog
 var: genolls = Genolls a terra [1-2 x 4-5 rep/costat des60 mant2]; peus* = Puntes dels peus a terra [1-2 x 4-5 rep/costat des60 mant2]
 vac: genolls = entrenador 2; peus = entrenador 3
 cap: rot; tronc
 tr: rot>crol.rotacio:3; tronc>subaquatic.posicio:3
 dosi: 1-2 x 4-5 rep/costat des60 mant2
+nota: Es pot arribar a cada variant per camins diferents, segons el control de cadascú. Els tocs d'espatlla no són un pas obligatori.
 com: Planxa amb els braços estesos, peus separats. / Allarga un braç endavant, fins on no arqueges. / Espera dos segons, torna i canvia.
 no: Arquejar la lumbar per pujar més el braç.
 si: El braç s'allarga, no s'aixeca.
@@ -332,41 +359,47 @@ atura: Dolor d'espatlla, de canell o d'esquena.
 ang: De costat / De cara
 acc: entrenador
 petits: no
-dec: La variant de genolls també demana validació pròpia.
+dec: Acceptada. Ja no demana dominar els tocs d'espatlla, que són un altre exercici i no un graó.
 # planxa-rotacio | for | core | 3 | planxa-alta
 nom: Planxa amb rotació
 tip: Nova
 mira: planxa-lateral
-perque: Passa de la planxa frontal a la lateral de manera controlada. Les altres eviten el gir i aquesta el fa.
+perque: De la planxa frontal, el cos gira cap a un costat i torna. Les altres planxes eviten el gir i aquesta el fa.
 pat: din+lat+asi
-mov: columna toràcica i pelvis = giren juntes; espatlla de suport = es col·loca sota el cos; espatlla lliure = abducció horitzontal
+mov: tronc i pelvis = giren junts, com un bloc; espatlla de suport = es col·loca sota el cos i estabilitza; espatlla lliure = abducció horitzontal
 pla: transversal, i frontal en arribar
 eix: tronc = longitudinal del cos, global; espatlla de suport = canvia durant el gir, local
 for: gravetat, vertical cap avall
 stb: evitar que el maluc caigui, al pla frontal quan s'està de costat
-imp: la mà de suport, contra el terra
 res: pes del cos
-par: separació dels peus; suport de genolls o de peus; velocitat del gir
+par: amplitud del gir; suport de genolls o de peus; separació dels peus; velocitat del gir
+imp: la mà de suport i els peus o genolls empenyen el terra avall
+rea: el terra empeny aquests suports amunt
+dsp: tot el cos gira cap a un costat, fins on hi ha control, i torna
 mot: oblics; rotadors del tronc
 sin: serrat anterior; deltoide posterior del braç lliure
 est: manegot i deltoide del braç de suport; gluti mitjà; quadrat lumbar
 fas: girar = concèntrica d'uns oblics i frenada dels altres; aguantar de costat = isomètrica; tornar = frenada controlada
 pos: planxa amb els braços estesos
-sup: una mà; peus
+sup: una mà; genolls o peus, segons la variant
 obj: tec>act
 req: tec! planxa lateral amb bona línia @planxa-lateral; tec! planxa amb els braços estesos i bona línia @planxa-alta; ses! canells i espatlles sense molèstia
 rel: com planxa-lateral
-cap: tronc; mobt
-tr: mobt>crol.rotacio:3
+cap: tronc; rot
+tr: rot>crol.rotacio:3
+var: genolls = Genolls a terra [1-2 x 4 rep/costat des60]; peus* = Peus a terra [1-2 x 4 rep/costat des60]
+vac: genolls = entrenador 2; peus = entrenador 3
 dosi: 1-2 x 4 rep/costat des60
-com: Planxa amb els braços estesos, peus separats. / Gira tot el cos i obre un braç cap al sostre. / Torna frenant i canvia.
-no: Girar només el braç i deixar caure el maluc.
+nota: És una rotació del cos amb un sol suport de mà. No és un exercici de mobilitat toràcica. No cal arribar a posar-se del tot de costat: es gira fins on es controla.
+vcom: genolls = Planxa amb els braços estesos i els genolls a terra. / Gira pit i maluc junts, fins on controles. / Torna frenant i canvia.
+com: Planxa amb els braços estesos, peus separats. / Gira pit i maluc junts, només fins on controles. / Torna frenant i canvia.
+no: Girar només el braç o deixar caure el maluc.
 si: Pit i maluc giren junts.
 atura: Dolor d'espatlla o de canell.
 ang: De cara / En diagonal
 acc: entrenador
 petits: no
-dec: Exigeix l'espatlla de suport amb càrrega: per això queda al repertori de l'entrenador.
+dec: Corregida: sense gir complet obligatori, amb variants de genolls i de peus, i classificada com a rotació activa del cos amb suport unilateral. Fora la relació amb la mobilitat toràcica.
 # escaladors | for | core | 2 | planxa-alta
 nom: Escaladors
 tip: Nova
@@ -377,9 +410,11 @@ mov: maluc i genoll de la cama que avança = flexió i extensió; columna i pelv
 pla: sagital
 for: gravetat, vertical cap avall
 stb: evitar que el maluc pugi o caigui (sagital) i que la pelvis giri (transversal)
-imp: les mans i el peu de suport, contra el terra
 res: pes del cos
-par: velocitat; alçada de les mans; recorregut del genoll
+par: freqüència dels canvis; impacte del peu en arribar; recorregut del genoll; alçada de les mans
+imp: les mans i el peu de suport empenyen el terra avall
+rea: el terra empeny aquests suports amunt
+dsp: un genoll va cap al pit i torna
 mot: flexors del maluc; quàdriceps
 est: recte de l'abdomen; oblics; serrat anterior; tríceps
 fas: portar el genoll = concèntrica dels flexors del maluc; tornar = frenada; tronc i braços = predomini isomètric
@@ -393,6 +428,7 @@ vac: lent = entrenador 2; rapid = prescriu 3
 cap: tronc; coor
 tr: tronc>crol.tronc:2
 dosi: 1-2 x 5-6 rep/costat des60
+nota: La ràpida es prescriu amb tres dades a part: quants canvis per minut, si el peu recolza o rebota, i quin error fa parar.
 com: Planxa amb els braços estesos. / Porta un genoll cap al pit, a poc a poc. / Torna el peu enrere i canvia.
 no: Rebotar amb el maluc amunt i avall.
 si: El maluc no canvia d'alçada.
@@ -400,7 +436,7 @@ atura: Dolor de canell, o quan el maluc comença a saltar.
 ang: De costat / En diagonal
 acc: entrenador
 petits: no
-dec: La ràpida no és la lenta més de pressa: té objectiu, condicions i validació pròpies.
+dec: Acceptada la lenta. La ràpida demana una prescripció pròpia, amb freqüència, impacte i qualitat d'execució per separat.
 # esquat-amplades | for esc | inf | 1 | esquats
 nom: Esquat amb diferents amplades
 tip: Variant
@@ -411,9 +447,11 @@ mov: genoll = flexió i extensió; maluc = flexió i extensió, amb més abducci
 pla: sagital, i frontal a mesura que s'obren els peus
 for: gravetat, vertical cap avall
 stb: tronc al pla sagital; genolls i peus al frontal
-imp: contra el terra, per pujar
 res: pes del cos
-par: amplada dels peus; orientació dels peus; fondària
+par: amplada dels peus; orientació dels peus, a part de l'amplada; fondària
+imp: els peus empenyen el terra avall i, com més oberts, una mica enfora
+rea: el terra empeny els peus amunt i, com més oberts, una mica endins
+dsp: el maluc va enrere i avall, i torna amunt
 mot: quàdriceps; gluti major
 sin: adductors, més com més oberts els peus; soli
 est: gluti mitjà; extensors de la columna; abdominals
@@ -423,19 +461,20 @@ sup: dos peus sencers
 obj: fg>act tec
 req: tec esquat controlat @esquat
 rel: var esquat; com gambada-lateral
-var: maluc = Peus a l'amplada del maluc [1-2 x 6-8 rep/total des60]; espatlles* = Peus a l'amplada de les espatlles [1-2 x 6-8 rep/total des60]; ample = Peus més oberts que les espatlles, puntes una mica enfora [1-2 x 6-8 rep/total des60]
+var: maluc = Peus a l'amplada del maluc [1-2 x 6-8 rep/total des60]; espatlles* = Peus a l'amplada de les espatlles [1-2 x 6-8 rep/total des60]; ample = Peus més oberts que les espatlles [1-2 x 6-8 rep/total des60]
 vac: maluc = autoritza 1; espatlles = autoritza 1; ample = autoritza 2
 cap: fcam
 tr: fcam>brasa.puntada:3; fcam>sortida.impuls:2
 dosi: 1-2 x 6-8 rep/total des60
-com: Posa els peus on et sigui còmode. / Baixa amb els genolls seguint les puntes. / Puja empenyent amb tot el peu.
+nota: Amplada i orientació dels peus són dues decisions. Amb qualsevol amplada, les puntes miren cap on li surt natural a cada nedador. No es busca la posició de la braça.
+com: Tria l'amplada dels peus. Les puntes, on et sigui còmode. / Baixa amb els genolls seguint les puntes. / Puja empenyent amb tot el peu.
 no: Que els genolls es tanquin cap endins.
 si: Talons a terra i genolls cap on miren els peus.
 atura: Dolor de genoll, de maluc o d'engonal.
 ang: De cara / De costat
 acc: autoritza
 petits: no
-dec: Cap orientació de peus obligatòria: la còmoda, sense forçar rotació externa. Cada amplada es valida a part.
+dec: Acceptat. Amplada i orientació, separades. Ni posició de braça ni rotacions extremes.
 # gambada-lateral | for esc | inf | 2 | gambades
 nom: Gambada lateral
 tip: Nova
@@ -446,9 +485,11 @@ mov: maluc i genoll de la cama que baixa = flexió i extensió; maluc de la cama
 pla: frontal i sagital
 for: gravetat, vertical cap avall
 stb: genoll i pelvis, al pla frontal
-imp: el peu, contra el terra i cap al mig, per tornar
 res: pes del cos
 par: llargada de la passa; fondària; ajuda d'una mà
+imp: per tornar, el peu empeny el terra avall i enfora
+rea: el terra empeny el peu amunt i cap al mig
+dsp: el cos va de costat i avall, i torna al mig
 mot: quàdriceps; gluti major
 sin: adductors
 est: gluti mitjà; abdominals; peroneals
@@ -462,16 +503,16 @@ rel: com gambada-enrere; com esquat-amplades; com desplacament-lateral
 var: suport = Una mà a la paret i passa curta [1-2 x 4-6 rep/cama des60] >tec act; lliure* = Sense suport [1-2 x 6 rep/cama des60-90]
 vac: suport = autoritza 1; lliure = entrenador 2
 cap: fcam; eq
-tr: fcam>brasa.puntada:3
 dosi: 1-2 x 6 rep/cama des60-90
-com: Fes una passa de costat, peus mirant endavant. / Seu sobre aquella cama i deixa l'altra estesa. / Empeny el terra i torna al mig.
+nota: No se li proposa cap transferència a la puntada de braça.
+com: Fes una passa de costat, amb els peus on et sigui natural. / Seu sobre aquella cama i deixa l'altra estesa. / Empeny el terra i torna al mig.
 no: Que el genoll es tanqui cap endins.
 si: Tot el peu a terra i el genoll cap on mira.
 atura: Dolor a l'engonal o al genoll.
 ang: De cara / De costat
 acc: entrenador
 petits: no
-dec: La puntada de braça hi té una relació indirecta, en hipòtesi. No es busca arribar baix.
+dec: Acceptada. Orientació natural dels peus i control del genoll. Fora la relació amb la puntada de braça.
 # pont-una-cama | for | inf | 2 | pont
 nom: Pont de glutis amb una cama
 tip: Variant
@@ -482,9 +523,11 @@ mov: maluc de suport = extensió i flexió; maluc de l'altra cama = posició man
 pla: sagital
 for: gravetat, vertical cap avall, sobre la pelvis
 stb: evitar que la pelvis giri (transversal) i que la lumbar s'arquegi (sagital)
-imp: el peu, contra el terra
 res: pes del cos
 par: cama lliure doblegada o estesa; pausa a dalt; distància del peu
+imp: un peu empeny el terra avall
+rea: el terra empeny el peu i l'esquena alta amunt
+dsp: la pelvis puja i baixa. A la marxa, la pelvis es queda i s'aixeca un peu
 mot: gluti major; isquiotibials
 sin: adductor major
 est: gluti mitjà i rotadors del maluc; oblics; extensors de la columna
@@ -494,12 +537,13 @@ sup: esquena alta; un peu
 obj: fg>tec
 req: tec! pont de glutis amb dues cames, sense arquejar @pont-glutis
 rel: reg pont-glutis; com frontissa-una-cama
-var: marxa = Pont amb dues cames i s'aixeca un peu cada vegada [1-2 x 4-6 rep/cama des60] >tec; una-cama* = Puja i baixa amb una cama [1-2 x 6 rep/cama des60-90 mant2]
+var: marxa = Marxa: la pelvis es queda alta i s'aixeca un peu cada vegada [1-2 x 4-6 rep/cama des60] >tec; una-cama* = Elevació: la pelvis puja i baixa amb un sol peu a terra [1-2 x 6 rep/cama des60-90 mant2]
 vac: marxa = autoritza 2; una-cama = entrenador 2
 vcom: marxa = Panxa amunt, dos peus a terra, i puja la pelvis. / Aixeca un peu sense que la pelvis baixi. / Recolza'l a poc a poc i canvia de cama.
 cap: fcam
 tr: fcam>sortida.impuls:3
 dosi: 1-2 x 6 rep/cama des60-90 mant2
+nota: Són dos exercicis diferents amb la mateixa família. A la marxa, la pelvis no es mou. A l'elevació, la pelvis puja i baixa.
 com: Panxa amunt, un peu a terra i l'altre genoll recollit. / Puja la pelvis recta, sense girar. / Espera dos segons i baixa a poc a poc.
 no: Deixar caure un costat de la pelvis.
 si: Els dos costats de la pelvis, a la mateixa alçada.
@@ -507,34 +551,37 @@ atura: Rampa a la cuixa o dolor lumbar.
 ang: De costat / Des dels peus
 acc: entrenador
 petits: no
-dec: El pont amb marxa és el pas intermedi. Dosi i permís separats.
+dec: Acceptades, com a dues execucions diferents. Animació, dosi i permís separats.
 # frontissa-una-cama | for | inf | 2 | frontissa
 nom: Progressió de frontissa cap a una cama
 tip: Variant
 mira: frontissa
-perque: Un cop après el patró amb el pal, treu suport a poc a poc. Continua sent aprenentatge, no càrrega.
+perque: Un cop après el patró amb el pal, treu suport a poc a poc.
 pat: fro+uni
 mov: maluc de suport = flexió i extensió; genoll = lleugerament flexionat, sense augmentar excessivament la flexió durant el moviment; columna i pelvis = posició estable
 pla: sagital
 for: gravetat, vertical cap avall, sobre el tronc i la cama lliure
 stb: evitar que la pelvis s'obri (transversal) i mantenir l'equilibri (frontal)
-imp: contra el terra, per redreçar-se
 res: pes del segment
 par: suport del peu de darrere; recorregut; mà a la paret
+imp: el peu de suport empeny el terra avall
+rea: el terra empeny el peu amunt
+dsp: el maluc va enrere i torna endavant
 mot: isquiotibials; gluti major
 sin: adductor major
 est: gluti mitjà; musculatura del peu; extensors de la columna; abdominals
 fas: portar el maluc enrere = excèntrica; tornar = concèntrica
 pos: dret
-sup: un peu, amb l'altre recolzat de punta o enlaire, segons la variant
+sup: suport asimètric: dos peus, el de darrere de punta. Unilateral assistit: un peu i una mà a la paret
 obj: tec>fg
 req: tec! frontissa amb pal sense arrodonir l'esquena @frontissa; mat suport a prop de la mà
 rel: reg frontissa; com pont-una-cama
-var: escalonada* = El peu de darrere recolza la punta [1-2 x 5-6 rep/cama des60]; una-cama = El peu de darrere va enlaire, amb una mà a la paret [1-2 x 4-5 rep/cama des60]
+var: escalonada* = Suport asimètric: els dos peus a terra i més pes al de davant [1-2 x 5-6 rep/cama des60]; una-cama = Suport unilateral assistit: un sol peu a terra i una mà a la paret [1-2 x 4-5 rep/cama des60]
 vac: escalonada = entrenador 2; una-cama = entrenador 3
 cap: pfro; eq
 tr: pfro>sortida.impuls:3
 dosi: 1-2 x 5-6 rep/cama des60
+nota: Si a més desenvolupa força depèn de l'estímul real per a aquell nedador. Aquí es proposa per aprendre el patró i l'equilibri.
 com: Un peu davant i l'altre darrere, de punta. / Porta el maluc enrere amb l'esquena llarga. / Torna prement el gluti de davant.
 no: Obrir el maluc cap al costat.
 si: Els dos costats de la pelvis miren a terra.
@@ -542,7 +589,7 @@ atura: Dolor lumbar o darrere de la cuixa.
 ang: De costat / Des de darrere
 acc: entrenador
 petits: no
-dec: Patró i equilibri. Afegir-hi pes seria una altra fitxa, prescrita.
+dec: Acceptades, com a suport asimètric i suport unilateral assistit. Afegir-hi pes seria una altra fitxa.
 # burpee-adaptat | esc for | tot | 2 | burpees
 nom: Burpee adaptat, amb suport
 tip: Nova
@@ -553,9 +600,11 @@ mov: maluc i genoll = flexió i extensió; espatlla = flexió i suport; columna 
 pla: sagital
 for: gravetat, vertical cap avall
 stb: evitar que el maluc caigui en arribar a la planxa, al pla sagital
-imp: mans contra el suport i peus contra el terra
 res: pes del cos
-par: alçada del suport; peus d'un en un o alhora; ritme
+par: alçada del suport; ritme
+imp: mans contra el suport i peus contra el terra, avall
+rea: el suport empeny les mans amunt i enrere; el terra, els peus amunt
+dsp: el cos baixa, els peus van enrere caminant i tornen
 mot: quàdriceps; gluti major; flexors del maluc
 sin: deltoide anterior; tríceps
 est: abdominals; serrat anterior; extensors de la columna
@@ -567,14 +616,15 @@ req: tec! esquat controlat @esquat; tec! planxa inclinada amb bona línia @planx
 rel: pro burpee-sense-salt; com esquat
 cap: coor
 dosi: 1-2 x 4-5 rep/total des60
-com: Doblega't i posa les mans al suport. / Camina enrere fins a la planxa, un peu i l'altre. / Torna els peus i posa't dret.
-no: Tirar els peus enrere de cop.
+nota: Sense salt, sense flexió de braços i amb transicions caminant.
+com: Doblega't i posa les mans al suport. / Camina enrere fins a la planxa, un peu i l'altre. / Torna caminant i posa't dret.
+no: Tirar els dos peus enrere alhora.
 si: Cada posició es veu clara abans de la següent.
 atura: Mareig, dolor de canell o quan es perd l'ordre.
 ang: De costat / En diagonal
 acc: entrenador
 petits: no
-dec: Es dosifica com a tècnica, sense compte enrere ni competició. Sense transferència específica proposada.
+dec: Acceptat: sense salt, sense flexió i caminant. Es dosifica com a tècnica.
 # burpee-sense-salt | for | tot | 3 | burpees
 nom: Burpee sense salt
 tip: Nova
@@ -585,9 +635,11 @@ mov: maluc i genoll = flexió i extensió; espatlla = flexió i suport; columna 
 pla: sagital
 for: gravetat, vertical cap avall
 stb: evitar que el maluc caigui en arribar a la planxa, al pla sagital
-imp: mans i peus, contra el terra
 res: pes del cos
-par: peus d'un en un o alhora; ritme; nombre de repeticions
+par: ritme; pausa a cada posició; nombre de repeticions
+imp: mans i peus empenyen el terra avall
+rea: el terra empeny mans i peus amunt
+dsp: el cos baixa, els peus van enrere d'un en un, i tornen
 mot: quàdriceps; gluti major; flexors del maluc
 sin: deltoide anterior; tríceps
 est: abdominals; serrat anterior; extensors de la columna
@@ -601,64 +653,69 @@ var: tecnic* = Posició per posició, sense pressa [1-2 x 4-5 rep/total des60] >
 vac: tecnic = entrenador 3; continu = prescriu 3
 cap: coor; tronc
 dosi: 1-2 x 4-5 rep/total des60
+nota: Els peus van sempre d'un en un. Tots dos alhora seria un petit salt que ningú no ha previst.
 com: Ajup-te i posa les mans a terra. / Porta els peus enrere, un i l'altre, fins a la planxa. / Recull els peus i posa't dret.
-no: Deixar caure el maluc en arribar a la planxa.
+no: Portar els dos peus alhora, o deixar caure el maluc.
 si: Sempre passes per una planxa de debò.
 atura: Mareig, dolor de canell o d'esquena, o quan la planxa es perd.
 ang: De costat / En diagonal
 acc: entrenador
 petits: no
-dec: Independent de la versió amb salt. La fatiga abans de velocitat a l'aigua la vigilen els avisos.
+dec: Acceptat, amb la variant tècnica i la de condicionament separades. Fora l'opció de moure els dos peus alhora.
 # burpee-salt | for | tot | 3 | burpees
 nom: Burpee amb salt
 tip: Nova
 mira: salt-vertical
-perque: Afegeix un salt i una recepció quan ja hi ha fatiga. Per això té condicions pròpies.
+perque: Afegeix un salt i una recepció a l'encadenament. És treball de condicionament, amb condicions pròpies.
 pat: cos+sal+ant
 mov: maluc i genoll = flexió i extensió; turmell = flexió plantar en impulsar i flexió dorsal en rebre; columna = posició estable
 pla: sagital
 for: gravetat, vertical cap avall
 stb: genolls i turmells en rebre, al pla frontal; tronc a la planxa, al sagital
-imp: impuls contra el terra, cap amunt
 res: pes del cos
-par: alçada del salt; ritme; nombre de repeticions
+par: ritme; nombre de repeticions; pausa abans del salt
+imp: mans i peus empenyen el terra avall. En rebre, els peus també, per frenar
+rea: el terra empeny els peus amunt: primer enlaira el cos i després el frena
+dsp: com el burpee sense salt, i acaba amb un salt recte
 mot: quàdriceps; gluti major; bessons i soli; flexors del maluc
 sin: deltoide anterior; tríceps
 est: abdominals; gluti mitjà; serrat anterior
 fas: fins a la planxa = com el burpee sense salt; impulsar = concèntrica; rebre = excèntrica de turmell, genoll i maluc
 pos: dret
 sup: mans; peus, amb fase de vol
-obj: fr>act
+obj: fr>
 req: tec! burpee sense salt amb la planxa ben feta @burpee-sense-salt; tec! frenada des de puntetes estable @aterratge; tec! salt vertical amb bona recepció @salt-vertical; ses! sense dolor de genoll, de taló ni de canell; mat! terra sec, llis i calçat
 rel: reg burpee-sense-salt
 cap: coor
 dosi: prescrita rep/total des60-90
-nota: Cada repetició té una recepció de salt. Es compten.
-com: Fes el burpee sense salt fins a recollir els peus. / Fes un salt petit i recte. / Aterra tou i para't abans del següent.
+nota: Cada repetició té una recepció de salt, i es compten. No es busca mai aterrar cansat. No es competeix per repeticions ni s'arriba a la fallada. No surt a l'activació abans de l'aigua.
+com: Fes el burpee sense salt fins a recollir els peus. / Posa't estable i fes un salt petit i recte. / Aterra tou i para't abans del següent.
 no: Aterrar amb els genolls endins per anar més de pressa.
 si: L'última recepció és igual que la primera.
-atura: Mareig, dolor, o quan l'aterratge fa soroll.
+atura: Mareig, dolor, o la primera recepció que fa soroll o perd la línia. S'acaba la sèrie encara que en quedin.
 ang: De costat / De cara
 acc: prescriu; entrenador
 petits: no
-dec: No és treball de potència: el salt es fa amb fatiga. Només prescrit, amb l'entrenador i mai fins a no poder més.
+dec: Corregit: no busca aterrar amb fatiga, només es prescriu com a condicionament i no entra a l'activació.
 # salt-fletxa | for nat | tot | 3 | salts
 nom: Salt vertical en fletxa
 tip: Variant
 mira: salt-vertical
 perque: Uneix l'impuls de cames amb la línia de fletxa. Sense l'impuls de braços, el salt és més baix.
 pat: sal+fta+pos
-mov: maluc i genoll = flexió i extensió; turmell = flexió plantar en impulsar i flexió dorsal en rebre; espatlla = flexió mantinguda
+mov: maluc i genoll = flexió i extensió; turmell = flexió plantar en impulsar i flexió dorsal en rebre; espatlla = flexió mantinguda en el vol, i baixa per equilibrar en rebre
 pla: sagital
 for: gravetat, vertical cap avall
 stb: no arquejar la lumbar (sagital); genolls i turmells en rebre (frontal)
-imp: impuls contra el terra, cap amunt
 res: pes del cos
 par: alçada del salt; mans juntes o separades; nombre de contactes
+imp: en impulsar, els peus empenyen el terra avall. En rebre, també, per frenar
+rea: el terra empeny els peus amunt, i això enlaira el cos. En rebre, la reacció el frena
+dsp: el cos puja recte i torna al mateix lloc
 mot: quàdriceps; gluti major; bessons i soli
 sin: isquiotibials
 est: abdominals; deltoide, serrat anterior i trapezi, que mantenen els braços; gluti mitjà
-fas: baixar = excèntrica; impulsar = concèntrica; volar = manté la línia; rebre = excèntrica de turmell, genoll i maluc
+fas: baixar = excèntrica; impulsar = concèntrica; volar = manté la línia; rebre = excèntrica de turmell, genoll i maluc, amb els braços que ajuden a l'equilibri
 pos: dret, braços amunt
 sup: dos peus, amb fase de vol
 obj: pot>tec
@@ -669,27 +726,30 @@ vac: aprenentatge = prescriu 3; explosiu = prescriu 3
 cap: pot; ate
 tr: pot>sortida.impuls:2; pot>viratge.impuls:2
 dosi: prescrita contacte/total des120-180
-com: Braços en fletxa, fins on no arqueges. / Impuls curt i salta recte. / Aterra tou, amb la línia feta.
-no: Arquejar l'esquena en saltar.
-si: A dalt de tot, una sola línia.
+nota: La fletxa és de la fase de vol. Per aterrar, es desfà.
+com: Braços en fletxa, fins on no arqueges. / Impuls curt i salta recte. / En aterrar, doblega turmells, genolls i maluc, i deixa baixar els braços.
+no: Arquejar l'esquena, o voler aterrar recte per no perdre la fletxa.
+si: La línia és a l'aire. A terra, frenes.
 atura: Quan el salt o l'aterratge empitjora.
 ang: De costat / De cara
 acc: prescriu; entrenador
 petits: no
-dec: No poso «suport científic»: els estudis són de programes amb salts, no d'aquesta variant. Suport plausible.
+dec: Corregit: línia de fletxa només en el vol, i recepció amb flexió de turmell, genoll i maluc. Suport plausible, no científic.
 # salt-caixa | for | inf | 3 | salts
 nom: Salt a caixa baixa
 tip: Nova
 mira: salt-vertical
-perque: La caixa escurça la caiguda. Serveix per treballar l'impuls amb una recepció més suau, no per saltar més amunt.
+perque: Treballa l'impuls i l'aterratge damunt d'una superfície una mica més alta.
 pat: sal
 mov: maluc i genoll = flexió i extensió; turmell = flexió plantar en impulsar i flexió dorsal en rebre; espatlla = impuls de braços
 pla: sagital
 for: gravetat, vertical cap avall
 stb: genolls i turmells en rebre, al pla frontal
-imp: impuls contra el terra, amunt i una mica endavant
 res: pes del cos
 par: alçada de la caixa; distància a la caixa; nombre de contactes
+imp: en impulsar, els peus empenyen el terra avall i una mica enrere. En rebre, la caixa avall
+rea: el terra empeny els peus amunt i una mica endavant. En rebre, la caixa els empeny amunt i frena el cos
+dsp: el cos va amunt i endavant, i es queda a la caixa
 mot: quàdriceps; gluti major; bessons i soli
 sin: isquiotibials; flexors de l'espatlla
 est: gluti mitjà; abdominals
@@ -704,12 +764,12 @@ vac: aprenentatge = prescriu 3; explosiu = prescriu 3
 cap: pot; ate
 tr: pot>sortida.impuls:2; pot>viratge.impuls:2
 dosi: prescrita contacte/total des120-180
-nota: L'alçada l'escriu l'entrenador per a cada nedador. Mai per edat ni per categoria.
-com: Peus a l'amplada del maluc, davant la caixa. / Salta i aterra al mig, tou i estable. / Posa't dret i baixa caminant.
+nota: L'alçada l'escriu l'entrenador per a cada nedador. Mai per edat ni per categoria. La caixa sola no garanteix un aterratge més segur ni menys càrrega.
+com: Peus a l'amplada del maluc, davant la caixa. / Salta i aterra amb els dos peus sencers dins la caixa. / Posa't dret i baixa caminant.
 no: Encongir els genolls per arribar a una caixa massa alta.
-si: Aterres dalt igual que aterraries a terra.
+si: Els peus sencers hi caben i et quedes quiet.
 atura: Si toques la vora, dubtes o el salt empitjora.
 ang: De costat / En diagonal
 acc: prescriu; entrenador
 petits: no
-dec: Especialitzat, prescrit i supervisat. No es baixa saltant i no hi ha rànquing d'alçades.`);
+dec: Condicions: caixa estable, alçada individual, peus sencers i baixar caminant. Fora la idea que la caixa fa l'aterratge més suau.`);

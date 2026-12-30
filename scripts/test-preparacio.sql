@@ -8,7 +8,7 @@ insert into auth.users(id,raw_user_meta_data) values('00000000-0000-0000-0000-00
 insert into public.coach_access(user_id,tot,grups) values('00000000-0000-0000-0000-0000000000c1',true,'{}'),('00000000-0000-0000-0000-0000000000c2',false,'{g2}') on conflict(user_id) do update set tot=excluded.tot,grups=excluded.grups;
 insert into public.assist_groups(id,name,members) values('g1','Un','[{"k":"ana","n":"Ana"}]'),('g2','Dos','[{"k":"biel","n":"Biel"}]');
 create temp table t(k text primary key, v bigint);grant all on t to authenticated;
-create function pg_temp.ex(e text,q int default 8) returns jsonb language sql as $$ select jsonb_build_object('ex',e,'h',jsonb_build_object('dosi','abc1'),'nom','Nom '||e,'com',jsonb_build_array('Un','Dos'),'no','Error','mode','entrenador','variant','fitxa','obj','fg','dosi',jsonb_build_object('ser',2,'q',q,'u','rep','per','total','des',60,'resist','goma suau','fi','tecnica')) $$;
+create function pg_temp.ex(e text,q int default 8) returns jsonb language sql as $$ select jsonb_build_object('ex',e,'h',jsonb_build_object('dosi','abc1'),'nom','Nom '||e,'com',jsonb_build_array('Un','Dos'),'no','Error','mode','entrenador','permis',false,'variant','fitxa','obj','fg','dosi',jsonb_build_object('ser',2,'q',q,'u','rep','per','total','des',60,'resist','goma suau','fi','tecnica')) $$;
 
 -- Coordinadora: rutina amb versió, prescripció i traça.
 set local role authenticated;select pg_temp.com('c1');
@@ -35,16 +35,43 @@ select pg_temp.falla($$insert into public.prep_prescriptions(swimmer_key,items,r
 select pg_temp.falla($$insert into public.prep_prescriptions(swimmer_key,items,review_on) values('ana',jsonb_build_array(pg_temp.ex('esquat')-'obj'),current_date+30)$$);
 select pg_temp.falla($$insert into public.prep_prescriptions(swimmer_key,items,review_on,created_by) values('ana',jsonb_build_array(pg_temp.ex('esquat')),current_date+30,'00000000-0000-0000-0000-0000000000c2')$$);
 select pg_temp.falla($$insert into public.prep_prescriptions(swimmer_key,items,review_on,replaces) values('biel',jsonb_build_array(pg_temp.ex('esquat')),current_date+30,(select v from t where k='p1'))$$);
--- Força màxima, hipertròfia i potència: sense la intensitat, la capacitat o la velocitat, no s'assigna.
+-- Força màxima, hipertròfia i potència: sense la resistència, sense valorar-la o sense la velocitat, no s'assigna. Les repeticions en reserva no es demanen.
 savepoint intens;
-do $$ declare d jsonb:='{"resist":"motxilla","rir":"3","capRep":"12","capData":"2026-12-01","vel":"controlada"}';o text;c text; begin
+do $$ declare d jsonb:='{"resist":"motxilla","rel":"elevada"}';o text;c text; begin
   foreach o in array array['fm','hip'] loop
     insert into public.prep_prescriptions(swimmer_key,items,review_on) values('ana',jsonb_build_array(jsonb_set(pg_temp.ex('esquat')||jsonb_build_object('obj',o),'{dosi}',(pg_temp.ex('esquat')->'dosi')||d)),current_date+30);
-    foreach c in array array['resist','rir','capRep','capData'] loop perform pg_temp.falla(format('insert into public.prep_prescriptions(swimmer_key,items,review_on) values(''ana'',%L,current_date+30)',jsonb_build_array(jsonb_set(pg_temp.ex('esquat')||jsonb_build_object('obj',o),'{dosi}',((pg_temp.ex('esquat')->'dosi')||d)-c)))); end loop;
+    foreach c in array array['resist','rel'] loop perform pg_temp.falla(format('insert into public.prep_prescriptions(swimmer_key,items,review_on) values(''ana'',%L,current_date+30)',jsonb_build_array(jsonb_set(pg_temp.ex('esquat')||jsonb_build_object('obj',o),'{dosi}',((pg_temp.ex('esquat')->'dosi')||d)-c)))); end loop;
   end loop;
   insert into public.prep_prescriptions(swimmer_key,items,review_on) values('ana',jsonb_build_array(jsonb_set(pg_temp.ex('esquat')||'{"obj":"pot"}','{dosi,vel}','"rapida"')),current_date+30);
 end $$;
 select pg_temp.falla($$insert into public.prep_prescriptions(swimmer_key,items,review_on) values('ana',jsonb_build_array(pg_temp.ex('esquat')||'{"obj":"pot"}'),current_date+30)$$);
+select pg_temp.falla($$insert into public.prep_prescriptions(swimmer_key,items,review_on) values('ana',jsonb_build_array(jsonb_set(pg_temp.ex('esquat')||'{"obj":"fm"}','{dosi}',(pg_temp.ex('esquat')->'dosi')||'{"rel":"moderada"}')),current_date+30)$$);
+select pg_temp.falla($$insert into public.prep_prescriptions(swimmer_key,items,review_on) values('ana',jsonb_build_array(jsonb_set(pg_temp.ex('esquat'),'{dosi,rir}','0')),current_date+30)$$); -- zero en reserva és la fallada
+insert into public.prep_prescriptions(swimmer_key,items,review_on) values('ana',jsonb_build_array(jsonb_set(pg_temp.ex('esquat'),'{dosi,rir}','8')),current_date+30);
+rollback to intens;
+-- El permís és d'un exercici i una variant. Ni un altre exercici, ni una altra variant, ni un de caducat o retirat no serveixen.
+do $$ declare s jsonb:=pg_temp.ex('flexions-paret')||'{"mode":"sol","permis":true,"variant":"alta"}';q text:='insert into public.prep_prescriptions(swimmer_key,items,review_on) values(''ana'',jsonb_build_array(%L::jsonb),current_date+30)';k public.prep_checks; begin
+  perform pg_temp.falla(format(q,s-'permis'));perform pg_temp.falla(format(q,s));
+  insert into public.prep_checks(swimmer_key,ex,kind,h,ok,variant,valid_until) values('ana','flexions-paret','permis','a',true,'baixa',current_date+60);perform pg_temp.falla(format(q,s));
+  insert into public.prep_checks(swimmer_key,ex,kind,h,ok,variant,valid_until) values('ana','flexions-paret','permis','a',true,'alta',current_date);perform pg_temp.falla(format(q,s));
+  insert into public.prep_checks(swimmer_key,ex,kind,h,ok,variant,valid_until) values('ana','flexions-paret','permis','a',true,'alta',current_date+60);execute format(q,s);
+  assert public.my_prep()='[]','la coordinadora no és nedadora';perform pg_temp.com('a1');assert public.my_prep()@>'[{"ex":"flexions-paret","mode":"sol"}]','amb permís, sol';
+  perform pg_temp.com('c1');insert into public.prep_checks(swimmer_key,ex,kind,h,ok,variant) values('ana','flexions-paret','permis','a',false,'alta');perform pg_temp.falla(format(q,s));
+  perform pg_temp.com('a1');assert public.my_prep()@>'[{"ex":"flexions-paret","mode":"entrenador"}]','permís retirat: només amb l''entrenador';perform pg_temp.com('c1');
+  -- Aturat l'exercici, cap variant ni cap rutina el torna a donar.
+  insert into public.prep_restrictions(swimmer_key,ex,active) values('ana','flexions-paret',true);
+  perform pg_temp.falla(format(q,s||'{"variant":"baixa"}'));perform pg_temp.falla(format(q,s||'{"mode":"entrenador"}'));
+  perform pg_temp.falla(format('insert into public.prep_prescriptions(swimmer_key,routine_id,routine_v,items,review_on) select ''ana'',v,1,jsonb_build_array(%L::jsonb),current_date+30 from t where k=''r''',s||'{"mode":"entrenador"}'));
+end $$;
+rollback to intens;
+-- Una prescripció passada de data o tancada deixa de sortir al nedador.
+do $$ declare n bigint; begin
+  perform pg_temp.com('c1');insert into public.prep_prescriptions(swimmer_key,items,starts_on,review_on) values('ana',jsonb_build_array(pg_temp.ex('os')),current_date-10,current_date) returning id into n;
+  perform pg_temp.com('a1');assert not public.my_prep()@>'[{"ex":"os"}]','caducada';
+  perform pg_temp.com('c1');insert into public.prep_prescriptions(swimmer_key,items,review_on) values('ana',jsonb_build_array(pg_temp.ex('os')),current_date+9) returning id into n;
+  perform pg_temp.com('a1');assert public.my_prep()@>'[{"ex":"os"}]','vigent';
+  perform pg_temp.com('c1');insert into public.prep_ends(prescription_id) values(n);perform pg_temp.com('a1');assert not public.my_prep()@>'[{"ex":"os"}]','retirada';perform pg_temp.com('c1');
+end $$;
 rollback to intens;
 
 -- Entrenadora d'un sol grup: només el seu nedador, a cada taula.

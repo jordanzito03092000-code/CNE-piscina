@@ -21,8 +21,8 @@ prova scripts/test-acces.sql; prova scripts/test-nuvol.sql
 q prod nedadors/desenvolupament.sql; prova scripts/test-desenvolupament.sql; prova scripts/test-acces.sql; q prod nedadors/desenvolupament.down.sql; prova scripts/test-acces.sql; q prod nedadors/desenvolupament.sql; prova scripts/test-desenvolupament.sql
 # Proposta encara no aplicada: les files de setmana, i la marxa enrere.
 q prod nedadors/setmanes.sql; prova scripts/test-setmanes.sql; prova scripts/test-acces.sql; q prod nedadors/setmanes.down.sql; prova scripts/test-acces.sql
-# Proposta encara no aplicada: preparació física, i la marxa enrere.
-q prod nedadors/preparacio.sql; prova scripts/test-preparacio.sql; prova scripts/test-acces.sql; q prod nedadors/preparacio.down.sql; prova scripts/test-acces.sql; q prod nedadors/preparacio.sql; prova scripts/test-preparacio.sql; q prod nedadors/preparacio.down.sql
+# Proposta encara no aplicada: preparació física, i la marxa enrere. Amb REGISTRE=fitxer, hi desa cada intent, l'esperat i l'obtingut.
+q prod nedadors/preparacio.sql; prova scripts/test-preparacio.sql; prova scripts/registre-preparacio.sql; [ -z "${REGISTRE:-}" ] || grep '^{' "$D/out" >"$REGISTRE"; prova scripts/test-acces.sql; q prod nedadors/preparacio.down.sql; prova scripts/test-acces.sql; q prod nedadors/preparacio.sql; prova scripts/test-preparacio.sql; q prod nedadors/preparacio.down.sql
 # 3. Es pot desfer i tornar a posar.
 q prod nedadors/desenvolupament.down.sql; q prod nedadors/nuvol.down.sql; q prod nedadors/acces.down.sql; for t in scripts/test-assistencia.sql scripts/test-planificacio.sql scripts/test-perfil.sql; do prova "$t"; done; q prod nedadors/acces.sql; q prod nedadors/nuvol.sql; q prod nedadors/desenvolupament.sql; prova scripts/test-desenvolupament.sql
 echo "SQL: migracions, permisos i marxa enrere correctes"

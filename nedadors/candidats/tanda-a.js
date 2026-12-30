@@ -12,6 +12,9 @@ eix: espatlla = canvia durant el cercle, local
 for: gravetat, vertical cap avall, sobre els braços. El seu efecte canvia durant el cercle
 stb: evitar que el tronc giri, al pla transversal
 res: pes del segment
+imp: els peus premen el terra avall
+rea: el terra empeny els peus amunt
+dsp: cada mà dibuixa un cercle, una i després l'altra
 mot: deltoide; pectoral major i dorsal ample; serrat anterior i trapezi
 est: abdominals; manegot dels rotadors
 fas: tot el cercle = alterna motors i tipus de contracció, a baixa intensitat
@@ -44,6 +47,9 @@ eix: espatlla = longitudinal del tronc, global
 for: gravetat, vertical cap avall, sobre els braços. No resisteix el moviment, que és horitzontal
 stb: tronc quiet
 res: pes del segment
+imp: els peus premen el terra avall
+rea: el terra empeny els peus amunt
+dsp: els braços s'obren i es creuen davant del pit
 mot: pectoral major i deltoide anterior en creuar; deltoide posterior, romboides i trapezi mitjà en obrir
 est: deltoide, que aguanta el pes dels braços; abdominals
 fas: creuar = concèntrica del pectoral, baixa intensitat; obrir = concèntrica del deltoide posterior i els retractors; canvi de sentit = frenada curta. No es precisa més
@@ -75,6 +81,9 @@ eix: espatlla = longitudinal de l'húmer, local. Amb el braç separat del cos, a
 for: gravetat, vertical cap avall, sobre l'avantbraç
 stb: no arquejar la lumbar, al pla sagital
 res: pes del segment, sense resistència externa
+imp: els peus premen el terra avall
+rea: el terra empeny els peus amunt
+dsp: els avantbraços giren amunt i avall
 mot: infraespinós; rodó menor
 est: deltoide, que aguanta el braç; trapezi mitjà i inferior
 fas: pujar els avantbraços = concèntrica dels rotadors externs, baixa exigència; baixar = excèntrica controlada dels mateixos
@@ -107,6 +116,9 @@ eix: columna toràcica = longitudinal del tronc, local; maluc = longitudinal del
 for: gravetat, vertical cap avall. No resisteix el gir: el frenen la inèrcia i els músculs
 stb: pelvis i genolls, que acompanyen sense bloquejar-se
 res: pes del segment
+imp: els peus premen el terra avall i l'empenyen de costat per girar
+rea: el terra empeny els peus amunt i els frena en el pla del terra
+dsp: el tronc gira a un costat i a l'altre, i el taló contrari pivota
 mot: oblics; rotadors del tronc
 est: extensors de la columna; gluti major i mitjà
 fas: girar = concèntrica; frenar = excèntrica curta; tornar = concèntrica cap a l'altre costat
@@ -135,8 +147,10 @@ mov: maluc = abducció i adducció; espatlla = abducció i adducció; turmell = 
 pla: frontal
 for: gravetat, vertical cap avall
 stb: genolls i turmells, al pla frontal
-imp: impuls contra el terra, cap amunt i lleument de costat
 res: pes del cos
+imp: els peus empenyen el terra avall i una mica de costat
+rea: el terra empeny els peus amunt i, una mica, cap al costat contrari
+dsp: els peus i els braços s'obren i es tanquen
 mot: bessons i soli; abductors i adductors del maluc; deltoide
 sin: quàdriceps
 est: abdominals; gluti mitjà
@@ -168,6 +182,9 @@ pla: frontal
 for: gravetat, vertical cap avall, sobre braços i cama
 stb: pelvis i cama de suport, al pla frontal
 res: pes del segment
+imp: el peu de suport empeny el terra avall
+rea: el terra empeny el peu amunt
+dsp: un peu va de costat i torna; els braços pugen i baixen
 mot: gluti mitjà i menor en obrir; adductors en tancar; deltoide
 est: abdominals; gluti mitjà de la cama de suport
 fas: obrir = concèntrica; tancar = concèntrica dels adductors. La contracció dels braços en baixar depèn de la velocitat
@@ -197,8 +214,10 @@ mov: maluc = abducció i adducció; genoll = flexió mantinguda; turmell = flexi
 pla: frontal
 for: gravetat, vertical cap avall
 stb: genolls i pelvis, al pla frontal
-imp: el peu, contra el terra i de costat
 res: pes del cos
+imp: el peu empeny el terra avall i de costat
+rea: el terra empeny el peu amunt i cap al costat contrari, que és cap on va el cos
+dsp: el cos va de costat
 mot: gluti mitjà i menor; quàdriceps; adductors en ajuntar la cama
 sin: gluti major
 est: abdominals; peroneals i tibials
@@ -230,8 +249,10 @@ pla: transversal amb el colze baix; sagital amb el colze enlaire
 eix: espatlla = longitudinal de l'húmer, local
 for: la goma, en la seva direcció, cap a l'ancoratge, a més de la gravetat
 stb: tronc i escàpula quiets
-imp: la mà, contra la goma
 res: goma
+imp: la mà estira la goma en el sentit del gir
+rea: la goma estira la mà cap a l'ancoratge; el terra empeny els peus amunt
+dsp: l'avantbraç gira i torna
 mot: infraespinós; rodó menor
 est: trapezi mitjà i inferior; serrat anterior; deltoide
 fas: obrir = concèntrica; tornar = excèntrica
@@ -262,6 +283,9 @@ eix: espatlla = perpendicular al pla escapular, local
 for: gravetat, vertical cap avall, sobre els braços
 stb: no arquejar la lumbar, al pla sagital
 res: pes del segment
+imp: els peus premen el terra avall
+rea: el terra empeny els peus amunt
+dsp: els braços pugen en diagonal i baixen
 mot: deltoide; supraespinós; serrat anterior i trapezi
 est: manegot dels rotadors; abdominals
 fas: pujar = concèntrica; baixar en tres segons = excèntrica
@@ -294,6 +318,9 @@ eix: escàpula = llisca sobre el tòrax, sense un sol eix, local
 for: gravetat, vertical cap avall, sobre els braços. No resisteix el moviment de l'omòplat
 stb: tronc quiet
 res: pes del segment
+imp: els peus premen el terra avall
+rea: el terra empeny els peus amunt
+dsp: les mans van una mica endavant i enrere
 mot: serrat anterior endavant; romboides i trapezi mitjà enrere
 est: deltoide, que aguanta els braços; abdominals
 fas: endavant = concèntrica del serrat, baixa exigència; enrere = concèntrica dels retractors, baixa exigència
@@ -323,6 +350,9 @@ pla: sagital
 for: gravetat, vertical cap avall, sobre els braços
 stb: no arquejar la lumbar, al pla sagital
 res: pes del segment
+imp: els peus premen el terra avall
+rea: el terra empeny els peus amunt
+dsp: les mans pugen per davant fins a dalt
 mot: deltoide, serrat anterior i trapezi, que pugen els braços
 est: abdominals; gluti major; quàdriceps
 fas: pujar els braços = concèntrica; aguantar = predomini isomètric
@@ -354,6 +384,9 @@ eix: columna toràcica = longitudinal del tronc, local
 for: gravetat, vertical cap avall, sobre el tronc i el braç
 stb: pelvis i espatlla de suport, al pla transversal
 res: pes del segment
+imp: una mà i els genolls empenyen el terra avall
+rea: el terra empeny aquests suports amunt
+dsp: el colze va cap a dins i s'obre cap al sostre
 mot: rotadors del tronc; oblics
 sin: extensors de la columna
 est: serrat anterior i manegot del braç de suport; gluti mitjà
@@ -386,6 +419,9 @@ eix: columna toràcica = longitudinal del tronc, local
 for: gravetat, vertical cap avall. No resisteix el gir
 stb: pelvis quieta a la cadira
 res: pes del segment
+imp: la pelvis i els peus premen el seient i el terra avall
+rea: el seient i el terra els empenyen amunt
+dsp: el pit gira a un costat i a l'altre
 mot: oblics; rotadors del tronc
 est: extensors de la columna
 fas: girar = concèntrica; tornar = concèntrica de l'altre costat o relaxació controlada, segons la velocitat
@@ -417,6 +453,9 @@ eix: maluc, en canviar de costat = longitudinal del fèmur, local; maluc, en inc
 for: gravetat, vertical cap avall, sobre cames i tronc
 stb: columna llarga en inclinar-se
 res: pes del segment
+imp: cames i mans premen el terra avall
+rea: el terra els empeny amunt
+dsp: el tronc s'inclina una mica i torna, o els genolls canvien de costat
 mot: rotadors interns i externs del maluc, cadascun al seu costat
 est: abdominals; extensors de la columna
 tei: rotadors externs i gluti de la cama de davant, en inclinar el tronc
@@ -449,6 +488,9 @@ eix: maluc = longitudinal del fèmur, local
 for: gravetat, vertical cap avall, sobre la cama
 stb: cuixa quieta a la cadira
 res: pes del segment
+imp: la pelvis i la cuixa premen el seient avall
+rea: el seient les empeny amunt
+dsp: el peu va enfora i endins; el genoll no es mou de lloc
 mot: gluti menor, fibres anteriors del mitjà i tensor de la fàscia lata en la rotació interna; rotadors externs profunds en la rotació externa
 est: abdominals; quàdriceps i isquiotibials, que mantenen el genoll doblegat
 fas: peu enfora = concèntrica dels rotadors interns; peu endins = concèntrica dels rotadors externs; tornar al mig = frenada suau dels que han pujat la cama
@@ -480,6 +522,9 @@ pla: sagital, amb la cama al pla frontal
 for: gravetat, vertical cap avall
 stb: columna llarga i pelvis sense girar
 res: pes del cos repartit
+imp: mans, genoll i peu empenyen el terra avall
+rea: el terra empeny aquests suports amunt
+dsp: la pelvis va enrere i torna
 mot: gluti major; extensors del maluc
 sin: adductors, en tornar
 est: abdominals; serrat anterior
@@ -510,8 +555,10 @@ mov: maluc del darrere = extensió curta; pelvis = neutra o lleugera retroversi�
 pla: sagital
 for: gravetat, vertical cap avall
 stb: pelvis, als plans sagital i frontal
-imp: el peu de davant, contra el terra
 res: pes del cos repartit
+imp: el peu de davant empeny el terra avall
+rea: el terra empeny el peu i el genoll amunt
+dsp: la pelvis va endavant i torna
 mot: extensors de la cama de davant, que controlen l'avanç; abdominals i gluti, que col·loquen la pelvis
 est: gluti mitjà; quàdriceps de la cama de davant
 tei: psoes ilíac i recte femoral de la cama del darrere
@@ -544,6 +591,9 @@ eix: turmell i peu = canvia durant el cercle, local
 for: gravetat, vertical cap avall, sobre el peu. Poca exigència
 stb: cama quieta
 res: pes del segment
+imp: cap empenta
+rea: el terra aguanta la cama amunt
+dsp: la punta del peu dibuixa un cercle
 mot: tibial anterior i posterior; peroneals; bessons i soli
 est: quàdriceps, que manté la cama quieta
 fas: tot el cercle = alterna motors, a baixa intensitat
@@ -573,6 +623,9 @@ eix: canell = dos eixos, el de flexió i extensió i el de desviació, local; av
 for: gravetat, vertical cap avall, sobre la mà. Poca exigència
 stb: avantbraç recolzat al costat
 res: pes del segment
+imp: cap empenta
+rea: el terra empeny els peus amunt
+dsp: les mans es mouen al voltant del canell
 mot: flexors i extensors del canell; pronadors i supinadors
 est: bíceps i braquial, que mantenen el colze doblegat
 fas: tot el recorregut = alterna motors, a baixa intensitat
@@ -602,8 +655,10 @@ pla: sagital
 eix: canell = mediolateral de la mà, local
 for: gravetat, vertical cap avall, sobre les mans
 stb: espatlla de suport i tronc quiets
-imp: les mans, contra el terra
 res: pes del cos repartit
+imp: les mans empenyen el terra avall
+rea: el terra empeny mans i genolls amunt
+dsp: les espatlles van una mica endavant i tornen; les mans no es mouen
 mot: flexors del canell i dels dits, que controlen l'avanç
 est: serrat anterior; tríceps; abdominals
 fas: portar el pes endavant = excèntrica dels flexors del canell; tornar = concèntrica dels mateixos, amb ajuda de l'espatlla

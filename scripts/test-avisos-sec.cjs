@@ -6,7 +6,9 @@ if(process.argv[2]==='--registre'){const fs=require('fs'),h=f=>require('crypto')
 for(const r of R)a(r.ok,`${r.regla} · ${r.nom}: s'esperava ${r.esperat} «${r.diu}» i ha sortit ${r.obtingut} «${r.text}»`);
 for(const r of RI)a(r.ok,`integració · ${r.nom}: s'esperava ${JSON.stringify(r.esperat)} i ha sortit ${JSON.stringify(r.obtingut)}, pot ${r.pot}\n${r.text.join('\n')}`);
 for(const r of A.REGLES){a(r.v&&r.entrada.length&&r.cond&&r.msg&&r.font&&r.estat&&['bloqueig','advertencia','informacio'].includes(r.sev),r.id);a(C.some(c=>c.regla===r.id&&c.esp===r.sev)&&C.some(c=>c.regla===r.id&&!c.esp),r.id+' sense prova');a(!/Aprovat/.test(r.estat))}
-a.equal(A.REGLES.length,15);
+a.equal(A.REGLES.length,16);
+// L'app no calcula ni proposa cap percentatge del màxim, ni cap repetició en reserva.
+for(const r of[...R,...RI])a(!/%|\b[1RM]RM\b|Epley/.test([].concat(r.text).join(' ')),'percentatge a '+r.nom);
 // La prova ha de poder fallar: si el motor no digués res, els casos ho han de notar.
 a(T.executa({avalua:()=>({avisos:[],pot:true})},C).filter(r=>!r.ok).length===C.filter(c=>c.esp).length,'els casos detecten un motor mut');
 // Els textos que va escriure Nereu, tal com són.

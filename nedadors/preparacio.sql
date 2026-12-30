@@ -58,7 +58,7 @@ create table public.prep_prescriptions (
   swimmer_key text not null check (char_length(swimmer_key) between 1 and 80),
   routine_id bigint, routine_v int,                                      -- d'on surt, si ve d'una rutina
   items jsonb not null check (jsonb_typeof(items) = 'array' and jsonb_array_length(items) between 1 and 20 and pg_column_size(items) < 40000),
-                                                                          -- [{ex, variant, obj, h:{petjades}, nom, com, no, dosi:{ser,q,u,per,des,resist,assist,intens,rir,capRep,capData,vel,mant,exc,fi}, mode:'sol'|'adult'|'entrenador'}]
+                                                                          -- [{ex, variant, obj, h:{petjades}, nom, com, no, dosi:{ser,q,u,per,des,resist,assist,rel,rir,capRep,capData,vel,mant,exc,fi}, mode:'sol'|'adult'|'entrenador', permis:true si cal autorització per fer-lo sense l'entrenador}]
   accepted jsonb not null default '[]' check (jsonb_typeof(accepted) = 'array' and pg_column_size(accepted) < 8000),
                                                                           -- advertències acceptades: [{regla, v, on, motiu, quan}]
   starts_on date not null default current_date,
@@ -80,6 +80,11 @@ create function public.prep_restricted(p_key text, p_ex text) returns boolean la
   select coalesce(bool_or(active), false) from (select distinct on (ex) active from public.prep_restrictions where swimmer_key = p_key and ex in (p_ex, '*') order by ex, id desc) r
 $$;
 
+-- Permís vigent per a un exercici i una variant. Val l'última fila: si s'ha retirat o ha caducat, ja no n'hi ha.
+create function public.prep_allowed(p_key text, p_ex text, p_variant text) returns boolean language sql stable security definer set search_path = '' as $$
+  select coalesce((select ok and valid_until > current_date from public.prep_checks where swimmer_key = p_key and ex = p_ex and kind = 'permis' and variant = p_variant order by id desc limit 1), false)
+$$;
+
 -- El servidor torna a comprovar el que no depèn del navegador: restriccions, unitats i forma de cada exercici.
 create function public.prep_guard() returns trigger language plpgsql security definer set search_path = '' as $$
 declare i jsonb;
@@ -90,10 +95,13 @@ begin
     if coalesce(i #>> '{dosi,per}', '') not in ('total','costat','cama','peu','braç','posició','sentit','cama i sentit') then raise exception 'PER'; end if;
     if coalesce(i #>> '{dosi,fi}', '') not in ('quantitat','tecnica','velocitat','respiracio') then raise exception 'FI'; end if;  -- la fallada no hi és
     if coalesce(i ->> 'obj', '') = '' or i ->> 'variant' is null then raise exception 'OBJECTIU'; end if;
-    -- Força màxima, hipertròfia i potència: una prescripció incompleta no s'assigna. Si els números quadren ho mira shared/dosi.js.
-    if i ->> 'obj' in ('fm','hip') and (coalesce(i #>> '{dosi,resist}', '') = '' or coalesce(i #>> '{dosi,rir}', i #>> '{dosi,intens}', '') !~ '^[0-9]{1,3}$' or coalesce(i #>> '{dosi,capRep}', '') !~ '^[0-9]{1,3}$' or coalesce(i #>> '{dosi,capData}', '') = '') then raise exception 'INTENSITAT'; end if;
+    -- Força màxima, hipertròfia i potència: una prescripció incompleta no s'assigna. Les repeticions en reserva són opcionals, i zero és la fallada.
+    if i ->> 'obj' in ('fm','hip') and (coalesce(i #>> '{dosi,resist}', '') = '' or coalesce(i #>> '{dosi,rel}', '') not in ('moderada','elevada') or i ->> 'obj' = 'fm' and i #>> '{dosi,rel}' <> 'elevada') then raise exception 'INTENSITAT'; end if;
     if i ->> 'obj' = 'pot' and coalesce(i #>> '{dosi,vel}', '') = '' then raise exception 'INTENSITAT'; end if;
+    if coalesce(i #>> '{dosi,rir}', '1') !~ '^[1-9][0-9]?$' then raise exception 'RESERVA'; end if;
     if coalesce(i ->> 'mode', '') not in ('sol','adult','entrenador') then raise exception 'MODE'; end if;
+    if jsonb_typeof(i -> 'permis') is distinct from 'boolean' then raise exception 'PERMIS'; end if;
+    if (i ->> 'permis')::boolean and i ->> 'mode' <> 'entrenador' and not public.prep_allowed(new.swimmer_key, i ->> 'ex', i ->> 'variant') then raise exception 'PERMIS'; end if;
     if public.prep_restricted(new.swimmer_key, i ->> 'ex') then raise exception 'RESTRICCIO'; end if;
   end loop;
   if new.replaces is not null then
@@ -131,14 +139,16 @@ create policy "afegir" on public.prep_ends for insert to authenticated with chec
 
 -- El que veu el nedador: els seus exercicis vigents i prou. Sense rutina, objectiu, advertències ni qui ho ha posat, i sense res que ara tingui restringit.
 create function public.my_prep() returns jsonb language sql stable security definer set search_path = '' as $$
-  select coalesce(jsonb_agg(jsonb_build_object('ex', i -> 'ex', 'variant', i -> 'variant', 'nom', i -> 'nom', 'com', i -> 'com', 'no', i -> 'no', 'mode', i -> 'mode',
+  select coalesce(jsonb_agg(jsonb_build_object('ex', i -> 'ex', 'variant', i -> 'variant', 'nom', i -> 'nom', 'com', i -> 'com', 'no', i -> 'no', 
+      -- Si el permís s'ha retirat o ha caducat, passa a ser només amb l'entrenador.
+      'mode', case when (i ->> 'permis')::boolean and not public.prep_allowed(p.swimmer_key, i ->> 'ex', i ->> 'variant') then 'entrenador' else i ->> 'mode' end,
       'dosi', jsonb_build_object('ser', i #> '{dosi,ser}', 'q', i #> '{dosi,q}', 'u', i #> '{dosi,u}', 'per', i #> '{dosi,per}', 'des', i #> '{dosi,des}', 'resist', i #> '{dosi,resist}', 'mant', i #> '{dosi,mant}', 'exc', i #> '{dosi,exc}', 'fi', i #> '{dosi,fi}')) order by p.id, n), '[]')
   from public.prep_prescriptions p cross join lateral jsonb_array_elements(p.items) with ordinality x(i, n)
   where p.swimmer_key = public.my_swimmer_id() and p.starts_on <= current_date and p.review_on > current_date
     and not exists (select 1 from public.prep_ends e where e.prescription_id = p.id)
     and not public.prep_restricted(p.swimmer_key, i ->> 'ex')
 $$;
-revoke all on function public.my_prep(), public.prep_restricted(text, text), public.prep_guard() from public, anon, authenticated;
+revoke all on function public.my_prep(), public.prep_restricted(text, text), public.prep_allowed(text, text, text), public.prep_guard() from public, anon, authenticated;
 grant execute on function public.my_prep() to authenticated;
 
 -- Dret de supressió: si s'esborra l'últim compte d'un nedador, s'esborra tot el que és seu.
