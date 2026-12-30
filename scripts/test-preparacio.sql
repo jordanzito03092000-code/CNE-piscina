@@ -8,7 +8,7 @@ insert into auth.users(id,raw_user_meta_data) values('00000000-0000-0000-0000-00
 insert into public.coach_access(user_id,tot,grups) values('00000000-0000-0000-0000-0000000000c1',true,'{}'),('00000000-0000-0000-0000-0000000000c2',false,'{g2}') on conflict(user_id) do update set tot=excluded.tot,grups=excluded.grups;
 insert into public.assist_groups(id,name,members) values('g1','Un','[{"k":"ana","n":"Ana"}]'),('g2','Dos','[{"k":"biel","n":"Biel"}]');
 create temp table t(k text primary key, v bigint);grant all on t to authenticated;
-create function pg_temp.ex(e text,q int default 8) returns jsonb language sql as $$ select jsonb_build_object('ex',e,'h',jsonb_build_object('dosi','abc1'),'nom','Nom '||e,'com',jsonb_build_array('Un','Dos'),'no','Error','mode','entrenador','perfil','fg','dosi',jsonb_build_object('ser',2,'q',q,'u','rep','per','','des',60,'resist','goma suau')) $$;
+create function pg_temp.ex(e text,q int default 8) returns jsonb language sql as $$ select jsonb_build_object('ex',e,'h',jsonb_build_object('dosi','abc1'),'nom','Nom '||e,'com',jsonb_build_array('Un','Dos'),'no','Error','mode','entrenador','variant','fitxa','obj','fg','dosi',jsonb_build_object('ser',2,'q',q,'u','rep','per','total','des',60,'resist','goma suau','fi','tecnica')) $$;
 
 -- Coordinadora: rutina amb versió, prescripció i traça.
 set local role authenticated;select pg_temp.com('c1');
@@ -16,7 +16,8 @@ insert into public.prep_routines(name) values('Rutina de prova');insert into t s
 insert into public.prep_routine_versions(routine_id,v,blocks) select v,1,'[{"items":[]}]' from t where k='r';
 with n as(insert into public.prep_prescriptions(swimmer_key,routine_id,routine_v,items,review_on,accepted) select 'ana',v,1,jsonb_build_array(pg_temp.ex('esquat'),pg_temp.ex('rem-goma')),current_date+30,'[{"regla":"A04","v":1,"motiu":"motiu intern"}]' from t where k='r' returning id) insert into t select 'p1',id from n;
 insert into public.prep_prescriptions(swimmer_key,items,review_on) values('biel',jsonb_build_array(pg_temp.ex('planxa-frontal')),current_date+30);
-insert into public.prep_checks(swimmer_key,ex,kind,h,ok) values('ana','esquat','permis','abc1',true);
+insert into public.prep_checks(swimmer_key,ex,kind,h,ok,variant,valid_until) values('ana','esquat','permis','abc1',true,'fitxa',current_date+60);insert into public.prep_checks(swimmer_key,ex,kind,h,ok) values('ana','esquat','permis','abc1',false);
+select pg_temp.falla($$insert into public.prep_checks(swimmer_key,ex,kind,h,ok) values('ana','esquat','permis','abc1',true)$$); -- un permís sense data de final
 do $$ begin assert (select bool_and(created_by='00000000-0000-0000-0000-0000000000c1') from public.prep_prescriptions),'consta qui ho ha fet'; end $$;
 -- El que està escrit no es reescriu, ni l'entrenador.
 select pg_temp.falla($$update public.prep_prescriptions set items='[]'$$);select pg_temp.falla($$delete from public.prep_prescriptions$$);select pg_temp.falla($$update public.prep_routine_versions set blocks='[1]'$$);select pg_temp.falla($$delete from public.prep_ends$$);select pg_temp.falla($$update public.prep_restrictions set active=false$$);select pg_temp.falla($$delete from public.prep_checks$$);
@@ -27,6 +28,11 @@ select pg_temp.falla($$insert into public.prep_prescriptions(swimmer_key,items,r
 select pg_temp.falla($$insert into public.prep_prescriptions(swimmer_key,items,review_on) values('ana',jsonb_build_array(pg_temp.ex('esquat')-'dosi'),current_date+30)$$);
 select pg_temp.falla($$insert into public.prep_prescriptions(swimmer_key,items,review_on) values('ana',jsonb_build_array(pg_temp.ex('esquat')-'mode'),current_date+30)$$);
 select pg_temp.falla($$insert into public.prep_prescriptions(swimmer_key,items,review_on) values('ana',jsonb_build_array(pg_temp.ex('esquat')-'h'),current_date+30)$$);
+select pg_temp.falla($$insert into public.prep_prescriptions(swimmer_key,items,review_on) values('ana',jsonb_build_array(pg_temp.ex('esquat')#-'{dosi,ser}'),current_date+30)$$);
+select pg_temp.falla($$insert into public.prep_prescriptions(swimmer_key,items,review_on) values('ana',jsonb_build_array(pg_temp.ex('esquat')#-'{dosi,fi}'),current_date+30)$$);
+select pg_temp.falla($$insert into public.prep_prescriptions(swimmer_key,items,review_on) values('ana',jsonb_build_array(jsonb_set(pg_temp.ex('esquat'),'{dosi,fi}','"fallada"')),current_date+30)$$);
+select pg_temp.falla($$insert into public.prep_prescriptions(swimmer_key,items,review_on) values('ana',jsonb_build_array(jsonb_set(pg_temp.ex('esquat'),'{dosi,per}','""')),current_date+30)$$);
+select pg_temp.falla($$insert into public.prep_prescriptions(swimmer_key,items,review_on) values('ana',jsonb_build_array(pg_temp.ex('esquat')-'obj'),current_date+30)$$);
 select pg_temp.falla($$insert into public.prep_prescriptions(swimmer_key,items,review_on,created_by) values('ana',jsonb_build_array(pg_temp.ex('esquat')),current_date+30,'00000000-0000-0000-0000-0000000000c2')$$);
 select pg_temp.falla($$insert into public.prep_prescriptions(swimmer_key,items,review_on,replaces) values('biel',jsonb_build_array(pg_temp.ex('esquat')),current_date+30,(select v from t where k='p1'))$$);
 
@@ -35,17 +41,17 @@ select pg_temp.com('c2');
 do $$ begin assert (select array_agg(swimmer_key) from public.prep_prescriptions)='{biel}' and (select count(*) from public.prep_checks)=0,'només el seu grup'; end $$;
 select pg_temp.falla($$insert into public.prep_prescriptions(swimmer_key,items,review_on) values('ana',jsonb_build_array(pg_temp.ex('esquat')),current_date+30)$$);
 select pg_temp.falla($$insert into public.prep_restrictions(swimmer_key,ex,active) values('ana','esquat',true)$$);
-select pg_temp.falla($$insert into public.prep_checks(swimmer_key,ex,kind,h,ok) values('ana','esquat','permis','a',true)$$);
+select pg_temp.falla($$insert into public.prep_checks(swimmer_key,ex,kind,h,ok,valid_until) values('ana','esquat','permis','a',true,current_date+9)$$);
 select pg_temp.falla($$insert into public.prep_ends(prescription_id) select v from t where k='p1'$$);
 
 -- Nedadora: només el seu, pel seu resum, i sense res d'intern.
 select pg_temp.com('a1');
 do $$ declare p jsonb:=public.my_prep(); begin
  assert (select count(*) from public.prep_routines)+(select count(*) from public.prep_routine_versions)+(select count(*) from public.prep_prescriptions)+(select count(*) from public.prep_checks)+(select count(*) from public.prep_restrictions)+(select count(*) from public.prep_ends)=0,'taules tancades';
- assert jsonb_array_length(p)=2 and p#>>'{0,ex}'='esquat' and p#>>'{0,dosi,q}'='8';assert p::text !~* 'planxa|rutina|motiu|perfil|fg|created','res d''un altre ni intern: '||p::text;
+ assert jsonb_array_length(p)=2 and p#>>'{0,ex}'='esquat' and p#>>'{0,dosi,q}'='8';assert p::text !~* 'planxa|rutina|motiu|obj|fg|created','res d''un altre ni intern: '||p::text;
 end $$;
 select pg_temp.falla($$insert into public.prep_prescriptions(swimmer_key,items,review_on) values('ana',jsonb_build_array(pg_temp.ex('esquat')),current_date+30)$$);
-select pg_temp.falla($$insert into public.prep_checks(swimmer_key,ex,kind,h,ok) values('ana','esquat','permis','a',true)$$);
+select pg_temp.falla($$insert into public.prep_checks(swimmer_key,ex,kind,h,ok,valid_until) values('ana','esquat','permis','a',true,current_date+9)$$);
 select pg_temp.falla($$insert into public.prep_restrictions(swimmer_key,ex,active) values('ana','esquat',false)$$);
 select pg_temp.falla($$select public.prep_restricted('biel','esquat')$$);
 select pg_temp.com('e1');do $$ begin assert public.my_prep()='[]'; end $$;

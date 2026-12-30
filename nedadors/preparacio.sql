@@ -40,11 +40,14 @@ create table public.prep_checks (
   ex text not null check (ex ~ '^[a-z0-9-]{1,40}$'),
   kind text not null check (kind in ('prerequisit','permis')),
   ref text not null default '' check (char_length(ref) <= 120),         -- quin prerequisit, tal com surt a la fitxa
+  variant text not null default '' check (variant ~ '^[a-zA-Z0-9-]{0,40}$'), -- un permís val per a una variant, no per a totes
+  valid_until date,                                                      -- fins quan val el permís. Es retira afegint una fila amb ok = false
   h text not null check (h ~ '^[a-z0-9]{1,16}$'),                        -- petjada de la fitxa que es va comprovar: si canvia, es torna a mirar
   ok boolean not null,
   created_at timestamptz not null default now(),
   created_by uuid not null default auth.uid(),
-  check ((kind = 'permis') = (ref = ''))
+  check ((kind = 'permis') = (ref = '')),
+  check (kind <> 'permis' or not ok or valid_until is not null)
 );
 create index on public.prep_checks (swimmer_key, ex, id desc);
 
@@ -54,7 +57,7 @@ create table public.prep_prescriptions (
   swimmer_key text not null check (char_length(swimmer_key) between 1 and 80),
   routine_id bigint, routine_v int,                                      -- d'on surt, si ve d'una rutina
   items jsonb not null check (jsonb_typeof(items) = 'array' and jsonb_array_length(items) between 1 and 20 and pg_column_size(items) < 40000),
-                                                                          -- [{ex, h:{petjades}, nom, com, no, dosi:{ser,q,u,per,des,resist,rir}, mode:'sol'|'adult'|'entrenador'}]
+                                                                          -- [{ex, variant, obj, h:{petjades}, nom, com, no, dosi:{ser,q,u,per,des,resist,assist,intens,rir,vel,mant,exc,fi}, mode:'sol'|'adult'|'entrenador'}]
   accepted jsonb not null default '[]' check (jsonb_typeof(accepted) = 'array' and pg_column_size(accepted) < 8000),
                                                                           -- advertències acceptades: [{regla, v, on, motiu, quan}]
   starts_on date not null default current_date,
@@ -82,7 +85,10 @@ declare i jsonb;
 begin
   for i in select x from jsonb_array_elements(new.items) x loop
     if coalesce(i ->> 'ex', '') !~ '^[a-z0-9-]{1,40}$' or jsonb_typeof(i -> 'h') is distinct from 'object' then raise exception 'EXERCICI'; end if;
-    if coalesce(i #>> '{dosi,u}', '') not in ('rep','s','min','resp','m','contacte') or i #> '{dosi,q}' is null or i #> '{dosi,q}' = 'null' then raise exception 'DOSI'; end if;
+    if coalesce(i #>> '{dosi,u}', '') not in ('rep','s','min','resp','m','contacte') or i #> '{dosi,q}' is null or i #> '{dosi,q}' = 'null' or i #> '{dosi,ser}' is null or i #> '{dosi,ser}' = 'null' then raise exception 'DOSI'; end if;
+    if coalesce(i #>> '{dosi,per}', '') not in ('total','costat','cama','peu','braç','posició','sentit','cama i sentit') then raise exception 'PER'; end if;
+    if coalesce(i #>> '{dosi,fi}', '') not in ('quantitat','tecnica','velocitat','respiracio') then raise exception 'FI'; end if;  -- la fallada no hi és
+    if coalesce(i ->> 'obj', '') = '' or i ->> 'variant' is null then raise exception 'OBJECTIU'; end if;
     if coalesce(i ->> 'mode', '') not in ('sol','adult','entrenador') then raise exception 'MODE'; end if;
     if public.prep_restricted(new.swimmer_key, i ->> 'ex') then raise exception 'RESTRICCIO'; end if;
   end loop;
@@ -121,8 +127,8 @@ create policy "afegir" on public.prep_ends for insert to authenticated with chec
 
 -- El que veu el nedador: els seus exercicis vigents i prou. Sense rutina, objectiu, advertències ni qui ho ha posat, i sense res que ara tingui restringit.
 create function public.my_prep() returns jsonb language sql stable security definer set search_path = '' as $$
-  select coalesce(jsonb_agg(jsonb_build_object('ex', i -> 'ex', 'nom', i -> 'nom', 'com', i -> 'com', 'no', i -> 'no', 'mode', i -> 'mode',
-      'dosi', jsonb_build_object('ser', i #> '{dosi,ser}', 'q', i #> '{dosi,q}', 'u', i #> '{dosi,u}', 'per', i #> '{dosi,per}', 'des', i #> '{dosi,des}', 'resist', i #> '{dosi,resist}')) order by p.id, n), '[]')
+  select coalesce(jsonb_agg(jsonb_build_object('ex', i -> 'ex', 'variant', i -> 'variant', 'nom', i -> 'nom', 'com', i -> 'com', 'no', i -> 'no', 'mode', i -> 'mode',
+      'dosi', jsonb_build_object('ser', i #> '{dosi,ser}', 'q', i #> '{dosi,q}', 'u', i #> '{dosi,u}', 'per', i #> '{dosi,per}', 'des', i #> '{dosi,des}', 'resist', i #> '{dosi,resist}', 'mant', i #> '{dosi,mant}', 'exc', i #> '{dosi,exc}', 'fi', i #> '{dosi,fi}')) order by p.id, n), '[]')
   from public.prep_prescriptions p cross join lateral jsonb_array_elements(p.items) with ordinality x(i, n)
   where p.swimmer_key = public.my_swimmer_id() and p.starts_on <= current_date and p.review_on > current_date
     and not exists (select 1 from public.prep_ends e where e.prescription_id = p.id)

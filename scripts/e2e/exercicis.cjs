@@ -32,7 +32,10 @@ const assert=require('assert'),{engega,mobil,chromium}=require('./servidor.cjs')
   const q=await obre('mar@example.com','videos'),l=await ids(q);assert.deepEqual([...l].sort(),F.filter(f=>f.grup!=='club'&&f.petits&&f.aut!=='prescriu').map(f=>f.id).sort());
   ok('Petits: '+l.length+' fitxes, les de la seva edat');
   const c=await obre('pau@example.com','cEx');assert.equal((await ids(c)).length,33);await c.click('.pest [data-et="club"]');assert.equal((await ids(c)).length,23);assert(await cap(c));
-  await c.locator('.carta').first().click();await c.waitForSelector('#fx[open]');await c.click('.tec summary');assert(/pendent de Nereu/.test(await c.locator('.tec').innerText()));await c.selectOption('.dform [name=perfil]','fm');assert(/no és compatible/.test(await c.locator('.dres').innerText()));assert(await cap(c,'#fx'));await c.click('[data-etanca]');
+  await c.locator('.carta').first().click();await c.waitForSelector('#fx[open]');await c.click('.tec summary');{const t=await c.locator('.tec').innerText();for(const x of[/pendent que la confirmi/,/Posició i suports/i,/Autorització individual/i,/La prescripció no substitueix la supervisió/,/falta la teva|Nereu/i])assert(x.test(t),x+'')}await c.selectOption('.dform [name=perfil]','fm');assert(/no és compatible/.test(await c.locator('.dres').innerText()));assert(await cap(c,'#fx'));await c.click('[data-etanca]');
+  // Totes les fitxes, amb la part tècnica oberta: es pinten senceres i caben a la pantalla.
+  for(const f of F){await c.click(`.pest [data-et="${f.grup==='club'?'club':'casa'}"]`);await c.locator(`.carta[data-ex="${f.id}"]`).click();await c.click('.tec summary');const t=await c.locator('.tec').innerText();assert(!/undefined|\[object|null/.test(t),f.id+': '+(t.match(/.*(undefined|\[object|null).*/)||[''])[0]);assert(await cap(c,'#fx'),f.id+' surt de la pantalla');await c.click('[data-etanca]')}
+  await c.click('.pest [data-et="club"]');
   await c.click('.mes summary');await c.selectOption('[data-efil=est]','sortida');const es=await ids(c);assert(es.includes('salt-vertical')&&es.length<23,'filtre per estil');ok('Entrenador: 33 i 23 fitxes');
   assert(!srv.crides.includes('exercises'),'ja no es llegeix la taula antiga');
   assert.deepEqual(falten,[],'fitxers que falten');assert.deepEqual(errs,[],'errors a la pàgina');console.log('Exercicis: tot correcte')}

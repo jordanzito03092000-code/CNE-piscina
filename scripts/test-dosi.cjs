@@ -3,16 +3,19 @@ const a=require('assert'),D=require('../shared/dosi.js'),{FITXES:F}=require('../
 a.deepEqual(Object.keys(B.BIO).sort(),F.map(f=>f.id).sort(),'cada fitxa té classificació, i cap de més');
 const AR=B.AREES.map(x=>x[0]),RE=B.REGIONS.map(x=>x[0]);
 for(const f of F){const b=B.BIO[f.id],i=f.id;a(b.arees.length&&b.arees.every(x=>AR.includes(x)),i+' àrea');a(RE.includes(b.reg),i+' regió');a(B.PATRONS[b.pat]&&b.sec.every(x=>B.PATRONS[x]&&x!==b.pat),i+' patrons');a([1,2,3].includes(b.dif),i+' dificultat');a(b.fam,i+' família');
- a(b.apt.length&&b.apt.every(k=>P[k])&&b.obj===b.apt[0],i+' objectius');a(b.mov.length&&b.mov.every(m=>m[0]&&m[1])&&b.motors.length&&b.pla&&b.fases.length&&b.fases.every(m=>m[0]&&m[1]),i+' biomecànica');
- for(const r of b.req)a(r.t&&typeof r.o==='boolean'&&(!r.ex||B.BIO[r.ex]&&r.ex!==i),i+' prerequisit');
- for(const k of['facil','exigent'])if(b[k])a(B.BIO[b[k]]&&b[k]!==i,i+' variant '+b[k]);
+ a(b.apt.length&&b.apt.every(k=>P[k])&&b.obj===b.apt[0],i+' objectius');a(b.mov.length&&b.mov.every(m=>m[0]&&m[1])&&(b.motors.length||b.motNota)&&b.pla&&b.pos&&b.sup.length&&b.fases.length&&b.fases.every(m=>m[0]&&m[1]),i+' biomecànica');
+ // Un múscul que s'estira no és un motor.
+ if(b.pat==='flx')a(b.tei.length,i+': falta què s\'estira');for(const m of b.tei)a(!b.motors.includes(m),i+': '+m+' surt com a motor i com a estirat');
+ for(const r of b.req)a(r.t&&['tec','mat','ses'].includes(r.k)&&typeof r.o==='boolean'&&(!r.ex||B.BIO[r.ex]&&r.ex!==i),i+' prerequisit');
+ for(const[k,x]of b.rel)a(B.LLIGAMS[k]&&B.BIO[x]&&x!==i,i+' relació '+k+' '+x);
+ if(b.vars.some(v=>v.def))a.equal(b.vars.filter(v=>v.def).length,1,i+' una sola variant de referència');for(const v of b.vars)a(v.id&&v.t&&(!v.apt||v.apt.every(k=>P[k])),i+' variant '+v.id);
  // Cada relació és exercici → capacitat → habilitat. «Suport científic» demana una font llegida, amb població i límits.
- for(const t of b.transf){a(B.CAPACITATS[t.c]&&B.ESTILS[t.e]&&B.HABILITATS[t.h]&&B.GRAUS[t.g],i+' transferència '+t.r);a(!t.lim||t.g===1,i+' «limitat» només és un matís del suport científic');if(t.g===1)a(t.f.length,i+': el grau 1 demana una font');if(t.h==='impuls'&&t.e==='viratge'&&t.g===1)a(t.lim,i+': en el viratge el suport és limitat')}
+ for(const t of b.transf){a(B.CAPACITATS[t.c]&&B.ESTILS[t.e]&&B.HABILITATS[t.h]&&B.GRAUS[t.g],i+' transferència '+t.r);a(t.mec&&t.vari&&t.lim&&B.ABAST[t.abast],i+': cada relació diu mecanisme, abast, què es miraria a l\'aigua i límits');a(!t.sl||t.g===1,i+' «limitat» només és un matís del suport científic');if(t.g===1)a(t.f.length,i+': el grau 1 demana una font');if(t.h==='impuls'&&t.e==='viratge'&&t.g===1)a(t.sl,i+': en el viratge el suport és limitat')}
  a.equal(b.pat==='flx',b.apt.includes('flex'),i+' estirament');if(b.pat==='flx')a.deepEqual(b.apt,['flex']);if(b.apt.includes('pot'))a.equal(b.pat,'sal');
  if(f.grup!=='club')a(!P[b.obj].presc&&!b.apt.some(k=>P[k].presc),i+': objectiu exigent en una fitxa de nedador');
  const p=B.PASSOS[i];a(p.length===3&&p.every(t=>t>=0&&t<15),i+' passos');
  // La dosi estructurada diu el mateix que la que es veu.
- const d=b.dosi,nums=s=>(s.match(/\d+/g)||[]).map(Number);a.equal(d.presc,f.dosi.startsWith('La posa'),i+' prescripció');a(D.UNITATS[D.unitat(d)],i+' unitat');
+ const d=b.dosi,nums=s=>(s.match(/\d+/g)||[]).map(Number);a.equal(d.presc,f.dosi.startsWith('La posa'),i+' prescripció');a(D.UNITATS[d.u]&&D.FACTOR[d.per],i+' unitat i a què correspon');a.deepEqual(d.tot,D.total(d),i+' total');
  if(!d.presc){a.deepEqual(new Set([...(d.ser||[]),...d.q].filter(n=>nums(f.dosi).includes(n))),new Set([...d.q,...d.ser.filter(n=>n!==1||/^1 /.test(f.dosi)&&f.dosi.includes('×'))]),i+' dosi '+f.dosi);
   if(/ s( |$)/.test(f.dosi)&&!/contraccions/.test(f.dosi))a.equal(d.u,'s',i);if(/minut/.test(f.dosi))a.equal(d.u,'min',i);if(/respiracions/.test(f.dosi))a.equal(d.u,'resp',i);if(/per costat/.test(f.dosi))a.equal(d.per,'costat',i);if(/sentit/.test(f.dosi))a(/sentit/.test(d.per),i)
   // La dosi revisada mana: no surt mai com a errònia, tampoc quan queda fora del rang general.
@@ -25,13 +28,21 @@ const c=p=>D.comprova(p,B.BIO[p.ex]),net=r=>a.deepEqual([r.errors,r.avisos],[[],
 a(c({ex:'pectoral',perfil:'fm',prescrit:true,rir:2,resist:'x'}).errors.length,'força màxima en un estirament');
 a(c({ex:'flexions',perfil:'fm',ser:3,q:3,des:180,prescrit:true}).avisos.some(x=>/per si soles/.test(x)),'tres flexions no són força màxima');
 a(c({ex:'flexions',perfil:'fm',ser:3,q:4,des:180,rir:2,resist:'Llast'}).errors.some(x=>/prescripció/.test(x)),'sense prescripció, no');
-net(c({ex:'flexions',perfil:'fm',ser:3,q:4,des:180,rir:2,resist:'Llast',prescrit:true}));
+net(c({ex:'flexions',perfil:'fm',ser:3,q:4,des:180,rir:2,resist:'Llast',prescrit:true}));net(c({ex:'flexions',perfil:'fm',ser:3,q:4,des:180,intens:'alta',resist:'Llast',prescrit:true}));a.deepEqual(c({ex:'flexions',perfil:'fm',ser:3,q:4,des:300,rir:2,resist:'Llast',prescrit:true}).avisos,[],'2-4 minuts o més');
+a(c({ex:'flexions',perfil:'fg',ser:1,q:6,fi:'fallada'}).errors.some(x=>/fallada/.test(x)));
 a(c({ex:'salt-vertical',perfil:'pot',ser:3,q:4,u:'contacte',des:30,prescrit:true}).avisos.some(x=>/Descans/.test(x)),'potència amb poc descans');
 let r=c({ex:'planxa-frontal',perfil:'iso',u:'rep',ser:2,q:20});a(/No es converteix/.test(r.avisos.join()),'segons i repeticions no es barregen');
-r=c({ex:'esquat',perfil:'fg',ser:2,q:8,des:60});net(r);a(/dosi revisada/.test(r.infos.join()));a(c({ex:'esquat',perfil:'fg',ser:2,q:20,des:60}).avisos.length,'fora de la dosi revisada');
+r=c({ex:'esquat',perfil:'fg',ser:2,q:8,des:60});net(r);a(/dosi de referència/.test(r.infos.join()));a(c({ex:'esquat',perfil:'fg',ser:2,q:20,des:60}).avisos.length,'fora de la dosi de la fitxa');
 r=c({ex:'esquat',perfil:'fg'});a(/No es pot valorar/.test(r.infos[0])&&!r.avisos.length,'sense dades no es jutja');a(c({ex:'esquat',perfil:'fg',ser:2,q:8}).infos.includes('No consta el descans.'));a(D.comprova({},{apt:['act']}).errors.length);
-r=c({ex:'cercles-maluc',perfil:'mob',ser:1,q:5,u:'rep',per:'cama'});a(r.avisos.length,'per cama no és el mateix que per cama i sentit');
+r=c({ex:'cercles-maluc',perfil:'mob',ser:1,q:5,u:'rep',per:'cama'});a(/per cama i sentit/.test(r.avisos.join()),'per cama no és el mateix que per cama i sentit');
+// Correccions de dades del dictamen: totals, segons aguantats i unitats.
+const S=id=>B.BIO[id].dosi;a.deepEqual([S('dead-bug').per,S('dead-bug').tot],['costat',[10,12]]);a.deepEqual(S('bird-dog').mant,[3]);a.deepEqual(S('adductors-pilota').mant,[5]);a.deepEqual([S('cercles-maluc').per,S('cercles-maluc').tot],['cama i sentit',[20]]);a.equal(S('t-i-w').per,'posició');a(S('pont-glutis').mant&&S('puntes-peu').exc);a.equal(S('aterratge').u,'rep');
+a.deepEqual([P.fg.ser,P.fr.ser,P.fm.mes,P.pot.mes,P.pot.us],[[1,3],[1,3],true,true,['rep','contacte']]);
+// Relacions que Nereu va fer treure.
+for(const k of['flexions','flexions-paret'])a(!B.BIO[k].transf.some(t=>t.h==='recobrament'||t.h==='traccio'),k+' no té relació amb el recobrament ni la tracció');a(!B.BIO['rotacio-activa'].apt.some(k=>['fg','fm','hip','fr'].includes(k)),'rotació sense càrrega: mobilitat i control');
+// Una prescripció ha de portar la dosi sencera, i no s'acaba en la fallada.
+const pr={ser:2,q:5,u:'rep',per:'total',des:60,fi:'tecnica'},falta=(o,k='fg')=>D.completa({...pr,...o},k);a.deepEqual(falta({}),[]);a.deepEqual(falta({ser:1,des:null}),[]);for(const[o,t]of[[{ser:null},/sèries/],[{q:null},/quantitat/],[{q:[8,6]},/quantitat/],[{u:'voltes'},/unitat/],[{per:''},/per costat/],[{des:null},/descans/],[{fi:'fallada'},/s'acaba/]])a(t.test(falta(o).join()),JSON.stringify(o));a.equal(falta({},'fm').length,2);a.deepEqual(falta({resist:'x',rir:3},'fm'),[]);a.equal(falta({},'pot').length,1);
 // Qui mana: restricció, prescripció, dosi específica validada, rang.
-const e=B.BIO.esquat.dosi,pr={ser:1,q:5,u:'rep'};a.equal(D.resol({restriccions:[{t:'Exercici aturat'}],prescripcio:pr,especifica:e,validada:true,perfil:'fg'}).origen,'restriccio');a.equal(D.resol({restriccions:[{t:'x'}],prescripcio:pr}).dosi,null,'una prescripció no treu una restricció');
-a.equal(D.resol({prescripcio:pr,especifica:e,validada:true}).dosi,pr);a.equal(D.resol({especifica:e,validada:true}).origen,'especifica');r=D.resol({especifica:e,validada:false,perfil:'fg'});a.deepEqual([r.origen,r.dosi],['orientatiu',null],'el rang general no es dona com a dosi');a.equal(D.resol({especifica:B.BIO['salt-vertical'].dosi,validada:true,perfil:'pot'}).dosi,null);
+const e=S('esquat');a.equal(D.resol({restriccions:[{t:'Exercici aturat'}],prescripcio:pr,especifica:e,validada:true,perfil:'fg'}).origen,'restriccio');a.equal(D.resol({restriccions:[{t:'x'}],prescripcio:pr,perfil:'fg'}).dosi,null,'una prescripció no treu una restricció');
+a.equal(D.resol({prescripcio:pr,especifica:e,validada:true,perfil:'fg'}).dosi,pr);r=D.resol({prescripcio:{q:5},especifica:e,validada:true,perfil:'fg'});a.deepEqual([r.origen,r.dosi],['incompleta',null],'una prescripció incompleta no cau a la dosi de la fitxa');a.equal(D.resol({especifica:e,validada:true}).origen,'especifica');r=D.resol({especifica:e,validada:false,perfil:'fg'});a.deepEqual([r.origen,r.dosi],['orientatiu',null],'el rang general no es dona com a dosi');a.equal(D.resol({especifica:S('salt-vertical'),validada:true,perfil:'pot'}).dosi,null);
 console.log('dosi: proves correctes');
