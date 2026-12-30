@@ -2,6 +2,15 @@
 
 Els canvis que veuen els usuaris també són a `shared/novetats.js`.
 
+## Pendent de publicar · Planificació més curta
+
+Sense canvis a Supabase ni als criteris.
+
+- La planificació s'obre a la setmana. L'any passa a dir-se «Temporada».
+- L'entrenament del dia surt just sota la setmana. Els ajustos, els ritmes de cada nedador, el canvi del dia i el resum de la setmana queden plegats, a un toc.
+- «Prepara els dies que falten»: una proposta per a cada dia i categoria sense entrenament, amb els mateixos criteris que d'una en una. No es desa res fins que l'entrenador ho confirma i es pot desfer. Els entrenaments «per validar» no hi entren.
+- El total de la setmana porta ≈ si una part encara és estimada pel cicle.
+
 ## 2026-12-29 · CNE Nedadors, fase 2
 
 Criteri contrastat amb Nereu. Necessita `nedadors/desenvolupament.sql` a Supabase (marxa enrere: `desenvolupament.down.sql`). Sense el SQL, l'app funciona igual que a la fase 1.

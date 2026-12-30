@@ -87,3 +87,12 @@
 .ses-rv{margin:16px 0;padding-top:14px;border-top:1px solid var(--border)}.ses-rv h4{margin:0 0 6px;font-size:16px}.ses-rv h5{margin:12px 0 4px;font-size:14px;color:var(--muted)}.ses-rv h5.mal{color:#b42318}.ses-rv h5.av{color:#8a5300}.ses-rv ul{margin:0;padding-left:18px}.ses-rv li{margin:4px 0;font-size:15px}.ses-n.av{color:#8a5300;font-weight:600}
 
 .ses-cnd summary{min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer}.ses-cnd summary b{flex:1;min-width:0!important;text-align:right!important;font-size:15px!important;font-weight:600;color:var(--muted)}.ses-cnd summary::after{content:'›';font-size:20px;color:var(--muted)}.ses-cnd[open] summary::after{transform:rotate(90deg)}.ses-cnd .lbl{display:block;margin:12px 0 6px}.ses-cnd .lbl em{font-weight:400;font-style:normal;color:var(--muted);text-transform:none;letter-spacing:0}.ses-cnd .chips button{width:auto!important;font-size:15px!important;padding:0 14px!important}.ses-cnd .link{margin-top:10px}.ses-ct{color:var(--muted)}
+
+/* Setmana curta: el que no es mira cada dia queda plegat */
+.pl-dins>.card{background:none;border:0;box-shadow:none;padding:16px 0 0;margin:16px 0 0;border-top:1px solid var(--border);border-radius:0}
+.pl .gw-t{margin:12px 0 4px}.ses-t .ses-w{margin:4px 0 12px}.ses-pub{margin:10px 0 0}.ses-aj{margin-top:4px;padding-bottom:12px;border-bottom:1px solid var(--border)}.ses-rb{min-height:44px;padding:0;margin-top:8px}
+.ses-pr{scroll-margin-top:70px}.ses-pr h4{margin:18px 0 0;font-size:15px;color:var(--muted)}.ses-pr>.as-w:not(.ghost){margin-top:18px}
+.pr-i{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:4px 10px;align-items:start;padding:10px 0;border-bottom:1px solid var(--border)}.pr-i.no details{opacity:.55}.pr-c{width:44px;padding:0;font-size:20px}.pr-c[aria-checked=true]{background:var(--brand);color:#fff}.pr-a{padding:0 12px;font-size:15px}
+.pr-i summary{list-style:none;cursor:pointer;min-height:44px}.pr-i summary::-webkit-details-marker{display:none}.pr-i summary>*{display:block}.pr-i small{color:var(--muted);font-size:14px}.pr-i details[open]{grid-column:1/-1;grid-row:2}.pr-i details[open]~.pr-a{grid-column:3;grid-row:1}.pr-v{grid-column:1/-1}.pr-v .ses-v{margin:4px 0}
+.gw-mes>summary{list-style:none}.gw-mes>summary::-webkit-details-marker{display:none}.gw-mes>summary::after{content:"›";margin-left:auto;font-size:22px;transition:transform .15s}.gw-mes[open]>summary::after{transform:rotate(90deg)}
+.ses-viu+.as-w{margin-top:10px}

@@ -145,6 +145,10 @@ La duresa de «Com estàs» només arriba a la planificació com a mitjana de gr
 
 5. Si el servidor rebutja una fila, les altres s'envien igual. L'error es queda escrit a la capçalera, a Ajustos i a la planificació fins que s'arregla, i es torna a provar cada cop més espaiat.
 
+### Preparar una setmana
+
+`calculaPrep` a `sessions.js` demana una proposta per a cada dia i categoria sense entrenament, sobre una còpia dels dies del pla: cada proposta ja compta amb les anteriors. La còpia es llença i només `fesPrep('prd')` desa, en un sol canvi que es pot desfer.
+
 ### La planificació d'una temporada
 
 Abans tots els entrenaments anaven dins de la fila del pla. El servidor no accepta plans de 300 kB o més i, amb tres categories, s'hi arribava als dos mesos: el pla deixava d'enviar-se i ningú ho deia. Ampliar el límit només ho hauria endarrerit.
