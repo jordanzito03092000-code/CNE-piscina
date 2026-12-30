@@ -2,7 +2,7 @@
 
 Els canvis que veuen els usuaris també són a `shared/novetats.js`.
 
-## Pendent de publicar · Planificació més curta
+## 2026-12-30 · Planificació més curta
 
 Sense canvis a Supabase ni als criteris.
 
