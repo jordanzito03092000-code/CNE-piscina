@@ -70,11 +70,14 @@ L'**executat** no entra mai a l'ordre: amb 3 repeticions en 6 setmanes i totes l
 
 ### Exercicis en sec (CNE Nedadors)
 
-- `nedadors/exercicis-dades.js`: les 56 fitxes. `grup` diu on surt (`sol`, `casa`, `club`), `aut` quin permís cal i `petits` si és per a Prebenjamí i Benjamí. `DOSI_SIGNADA` és buit fins que l'entrenador responsable signa cada quantitat.
+- `nedadors/exercicis-dades.js`: les 56 fitxes. `grup` diu on surt (`sol`, `casa`, `club`), `aut` quin permís cal i `petits` si és per a Prebenjamí i Benjamí. Les aprovacions són a `exercicis-validacions.js`.
 - `nedadors/exercicis.js`: catàleg i fitxa. El filtre de qui veu què és `veu()`. És presentació, no seguretat: els textos són públics i no porten cap dada de ningú.
 - `nedadors/ex3d/`: `id-0.mp4` i `id-1.mp4` (els dos angles, amb la mateixa línia de temps), `id-0.jpg` i `id-1.jpg`, `id-f1` a `id-f3` (passos) i `id-no` (error). Fets amb figura MakeHuman (CC0) i Blender. El `sw.js` els desa quan es miren; si es refan, cal pujar `MEDIA`.
-- `nedadors/exercicis-bio.js`: classificació de cada fitxa (cinc àrees, regió, articulacions, patró, músculs, objectius compatibles, relació amb la natació amb el seu grau), estat de cada part i moment de cada pas del vídeo. Una fitxa pot sortir a diverses àrees; només n'hi ha una.
-- `shared/dosi.js`: perfils de dosificació de referència i comprovació de coherència. Diu què no té sentit i què surt de la referència. No proposa càrregues ni les augmenta.
+- `nedadors/exercicis-bio.js`: classificació de cada fitxa: àrees, família, patrons principal i secundaris, moviments, plans, motors, contracció per fase, objectius, prerequisits i dosi estructurada. La transferència va d'exercici a capacitat i a habilitat, amb el grau de cada relació i les fonts (`EX_FONTS`: població, límits i què se n'ha llegit).
+- `nedadors/exercicis-validacions.js`: registre d'aprovacions, que només creix. Cada una porta la petjada del que es va aprovar (`shared/versions.js`): si canvia una part, només cau l'aprovació d'aquella part. Per firmar, `node scripts/petjades.cjs dosi` dona les petjades d'ara.
+- `shared/dosi.js`: qui mana (restricció, prescripció, dosi revisada, rang general) i comprovació de coherència. No converteix unitats, no proposa càrregues ni les augmenta.
+- `shared/avisos-sec.js`: regles del futur constructor de rutines, amb identificador, versió i font. Cap pantalla el carrega encara. Si falten dades, un bloqueig es manté i una advertència diu que no es pot valorar.
+- `nedadors/preparacio.sql`: proposta no aplicada per a rutines i prescripcions. Les prescripcions no es reescriuen: guarden una còpia congelada i se substitueixen. No desa cap motiu de salut.
 - No desa res, no crida Supabase i no toca el pla. La taula `exercises` ja no es fa servir.
 
 ### Condicions de cada sèrie
@@ -192,7 +195,7 @@ El detall per nedador és a la sessió en directe, que només veu l'entrenador q
 
 El 28 de desembre es va comparar l'esquema de producció amb el que surt dels fitxers d'aquí: columnes, funcions, polítiques i disparadors de `public`. Coincideix, també després d'aplicar `acces` i `nuvol`. S'hi han afegit les polítiques d'exercicis, que només eren a producció.
 
-Ordre dels fitxers SQL: `supabase` → `exercicis-prod` → `assistencia` → `planificacio` → `perfil` → `acces` → `nuvol`. Tots estan aplicats. `setmanes` és una proposta i no ho està.
+Ordre dels fitxers SQL: `supabase` → `exercicis-prod` → `assistencia` → `planificacio` → `perfil` → `acces` → `nuvol`. Tots estan aplicats. `setmanes` i `preparacio` són propostes i no ho estan.
 
 ## Publicació
 

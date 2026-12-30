@@ -45,7 +45,7 @@ Condició: prou setmanes de llistes, sessions en directe i tests. Sense dades no
 **Exercicis en 3D**, publicats el 30 de desembre de 2026. Falta:
 
 - Prova de comprensió amb nedadors de diferents categories i repàs de les animacions per part de Nereu.
-- Signatura de les quantitats per l'entrenador responsable (`DOSI_SIGNADA`).
+- Signatura de les quantitats per l'entrenador responsable (`nedadors/exercicis-validacions.js`).
 - Rutines, tria i permís individual dins de l'app, que necessiten SQL **(cal aprovació)**.
 
 ## 4. Nereu amb la base de coneixement
