@@ -155,7 +155,7 @@ window.sesTeoric=(k,i,pool)=>{const s=S.swimmers.find(s=>nsKey(s)===k);return s?
 window.sesFitxaNereu=(x,i,cat)=>{const[t,cl]=orig(x.o),desat=S.own.some(l=>l.id===idN(x,cat));return`<details class="ses-nr gz-${x.z}"><summary><span><small><b class="zc-${x.z}">${esc(zoneName(x.z))}</b> · ${Q.met(X.metres(x.s))} · ${mins(x.G.dur)}</small><strong>${esc(x.s.n)}</strong><em>${esc(curtP(x.s))}</em><span>${esc(x.per)}</span></span></summary>${cos(x.s,x.G,false)}<p class="small muted">${x.o.id?`De la biblioteca${cl==='pv'?', encara per validar':''}`:'Proposta de Nereu, per revisar abans de fer-la servir'}.</p>${x.o.id?`<a class="btn ghost" href="#entrenaments/${encodeURIComponent(x.o.id)}">Obre’l a la biblioteca</a>`:`<button type="button" class="ghost as-w" data-nrdesa="${i}"${desat?' disabled':''}>${desat?'✓ A la biblioteca':'Desa’l a la biblioteca'}</button>`}</details>`};
 const idN=(x,cat)=>'own-nr-'+fold([x.s.e,x.f.est,x.f.refs.join('-'),x.f.m,cat].join('-')).replace(/\W+/g,'-');
 window.sesDesaNereu=(x,cat,prova)=>{const id=idN(x,cat);S.own=[{id,name:[x.s.n,prova,cat].filter(Boolean).join(' · '),type:x.z==='MIX'?'AEM':x.z,style:x.f.est,text:X.text(x.s,x.G),cats:[cat]},...S.own.filter(q=>q.id!==id)];save();toast('Desat a la biblioteca.')};
-window.sesPosades=(p,d)=>Object.entries(p.days[d]?.ses||{});
+window.sesPosades=(p,d)=>Object.entries(p.days[d]?.ses||{}).filter(([k])=>!FISIC.esFis(k));
 
 // ——— Preparar la setmana: una proposta per a cada dia i categoria que falta. No es desa res fins que l'entrenador ho confirma. ———
 // Cada dia té en compte els que ja s'han proposat abans, com si fossin posats: mateixos criteris que en fer-ho d'un en un.
@@ -207,7 +207,7 @@ main.addEventListener('click',e=>{const b=e.target.closest('[data-ses]');if(!b||
  if(k==='altres'){P={...(P&&P.d===a.x.d&&P.cat===a.g.id?P:{d:a.x.d,cat:a.g.id}),ll:(P?.ll||0)+1};Q.pinta();main.querySelector('.ses-h')?.scrollIntoView({block:'start',behavior:'smooth'})}
  else if(k==='mostra'){P={d:a.x.d,cat:a.g.id,ll:0,fora:s?.e};msg='';Q.pinta()}
  else if(k==='tanca'){P=null;Q.pinta()}
- else if(k==='posa'){const{l,cc}=propostes(a.m,a.x,a.g,a.c),e=l[+v],q=X.copia(e.s);delete q.o;const vell=a.s;if(vell?.abs)q.abs=vell.abs;P=null;msg='';obert='';posa(a,q,`Entrenament posat a ${diaNom(a.x.d)}`,o=>{if(cc.z!==a.c.z&&Object.keys(o.ses).length===1){o.ty=cc.z;o.z=AZ[cc.z]||cc.z;delete o.r}},e.o.font==='nou'&&!e.o.val?.t&&e.o.id);main.querySelector('.ses')?.scrollIntoView({block:'start'})}
+ else if(k==='posa'){const{l,cc}=propostes(a.m,a.x,a.g,a.c),e=l[+v],q=X.copia(e.s);delete q.o;const vell=a.s;if(vell?.abs)q.abs=vell.abs;P=null;msg='';obert='';posa(a,q,`Entrenament posat a ${diaNom(a.x.d)}`,o=>{if(cc.z!==a.c.z&&Object.keys(o.ses).filter(k=>!FISIC.esFis(k)).length===1){o.ty=cc.z;o.z=AZ[cc.z]||cc.z;delete o.r}},e.o.font==='nou'&&!e.o.val?.t&&e.o.id);main.querySelector('.ses')?.scrollIntoView({block:'start'})}
  else if(!s)return;
  else if(k==='viu'){const c=window.liveCur?.();if(c?.pla&&[c.pla.g,c.pla.d,c.pla.cat].join('|')===clauPla(a.m,a.x,a.g))window.liveObre();else comencaDirecte(a)}
  else if(k==='veu')window.liveVeu(v,()=>Q.pinta());

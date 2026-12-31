@@ -321,9 +321,9 @@ function parseTraining(text){const blocks=[];let cur=null;
  return blocks}
 const metres=blocks=>blocks.reduce((n,b)=>n+b.items.reduce((k,i)=>k+i.reps*i.dist,0),0);
 const forCat=(l,c)=>!c||!l.cats||!l.cats.length||l.cats.includes(c);
-function drawLibrary(){
+function drawLibrary(){if(window.fisLib?.())return;
  const q=fold(S.libQ||'');
- $('#main').innerHTML=`${typeof planCap==='function'?planCap():''}<input type="search" class="search" id="libQ" placeholder="Cerca: 100, braça, viratges…" value="${esc(S.libQ||'')}" aria-label="Cerca entrenaments">
+ $('#main').innerHTML=`${typeof planCap==='function'?planCap():''}${window.fisSeg?.()||''}<input type="search" class="search" id="libQ" placeholder="Cerca: 100, braça, viratges…" value="${esc(S.libQ||'')}" aria-label="Cerca entrenaments">
  <div class="chips" id="libTypes" style="margin-bottom:10px">${LIB_TYPES.map(([v,l])=>`<button class="chip" data-v="${v}" aria-pressed="${v===S.libType}">${l}</button>`).join('')}</div>
  <div class="field"><select id="libCat" aria-label="Categoria"><option value="">Totes les categories</option>${CATS.map(c=>`<option${c===S.libCat?' selected':''}>${c}</option>`).join('')}</select></div>
  <div class="as-two field"><a class="btn ghost" href="#tests">Tests de control</a><a class="btn ghost" href="#nereu">Pregunta a Nereu</a></div>
