@@ -32,7 +32,7 @@
   return{min:Math.round(m(a0(ser),a0(q),s[0],a0(des))),max:Math.round(m(a1(ser),a1(q),s[1],a1(des))),base:escrit?'escrit':d?'fitxa':'orientacio'}}
  const minuts=s=>Math.ceil(s/60);
  // Un bloc: suma els temps i un minut per canviar d'exercici. diu: si hi cap, si hi pot cabre o si no.
- function bloc(items,dispo){const t=items.map(i=>temps(i,i.perfil));if(t.some(x=>!x))return{falta:'l\'objectiu o la unitat d\'algun exercici'};const c=Math.max(0,items.length-1)*CANVI,min=t.reduce((s,x)=>s+x.min,c),max=t.reduce((s,x)=>s+x.max,c);return{min,max,estimat:t.some(x=>x.base!=='escrit'),diu:!dispo?'':max<=dispo*60?'hi cap':min<=dispo*60?'segons el que escriguis':'no hi cap',text:items.length?`Entre ${minuts(min)} i ${minuts(max)} min`:''}}
+ function bloc(items,dispo){const t=items.map(i=>temps(i,i.perfil));if(t.some(x=>!x))return{falta:'la quantitat d\'algun exercici'};const c=Math.max(0,items.length-1)*CANVI,min=t.reduce((s,x)=>s+x.min,c),max=t.reduce((s,x)=>s+x.max,c);return{min,max,estimat:t.some(x=>x.base!=='escrit'),diu:!dispo?'':max<=dispo*60?'hi cap':min<=dispo*60?'segons el que escriguis':'no hi cap',text:items.length?`Entre ${minuts(min)} i ${minuts(max)} min`:''}}
  // Ordre d'un bloc: primer el que demana estar fresc. És el criteri habitual, i l'entrenador el pot canviar.
  const ORDRE=['mob','act','pot','tec','fm','fg','hip','fr','iso','auto','flex'],ordena=l=>[...l].sort((a,b)=>ORDRE.indexOf(a.perfil)-ORDRE.indexOf(b.perfil));
  // Una combinació per començar: patrons diferents, un exercici de cada fitxa i cap que no càpiga en el temps. Tria exercicis, no dosis: ser, q, des i resist queden buits.

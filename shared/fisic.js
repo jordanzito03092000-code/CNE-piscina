@@ -36,7 +36,7 @@
   if(!F.voltes){const r=C.bloc(b.items);return r.falta?{falta:r.falta}:{min:r.min,max:r.max,estimat:r.estimat}}
   const v=ll(b.voltes),V=v||[2,3],de=ll(b.des)||[60,90];
   if(F.feina){const k=ll(b.desEx)||[15,30];if(!num(b.feina))return{falta:'els segons de feina a cada estació'};return{min:a0(V)*n*(b.feina+a0(k))+(a0(V)-1)*a0(de),max:a1(V)*n*(b.feina+a1(k))+(a1(V)-1)*a1(de),estimat:!v||!ll(b.desEx)}}
-  const t=b.items.map(i=>C.temps({...i,ser:1,des:0},i.perfil));if(t.some(x=>!x))return{falta:'l\'objectiu o la unitat d\'algun exercici'};
+  const t=b.items.map(i=>C.temps({...i,ser:1,des:0},i.perfil));if(t.some(x=>!x))return{falta:'la quantitat d\'algun exercici'};
   const e=ll(b.desEx)||[10,30],s=k=>t.reduce((q,x)=>q+x[k],0);return{min:a0(V)*(s('min')+(n-1)*a0(e))+(a0(V)-1)*a0(de),max:a1(V)*(s('max')+(n-1)*a1(e))+(a1(V)-1)*a1(de),estimat:!v||!ll(b.des)||b.items.some(i=>!ll(i.q))}}
  function durada(fis){let min=0,max=0,estimat=false;const falta=[];for(const b of fis?.blocs||[]){const t=temps(b);if(t.falta){falta.push(`${b.n}: ${t.falta}`);continue}min+=t.min;max+=t.max;estimat||=t.estimat}return{min,max,mig:Math.round((min+max)/2),estimat,falta}}
  const minuts=t=>{const a=Math.round(t.min/60),b=Math.round(t.max/60);return a===b?`${a} min`:`${a}-${b} min`};
