@@ -46,7 +46,7 @@ Condició: prou setmanes de llistes, sessions en directe i tests. Sense dades no
 
 - Prova de comprensió amb nedadors de diferents categories i repàs de les animacions per part de Nereu.
 - Signatura de les quantitats per l'entrenador responsable (`nedadors/exercicis-validacions.js`).
-- Preparació física (branca `sistema-fisic`, sense publicar): aplicat el dictamen de Nereu sobre la quarta entrega. Falta que miri les animacions corregides en moviment i la proposta de la tanda C, provar la demostració en un iPhone, i que l'entrenador responsable signi permisos i dosis. Després, la pantalla del constructor de rutines.
+- Preparació física (branca `sistema-fisic`, sense publicar): aplicat el dictamen de Nereu sobre la quarta entrega. Falta que miri les animacions corregides en moviment i les propostes de les tandes C i D (material del club), dir quantes unitats de cada material hi ha i la tensió real de cada goma, provar la demostració en un iPhone, i que l'entrenador responsable signi permisos i dosis. Després, la pantalla del constructor de rutines.
 - Rutines, tria i permís individual dins de l'app, que necessiten SQL **(cal aprovació)**.
 
 ## 4. Nereu amb la base de coneixement

@@ -55,7 +55,7 @@
   if(especifica&&!especifica.presc&&validada)return{origen:'especifica',nivell:'validada',dosi:especifica,motius:[]};
   // El rang general orienta l'entrenador. No és una dosi per donar a ningú.
   return{origen:PERFILS[perfil]?'orientatiu':'cap',nivell:especifica&&!especifica.presc?'variant':PERFILS[perfil]?'general':'',dosi:null,motius:[especifica?.presc?'Només la pot posar l\'entrenador.':'Falta una dosi validada o prescrita.']}}
- const senseInt=P=>P.int==='velocitat'?'Falta dir la intenció de velocitat: salts fluixos no són potència.':`Les repeticions, per si soles, no permeten determinar que aquest treball sigui ${/^[aeiouh]/i.test(P.t)?'d\'':'de '}${P.t.toLowerCase()}.`;
+ const senseInt=P=>P.int==='velocitat'?'Falta dir la intenció de velocitat: un esforç fluix no és potència.':`Les repeticions, per si soles, no permeten determinar que aquest treball sigui ${/^[aeiouh]/i.test(P.t)?'d\'':'de '}${P.t.toLowerCase()}.`;
  // p: {perfil, ser, q, u, per, des, i els de CAMPS, prescrit}. bio: {apt, obj, dosi}. Torna errors (no és vàlid), avisos (decideix l'entrenador), infos i falten: el que cal per assignar-ho. Un esborrany es pot desar incomplet.
  function comprova(p,bio){const P=PERFILS[p.perfil],errors=[],avisos=[],infos=[],falten=[],F=deVariant(bio,p.variant),E=F&&!F.presc?F:null;if(!P)return{errors:['Falta l\'objectiu.'],avisos,infos,falten};
   const ref=E&&p.perfil===(bio.obj||bio.apt[0]),u=p.u||(ref?E.u:P.us[0]),per=p.per||(ref?E.per:'total'),ser=ll(p.ser),q=ll(p.q),des=ll(p.des);
