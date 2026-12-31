@@ -1,4 +1,4 @@
-// Tanda B: força i condicionament, per famílies i variants. CANDIDATES, amb les correccions del dictamen de Nereu del 31/12/2026. No és cap validació definitiva ni cap autorització per publicar.
+// Tanda B: força i condicionament, per famílies i variants. CANDIDATES, amb el plantejament metodològic acceptat per Nereu el 31/12/2026 i les correccions d'aquell dictamen. Falta validar-ne les animacions, i no és cap autorització per prescriure ni per publicar.
 // Ja són al catàleg i no es repeteixen: flexions convencionals, salt horitzontal, rem, dominada. Fora: fons de tríceps amb cadira o banc i estiraments assistits.
 // Cap pantalla les carrega: no són al catàleg, no tenen animació validada i cap dosi no està signada. Format: llegeix.js i exercicis-bio.js.
 module.exports=require('./llegeix.js')(`# flexio-inclinada | for | sup | 2 | flexions
@@ -37,7 +37,7 @@ atura: Dolor d'espatlla, de colze o de canell.
 ang: De costat / En diagonal
 acc: autoritza
 petits: no
-dec: Acceptada amb les dues variants. L'alçada és individual, i la tria l'entrenador pel que veu, no per l'edat.
+dec: Plantejament acceptat el 31/12/2026. Falta validar-ne l'animació. Acceptada amb les dues variants. L'alçada és individual, i la tria l'entrenador pel que veu, no per l'edat.
 # flexio-genolls | for | sup | 2 | flexions
 nom: Flexions amb els genolls a terra
 tip: Variant
@@ -71,7 +71,7 @@ atura: Dolor d'espatlla, de colze o de canell.
 ang: De costat / En diagonal
 acc: autoritza
 petits: no
-dec: Acceptada. L'alineació de genolls, maluc i espatlles surt a la primera consigna i es marca a l'animació.
+dec: Plantejament acceptat el 31/12/2026. Falta validar-ne l'animació. Acceptada. L'alineació de genolls, maluc i espatlles surt a la primera consigna i es marca a l'animació.
 # flexio-baixada | for | sup | 2 | flexions
 nom: Baixada de flexió controlada
 tip: Variant
@@ -106,7 +106,7 @@ atura: Dolor d'espatlla o de colze.
 ang: De costat / En diagonal
 acc: entrenador
 petits: no
-dec: Acceptada amb condicions: planxa amb els braços estesos i una flexió més fàcil, dominades. L'animació ensenya com es torna sense forçar. Poc volum: el treball excèntric pot deixar adoloriment.
+dec: Plantejament acceptat el 31/12/2026. Falta validar-ne l'animació. Acceptada amb condicions: planxa amb els braços estesos i una flexió més fàcil, dominades. L'animació ensenya com es torna sense forçar. Poc volum: el treball excèntric pot deixar adoloriment.
 # flexio-peus-elevats | for | sup | 3 | flexions
 nom: Flexions amb els peus elevats
 tip: Variant
@@ -141,7 +141,7 @@ atura: Dolor d'espatlla o quan canvia la línia del cos.
 ang: De costat / En diagonal
 acc: prescriu; entrenador
 petits: no
-dec: Prescripció i supervisió. Alçada individual, suport estable i control dels omòplats.
+dec: Plantejament acceptat el 31/12/2026. Falta validar-ne l'animació. Prescripció i supervisió. Alçada individual, suport estable i control dels omòplats.
 # crunch | for | core | 1 | crunch
 nom: Crunch controlat
 tip: Nova
@@ -178,7 +178,7 @@ atura: Dolor d'esquena o de coll.
 ang: De costat / En diagonal
 acc: autoritza
 petits: no
-dec: Acceptat. Flexionar el tronc de manera controlada no és perjudicial per si mateix. No substitueix el treball de control del tronc.
+dec: Plantejament acceptat el 31/12/2026. Falta validar-ne l'animació. Acceptat. Flexionar el tronc de manera controlada no és perjudicial per si mateix. No substitueix el treball de control del tronc.
 # crunch-invers | for | core | 2 | crunch
 nom: Crunch invers
 tip: Variant
@@ -213,7 +213,7 @@ atura: Dolor d'esquena, o si la lumbar s'arqueja en baixar.
 ang: De costat / En diagonal
 acc: autoritza
 petits: no
-dec: Acceptat. L'elevació de la pelvis és curta. La baixada en tres segons és obligatòria a la prescripció.
+dec: Plantejament acceptat el 31/12/2026. Falta validar-ne l'animació. Acceptat. L'elevació de la pelvis és curta. La baixada en tres segons és obligatòria a la prescripció.
 # planxa-alta | for esc | core | 2 | planxa-alta
 nom: Planxa amb els braços estesos
 tip: Nova
@@ -242,15 +242,15 @@ vac: banc = autoritza 1; genolls = autoritza 1; peus = entrenador 2
 cap: tronc; esc
 tr: tronc>crol.tronc:2; tronc>subaquatic.posicio:3
 dosi: 1-2 x 10-15 s/total des30-60
-vcom: genolls = Mans sota les espatlles i genolls a terra. / Genolls, maluc i espatlles fan una sola línia. / Aguanta la línia i respira.
-com: Mans sota les espatlles, dits oberts. / Empeny el terra i prem els glutis. / Aguanta la línia i respira.
+vcom: banc = Mans al suport, sota les espatlles, i cos recte. / Camina enrere fins que cap, maluc i talons fan una línia. / Aguanta la línia i respira.; genolls = Mans sota les espatlles i genolls a terra. / Genolls, maluc i espatlles fan una sola línia. / Aguanta la línia i respira.
+com: Mans sota les espatlles i puntes dels peus a terra. / Empeny el terra i prem els glutis. / Aguanta la línia i respira.
 no: Deixar caure el maluc o enfonsar-se entre les espatlles.
 si: Orella, maluc i taló, en línia.
 atura: Dolor de canell o d'espatlla, o quan el maluc cau.
 ang: De costat / En diagonal
 acc: entrenador
 petits: no
-dec: Acceptada amb les tres variants, cada una amb la seva dosi i la seva validació. La línia bona arriba fins als genolls o fins als peus, segons la variant, i l'animació ho marca.
+dec: Plantejament acceptat el 31/12/2026. Falta validar-ne l'animació. Acceptada amb les tres variants, cada una amb la seva dosi i la seva validació. La línia bona arriba fins als genolls o fins als peus, segons la variant, i l'animació ho marca.
 # planxa-pes | for esc | core | 2 | planxa-alta
 nom: Planxa amb transferències de pes
 tip: Variant
@@ -284,7 +284,7 @@ atura: Dolor de canell o d'espatlla.
 ang: De cara / De costat
 acc: entrenador
 petits: no
-dec: Acceptada. El desplaçament lateral del cos forma part del moviment. El que s'evita és el gir i la caiguda de la pelvis.
+dec: Plantejament acceptat el 31/12/2026. Falta validar-ne l'animació. Acceptada. El desplaçament lateral del cos forma part del moviment. El que s'evita és el gir i la caiguda de la pelvis.
 # planxa-tocs | for | core | 3 | planxa-alta
 nom: Tocs d'espatlla en planxa
 tip: Variant
@@ -314,14 +314,15 @@ cap: rot; tronc
 tr: rot>crol.rotacio:3; tronc>crol.tronc:2
 dosi: 1-2 x 4-5 rep/costat des60
 nota: Prerequisit de cada variant. Mans altes: aguantar bé la planxa amb les mans al mateix suport. Mans a terra: aguantar-la amb els peus a terra i fer bé els tocs amb les mans altes.
-com: Planxa amb els braços estesos, peus separats. / Toca l'espatlla contrària, a poc a poc. / Recolza la mà i canvia.
+vcom: banc = Mans al suport, cos recte i peus separats. / Toca l'espatlla contrària, a poc a poc. / Recolza la mà al suport i canvia.
+com: Mans a terra, braços estesos i peus separats. / Toca l'espatlla contrària, a poc a poc. / Recolza la mà a terra i canvia.
 no: Balancejar el maluc d'un costat a l'altre.
 si: Et podrien posar un got a l'esquena.
 atura: Dolor de canell o d'espatlla, o quan el maluc gira.
 ang: De cara / De costat
 acc: entrenador
 petits: no
-dec: Acceptades la inclinada i la de terra, amb prerequisits propis. No és la fitxa de la paret: suport, càrrega i permís són diferents.
+dec: Plantejament acceptat el 31/12/2026. Falta validar-ne l'animació. Acceptades la inclinada i la de terra, amb prerequisits propis. No és la fitxa de la paret: suport, càrrega i permís són diferents.
 # planxa-brac | for esc | core | 3 | planxa-alta
 nom: Planxa amb elevació de braç
 tip: Variant
@@ -352,14 +353,15 @@ cap: rot; tronc
 tr: rot>crol.rotacio:3; tronc>subaquatic.posicio:3
 dosi: 1-2 x 4-5 rep/costat des60 mant2
 nota: Es pot arribar a cada variant per camins diferents, segons el control de cadascú. Els tocs d'espatlla no són un pas obligatori.
-com: Planxa amb els braços estesos, peus separats. / Allarga un braç endavant, fins on no arqueges. / Espera dos segons, torna i canvia.
+vcom: genolls = Genolls a terra i separats, en línia amb maluc i espatlles. / Allarga un braç endavant, sense que el maluc es mogui. / Espera dos segons, torna i canvia.
+com: Puntes dels peus a terra i separades, braços estesos. / Allarga un braç endavant, fins on no arqueges. / Espera dos segons, torna i canvia.
 no: Arquejar la lumbar per pujar més el braç.
 si: El braç s'allarga, no s'aixeca.
 atura: Dolor d'espatlla, de canell o d'esquena.
 ang: De costat / De cara
 acc: entrenador
 petits: no
-dec: Acceptada. Ja no demana dominar els tocs d'espatlla, que són un altre exercici i no un graó.
+dec: Plantejament acceptat el 31/12/2026. Falta validar-ne l'animació. Acceptada. Ja no demana dominar els tocs d'espatlla, que són un altre exercici i no un graó.
 # planxa-rotacio | for | core | 3 | planxa-alta
 nom: Planxa amb rotació
 tip: Nova
@@ -390,16 +392,16 @@ tr: rot>crol.rotacio:3
 var: genolls = Genolls a terra [1-2 x 4 rep/costat des60]; peus* = Peus a terra [1-2 x 4 rep/costat des60]
 vac: genolls = entrenador 2; peus = entrenador 3
 dosi: 1-2 x 4 rep/costat des60
-nota: És una rotació del cos amb un sol suport de mà. No és un exercici de mobilitat toràcica. No cal arribar a posar-se del tot de costat: es gira fins on es controla.
-vcom: genolls = Planxa amb els braços estesos i els genolls a terra. / Gira pit i maluc junts, fins on controles. / Torna frenant i canvia.
-com: Planxa amb els braços estesos, peus separats. / Gira pit i maluc junts, només fins on controles. / Torna frenant i canvia.
+nota: Els peus pivoten, i a la variant de genolls roden cuixa i genoll amb la pelvis. Mai es torça el cos damunt d'un genoll fix.
+vcom: genolls = Planxa amb els braços estesos i els genolls sobre una superfície tova. / Gira pit, maluc i cuixes junts. Els genolls roden amb tu, no es queden clavats. / Torna frenant i canvia.
+com: Planxa amb els braços estesos, peus separats. / Gira pit i maluc junts, fins on controles. Els peus pivoten amb tu. / Torna frenant i canvia.
 no: Girar només el braç o deixar caure el maluc.
 si: Pit i maluc giren junts.
 atura: Dolor d'espatlla o de canell.
 ang: De cara / En diagonal
 acc: entrenador
 petits: no
-dec: Corregida: sense gir complet obligatori, amb variants de genolls i de peus, i classificada com a rotació activa del cos amb suport unilateral. Fora la relació amb la mobilitat toràcica.
+dec: Plantejament acceptat el 31/12/2026. Falta validar-ne l'animació. Corregida: sense gir complet obligatori, amb variants de genolls i de peus, i classificada com a rotació activa del cos amb suport unilateral. Fora la relació amb la mobilitat toràcica.
 # escaladors | for | core | 2 | planxa-alta
 nom: Escaladors
 tip: Nova
@@ -429,14 +431,15 @@ cap: tronc; coor
 tr: tronc>crol.tronc:2
 dosi: 1-2 x 5-6 rep/costat des60
 nota: La ràpida es prescriu amb tres dades a part: quants canvis per minut, si el peu recolza o rebota, i quin error fa parar.
-com: Planxa amb els braços estesos. / Porta un genoll cap al pit, a poc a poc. / Torna el peu enrere i canvia.
+vcom: rapid = Planxa amb els braços estesos i un genoll endavant. / Canvia les cames seguit, l'una torna mentre l'altra avança. / El maluc no bota. Si puja o baixa, para.
+com: Planxa amb els braços estesos. / Porta un genoll cap al pit, a poc a poc. / Torna el peu enrere, recolza'l i llavors canvia.
 no: Rebotar amb el maluc amunt i avall.
 si: El maluc no canvia d'alçada.
 atura: Dolor de canell, o quan el maluc comença a saltar.
 ang: De costat / En diagonal
 acc: entrenador
 petits: no
-dec: Acceptada la lenta. La ràpida demana una prescripció pròpia, amb freqüència, impacte i qualitat d'execució per separat.
+dec: Plantejament acceptat el 31/12/2026. Falta validar-ne l'animació. Acceptada la lenta. La ràpida demana una prescripció pròpia, amb freqüència, impacte i qualitat d'execució per separat.
 # esquat-amplades | for esc | inf | 1 | esquats
 nom: Esquat amb diferents amplades
 tip: Variant
@@ -449,8 +452,8 @@ for: gravetat, vertical cap avall
 stb: tronc al pla sagital; genolls i peus al frontal
 res: pes del cos
 par: amplada dels peus; orientació dels peus, a part de l'amplada; fondària
-imp: els peus empenyen el terra avall i, com més oberts, una mica enfora
-rea: el terra empeny els peus amunt i, com més oberts, una mica endins
+imp: els peus empenyen el terra avall. Obrir més els peus no vol dir, per si sol, fer més força de costat: no s'ha mesurat
+rea: el terra empeny els peus amunt
 dsp: el maluc va enrere i avall, i torna amunt
 mot: quàdriceps; gluti major
 sin: adductors, més com més oberts els peus; soli
@@ -474,7 +477,7 @@ atura: Dolor de genoll, de maluc o d'engonal.
 ang: De cara / De costat
 acc: autoritza
 petits: no
-dec: Acceptat. Amplada i orientació, separades. Ni posició de braça ni rotacions extremes.
+dec: Plantejament acceptat el 31/12/2026. Falta validar-ne l'animació. Acceptat. Amplada i orientació, separades. Ni posició de braça ni rotacions extremes.
 # gambada-lateral | for esc | inf | 2 | gambades
 nom: Gambada lateral
 tip: Nova
@@ -512,7 +515,7 @@ atura: Dolor a l'engonal o al genoll.
 ang: De cara / De costat
 acc: entrenador
 petits: no
-dec: Acceptada. Orientació natural dels peus i control del genoll. Fora la relació amb la puntada de braça.
+dec: Plantejament acceptat el 31/12/2026. Falta validar-ne l'animació. Acceptada. Orientació natural dels peus i control del genoll. Fora la relació amb la puntada de braça.
 # pont-una-cama | for | inf | 2 | pont
 nom: Pont de glutis amb una cama
 tip: Variant
@@ -551,7 +554,7 @@ atura: Rampa a la cuixa o dolor lumbar.
 ang: De costat / Des dels peus
 acc: entrenador
 petits: no
-dec: Acceptades, com a dues execucions diferents. Animació, dosi i permís separats.
+dec: Plantejament acceptat el 31/12/2026. Falta validar-ne l'animació. Acceptades, com a dues execucions diferents. Animació, dosi i permís separats.
 # frontissa-una-cama | for | inf | 2 | frontissa
 nom: Progressió de frontissa cap a una cama
 tip: Variant
@@ -582,6 +585,7 @@ cap: pfro; eq
 tr: pfro>sortida.impuls:3
 dosi: 1-2 x 5-6 rep/cama des60
 nota: Si a més desenvolupa força depèn de l'estímul real per a aquell nedador. Aquí es proposa per aprendre el patró i l'equilibri.
+vcom: una-cama = Una mà a la paret i tot el pes en una cama. / Porta el maluc enrere i deixa anar l'altra cama endarrere. La mà no deixa la paret. / Torna prement el gluti de la cama de suport.
 com: Un peu davant i l'altre darrere, de punta. / Porta el maluc enrere amb l'esquena llarga. / Torna prement el gluti de davant.
 no: Obrir el maluc cap al costat.
 si: Els dos costats de la pelvis miren a terra.
@@ -589,7 +593,7 @@ atura: Dolor lumbar o darrere de la cuixa.
 ang: De costat / Des de darrere
 acc: entrenador
 petits: no
-dec: Acceptades, com a suport asimètric i suport unilateral assistit. Afegir-hi pes seria una altra fitxa.
+dec: Plantejament acceptat el 31/12/2026. Falta validar-ne l'animació. Acceptades, com a suport asimètric i suport unilateral assistit. Afegir-hi pes seria una altra fitxa.
 # burpee-adaptat | esc for | tot | 2 | burpees
 nom: Burpee adaptat, amb suport
 tip: Nova
@@ -624,7 +628,7 @@ atura: Mareig, dolor de canell o quan es perd l'ordre.
 ang: De costat / En diagonal
 acc: entrenador
 petits: no
-dec: Acceptat: sense salt, sense flexió i caminant. Es dosifica com a tècnica.
+dec: Plantejament acceptat el 31/12/2026. Falta validar-ne l'animació. Acceptat: sense salt, sense flexió i caminant. Es dosifica com a tècnica.
 # burpee-sense-salt | for | tot | 3 | burpees
 nom: Burpee sense salt
 tip: Nova
@@ -661,7 +665,7 @@ atura: Mareig, dolor de canell o d'esquena, o quan la planxa es perd.
 ang: De costat / En diagonal
 acc: entrenador
 petits: no
-dec: Acceptat, amb la variant tècnica i la de condicionament separades. Fora l'opció de moure els dos peus alhora.
+dec: Plantejament acceptat el 31/12/2026. Falta validar-ne l'animació. Acceptat, amb la variant tècnica i la de condicionament separades. Fora l'opció de moure els dos peus alhora.
 # burpee-salt | for | tot | 3 | burpees
 nom: Burpee amb salt
 tip: Nova
@@ -689,14 +693,14 @@ rel: reg burpee-sense-salt
 cap: coor
 dosi: prescrita rep/total des60-90
 nota: Cada repetició té una recepció de salt, i es compten. No es busca mai aterrar cansat. No es competeix per repeticions ni s'arriba a la fallada. No surt a l'activació abans de l'aigua.
-com: Fes el burpee sense salt fins a recollir els peus. / Posa't estable i fes un salt petit i recte. / Aterra tou i para't abans del següent.
+com: Fes el burpee sense salt fins a recollir els peus. / Posa't estable i fes un salt petit i recte. / Aterra progressiu i tou, i para't abans del següent.
 no: Aterrar amb els genolls endins per anar més de pressa.
 si: L'última recepció és igual que la primera.
 atura: Mareig, dolor, o la primera recepció que fa soroll o perd la línia. S'acaba la sèrie encara que en quedin.
 ang: De costat / De cara
 acc: prescriu; entrenador
 petits: no
-dec: Corregit: no busca aterrar amb fatiga, només es prescriu com a condicionament i no entra a l'activació.
+dec: Plantejament acceptat el 31/12/2026. Falta validar-ne l'animació. Corregit: no busca aterrar amb fatiga, només es prescriu com a condicionament i no entra a l'activació.
 # salt-fletxa | for nat | tot | 3 | salts
 nom: Salt vertical en fletxa
 tip: Variant
@@ -727,14 +731,14 @@ cap: pot; ate
 tr: pot>sortida.impuls:2; pot>viratge.impuls:2
 dosi: prescrita contacte/total des120-180
 nota: La fletxa és de la fase de vol. Per aterrar, es desfà.
-com: Braços en fletxa, fins on no arqueges. / Impuls curt i salta recte. / En aterrar, doblega turmells, genolls i maluc, i deixa baixar els braços.
+com: Braços en fletxa, fins on no arqueges. / Impuls curt i salta recte. / En rebre, primer el davant del peu, i doblega turmells, genolls i malucs. Els braços baixen.
 no: Arquejar l'esquena, o voler aterrar recte per no perdre la fletxa.
 si: La línia és a l'aire. A terra, frenes.
 atura: Quan el salt o l'aterratge empitjora.
 ang: De costat / De cara
 acc: prescriu; entrenador
 petits: no
-dec: Corregit: línia de fletxa només en el vol, i recepció amb flexió de turmell, genoll i maluc. Suport plausible, no científic.
+dec: Plantejament acceptat el 31/12/2026. Falta validar-ne l'animació. Corregit: línia de fletxa només en el vol, i recepció amb flexió de turmell, genoll i maluc. Suport plausible, no científic.
 # salt-caixa | for | inf | 3 | salts
 nom: Salt a caixa baixa
 tip: Nova
@@ -765,11 +769,11 @@ cap: pot; ate
 tr: pot>sortida.impuls:2; pot>viratge.impuls:2
 dosi: prescrita contacte/total des120-180
 nota: L'alçada l'escriu l'entrenador per a cada nedador. Mai per edat ni per categoria. La caixa sola no garanteix un aterratge més segur ni menys càrrega.
-com: Peus a l'amplada del maluc, davant la caixa. / Salta i aterra amb els dos peus sencers dins la caixa. / Posa't dret i baixa caminant.
+com: Peus a l'amplada del maluc, davant la caixa. / Salta i aterra tou, amb els dos peus sencers sobre la caixa. / Posa't dret i baixa caminant, un peu i després l'altre.
 no: Encongir els genolls per arribar a una caixa massa alta.
 si: Els peus sencers hi caben i et quedes quiet.
 atura: Si toques la vora, dubtes o el salt empitjora.
 ang: De costat / En diagonal
 acc: prescriu; entrenador
 petits: no
-dec: Condicions: caixa estable, alçada individual, peus sencers i baixar caminant. Fora la idea que la caixa fa l'aterratge més suau.`);
+dec: Plantejament acceptat el 31/12/2026. Falta validar-ne l'animació. Condicions: caixa estable, alçada individual, peus sencers i baixar caminant. Fora la idea que la caixa fa l'aterratge més suau.`);

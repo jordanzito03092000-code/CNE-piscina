@@ -1,4 +1,4 @@
-// Tanda A: 19 fitxes candidates i 1 d'ajornada, amb les correccions del tercer dictamen de Nereu del 30/12/2026.
+// Tanda A: 19 fitxes candidates, amb les correccions del tercer dictamen de Nereu del 30/12/2026. La rotació externa a diferents alçades, que hi era ajornada, és a la tanda C des del 31/12/2026.
 // Cap pantalla les carrega: no són al catàleg, no tenen animació validada i cap dosi no està signada. Format: llegeix.js i exercicis-bio.js.
 module.exports=require('./llegeix.js')(`# cercles-alterns | esc nat | sup | 1 | cercles-bracos
 nom: Rotacions alternes de braços
@@ -238,39 +238,6 @@ ang: De cara / De costat
 acc: sol
 petits: sí
 dec: Separades la variant de passes controlades i la ràpida, amb condicions diferents. L'espai sec i suficient és un requisit obligatori. Sense cap transferència específica a la natació.
-# rotacio-alcades | for | sup | 3 | rotadors-externs
-nom: Rotació externa a diferents alçades
-tip: Ajornada
-mira: rotacio-externa
-perque: Mateix gest amb goma, amb el colze a alçades diferents.
-pat: rot+esc
-mov: espatlla = rotació externa amb el braç a diferents graus d'abducció
-pla: transversal amb el colze baix; sagital amb el colze enlaire
-eix: espatlla = longitudinal de l'húmer, local
-for: la goma, en la seva direcció, cap a l'ancoratge, a més de la gravetat
-stb: tronc i escàpula quiets
-res: goma
-imp: la mà estira la goma en el sentit del gir
-rea: la goma estira la mà cap a l'ancoratge; el terra empeny els peus amunt
-dsp: l'avantbraç gira i torna
-mot: infraespinós; rodó menor
-est: trapezi mitjà i inferior; serrat anterior; deltoide
-fas: obrir = concèntrica; tornar = excèntrica
-pos: dret
-sup: dos peus
-obj: tec>fg
-req: tec! rotació externa amb goma i colze al costat @rotacio-externa; tec! cactus actiu controlat, sense goma @cactus-actiu; ses! cap molèstia d'espatlla; mat! goma i ancoratge comprovats
-rel: reg rotacio-externa; reg cactus-actiu
-cap: frot
-dosi: prescrita rep/braç
-com: Goma suau i ben ancorada. / Colze quiet a l'alçada que t'han dit. / Obre fins on controlis i torna lent.
-no: Pujar el colze o l'espatlla per acabar el gest.
-si: Només gira el braç.
-atura: Dolor, inestabilitat o formigueig.
-ang: De cara / De costat
-acc: prescriu; entrenador
-petits: no
-dec: AJORNADA per Nereu a la tanda avançada de resistència. No s'anima ni es proposa cap dosi. La relació amb la tracció s'ha tret.
 # elevacio-bracos | esc mob nat | sup | 1 | elevacio-bracos
 nom: Elevació de braços
 tip: Variant

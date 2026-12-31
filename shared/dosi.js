@@ -10,6 +10,7 @@
   act:{t:'Activació',ser:[1,2],us:['rep'],q:[4,12],des:null},
   tec:{t:'Aprenentatge tècnic',ser:[1,2],us:['rep'],q:[4,8],des:[30,60]},
   fg:{t:'Força general',ser:[2,3],us:['rep'],q:[6,12],des:[60,120],res:true},
+  // Una resistència elevada no equival, per si sola, a un estímul de força màxima: hi compten també la intenció, el volum, el descans i la demanda de tota la sessió. Són camps a part i cap no se'n dedueix d'un altre.
   fm:{t:'Força màxima',ser:[2,4],us:['rep'],q:[3,5],des:[120,240],mes:true,presc:true,int:'carrega',rel:['elevada'],res:true},
   hip:{t:'Hipertròfia',ser:[2,3],us:['rep'],q:[8,15],des:[60,180],presc:true,int:'carrega',rel:['moderada','elevada'],res:true},
   fr:{t:'Força-resistència',ser:[2,3],us:['rep'],q:[12,20],des:[45,90],res:true},
@@ -34,6 +35,8 @@
  const exigeix=d=>['mant','exc','assist'].filter(k=>d?.[k]);
  // La intensitat la valora l'entrenador. L'app no calcula cap percentatge del màxim ni en proposa cap: al catàleg no hi ha cap exercici amb la càrrega efectiva coneguda (pes del cos, gomes, ajudes), i la fórmula d'Epley no s'hi pot aplicar.
  // Les repeticions en reserva són una estimació subjectiva i opcional. No es demanen mai, no tenen màxim i l'app no en proposa cap. Tampoc no es demana cap prova de repeticions màximes.
+ // A partir d'aquí, en força màxima, l'app mira si alguna altra dada tampoc no hi encaixa (regla A07). És l'exemple de Nereu, no un llindar fisiològic, i no bloqueja res.
+ const RIR_ALT=6;
  function intensitat(d,obj){const P=PERFILS[obj]||{},falten=[],errors=[],avisos=[],infos=[],q=nums(d.q)?a1(ll(d.q)):null,c=d.capRep;
   if(P.int==='carrega'){if(!d.resist)falten.push('la resistència');if(!REL[d.rel])falten.push('com valora l\'entrenador la resistència per a aquest nedador');else if(!P.rel.includes(d.rel))errors.push(`Amb una resistència ${REL[d.rel].toLowerCase()}, no és ${P.t.toLowerCase()}. Les repeticions no ho canvien.`)}
   if(d.rir!=null&&d.rir!==''){if(!(typeof d.rir==='number'&&isFinite(d.rir)&&d.rir>=0))errors.push('Les repeticions en reserva han de ser un número.');else if(d.rir<1)errors.push('Zero en reserva és arribar a la fallada. No es programa.');else if(!P.res)infos.push('En aquest objectiu no cal parlar de repeticions en reserva.');else if(d.rir<2)avisos.push('El marge respecte de la fallada és molt curt. En nedadors en formació, deixa\'n més.')}
@@ -72,5 +75,5 @@
   if(FACTOR[per]>1)infos.push(`Per sèrie surten ${rang(total({q,per}))} ${CURTA[u]} en total.`);
   return{errors,avisos,infos,falten}}
  const resum=k=>{const P=PERFILS[k];return`${rang(P.ser)} × ${rang(P.q)} ${P.us.map(u=>CURTA[u]).join(' o ')} · descans ${P.des?rang(P.des)+' s'+(P.mes?' o més':''):'segons necessitat'}`};
- const D={UNITATS,CURTA,FACTOR,PERFILS,CAMPS,FINALS,NIVELLS,deVariant,exigeix,REL,intensitat,total,text,completa,resol,comprova,resum,senseInt};if(typeof module!=='undefined')module.exports=D;else root.DOSI=D;
+ const D={UNITATS,CURTA,FACTOR,PERFILS,CAMPS,FINALS,NIVELLS,deVariant,exigeix,REL,RIR_ALT,intensitat,total,text,completa,resol,comprova,resum,senseInt};if(typeof module!=='undefined')module.exports=D;else root.DOSI=D;
 })(typeof self!=='undefined'?self:this);
