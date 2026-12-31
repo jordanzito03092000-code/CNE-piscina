@@ -13,6 +13,8 @@ for(const f of T[3].FITXES)for(const r of L.filter(x=>x.ex===f.id)){const cal=M.
 const dif=k=>{const[e,v]=k.split('/');return(L.find(r=>r.ex===e&&(!v||r.variant===v))||{}).dif};for(const f of T[3].FITXES)for(const r of L.filter(x=>x.ex===f.id))for(const x of M.demana(r.ex,r.variant).alt)a(dif(x)<=Math.max(r.dif,x==='salt-horitzontal'||x==='pont-una-cama'?3:0),`${r.ex}/${r.variant} → ${x}`);
 // Falta, no se sap i hi és són tres coses diferents.
 a.equal(M.mira('esquat','',M.CLUB).caben,Infinity);{const m=M.mira('press-terra','dues',M.CLUB);a.equal(m.hiHa,true);a.equal(m.caben,null);a(/quantes unitats/.test(m.perConfirmar.join()))}{const m=M.mira('rem-goma','',M.CLUB);a.equal(m.hiHa,null);a(/ancoratge/.test(m.perConfirmar.join()))}a.equal(M.mira('roda-abdominal','paret',inv({roda:{te:false}})).caben,0);
+// Material de l'entorn sense confirmar: no està disponible al club fins que algú ho comprovi.
+a.deepEqual(M.perComprovar('frontissa','',M.CLUB),['pal lleuger']);a.deepEqual(M.perComprovar('frontissa','',inv({pal:{te:true}})),[]);a.deepEqual(M.perComprovar('rem-inclinat','',M.CLUB),[]);
 // Una parella ha de ser del mateix pes.
 a.equal(M.mira('esquat-carrega','costats',inv({'manuella-2':{unitats:0},'manuella-3':{unitats:1},'manuella-5':{unitats:1},'manuella-10':{unitats:0}})).hiHa,false);a.equal(M.mira('esquat-carrega','costats',inv({'manuella-2':{unitats:0},'manuella-3':{unitats:4},'manuella-5':{unitats:3},'manuella-10':{unitats:0}})).caben,3);
 // Estacions: el mateix pes no es pot comptar dues vegades, i el repartiment es busca bé.

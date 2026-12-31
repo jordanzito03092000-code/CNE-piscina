@@ -32,6 +32,6 @@ const EX_SIS={
 'rotacio-activa':['Amb el colze al costat, gires l\'avantbraç cap enfora.','Per controlar millor l\'espatlla.'],
 'flexions-paret':['Dret davant de la paret, t\'hi acostes i empenys.','Per fer braços i pit forts sense anar a terra.'],
 'frontissa-paret':['D\'esquena a la paret, la toques amb el cul i tornes.','Per doblegar-te pel maluc amb l\'esquena llarga.'],
-'pectoral-terra':['Panxa amunt, obres un braç a terra.','Per estirar el pit amb suavitat.'],
+'pectoral-terra':['Panxa amunt, obres els dos braços fins a terra.','Per estirar el pit amb suavitat.'],
 'isquios-mans':['Panxa amunt, t\'agafes una cuixa i estires la cama.','Per estirar el darrere de la cuixa.']};
 if(typeof module!=='undefined')module.exports=EX_SIS;

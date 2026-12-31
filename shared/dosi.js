@@ -39,8 +39,11 @@
  // Les repeticions en reserva són una estimació subjectiva i opcional. No es demanen mai, no tenen màxim i l'app no en proposa cap. Tampoc no es demana cap prova de repeticions màximes.
  // A partir d'aquí, en força màxima, l'app mira si alguna altra dada tampoc no hi encaixa (regla A07). És l'exemple de Nereu, no un llindar fisiològic, i no bloqueja res.
  const RIR_ALT=6;
+ // Contrasta l'objectiu amb la valoració que ha fet l'entrenador. L'app no decideix que una resistència sigui massa lleugera: ho recorda i ell confirma l'objectiu o la valoració.
+ const QUE={fm:'La força màxima sol demanar una resistència que tu valoris com a elevada.',hip:'La hipertròfia sol demanar una resistència que tu valoris com a moderada o elevada.'};
+ const desquadra=(d,obj)=>{const P=PERFILS[obj];return P?.int==='carrega'&&REL[d.rel]&&!P.rel.includes(d.rel)?`Has valorat la resistència com a ${REL[d.rel].toLowerCase()} per a aquest nedador. ${QUE[obj]} Confirma l'objectiu o la valoració: ho decideixes tu.`:''};
  function intensitat(d,obj){const P=PERFILS[obj]||{},falten=[],errors=[],avisos=[],infos=[],q=nums(d.q)?a1(ll(d.q)):null,c=d.capRep;
-  if(P.int==='carrega'){if(!d.resist)falten.push('la resistència');if(!REL[d.rel])falten.push('com valora l\'entrenador la resistència per a aquest nedador');else if(!P.rel.includes(d.rel))errors.push(`Amb una resistència ${REL[d.rel].toLowerCase()}, no és ${P.t.toLowerCase()}. Les repeticions no ho canvien.`)}
+  if(P.int==='carrega'){if(!d.resist)falten.push('la resistència');if(!REL[d.rel])falten.push('com valora l\'entrenador la resistència per a aquest nedador');else if(desquadra(d,obj))avisos.push(desquadra(d,obj))}
   if(d.rir!=null&&d.rir!==''){if(!(typeof d.rir==='number'&&isFinite(d.rir)&&d.rir>=0))errors.push('Les repeticions en reserva han de ser un número.');else if(d.rir<1)errors.push('Zero en reserva és arribar a la fallada. No es programa.');else if(!P.res)infos.push('En aquest objectiu no cal parlar de repeticions en reserva.');else if(d.rir<2)avisos.push('El marge respecte de la fallada és molt curt. En nedadors en formació, deixa\'n més.')}
   if(c!=null&&c!==''){if(!num(c))errors.push('Les repeticions vistes han de ser un número.');else{if(!d.capData)falten.push('quin dia es van veure les repeticions');if(P.res&&q!=null){if(q>c)errors.push(`Es demanen ${q} repeticions i només se li n'han vist fer bé ${c}.`);else if(q===c)avisos.push('Es demanen les mateixes repeticions que se li han vist fer. No queda marge.')}}}
   return{falten,errors,avisos,infos}}
@@ -80,5 +83,5 @@
   if(FACTOR[per]>1)infos.push(`Per sèrie surten ${rang(total({q,per}))} ${CURTA[u]} en total.`);
   return{errors,avisos,infos,falten}}
  const resum=k=>{const P=PERFILS[k];return`${rang(P.ser)} × ${rang(P.q)} ${P.us.map(u=>CURTA[u]).join(' o ')} · descans ${P.des?rang(P.des)+' s'+(P.mes?' o més':''):'segons necessitat'}`};
- const D={estimul,UNITATS,CURTA,FACTOR,PERFILS,CAMPS,FINALS,NIVELLS,deVariant,exigeix,REL,RIR_ALT,intensitat,total,text,completa,resol,comprova,resum,senseInt};if(typeof module!=='undefined')module.exports=D;else root.DOSI=D;
+ const D={desquadra,estimul,UNITATS,CURTA,FACTOR,PERFILS,CAMPS,FINALS,NIVELLS,deVariant,exigeix,REL,RIR_ALT,intensitat,total,text,completa,resol,comprova,resum,senseInt};if(typeof module!=='undefined')module.exports=D;else root.DOSI=D;
 })(typeof self!=='undefined'?self:this);

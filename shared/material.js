@@ -2,16 +2,19 @@
 // No tria cap pes per a ningú, i l'ordre dels pesos no és una escala de progrés. «kg» són els pesos del club que l'entrenador pot considerar per a aquella variant: criteri de Claude, pendent de Nereu i de l'entrenador responsable.
 // El que no se sap val null i es diu: ni quantitats, ni tensió de les gomes, ni si una pilota pot rebotar es donen per suposats.
 (function(root){
- const TIPUS={pilota:{t:'Pilota medicinal',massa:true},manuella:{t:'Manuella',massa:true},goma:{t:'Goma elàstica'},roda:{t:'Roda abdominal'},corro:{t:'Foam roller'},ancoratge:{t:'Ancoratge per a la goma',entorn:true},grao:{t:'Graó baix i estable',entorn:true},barra:{t:'Barra',entorn:true},caixa:{t:'Caixa de salt',entorn:true},espai:{t:'Zona per llançar: seca, buida, separada del pas i lluny de l\'aigua',entorn:true},'pilota-tova':{t:'Pilota tova',entorn:true},cinta:{t:'Cinta',entorn:true}};
+ const TIPUS={pilota:{t:'Pilota medicinal',massa:true},manuella:{t:'Manuella',massa:true},goma:{t:'Goma elàstica'},roda:{t:'Roda abdominal'},corro:{t:'Foam roller'},ancoratge:{t:'Ancoratge per a la goma',entorn:true},grao:{t:'Graó baix i estable',entorn:true},barra:{t:'Barra',entorn:true},caixa:{t:'Caixa de salt',entorn:true},espai:{t:'Zona per llançar: seca, buida, separada del pas i lluny de l\'aigua',entorn:true},'pilota-tova':{t:'Pilota tova',entorn:true},cinta:{t:'Cinta',entorn:true},pal:{t:'Pal lleuger',entorn:true},suport:{t:'Banc o suport ferm que no es mou',entorn:true},tovallola:{t:'Tovallola petita',entorn:true}};
  // El que l'entrenador responsable va dir que té el club, el 31/12/2026: una pilota de cada pes confirmada. unitats null = pendent de configurar.
  // Goma: longitud de referència en cm; declarada, tal com ho escriu el fabricant; mesures, [{allargament en %, valor, unitat}], només si s'han fet amb un sistema fiable. Cap valor es dedueix d'un altre ni es passa a quilos.
- const CLUB=[['pilota',2],['pilota',5],['manuella',2],['manuella',3],['manuella',5],['manuella',10],['goma'],['roda'],['corro'],['ancoratge'],['grao'],['barra'],['espai']].map(([tipus,kg])=>({id:tipus+(kg?'-'+kg:''),tipus,kg:kg||null,unitats:tipus==='pilota'?1:null,te:!TIPUS[tipus].entorn||null,nota:'',...(tipus==='pilota'?{rebota:null}:{}),...(tipus==='goma'?{fabricant:'',model:'',color:'',longitud:null,declarada:'',mesures:[]}:{})}));
+ const CLUB=[['pilota',2],['pilota',5],['manuella',2],['manuella',3],['manuella',5],['manuella',10],['goma'],['roda'],['corro'],['ancoratge'],['grao'],['barra'],['espai'],['caixa'],['pilota-tova'],['cinta'],['pal'],['suport'],['tovallola']].map(([tipus,kg])=>({id:tipus+(kg?'-'+kg:''),tipus,kg:kg||null,unitats:tipus==='pilota'?1:null,te:!TIPUS[tipus].entorn||null,nota:'',...(tipus==='pilota'?{rebota:null}:{}),...(tipus==='goma'?{fabricant:'',model:'',color:'',longitud:null,declarada:'',mesures:[]}:{})}));
  // «exercici/variant: tipus xN pesos + tipus | alternativa, alternativa». Sense /variant, val per a totes les variants que no surten a part. N = unitats per nedador.
  const DEMANA={};`
 antirotacio: goma + ancoratge | pilota-davant
+frontissa: pal | frontissa-paret
+flexions/inclinades: suport | flexions-paret
+burpee-adaptat: suport | esquat
 obrir-goma: goma | t-i-w
 rem-goma: goma + ancoratge | rem-invertit
-rotacio-externa: goma + ancoratge | rotacio-costat
+rotacio-externa: goma + ancoratge + tovallola | rotacio-costat
 dominada-ajuda: goma + barra | traccio-vertical
 rem-invertit: barra | rem-goma
 adductors-pilota: pilota-tova
@@ -19,7 +22,12 @@ isquios-cinta: cinta | isquios-mans
 planxa-pes/manuella: manuella 2 3 | planxa-pes/ampolla
 salt-caixa: caixa | salt-horitzontal
 rem-una-ma/goma: goma + ancoratge | rem-invertit
-rem-una-ma/pes: manuella 2 3 5 10 | rem-una-ma/goma
+flexio-inclinada: suport | flexions-paret
+flexio-peus-elevats: suport | flexions
+planxa-alta/banc: suport | planxa-paret
+planxa-tocs/banc: suport | toc-espatlla-paret
+esquat-una-cama/seient: suport | esquat-una-cama/ma
+rem-una-ma/pes: manuella 2 3 5 10 + suport | rem-una-ma/goma
 traccio-vertical: goma + ancoratge
 penjada-activa: barra
 dominada-baixada: barra + grao
@@ -68,6 +76,8 @@ corro-cames: corro
 corro-esquena: corro
 extensio-corro: corro | extensio-cadira`.trim().split('\n').forEach(l=>{const[k,x]=l.split(': '),[m,alt]=x.split(' | ');DEMANA[k]={cal:m.split(' + ').map(p=>{const w=p.split(' ');return{tipus:w[0],n:w[1]?.[0]==='x'?+w[1].slice(1):1,kg:w.filter(y=>/^\d+$/.test(y)).map(Number)}}),alt:alt?alt.split(', '):[]}});
  const demana=(ex,v)=>DEMANA[v?ex+'/'+v:ex]||DEMANA[ex]||{cal:[],alt:[]};
+ // Material de l'entorn que ningú no ha confirmat: mentre no es comprovi, la variant no està disponible al club.
+ const perComprovar=(ex,v,inv)=>demana(ex,v).cal.filter(c=>TIPUS[c.tipus].entorn&&!inv.some(m=>m.tipus===c.tipus&&m.te!=null)).map(c=>TIPUS[c.tipus].t.toLowerCase());
  const nom=m=>TIPUS[m.tipus].t+(m.kg?` de ${m.kg} kg`:'')+([m.fabricant,m.model,m.color].filter(Boolean).length?` (${[m.fabricant,m.model,m.color].filter(Boolean).join(', ')})`:'');
  // Quins elements de l'inventari serveixen per a cada cosa que cal. hiHa: true, false o null (no se sap si n'hi ha).
  function mira(ex,v,inv){const d=demana(ex,v),parts=d.cal.map(c=>{const l=inv.filter(m=>m.tipus===c.tipus&&(!c.kg.length||c.kg.includes(m.kg))&&m.te!==false&&m.unitats!==0),suf=l.filter(m=>m.te&&(m.unitats==null||m.unitats>=c.n)),dub=l.filter(m=>m.te==null);
@@ -89,5 +99,5 @@ extensio-corro: corro | extensio-cadira`.trim().split('\n').forEach(l=>{const[k,
  const graons=(inv,tipus)=>{const l=[...new Set(inv.filter(m=>m.tipus===tipus&&m.kg&&m.te!==false).map(m=>m.kg))].sort((a,b)=>a-b);return l.slice(1).map((k,i)=>({de:l[i],a:k,puja:Math.round((k/l[i]-1)*100)}))};
  // Un element de l'inventari ha de tenir sentit abans de desar-lo.
  function revisa(m){const e=[],n=(x,t,ent)=>{if(x!=null&&(typeof x!=='number'||!isFinite(x)||x<0||ent&&!Number.isInteger(x)))e.push(t)};if(!TIPUS[m.tipus])e.push('Tipus de material desconegut.');n(m.unitats,'Les unitats han de ser un número enter, o quedar pendents.',true);n(m.kg,'El pes ha de ser un número.');if(TIPUS[m.tipus]?.massa&&!(m.kg>0))e.push('Falta el pes.');n(m.longitud,'La longitud de referència ha de ser un número, en centímetres.');for(const x of m.mesures||[]){n(x.valor,'La mesura ha de ser un número.');n(x.allargament,'L\'allargament ha de ser un número.');if(x.valor==null||x.allargament==null||!x.unitat)e.push('Una mesura d\'una goma ha de dir la tensió, la unitat i a quin allargament.');else if(!(m.longitud>0))e.push('Per mesurar una goma cal saber-ne la longitud de referència.')}return e}
- const M={TIPUS,CLUB,DEMANA,demana,mira,estacions,graons,revisa,nom};if(typeof module!=='undefined')module.exports=M;else root.MATERIAL=M;
+ const M={TIPUS,CLUB,DEMANA,demana,perComprovar,mira,estacions,graons,revisa,nom};if(typeof module!=='undefined')module.exports=M;else root.MATERIAL=M;
 })(typeof self!=='undefined'?self:this);
