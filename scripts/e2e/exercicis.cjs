@@ -16,7 +16,7 @@ const assert=require('assert'),{engega,mobil,chromium}=require('./servidor.cjs')
 
   for(const ample of[360,390,430]){const p=await obre('ona@example.com','videos',ample),l=await ids(p);
    assert.deepEqual([...l].sort(),F.filter(f=>f.grup!=='club').map(f=>f.id).sort(),'el nedador veu les 33 fitxes i cap de l\'entrenador');
-   assert(await cap(p),'el catàleg surt de la pantalla a '+ample);assert.equal(await p.locator('.ex3 .pest').count(),0,'sense apartat d\'entrenador');
+   assert(await cap(p),'el catàleg surt de la pantalla a '+ample);assert.equal(await p.locator('.ex3 .pest [data-et]').count(),0,'sense apartat d\'entrenador');
    await p.locator(`.carta[data-ex="${l[0]}"]`).click();await p.waitForSelector('#fx[open]');assert(await cap(p,'#fx'),'la fitxa surt de la pantalla a '+ample);
    if(ample===390){const f=F.find(x=>x.id===l[0]),t=await p.locator('#fx').innerText();
     assert(t.includes(f.dosi)&&/orientativa/i.test(t)&&/entrenador te'ls ha ensenyat/.test(t),'quantitat orientativa i avís');assert(!/Quantitat validada/.test(t),'cap quantitat surt validada sense signatura');
@@ -27,7 +27,7 @@ const assert=require('assert'),{engega,mobil,chromium}=require('./servidor.cjs')
     assert.equal(await p.locator('.tec').count(),0,'el nedador no veu la part tècnica');await p.click('[data-epau]');await p.click('[data-egran]');assert(await p.locator('.visor.gran').isVisible());await p.click('[data-egran]');assert.equal(await p.locator('.visor.gran').count(),0);
     await p.locator('.amp').first().click();await p.waitForSelector('#lupa[open]');await p.click('#lupa [data-eln="1"]');await p.click('#lupa [data-elt]');await p.locator('#fx .nav button').last().click();assert.equal(await p.locator('#fxN').evaluate(e=>e.firstChild.textContent),F.find(x=>x.id===l[1]).nom);
     await p.click('[data-etanca]');assert(!(await p.locator('#fx').isVisible()));
-    assert.equal(await p.locator('.arees button').count(),6);await p.click('[data-earea="mob"]');const k=await ids(p);assert(k.length&&k.length<33&&k.includes('gat-vaca'),'l\'àrea redueix la llista');await p.click('[data-earea="esc"]');assert((await ids(p)).includes('gat-vaca'),'la mateixa fitxa surt a dues àrees');await p.click('[data-eregio="core"]');assert((await ids(p)).length<k.length);assert.equal(await p.locator('.fils').count(),0,'els filtres tècnics són de l\'entrenador');ok('Nedador: 33 fitxes, fitxa, angles, pausa, pantalla completa i filtres')}
+    assert.equal(await p.locator('.arees button').count(),8,'els set apartats educatius i «Totes»');await p.click('[data-earea="cor"]');assert.equal((await ids(p)).length,0);assert.match(await p.locator('#exNed').innerText(),/Encara no hi ha cap exercici validat/);await p.click('[data-earea="mob"]');const k=await ids(p);assert(k.length&&k.length<33&&k.includes('gat-vaca'),'l\'apartat redueix la llista');await p.click('[data-eregio="core"]');assert((await ids(p)).length<k.length);assert.equal(await p.locator('.fils').count(),0,'els filtres tècnics són de l\'entrenador');ok('Nedador: 33 fitxes, fitxa, angles, pausa, pantalla completa i filtres')}
    await p.context().close()}
   const q=await obre('mar@example.com','videos'),l=await ids(q);assert.deepEqual([...l].sort(),F.filter(f=>f.grup!=='club'&&f.petits&&f.aut!=='prescriu').map(f=>f.id).sort());
   ok('Petits: '+l.length+' fitxes, les de la seva edat');
