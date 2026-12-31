@@ -251,40 +251,41 @@ ang: De costat / En diagonal
 acc: entrenador
 petits: no
 dec: Plantejament acceptat el 31/12/2026. Falta validar-ne l'animació. Acceptada amb les tres variants, cada una amb la seva dosi i la seva validació. La línia bona arriba fins als genolls o fins als peus, segons la variant, i l'animació ho marca.
-# planxa-pes | for esc | core | 2 | planxa-alta
-nom: Planxa amb transferències de pes
-tip: Variant
+# planxa-pes | for esc | core | 3 | planxa-alta
+nota: Una repetició és una passada d'un costat a l'altre. Una ampolla d'aigua petita ja serveix per començar. El pes el tria l'entrenador i no puja sol.
+nom: Planxa passant un pes
+tip: Nova
 mira: planxa-frontal
-perque: Pas intermedi: el pes canvia de mà sense arribar a treure cap suport.
+perque: Afegeix una càrrega que es mou. El core i els oblics han d'evitar que el tronc giri mentre una mà passa el pes a l'altre costat.
 pat: aro+ant+esc
-mov: espatlla = petits desplaçaments sobre la mà; columna i pelvis = posició estable
-pla: frontal, amb poc recorregut
-for: gravetat, vertical cap avall. El repartiment entre les mans canvia
-stb: evitar que el tronc giri (transversal) i que el maluc caigui sense control (sagital)
-res: pes del cos
-par: separació dels peus; recorregut; pausa a cada costat
-imp: una mà empeny el terra més que l'altra, avall
-rea: el terra empeny més la mà que rep el pes
-dsp: el cos es desplaça una mica de costat, sense girar
-mot: musculatura de l'espatlla i de l'escàpula del costat que rep
-est: oblics; recte de l'abdomen; serrat anterior; gluti major
-fas: portar el pes = contraccions curtes que s'alternen; tronc = predomini isomètric
+mov: espatlla = adducció i abducció horitzontal del braç que mou el pes; colze = flexió i extensió; columna i pelvis = posició estable
+pla: transversal i frontal, el braç
+for: gravetat, vertical cap avall, sobre el cos i el pes. El pes també frega el terra
+stb: evitar que el tronc giri (transversal) i que el maluc caigui (sagital), amb una mà menys a terra
+res: pes del cos; ampolla d'aigua o pes petit, triat per l'entrenador
+par: pes de l'objecte, triat per l'entrenador; separació dels peus; recorregut del pes; velocitat
+imp: la mà de suport i els peus empenyen el terra avall; l'altra mà arrossega el pes de costat
+rea: el terra empeny la mà i els peus amunt; el pes i el fregament estiren la mà que l'arrossega
+dsp: el pes va d'un costat a l'altre per sota del pit. El cos no gira
+mot: pectoral major, deltoide i dorsal ample del braç que mou el pes
+est: oblics; recte de l'abdomen; serrat anterior; gluti major; manegot dels rotadors de l'espatlla de suport
+fas: arrossegar el pes = concèntrica del braç; tronc = predomini isomètric contra el gir
 pos: planxa amb els braços estesos
-sup: mans; puntes dels peus
-obj: tec>
-req: tec! planxa amb els braços estesos i bona línia @planxa-alta; ses! canells i espatlles sense molèstia
-rel: reg planxa-alta; pro planxa-tocs
+sup: una mà, alternant; puntes dels peus
+obj: tec>fg
+req: tec! planxa amb els braços estesos i bona línia @planxa-alta; tec! tocs d'espatlla sense girar el maluc @planxa-tocs; ses! canells i espatlles sense molèstia; mat! objecte tancat, que s'agafi bé i no rodi
+rel: reg planxa-alta; reg planxa-tocs
 cap: rot; tronc
 tr: rot>crol.rotacio:3
-dosi: 1-2 x 4-6 rep/costat des60 mant2
-com: Planxa amb els braços estesos, peus separats. / Porta el cos una mica de costat, cap a una mà, sense aixecar l'altra. / Espera dos segons i canvia.
-no: Girar el tronc o deixar caure el maluc.
-si: El cos es desplaça una mica. No gira.
+dosi: 1-2 x 4-6 rep/total des60
+com: Planxa amb els peus separats i el pes al costat d'una mà. / Amb l'altra mà, agafa'l i passa'l per sota del pit fins al teu costat. / Recolza la mà i repeteix-ho amb l'altra.
+no: Girar el maluc o deixar-lo caure per arribar al pes.
+si: Es mou el pes. El maluc, no.
 atura: Dolor de canell o d'espatlla.
-ang: De cara / De costat
+ang: En diagonal / De costat
 acc: entrenador
 petits: no
-dec: Plantejament acceptat el 31/12/2026. Falta validar-ne l'animació. Acceptada. El desplaçament lateral del cos forma part del moviment. El que s'evita és el gir i la caiguda de la pelvis.
+dec: Canviat per l'entrenador responsable el 31/12/2026. Nereu encara no ha vist el canvi, i falta validar-ne l'animació. Substitueix la transferència del pes del cos, que era una lectura equivocada de la petició. Cal decidir el pes de partida: l'app no en proposa cap.
 # planxa-tocs | for | core | 3 | planxa-alta
 nom: Tocs d'espatlla en planxa
 tip: Variant
@@ -306,8 +307,8 @@ fas: braç que toca = concèntrica en anar, frenada en tornar; braç de suport i
 pos: planxa amb els braços estesos
 sup: una mà, alternant; puntes dels peus
 obj: tec>fr
-req: tec! transferències de pes sense girar el tronc @planxa-pes; tec! planxa amb els braços estesos, amb el mateix suport que farà servir @planxa-alta; ses! canells i espatlles sense molèstia
-rel: reg planxa-pes; reg toc-espatlla-paret; com planxa-brac
+req: tec! planxa amb els braços estesos, amb el mateix suport que farà servir @planxa-alta; ses! canells i espatlles sense molèstia
+rel: pro planxa-pes; reg toc-espatlla-paret; com planxa-brac
 var: banc = Mans en un suport ferm i alt [1-2 x 4-5 rep/costat des60]; terra* = Mans a terra [1-2 x 4-5 rep/costat des60]
 vac: banc = entrenador 2; terra = entrenador 3
 cap: rot; tronc
@@ -322,7 +323,7 @@ atura: Dolor de canell o d'espatlla, o quan el maluc gira.
 ang: De cara / De costat
 acc: entrenador
 petits: no
-dec: Plantejament acceptat el 31/12/2026. Falta validar-ne l'animació. Acceptades la inclinada i la de terra, amb prerequisits propis. No és la fitxa de la paret: suport, càrrega i permís són diferents.
+dec: Plantejament acceptat el 31/12/2026. Falta validar-ne l'animació. Acceptades la inclinada i la de terra, amb prerequisits propis. No és la fitxa de la paret: suport, càrrega i permís són diferents. El prerequisit de les transferències del pes del cos ja no hi és: aquella fitxa ha canviat el 31/12/2026.
 # planxa-brac | for esc | core | 3 | planxa-alta
 nom: Planxa amb elevació de braç
 tip: Variant
@@ -547,7 +548,7 @@ cap: fcam
 tr: fcam>sortida.impuls:3
 dosi: 1-2 x 6 rep/cama des60-90 mant2
 nota: Són dos exercicis diferents amb la mateixa família. A la marxa, la pelvis no es mou. A l'elevació, la pelvis puja i baixa.
-com: Panxa amunt, un peu a terra i l'altre genoll recollit. / Puja la pelvis recta, sense girar. / Espera dos segons i baixa a poc a poc.
+com: Panxa amunt, un peu a terra i l'altre genoll recollit. / Puja la pelvis recta: la cama lliure puja amb ella, sense balancejar-se. / Espera dos segons, baixa a poc a poc i torna a pujar. Després, l'altra cama.
 no: Deixar caure un costat de la pelvis.
 si: Els dos costats de la pelvis, a la mateixa alçada.
 atura: Rampa a la cuixa o dolor lumbar.
@@ -598,7 +599,7 @@ dec: Plantejament acceptat el 31/12/2026. Falta validar-ne l'animació. Acceptad
 nom: Burpee adaptat, amb suport
 tip: Nova
 mira: esquat
-perque: Encadena esquat i planxa amb les mans altes. Les transicions s'aprenen abans d'anar a terra.
+perque: El mateix gest amb les mans altes. S'hi aprèn a moure els dos peus alhora i a frenar la planxa abans d'anar a terra.
 pat: cos+esq+ant
 mov: maluc i genoll = flexió i extensió; espatlla = flexió i suport; columna = posició estable
 pla: sagital
@@ -608,76 +609,76 @@ res: pes del cos
 par: alçada del suport; ritme
 imp: mans contra el suport i peus contra el terra, avall
 rea: el suport empeny les mans amunt i enrere; el terra, els peus amunt
-dsp: el cos baixa, els peus van enrere caminant i tornen
+dsp: el cos baixa, els dos peus van enrere alhora i tornen alhora
 mot: quàdriceps; gluti major; flexors del maluc
 sin: deltoide anterior; tríceps
 est: abdominals; serrat anterior; extensors de la columna
-fas: ajupir-se = excèntrica de cames; caminar enrere = canvi de suports; planxa = isomètrica curta; tornar i pujar = concèntrica de cames
+fas: ajupir-se = excèntrica de cames; portar els peus enrere = impuls curt i recepció a la planxa; planxa = isomètrica curta; tornar i pujar = concèntrica de cames
 pos: dret, davant d'un suport ferm
-sup: mans al suport; peus, d'un en un
+sup: mans al suport; dos peus, amb fase aèria curta
 obj: tec>act
 req: tec! esquat controlat @esquat; tec! planxa inclinada amb bona línia @planxa-paret; mat! suport ferm que no es mou, i terra que no rellisca
 rel: pro burpee-sense-salt; com esquat
 cap: coor
 dosi: 1-2 x 4-5 rep/total des60
-nota: Sense salt, sense flexió de braços i amb transicions caminant.
-com: Doblega't i posa les mans al suport. / Camina enrere fins a la planxa, un peu i l'altre. / Torna caminant i posa't dret.
-no: Tirar els dos peus enrere alhora.
-si: Cada posició es veu clara abans de la següent.
-atura: Mareig, dolor de canell o quan es perd l'ordre.
+nota: Enèrgic, sense flexió de braços ni salt final. Si la planxa encara no aguanta, es fa portant un peu i després l'altre.
+com: Doblega't i posa les mans al suport. / Porta els dos peus enrere alhora, amb força, fins a la planxa. / Torna amb els dos peus alhora i posa't dret.
+no: Deixar caure el maluc quan els peus arriben enrere.
+si: Els dos peus arriben alhora i el cos queda recte.
+atura: Mareig, dolor de canell o quan el maluc cau en arribar.
 ang: De costat / En diagonal
 acc: entrenador
 petits: no
-dec: Plantejament acceptat el 31/12/2026. Falta validar-ne l'animació. Acceptat: sense salt, sense flexió i caminant. Es dosifica com a tècnica.
+dec: Canviat per l'entrenador responsable el 31/12/2026. Nereu encara no ha vist el canvi, i falta validar-ne l'animació. Abans els peus anaven d'un en un. Ara van alhora i amb energia.
 # burpee-sense-salt | for | tot | 3 | burpees
 nom: Burpee sense salt
 tip: Nova
 mira: esquat
-perque: El mateix encadenament amb les mans a terra. Cap fase aèria ni cap flexió de braços.
+perque: El mateix encadenament amb les mans a terra. Els dos peus es mouen alhora, i no hi ha flexió de braços ni salt final.
 pat: cos+esq+ant
 mov: maluc i genoll = flexió i extensió; espatlla = flexió i suport; columna = posició estable
 pla: sagital
 for: gravetat, vertical cap avall
 stb: evitar que el maluc caigui en arribar a la planxa, al pla sagital
 res: pes del cos
-par: ritme; pausa a cada posició; nombre de repeticions
+par: energia de l'impuls dels peus; pausa a cada posició; nombre de repeticions
 imp: mans i peus empenyen el terra avall
 rea: el terra empeny mans i peus amunt
-dsp: el cos baixa, els peus van enrere d'un en un, i tornen
+dsp: el cos baixa, els dos peus van enrere alhora i tornen alhora
 mot: quàdriceps; gluti major; flexors del maluc
 sin: deltoide anterior; tríceps
 est: abdominals; serrat anterior; extensors de la columna
-fas: ajupir-se = excèntrica de cames; portar els peus enrere = canvi de suports; planxa = isomètrica curta; recollir i pujar = concèntrica de cames i de flexors del maluc
+fas: ajupir-se = excèntrica de cames; portar els peus enrere = impuls curt i recepció a la planxa; planxa = isomètrica curta; recollir i pujar = concèntrica de cames i de flexors del maluc
 pos: dret
-sup: mans; peus, d'un en un
+sup: mans; dos peus, amb fase aèria curta
 obj: tec>act fr
 req: tec! burpee adaptat amb les transicions clares @burpee-adaptat; tec! planxa amb els braços estesos i bona línia @planxa-alta; ses! canells sense molèstia; mat! terra que no rellisca
 rel: reg burpee-adaptat; pro burpee-salt
-var: tecnic* = Posició per posició, sense pressa [1-2 x 4-5 rep/total des60] >tec act; continu = Encadenat, per a força-resistència. Només prescrit i amb el tècnic comprovat. Sense dosi pròpia >fr
+var: tecnic* = Enèrgic, amb una pausa curta a la planxa [1-2 x 4-5 rep/total des60] >tec act; continu = Encadenat, per a força-resistència. Només prescrit i amb el tècnic comprovat. Sense dosi pròpia >fr
 vac: tecnic = entrenador 3; continu = prescriu 3
 cap: coor; tronc
 dosi: 1-2 x 4-5 rep/total des60
-nota: Els peus van sempre d'un en un. Tots dos alhora seria un petit salt que ningú no ha previst.
-com: Ajup-te i posa les mans a terra. / Porta els peus enrere, un i l'altre, fins a la planxa. / Recull els peus i posa't dret.
-no: Portar els dos peus alhora, o deixar caure el maluc.
-si: Sempre passes per una planxa de debò.
+nota: «Sense salt» vol dir sense el salt final. Els dos peus sí que se separen un moment de terra, alhora.
+com: Ajup-te i posa les mans a terra. / Porta els dos peus enrere alhora, amb força, fins a la planxa. / Recull els dos peus alhora i posa't dret.
+no: Portar un peu i després l'altre, o deixar caure el maluc.
+si: Els dos peus arriben alhora a una planxa de debò.
 atura: Mareig, dolor de canell o d'esquena, o quan la planxa es perd.
 ang: De costat / En diagonal
 acc: entrenador
 petits: no
-dec: Plantejament acceptat el 31/12/2026. Falta validar-ne l'animació. Acceptat, amb la variant tècnica i la de condicionament separades. Fora l'opció de moure els dos peus alhora.
+dec: Canviat per l'entrenador responsable el 31/12/2026. Nereu encara no ha vist el canvi, i falta validar-ne l'animació. Nereu havia deixat fora moure els dos peus alhora. L'entrenador ho demana, amb la màxima energia. Cal confirmar si demana més prerequisits.
 # burpee-salt | for | tot | 3 | burpees
 nom: Burpee amb salt
 tip: Nova
 mira: salt-vertical
-perque: Afegeix un salt i una recepció a l'encadenament. És treball de condicionament, amb condicions pròpies.
+perque: Afegeix un salt enèrgic i una recepció a l'encadenament. És treball de condicionament, amb condicions pròpies.
 pat: cos+sal+ant
 mov: maluc i genoll = flexió i extensió; turmell = flexió plantar en impulsar i flexió dorsal en rebre; columna = posició estable
 pla: sagital
 for: gravetat, vertical cap avall
 stb: genolls i turmells en rebre, al pla frontal; tronc a la planxa, al sagital
 res: pes del cos
-par: ritme; nombre de repeticions; pausa abans del salt
+par: energia; nombre de repeticions; pausa entre repeticions
 imp: mans i peus empenyen el terra avall. En rebre, els peus també, per frenar
 rea: el terra empeny els peus amunt: primer enlaira el cos i després el frena
 dsp: com el burpee sense salt, i acaba amb un salt recte
@@ -693,14 +694,14 @@ rel: reg burpee-sense-salt
 cap: coor
 dosi: prescrita rep/total des60-90
 nota: Cada repetició té una recepció de salt, i es compten. No es busca mai aterrar cansat. No es competeix per repeticions ni s'arriba a la fallada. No surt a l'activació abans de l'aigua.
-com: Fes el burpee sense salt fins a recollir els peus. / Posa't estable i fes un salt petit i recte. / Aterra progressiu i tou, i para't abans del següent.
+com: Fes el burpee amb els dos peus alhora, fins a recollir-los. / Sense aturar-te, salta amunt amb tota la força i els braços amunt. / Aterra progressiu i tou, i frena abans del següent.
 no: Aterrar amb els genolls endins per anar més de pressa.
 si: L'última recepció és igual que la primera.
 atura: Mareig, dolor, o la primera recepció que fa soroll o perd la línia. S'acaba la sèrie encara que en quedin.
 ang: De costat / De cara
 acc: prescriu; entrenador
 petits: no
-dec: Plantejament acceptat el 31/12/2026. Falta validar-ne l'animació. Corregit: no busca aterrar amb fatiga, només es prescriu com a condicionament i no entra a l'activació.
+dec: Canviat per l'entrenador responsable el 31/12/2026. Nereu encara no ha vist el canvi, i falta validar-ne l'animació. Ara el salt surt directe dels peus recollits i és enèrgic. Es mantenen la prescripció, la supervisió, no buscar la fatiga i acabar la sèrie quan la recepció empitjora.
 # salt-fletxa | for nat | tot | 3 | salts
 nom: Salt vertical en fletxa
 tip: Variant
