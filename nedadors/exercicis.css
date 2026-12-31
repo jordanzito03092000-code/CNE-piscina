@@ -56,3 +56,6 @@
 /* Les sis preguntes */
 .pr6{display:flex;align-items:center;gap:10px}.pr6 b{flex:none;width:32px;height:32px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font:600 17px Outfit,sans-serif}.pr6+p{font-size:18px;line-height:1.4;margin:4px 0 0}
 .sol6{border-radius:16px;padding:12px 14px;display:grid;gap:6px;background:color-mix(in srgb,var(--ok) 14%,var(--card))}.sol6 p{margin:0;line-height:1.4}.sol6.mig{background:color-mix(in srgb,var(--warn) 14%,var(--card))}.sol6.no{background:color-mix(in srgb,var(--bad) 12%,var(--card))}
+
+#fx .gir .gris{width:100%;min-height:50px;border:0;border-radius:15px;margin-top:10px;background:var(--card2);color:var(--ink);font:600 16px/1.2 Inter,sans-serif}
+.vuit small{display:block;color:var(--muted,#5b6b7a);font-size:14px;margin-top:2px}

@@ -95,6 +95,8 @@ L'**executat** no entra mai a l'ordre: amb 3 repeticions en 6 setmanes i totes l
 - `nedadors/academia-dades.js` i `nedadors/3d/`: l'acadèmia, amb els quatre estils i set habilitats en 3D. Cada moviment és un fitxer `a-*.js` amb postures clau i els seus errors; `giratori.js` els dibuixa. És educatiu: sortides, viratges i treball sota l'aigua diuen sempre que no es provin sense l'entrenador
 - `nedadors/aprendre.js` i `aprendre-dades.js`: «Per a tu», «A casa» i «Aprèn». No desa ni envia res. L'exercici assignat ve de `my_prep()` i només es demana si `CNE_PREP` és cert, perquè el SQL no està aplicat.
 - `nedadors/3d/`: animacions que es poden girar (three.js r128, MIT). Només es baixen quan se n'obre una. `giratori.js` dibuixa; `a-*.js` porta les postures; `marques.js`, les etiquetes i l'error.
+- `shared/tecnica.js`: principis de cada estil i habilitat, diferències entre proves curtes i llargues, què observar i fonts. `shared/visor-aigua.js` l'ensenya a CNE Piscina amb el mateix 3D.
+- `shared/vuit.js` i `shared/vuit-dades.js`: vuit validacions separades per animació, lligades a la petjada del fitxer 3D. Si es canvia un `a-*.js`, cal passar `node scripts/vuit-dades.cjs` i les firmes anteriors deixen de valer. Les comprovacions del dibuix no validen cap moviment.
 - `nedadors/candidats/origens.js`: d'on surt cada fitxa. Cap no s'atribueix a un autor si no se n'ha comprovat la font.
 - `shared/transfer-sec.js`: de cada capacitat, quina variable es podria mirar a l'aigua, amb quina prova i amb quins límits. Cap està connectada a dades reals ni en treu conclusions.
 - No desa res, no crida Supabase i no toca el pla. La taula `exercises` ja no es fa servir.

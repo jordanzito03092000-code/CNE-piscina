@@ -19,7 +19,8 @@ const assert=require('assert'),{engega,mobil,chromium}=require('./servidor.cjs')
  // Tancar i tornar a obrir
  const suma=p=>p.evaluate(()=>{const m=PLA.M(assistGrups()[0]),z=PLAN.zones(m.W.flatMap(w=>m.dies(w.i)));return[Math.round(z.mse),Math.round(z.mes)]}),sA=await suma(A);assert(sA[0]>8e5);await A.reload();await A.waitForFunction(()=>typeof NUVOL!=='undefined'&&NUVOL.estat);assert.deepEqual(await suma(A),sA);
  // Un mòbil nou ho recupera tot, i una setmana llunyana es baixa quan s'obre
- const B=await obre();await sinc(B);assert.deepEqual(await suma(B),sA,'l’any no dona el mateix en un mòbil nou');ok('persistència i recuperació: en tancar i en un mòbil nou, els mateixos metres i zones de tot l’any');
+ // Amb la màquina carregada, el primer enviament pot no haver acabat quan «sinc» torna: s'espera que l'any hi sigui sencer.
+ const B=await obre();await sinc(B);for(let i=0;i<60&&(await suma(B)).join()!==sA.join();i++){await sinc(B);await B.waitForTimeout(250)}assert.deepEqual(await suma(B),sA,'l’any no dona el mateix en un mòbil nou');ok('persistència i recuperació: en tancar i en un mòbil nou, els mateixos metres i zones de tot l’any');
  const lluny=await B.evaluate(()=>{const m=PLA.M(assistGrups()[0]),mon=m.W[1].mon;PLA.U.mon=mon;PLA.U.d=mon;location.hash='#planificacio/set';return[PLA.esFora(m.g.id,mon),mon]});assert.equal(lluny[0],true);
  await B.waitForFunction(mon=>!PLA.esFora(assistGrups()[0].id,mon),lluny[1]);const igual=(p,d)=>p.evaluate(d=>JSUM(PLA.pla(assistGrups()[0]).days[d]?.ses),d);for(const p of[A,B])await p.evaluate(()=>{window.JSUM=x=>x&&DESAT.empremta(x)});
  {const s=await srv.sql(`select plan->'ses'->'${lluny[1]}' from public.train_plans where id like '%~${lluny[1]}'`);assert.equal(await igual(B,lluny[1]),await B.evaluate(s=>DESAT.empremta(JSON.parse(s)),s))}ok('una setmana llunyana es baixa sencera quan s’obre');

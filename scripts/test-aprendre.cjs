@@ -13,7 +13,9 @@ for(const r of D.rutines){a(r.quan&&r.no,r.id);a(r.ex.length>=2&&r.ex.length<=4,
 a.equal(D.temes.length,12);for(const x of D.temes){a(x.t&&x.c&&x.p.length===3&&x.m,x.id);a(D.grups.some(g=>g[0]===x.g),x.id);if(x.v.m)a(M.includes(x.v.m)||per(x.v.m),x.id)}
 a.equal(D.parelles.length,5);for(const p of D.parelles){a(per(p.sec)&&M.includes(p.sec)&&M.includes(p.aigua),p.id);a(p.no&&D.graus[p.q],p.id);const g=Math.min(...BIO[p.sec].transf.map(t=>t.g));a(p.q>=g,p.id+': més segur que la fitxa');a(p.q>=2,p.id+': cap parella té estudis directes');if(p.q===3)a(/podria/i.test(p.per),p.id)}
 for(const id of M){const f=path.join(N,'3d',`a-${id}.js`);a(fs.existsSync(f)&&fs.statSync(f).size>1e4,id)}
-const marques=fs.readFileSync(path.join(N,'3d/marques.js'),'utf8');for(const id of M.filter(i=>!/^(estil|hab)-/.test(i)))a(new RegExp(`"${id}":\\{"e":\\["`).test(marques),id+': sense error marcat');
+const marques=fs.readFileSync(path.join(N,'3d/marques.js'),'utf8');a.deepEqual(FITXES.map(f=>f.id).filter(i=>!M.includes(i)),[],'tota fitxa es pot girar en 3D');
+// Als temes i a les parelles l'error porta etiqueta al dibuix. A la resta de fitxes ho diu el text «Evita».
+for(const id of new Set([...D.temes.map(t=>t.v.m).filter(i=>i&&M.includes(i)&&!/^(estil|hab)-/.test(i)),...D.parelles.flatMap(p=>[p.sec,p.aigua])]))a(new RegExp(`"${id}":\\{"e":\\["`).test(marques),id+': sense error marcat');
 a.deepEqual(fs.readdirSync(path.join(N,'3d')).filter(f=>f.startsWith('a-')).map(f=>f.slice(2,-3)).sort(),[...M].sort());
 // Acadèmia: quatre estils i set habilitats, amb fases seguides de 0 a 1, animació, errors en moviment i exercicis del catàleg.
 const CAD=require('../shared/cadenes.js'),AC=require('../nedadors/academia-dades.js');a.deepEqual(Object.values(AC.estils).map(e=>e.t),['Crol','Esquena','Braça','Papallona']);a.equal(AC.habs.length,7);
