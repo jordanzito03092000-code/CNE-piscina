@@ -64,9 +64,9 @@ pos: dret, de cara a l'ancoratge
 sup: dos peus; mà al suport, en la variant amb pes
 obj: fg>tec
 req: tec! rem amb goma i les dues mans, controlat @rem-goma; ses! cap molèstia d'espatlla; mat! goma i ancoratge, o pes i banc, comprovats
-rel: reg rem-goma; com antirotacio; com rem-invertit
+rel: reg rem-goma; com antirotacio; com rem-invertit; com rem-inclinat
 var: goma* = Dret, amb goma [2 x 6-8 rep/braç des60]; pes = Amb un pes i l'altra mà en un suport. El pes el tria l'entrenador
-vac: goma = entrenador 2; pes = prescriu 3
+vac: goma = entrenador 2; pes = prescriu 2
 vcom: pes = Una mà al suport, esquena llarga i pes a l'altra mà. / Porta el colze enrere, a prop de les costelles. / Torna a poc a poc fins a estirar el braç.
 cap: ftra; rot
 tr: ftra>crol.traccio:3; rot>crol.rotacio:3
@@ -247,22 +247,22 @@ pos: dret, un pes a una mà
 sup: un peu o dos, alternant
 obj: iso>tec
 req: tec! planxa lateral amb bona línia @planxa-lateral; ses! cap molèstia d'esquena; mat! pes amb bona agafada, terra sec i calçat
-rel: com planxa-lateral; com antirotacio
-var: parat* = Dret i parat, el pes a una mà [1-2 x 10-15 s/costat des30-60]; caminant = Caminant a poc a poc. Pes i distància, de l'entrenador
-vac: parat = entrenador 2; caminant = prescriu 2
+rel: com planxa-lateral; com antirotacio; pro marxa-pes
+var: parat* = Dret i parat, el pes a una mà; caminant = Caminant a poc a poc. Pes i distància, de l'entrenador
+vac: parat = prescriu 1; caminant = prescriu 2
 vcom: caminant = Dret, amb el pes a una mà i l'espatlla quieta. / Camina a poc a poc, amb passes normals. / Para, deixa el pes doblegant les cames i canvia de mà.
 cap: tronc
 tr: tronc>crol.tronc:3
-dosi: 1-2 x 10-15 s/costat des30-60
+dosi: prescrita s/costat des60
 nota: El pes el tria l'entrenador. L'app no en proposa cap.
 com: Dret, amb el pes a una mà i l'espatlla quieta. / Fes-te llarg i no t'inclinis cap a cap costat. / Deixa el pes doblegant les cames i canvia de mà.
 no: Inclinar-se cap al costat contrari per compensar.
 si: De cara, les dues espatlles es veuen a la mateixa alçada.
 atura: Dolor d'esquena, o si l'agafada o la postura fallen.
 ang: De cara / De costat
-acc: entrenador
+acc: prescriu; entrenador
 petits: no
-dec: PROPOSTA. Lluny de l'aigua i amb calçat: un pes i un terra moll no van junts. La variant caminant va prescrita perquè hi compten el pes i la distància.
+dec: PROPOSTA. Amb pes, només prescrit i amb l'entrenador (Nereu, 31/12/2026). La versió quieta és el pas previ de la marxa amb un pes a un costat. Lluny de l'aigua i amb calçat.
 # rotacio-alcades | for | sup | 3 | rotadors-externs
 nom: Rotació externa a diferents alçades
 tip: Variant

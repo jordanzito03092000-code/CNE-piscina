@@ -275,6 +275,8 @@ sup: una mà, alternant; puntes dels peus
 obj: tec>fg
 req: tec! planxa amb els braços estesos i bona línia @planxa-alta; tec! tocs d'espatlla sense girar el maluc @planxa-tocs; ses! canells i espatlles sense molèstia; mat! objecte tancat, que s'agafi bé i no rodi
 rel: reg planxa-alta; reg planxa-tocs
+var: ampolla* = Amb una ampolla d'aigua petita [1-2 x 4-6 rep/total des60]; manuella = Amb una manuella, si l'entrenador la prescriu
+vac: ampolla = entrenador 3; manuella = prescriu 3
 cap: rot; tronc
 tr: rot>crol.rotacio:3
 dosi: 1-2 x 4-6 rep/total des60

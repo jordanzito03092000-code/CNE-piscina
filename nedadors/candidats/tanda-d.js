@@ -1,4 +1,5 @@
-// Tanda D: PROPOSTA amb el material real del club (encàrrec de l'entrenador responsable, 31/12/2026): pilotes medicinals, manuelles, gomes, roda abdominal i corró.
+// Tanda D, amb els canvis del dictamen de Nereu del 31/12/2026 (sisena entrega): vistiplau conceptual condicionat, cap fitxa validada.
+// PROPOSTA amb el material real del club (encàrrec de l'entrenador responsable, 31/12/2026): pilotes medicinals, manuelles, gomes, roda abdominal i corró.
 // Cap fitxa no està acceptada, cap dosi no està signada i cap pantalla de l'app les carrega. Format: llegeix.js i exercicis-bio.js.
 // El que ja hi era i no es repeteix: rem, obertures i rotació externa amb goma, Pallof, planxa passant un pes, rem a una mà, tracció vertical, frontissa amb resistència, transport a un costat i rotació externa a diferents alçades.
 // Què s'ha deixat fora i per què: FORA, al final. Quin material demana cada variant: shared/material.js.
@@ -24,14 +25,14 @@ fas: carregar = excèntrica curta; llançar = concèntrica ràpida; deixar anar 
 pos: dret, peus a l'amplada del maluc, pilota al pit
 sup: dos peus
 obj: pot>tec
-req: tec! flexions a la paret amb el cos llarg @flexions-paret; tec! esquat ben fet, per a la variant des de l'esquat @esquat; ses! cap molèstia d'espatlla, de canell ni d'esquena; mat! pilota revisada, zona de llançament buida i terra sec
+req: tec! flexions a la paret amb el cos llarg @flexions-paret; tec! esquat ben fet, per a la variant des de l'esquat @esquat; ses! cap molèstia d'espatlla, de canell ni d'esquena; mat! pilota revisada, zona de llançament buida, seca, separada del pas de gent i lluny de l'aigua
 rel: com flexions; com salt-horitzontal; com llancament-baix; com llancament-rotacio
 var: dret* = Dret, quasi sense doblegar les cames; esquat = Des d'un esquat, les cames comencen
 vac: dret = prescriu 2; esquat = prescriu 3
 vcom: esquat = Pilota al pit i esquat curt, amb l'esquena llarga. / Empeny el terra i, quan les cames s'estiren, llança. / Deixa-la anar i queda't dret, amb els peus a terra.
 cap: femp
 dosi: prescrita rep/total des120
-nota: Es llança a un espai buit i es va a buscar quan ha parat. No es llança a un company ni contra una paret si no consta que la pilota hi està feta.
+nota: Es llança a un espai buit i es va a buscar quan ha parat. No es llança a un company ni contra una paret si no consta que la pilota hi està feta. Si amb la mateixa pilota el gest perd velocitat o control d'una repetició a l'altra, la sèrie s'ha acabat.
 com: Pilota al pit, colzes a prop i peus ferms. / Empeny-la endavant de pressa, amb els dos braços alhora. / Deixa-la anar i espera que pari per recollir-la.
 no: Tirar el cos enrere o arquejar l'esquena per arribar més lluny.
 si: Surt recta i tu et quedes ferm.
@@ -39,7 +40,7 @@ atura: Dolor d'espatlla o d'esquena, o quan la pilota ja no surt tan de pressa.
 ang: De costat / En diagonal
 acc: prescriu; entrenador
 petits: no
-dec: PROPOSTA. Cal decidir la massa per a cada nedador: la gran no és el pas següent de la petita. Si alenteix el gest, ja no és potència.
+dec: PROPOSTA. Nereu, 31/12/2026: es manté, de moment només amb la pilota petita i si és adequada per al nedador. La gran es reserva per a força controlada: és una decisió prudent del club, no una norma universal.
 # llancament-rotacio | for | core | 3 | llancaments
 nom: Llançament de pilota amb gir
 tip: Nova
@@ -63,19 +64,19 @@ fas: carregar = excèntrica curta; girar i llançar = concèntrica ràpida
 pos: dret, de costat cap on es llança
 sup: dos peus
 obj: pot>tec
-req: tec! antirotació amb goma sense que el pit giri @antirotacio; tec! gir controlat amb la pilota, a poc a poc @rotacio-pilota; ses! cap molèstia d'esquena ni de maluc; mat! pilota revisada, costat del llançament buit i terra sec
+req: tec! antirotació amb goma sense que el pit giri @antirotacio; tec! gir controlat amb la pilota, a poc a poc @rotacio-pilota; ses! cap molèstia d'esquena ni de maluc; mat! pilota revisada, zona de llançament buida, seca, separada del pas de gent i lluny de l'aigua
 rel: com antirotacio; reg rotacio-pilota; com llancament-pit
 cap: rot
 dosi: prescrita rep/costat des120
-nota: Es fan els dos costats. Es llança a un espai buit, no a un company. Contra la paret, només si la pilota i la paret hi estan fetes.
-com: De costat, pilota a l'alçada del melic i genolls flexionats. / Gira el maluc i deixa que els braços el segueixin. / Llança-la al costat i espera que pari.
+nota: Es fan els dos costats. Es llança a un espai buit, no a un company. Si amb la mateixa pilota el gest perd velocitat o control d'una repetició a l'altra, la sèrie s'ha acabat.
+com: De costat, pilota a l'alçada del melic i genolls flexionats. / Gira maluc i tronc alhora i deixa que el peu de darrere pivoti. / Llança-la al costat i espera que pari.
 no: Girar només amb els braços o amb la lumbar, amb els peus clavats.
 si: El maluc comença i les mans acaben.
 atura: Dolor d'esquena o de maluc, o quan el gir s'alenteix.
 ang: De cara / En diagonal
 acc: prescriu; entrenador
 petits: no
-dec: PROPOSTA. Sense relació amb el gir del crol: girar ràpid dempeus no és girar surant. Començar sempre amb la pilota petita és criteri de Claude, per confirmar.
+dec: PROPOSTA. Nereu, 31/12/2026: es manté amb la pilota petita, amb gir coordinat i deixant pivotar els peus. Sense relació amb el gir del crol: girar ràpid dempeus no és girar surant.
 # llancament-baix | for nat | tot | 3 | llancaments
 nom: Llançament de pilota des de baix
 tip: Nova
@@ -98,12 +99,12 @@ fas: baixar = excèntrica curta; llançar = concèntrica ràpida
 pos: dret, pilota entre les cames, braços llargs
 sup: dos peus
 obj: pot>tec
-req: tec! frontissa amb l'esquena llarga @frontissa; tec! esquat ben fet @esquat; ses! cap molèstia d'esquena ni de genoll; mat! pilota revisada, espai buit davant i terra sec
+req: tec! frontissa amb l'esquena llarga @frontissa; tec! esquat ben fet @esquat; ses! cap molèstia d'esquena ni de genoll; mat! pilota revisada, zona de llançament buida, seca, separada del pas de gent i lluny de l'aigua
 rel: com salt-horitzontal; com llancament-pit
 cap: pot
 tr: pot>sortida.impuls:3; pot>viratge.impuls:3
 dosi: prescrita rep/total des120
-nota: Es llança endavant, mai amunt sobre el cap ni enrere. No substitueix els salts, que són els que s'han estudiat per a la sortida.
+nota: Es llança endavant, mai amunt sobre el cap ni enrere. No substitueix els salts, que són els que s'han estudiat per a la sortida. Si amb la mateixa pilota el gest perd velocitat o control d'una repetició a l'altra, la sèrie s'ha acabat.
 com: Pilota baixa, maluc enrere i esquena llarga. / Empeny el terra i estira't del tot. / Llança-la endavant i espera que pari.
 no: Aixecar-la només amb els braços o arrodonir l'esquena.
 si: Les cames comencen i els braços només acompanyen.
@@ -111,7 +112,7 @@ atura: Dolor d'esquena, o quan la pilota ja no surt tan de pressa.
 ang: De costat / En diagonal
 acc: prescriu; entrenador
 petits: no
-dec: PROPOSTA de Claude, no era a la llista. És la variant balística que més s'assembla a l'empenta de la sortida. La relació és una hipòtesi: cap estudi llegit ha provat aquest llançament.
+dec: PROPOSTA. Nereu, 31/12/2026: es manté com a treball balístic general, amb la pilota petita, i sense garantir que passi res a la sortida. La relació és una hipòtesi: cap estudi llegit ha provat aquest llançament.
 # rotacio-pilota | esc for | core | 2 | rotacio-activa
 nom: Gir de tronc amb pilota
 tip: Nova
@@ -137,12 +138,12 @@ sup: dos peus
 obj: tec>act fg
 req: tec! gir de tronc sense pes i sense compensar @gambada-rotacio; ses! cap molèstia d'esquena; mat! pilota que s'agafi bé i terra sec
 rel: com gambada-rotacio; pro llancament-rotacio
-var: dempeus* = Dret, pilota a prop del pit [1-2 x 4-6 rep/costat des30-60]; gambada = En gambada, el pit gira cap a la cama de davant; voltant = Passar la pilota al voltant del cos, el tronc quiet
-vac: dempeus = entrenador 2; gambada = entrenador 3; voltant = autoritza 1
+var: dempeus* = Dret: giren el pit i la pilota, els peus acompanyen [1-2 x 4-6 rep/costat des30-60]; gambada = En gambada: les cames quietes i el pit gira cap a la cama de davant; voltant = La pilota dona la volta al cos i el tronc no gira
+vac: dempeus = entrenador 2; gambada = entrenador 3; voltant = entrenador 1
 vcom: gambada = Gambada curta i estable, pilota a prop del pit. / Gira el pit cap a la cama de davant, a poc a poc. / Torna al mig abans de pujar.; voltant = Dret, peus ferms i pilota al melic. / Passa-la de mà en mà al voltant de la cintura. / Fes-ho igual en l'altre sentit.
 cap: rot; coor
 dosi: 1-2 x 4-6 rep/costat des30-60
-nota: Girar lent. De pressa i amb pes, la lumbar rep el que el maluc no ha fet.
+nota: Girar lent. A les dues primeres, el tronc gira. A la tercera, el tronc evita girar: no treballen el mateix.
 com: Dret, genolls flexionats i pilota a prop del pit. / Gira el pit i la pilota junts, sense córrer. / Torna al mig i canvia de costat.
 no: Moure només els braços o girar amb impuls.
 si: La pilota sempre queda davant del pit.
@@ -150,34 +151,31 @@ atura: Dolor d'esquena, o si no pots frenar el gir.
 ang: De cara / Des de dalt
 acc: entrenador
 petits: no
-dec: PROPOSTA. Reuneix les rotacions dempeus, la gambada amb gir i la pilota al voltant del cos: són tres variants, amb tres permisos.
-# pilota-davant | for esc | core | 1 | antirotacio
-nom: Pilota davant del pit
+dec: PROPOSTA. Nereu, 31/12/2026: tres moviments diferents, cada un amb les seves consignes i el seu permís. Amb la pilota petita i l'entrenador al costat.
+# pilota-pressio | for esc | core | 1 | antirotacio
+nom: Prémer la pilota davant del pit
 tip: Nova
 mira: antirotacio
-perque: Allunyar un pes del cos fa treballar el tronc sense haver de moure'l. No cal cap ancoratge.
+perque: Aprendre a fer força amb els braços mentre es respira i el tronc es queda quiet. No es mou res.
 pat: ant+emp
-mov: colze = extensió i flexió, a la variant que s'allunya; espatlla = flexió mantinguda; columna i pelvis = posició estable
+mov: espatlla = sense recorregut, en flexió; colze = sense recorregut, en flexió; columna i pelvis = posició estable
 pla: sagital
 for: gravetat, vertical cap avall, sobre la pilota i els braços; en prémer, una mà contra l'altra
-stb: evitar que la lumbar s'arquegi quan la pilota s'allunya, al pla sagital
+stb: costelles i pelvis quietes mentre es prem, al pla sagital
 res: pilota medicinal
-par: massa de la pilota, triada per l'entrenador; distància al cos; segons de pausa
-imp: les mans aguanten la pilota i la premen pels costats
+par: força que es fa, suau; segons; distància al cos
+imp: les mans premen la pilota pels costats, una contra l'altra
 rea: la pilota empeny les mans cap enfora i avall; el terra empeny els peus amunt
-dsp: els braços s'allunyen i tornen; el tronc no es mou
-mot: deltoide anterior; pectoral major; tríceps
+dsp: cap: no es mou res
+mot: pectoral major; deltoide anterior
 sin: serrat anterior
 est: extensors de la columna; abdominals; gluti major
-fas: allunyar i tornar = concèntrica i excèntrica dels braços; prémer = predomini isomètric; tronc = predomini isomètric
+fas: prémer = predomini isomètric
 pos: dret, pilota davant del pit
 sup: dos peus
-obj: iso>tec
+obj: iso>
 req: ses! cap molèstia d'espatlla ni d'esquena; mat! pilota que s'agafi bé
-rel: com antirotacio
-var: prem* = Prémer la pilota amb les dues mans, a prop del pit [1-2 x 8-10 s/total des30-60]; allunya = Allunyar-la del pit, parar i tornar >tec
-vac: prem = autoritza 1; allunya = entrenador 2
-vcom: allunya = Dret, pilota al pit i costelles baixes. / Estira els braços a poc a poc i para un moment. / Torna-la al pit sense arquejar l'esquena.
+rel: com antirotacio; com pilota-davant
 cap: tronc
 dosi: 1-2 x 8-10 s/total des30-60
 nota: Es respira normal tota l'estona. No es prem amb tota la força.
@@ -186,22 +184,57 @@ no: Aguantar l'aire o pujar les espatlles.
 si: Pots parlar mentre prems.
 atura: Dolor d'espatlla o de canell, o mareig.
 ang: De cara / De costat
+acc: autoritza
+petits: no
+dec: PROPOSTA. Nereu, 31/12/2026: separat de l'exercici d'allunyar la pilota, perquè són estímuls diferents. Aquest és isomètric.
+# pilota-davant | for esc | core | 2 | antirotacio
+nom: Allunyar la pilota del pit
+tip: Nova
+mira: antirotacio
+perque: Allunyar un pes del cos fa treballar el tronc sense haver de moure'l. No cal cap ancoratge.
+pat: ant+emp
+mov: colze = extensió i flexió; espatlla = flexió i protracció petites; columna i pelvis = posició estable
+pla: sagital
+for: gravetat, vertical cap avall, sobre la pilota i els braços
+stb: evitar que la lumbar s'arquegi quan la pilota s'allunya, al pla sagital
+res: pilota medicinal
+par: massa de la pilota, triada per l'entrenador; distància al cos; segons de pausa
+imp: les mans aguanten la pilota i l'allunyen
+rea: la pilota estira les mans avall; el terra empeny els peus amunt
+dsp: els braços s'allunyen i tornen; el tronc no es mou
+mot: deltoide anterior; pectoral major; tríceps
+sin: serrat anterior
+est: extensors de la columna; abdominals; gluti major
+fas: allunyar = concèntrica dels braços; tornar = excèntrica; tronc = predomini isomètric
+pos: dret, pilota davant del pit
+sup: dos peus
+obj: tec>fg
+req: ses! cap molèstia d'espatlla ni d'esquena; mat! pilota que s'agafi bé
+rel: com antirotacio; com pilota-pressio
+cap: tronc
+dosi: 1-2 x 4-8 rep/total des30-60
+nota: Es respira normal. Es comença amb la pilota petita i amb poc recorregut.
+com: Dret, pilota al pit i costelles baixes. / Estira els braços a poc a poc i para un moment. / Torna-la al pit sense arquejar l'esquena.
+no: Tirar el cos enrere quan la pilota s'allunya.
+si: El tronc no canvia mentre els braços s'estiren.
+atura: Dolor d'espatlla o d'esquena.
+ang: De costat / De cara
 acc: entrenador
 petits: no
-dec: PROPOSTA. Reuneix la pressió isomètrica i les extensions de braços amb control abdominal.
-# escarabat-pes | for | core | 3 | escarabat
-nom: Escarabat amb pilota o amb pes
+dec: PROPOSTA. Nereu, 31/12/2026: separat de la pressió amb la pilota. Aquí els braços es mouen i el tronc aguanta.
+# escarabat-pes | for | core | 2 | escarabat
+nom: Escarabat amb pilota
 tip: Variant
 mira: dead-bug
-perque: Quan l'escarabat ja és net, prémer una pilota o aguantar un pes fa més difícil que la lumbar no es mogui.
+perque: Quan l'escarabat ja és net, prémer una pilota fa més difícil que la lumbar no es mogui.
 pat: ant+aro
 mov: espatlla = flexió i extensió; maluc = flexió i extensió; genoll = flexió i extensió; columna i pelvis = posició estable
 pla: sagital
-for: gravetat, vertical cap avall, sobre braços, cames i pes
+for: gravetat, vertical cap avall, sobre braços, cames i pilota
 stb: evitar que la lumbar s'arquegi, al pla sagital, i que el tronc giri, al transversal
-res: pilota medicinal; manuella
-par: objecte i massa, triats per l'entrenador; quant s'allunyen el braç i la cama; ritme
-imp: una mà i el genoll contrari premen la pilota, un contra l'altre; o les mans aguanten el pes amunt
+res: pilota medicinal
+par: quant s'allunyen el braç i la cama; ritme; força amb què es prem
+imp: una mà i el genoll contrari premen la pilota, un contra l'altre
 rea: la pilota empeny la mà i el genoll; el terra aguanta l'esquena
 dsp: braç i cama lliures s'allunyen i tornen; el tronc no es mou
 mot: flexors del maluc; flexors i extensors de l'espatlla
@@ -211,15 +244,12 @@ fas: allunyar = excèntrica; tornar = concèntrica; tronc = predomini isomètric
 pos: panxa amunt, malucs i genolls a noranta graus
 sup: esquena; pelvis; cap
 obj: tec>fg
-req: tec! escarabat net amb la lumbar quieta @dead-bug; ses! cap molèstia d'esquena; mat! pilota o pes que s'agafi bé, i ningú a prop del cap
+req: tec! escarabat net amb la lumbar quieta @dead-bug; ses! cap molèstia d'esquena; mat! pilota que s'agafi bé
 rel: reg dead-bug
-var: pilota* = Prémer una pilota entre una mà i el genoll contrari [1-2 x 4-6 rep/costat des60]; pes = Un pes lleuger en una mà, amb el braç vertical
-vac: pilota = entrenador 2; pes = prescriu 3
-vcom: pes = Panxa amunt, cames a noranta graus i un pes amb el braç vertical. / Allunya la cama contrària sense que l'esquena es mogui. / Torna-la, acaba la sèrie i canvia de mà.
 cap: tronc
 tr: tronc>crol.tronc:3
 dosi: 1-2 x 4-6 rep/costat des60
-nota: El pes no passa mai per sobre de la cara. Si cal deixar-lo, es baixa al costat amb les dues mans.
+nota: La pilota es queda entre la mà i el genoll. Mai per sobre de la cara.
 com: Panxa amunt, pilota entre una mà i el genoll contrari. / Prem-la i allunya l'altre braç i l'altra cama. / Torna sense afluixar la pilota ni arquejar l'esquena.
 no: Deixar anar la pressió per arribar més lluny.
 si: La lumbar no canvia mentre la cama s'allunya.
@@ -227,7 +257,7 @@ atura: Dolor d'esquena o de coll, o si la lumbar es mou.
 ang: De costat / Des de dalt
 acc: entrenador
 petits: no
-dec: PROPOSTA. La pilota petita ja és molta massa per aguantar-la amb un braç estirat: aquí es prem entre mà i genoll, no es deixa a l'aire.
+dec: PROPOSTA. Nereu, 31/12/2026: es manté amb pilota. La versió amb pes s'ajorna fins a comprovar que aporta res més.
 # press-terra | for | sup | 2 | flexions
 nom: Press de pit a terra amb manuelles
 tip: Nova
@@ -257,7 +287,7 @@ vac: dues = prescriu 2; una = prescriu 3
 vcom: una = Panxa amunt, peus ferms i un pes en una mà. / Empeny amunt sense que el tronc giri. / Baixa a poc a poc fins que el braç toqui a terra.
 cap: femp
 dosi: prescrita rep/total des90
-nota: L'agafada neutra, amb els palmells encarats, sol ser la més còmoda per començar. És una opció de l'entrenador, no una variant a part.
+nota: Agafar-los: assegut, un pes a cada costat; enganxa'ls al pit i estira't rodant a poc a poc. Deixar-los: torna'ls al pit, roda de costat i posa'ls a terra. Mai es deixen caure ni es passen per sobre de la cara. L'agafada neutra, amb els palmells encarats, és una opció de l'entrenador.
 com: Panxa amunt, un pes a cada mà i braços a terra. / Empeny amunt fins a estirar els colzes, sense picar els pesos. / Baixa a poc a poc fins que els braços toquin a terra.
 no: Deixar caure els colzes a terra o obrir-los en creu.
 si: Els canells queden sobre els colzes tota l'estona.
@@ -265,7 +295,7 @@ atura: Dolor d'espatlla o de colze, o si un braç s'endarrereix.
 ang: De costat / Des dels peus
 acc: prescriu; entrenador
 petits: no
-dec: PROPOSTA. Preferit al press en banc: no cal banc i el terra evita que el colze baixi per sota del cos. El volum d'empenta compta amb el de l'aigua.
+dec: PROPOSTA. Nereu, 31/12/2026: es manté, amb les dues versions separades i ensenyant a agafar i deixar els pesos. Amb un sol pes, el tronc treballa més per no girar: no és més fàcil ni més segur per defecte.
 # rem-inclinat | for | sup | 3 | rems
 nom: Rem inclinat amb dues manuelles
 tip: Nova
@@ -289,11 +319,11 @@ pos: dret, maluc enrere i tronc inclinat
 sup: dos peus
 obj: fg>tec hip
 req: tec! frontissa amb l'esquena llarga @frontissa; tec! rem amb goma controlat @rem-goma; ses! cap molèstia d'esquena ni d'espatlla; mat! pesos revisats i terra sec
-rel: reg rem-goma; com rem-invertit
+rel: reg rem-goma; com rem-invertit; com rem-una-ma
 cap: ftra
 tr: ftra>crol.traccio:3
 dosi: prescrita rep/total des90
-nota: Si l'esquena es cansa abans que els braços, val més el rem amb una mà i suport.
+nota: Si l'objectiu és la tracció, primer el rem amb una mà i suport. Aquest és per quan també es vol que la frontissa aguanti.
 com: Maluc enrere, esquena llarga i un pes a cada mà. / Porta els colzes enrere, a prop de les costelles. / Baixa a poc a poc sense que l'esquena canviï.
 no: Pujar el tronc per ajudar els braços.
 si: Només es mouen els braços.
@@ -301,7 +331,7 @@ atura: Dolor d'esquena, o quan l'esquena deixa d'estar llarga.
 ang: De costat / En diagonal
 acc: prescriu; entrenador
 petits: no
-dec: PROPOSTA. Per a la majoria, el rem amb una mà i suport de la tanda C és millor opció: treballa igual l'esquena i no carrega la lumbar.
+dec: PROPOSTA. Nereu, 31/12/2026: es manté, però el rem amb una mà i suport va primer si es busca tracció i no resistència de l'esquena.
 # flexio-colze | for | sup | 1 | colze
 nom: Flexió de colze
 tip: Nova
@@ -339,12 +369,12 @@ atura: Dolor de colze, de canell o d'espatlla.
 ang: De costat / De cara
 acc: entrenador
 petits: no
-dec: PROPOSTA. Prioritat baixa: poca cosa que un rem no faci. Hi és perquè l'entrenador el demana.
+dec: PROPOSTA. Nereu, 31/12/2026: es manté com a complement de prioritat baixa.
 # extensio-colze | for | sup | 1 | colze
 nom: Extensió de colze amb goma
 tip: Nova
 mira: flexions
-perque: El final de la braçada s'acaba amb el colze que s'estira. Aquí es treballa el tríceps sense carregar l'espatlla.
+perque: Treball senzill del tríceps, amb una resistència que es pot triar.
 pat: emp
 mov: colze = extensió i flexió
 pla: sagital
@@ -357,7 +387,7 @@ rea: la goma estira les mans amunt; el terra empeny els peus amunt
 dsp: les mans baixen fins a les cuixes i tornen; els colzes no es mouen
 mot: tríceps
 sin: ancone
-est: dorsal ample; abdominals; flexors dels dits
+est: dorsal ample; abdominals; flexors dels dits; manegot dels rotadors
 fas: baixar = concèntrica; tornar = excèntrica
 pos: dret, de cara a l'ancoratge, colzes al costat
 sup: dos peus
@@ -366,7 +396,7 @@ req: ses! cap molèstia de colze ni d'espatlla; mat! goma i ancoratge alt compro
 rel: com flexio-colze; com flexions
 cap: femp
 dosi: 2 x 8-10 rep/total des60
-nota: És un gest de colze. No és la braçada ni la vol imitar.
+nota: És un gest de colze. L'espatlla també aguanta: si molesta, s'atura.
 com: Goma ancorada a dalt i colzes enganxats al costat. / Baixa les mans fins a estirar els braços. / Torna a poc a poc sense moure els colzes.
 no: Avançar les espatlles per empènyer amb el cos.
 si: Els colzes queden quiets.
@@ -374,8 +404,8 @@ atura: Dolor de colze o d'espatlla.
 ang: De costat / De cara
 acc: entrenador
 petits: no
-dec: PROPOSTA. Només amb goma. Els fons amb cadira o banc continuen fora, i l'extensió amb un pes per sobre del cap tampoc no hi és.
-# pla-escapular | for esc | sup | 2 | escapula
+dec: PROPOSTA. Nereu, 31/12/2026: es manté sense comparar-lo amb la natació ni dir que l'espatlla no treballa. Només amb goma. Els fons amb cadira o banc continuen fora, i l'extensió amb un pes per sobre del cap tampoc no hi és.
+# pla-escapular | for esc | sup | 1 | escapula
 nom: Elevació de braços en diagonal
 tip: Nova
 mira: t-i-w
@@ -384,12 +414,12 @@ pat: esc+rot
 mov: espatlla = elevació al pla de l'escàpula; escàpula = rotació superior i basculació posterior
 pla: entre el sagital i el frontal, uns trenta graus endavant
 eix: espatlla = perpendicular al pla de l'escàpula, local; escàpula = perpendicular a l'escàpula, local
-for: gravetat, vertical cap avall, sobre els braços i els pesos
+for: gravetat, vertical cap avall, sobre els braços
 stb: evitar que la lumbar s'arquegi, al pla sagital
-res: pes del cos; manuella
-par: pes, triat per l'entrenador; alçada fins on es puja; durada de la baixada
-imp: les mans aguanten els braços i els pesos
-rea: els pesos estiren les mans avall; el terra empeny els peus amunt
+res: pes del cos
+par: alçada fins on es puja; durada de la baixada; pausa a dalt
+imp: els músculs de l'espatlla aguanten els braços
+rea: el terra empeny els peus amunt
 dsp: els braços pugen fins a l'alçada de les espatlles i baixen
 mot: supraespinós; deltoide; serrat anterior; trapezi inferior i superior
 sin: infraespinós
@@ -398,23 +428,21 @@ fas: pujar = concèntrica; baixar = excèntrica
 pos: dret, polzes amunt
 sup: dos peus
 obj: tec>fg
-req: tec! pujar els braços a la paret sense compensar @lliscament-paret; ses! cap molèstia d'espatlla; mat pesos lleugers revisats, per a la variant amb pes
+req: tec! pujar els braços a la paret sense compensar @lliscament-paret; ses! cap molèstia d'espatlla
 rel: com t-i-w; com lliscament-paret
-var: sense* = Sense pes, polzes amunt [1-2 x 6-8 rep/total des30-60]; pes = Amb el pes més lleuger del club, si l'entrenador veu que s'aguanta net
-vac: sense = autoritza 1; pes = prescriu 3
 cap: esc
 tr: esc>crol.recobrament:3
 dosi: 1-2 x 6-8 rep/total des30-60
-nota: El pes més lleuger del club, amb el braç estirat, ja és molt per a un nen. La majoria n'han de tenir prou sense pes.
+nota: Sense pes. Es puja només fins on el moviment és net.
 com: Dret, braços avall i polzes endavant. / Puja'ls en diagonal, entre davant i costat, fins a l'alçada de les espatlles. / Baixa a poc a poc, sense arronsar-te.
 no: Pujar les espatlles cap a les orelles o fer impuls.
 si: Els dos braços pugen igual i el coll queda tranquil.
 atura: Dolor o pessic a l'espatlla.
 ang: De cara / En diagonal
-acc: entrenador
+acc: autoritza
 petits: no
-dec: PROPOSTA. Cal decidir si la variant amb pes té sentit abans que el club tingui pesos més petits.
-# rotacio-costat | for esc | sup | 2 | rotadors-externs
+dec: PROPOSTA. Nereu, 31/12/2026: es manté sense càrrega. La versió amb pes s'ajorna.
+# rotacio-costat | for esc | sup | 1 | rotadors-externs
 nom: Rotació externa estirat de costat
 tip: Variant
 mira: rotacio-externa
@@ -423,12 +451,12 @@ pat: rot+esc
 mov: espatlla = rotació externa i interna amb el colze al costat
 pla: transversal del cos
 eix: espatlla = longitudinal de l'húmer, local
-for: gravetat, vertical cap avall, sobre l'avantbraç i el pes
+for: gravetat, vertical cap avall, sobre l'avantbraç
 stb: escàpula i tronc quiets
-res: pes del cos; manuella
-par: pes, triat per l'entrenador; recorregut; durada de la baixada
-imp: la mà puja l'avantbraç i el pes
-rea: el pes estira la mà avall; el terra aguanta el cos
+res: pes del cos
+par: recorregut; durada de la baixada; pausa a dalt
+imp: l'espatlla puja l'avantbraç
+rea: el terra aguanta el cos
 dsp: l'avantbraç puja fins a passar l'horitzontal i baixa
 mot: infraespinós; rodó menor
 est: trapezi mitjà i inferior; deltoide posterior
@@ -436,22 +464,20 @@ fas: pujar = concèntrica; baixar = excèntrica
 pos: estirat de costat, colze doblegat i una tovallola sota el braç
 sup: costat del cos; cap recolzat
 obj: tec>fg
-req: tec! rotació externa sense resistència controlada @rotacio-activa; ses! cap molèstia d'espatlla; mat pes lleuger revisat, per a la variant amb pes
+req: tec! rotació externa sense resistència controlada @rotacio-activa; ses! cap molèstia d'espatlla
 rel: com rotacio-externa; reg rotacio-activa
-var: sense* = Sense pes [1-2 x 6-8 rep/braç des30-60]; pes = Amb el pes més lleuger del club
-vac: sense = autoritza 1; pes = prescriu 3
 cap: frot
 tr: frot>crol.recobrament:3
 dosi: 1-2 x 6-8 rep/braç des30-60
-nota: Per a la majoria, la goma suau és millor opció que el pes més lleuger del club, perquè s'hi pot afinar més. No és una promesa de prevenció.
+nota: Sense pes. Quan cal resistència, la goma suau s'hi pot ajustar millor. No és una promesa de prevenció.
 com: Estirat de costat, cap recolzat i colze doblegat enganxat al cos. / Puja la mà sense separar el colze. / Baixa-la a poc a poc.
 no: Girar el cos enrere per pujar més.
 si: Només gira l'avantbraç.
 atura: Dolor o pessic a l'espatlla.
 ang: De cara / Des dels peus
-acc: entrenador
+acc: autoritza
 petits: no
-dec: PROPOSTA. El pes més lleuger del club és massa per a molts nedadors joves en aquest gest. Preferència: goma.
+dec: PROPOSTA. Nereu, 31/12/2026: es manté sense càrrega. La versió amb pes es retira de moment.
 # rotacio-interna | for esc | sup | 1 | rotadors-interns
 nom: Rotació interna amb goma
 tip: Nova
@@ -487,7 +513,7 @@ atura: Dolor o pessic a l'espatlla.
 ang: De cara / Des de dalt
 acc: entrenador
 petits: no
-dec: PROPOSTA. Prioritat baixa. Si només hi ha temps per a una rotació, millor l'externa.
+dec: PROPOSTA. Nereu, 31/12/2026: es manté com a complement per a qui l'entrenador decideixi. No va a totes les rutines d'espatlla.
 # press-goma | for | sup | 2 | flexions
 nom: Press horitzontal amb goma
 tip: Nova
@@ -524,7 +550,7 @@ atura: Dolor d'espatlla o de colze.
 ang: De costat / De cara
 acc: entrenador
 petits: no
-dec: PROPOSTA. Alternativa al press amb pesos quan hi ha poques manuelles.
+dec: PROPOSTA. Nereu, 31/12/2026: es manté, amb la versió de dues mans i la d'una mà separades.
 # diagonal-goma | for | core | 2 | rotacio-activa
 nom: Diagonal amb goma
 tip: Nova
@@ -548,7 +574,7 @@ fas: allunyar = concèntrica; tornar = excèntrica, a poc a poc
 pos: dret, de costat a l'ancoratge
 sup: dos peus
 obj: tec>fg
-req: tec! antirotació amb goma sense que el pit giri @antirotacio; ses! cap molèstia d'esquena ni d'espatlla; mat! goma i ancoratge comprovats
+req: tec! antirotació amb goma sense que el pit giri @antirotacio; ses! cap molèstia d'esquena ni d'espatlla; mat! goma i ancoratge comprovats: baix per pujar, alt per baixar
 rel: com antirotacio
 var: amunt* = De baix a dalt [1-2 x 6-8 rep/costat des60]; avall = De dalt a baix
 vac: amunt = entrenador 2; avall = entrenador 2
@@ -563,7 +589,7 @@ atura: Dolor d'esquena o d'espatlla.
 ang: De cara / En diagonal
 acc: entrenador
 petits: no
-dec: PROPOSTA. Va després de l'antirotació.
+dec: PROPOSTA. Nereu, 31/12/2026: es manté, amb l'ancoratge baix per a la que puja i alt per a la que baixa.
 # esquat-carrega | for | inf | 2 | esquats
 nom: Esquat amb pes
 tip: Nova
@@ -594,7 +620,7 @@ vcom: pilota = Dret, abraça la pilota contra el pit. / Baixa amb l'esquena llar
 cap: fcam
 tr: fcam>sortida.impuls:3; fcam>viratge.impuls:3; fcam>brasa.puntada:3
 dosi: prescrita rep/total des90
-nota: Amb els pesos que té el club, un nedador gran farà curt aviat. Llavors és millor passar a una cama que buscar més pes.
+nota: Quan el pes disponible fa curt, l'entrenador pot canviar el recorregut, la pausa, el ritme o el suport, segons què busca. Passar a una cama no sempre és més fàcil ni més segur.
 com: Dret, un pes vertical a prop del pit i colzes avall. / Baixa amb l'esquena llarga i els talons a terra. / Empeny el terra i puja sense separar el pes.
 no: Deixar que el pes estiri el pit avall o que els genolls es tanquin.
 si: Baixes igual que sense pes.
@@ -602,7 +628,7 @@ atura: Dolor de genoll o d'esquena, o quan l'esquat deixa d'assemblar-se al de s
 ang: De costat / De cara
 acc: prescriu; entrenador
 petits: no
-dec: PROPOSTA. Reuneix l'esquat amb pilota, el goblet i el de manuelles als costats.
+dec: PROPOSTA. Nereu, 31/12/2026: es manté, i s'hi pot considerar també la manuella més lleugera.
 # gambada-carrega | for | inf | 3 | gambades
 nom: Gambada amb pes
 tip: Nova
@@ -633,7 +659,7 @@ vcom: enrere = Dret, un pes a cada mà. / Fes una passa enrere i baixa recte. / 
 cap: fcam; eq
 tr: fcam>sortida.impuls:3; fcam>viratge.impuls:3
 dosi: prescrita rep/cama des90
-nota: Sol deixar adolorides les cames els primers dies. Millor lluny d'una competició o d'un dia de sortides.
+nota: Primer amb els peus fixos. Les versions amb passa venen quan aquella és estable. Sol deixar adolorides les cames els primers dies: millor lluny d'una competició o d'un dia de sortides.
 com: Un peu davant i un darrere, un pes a cada mà. / Baixa recte fins que el genoll de darrere quedi a prop de terra. / Empeny amb el peu de davant i puja.
 no: Deixar caure el genoll de darrere o que el de davant se'n vagi endins.
 si: El tronc puja i baixa recte.
@@ -641,7 +667,7 @@ atura: Dolor de genoll o de maluc, o si perds l'equilibri.
 ang: De costat / De cara
 acc: prescriu; entrenador
 petits: no
-dec: PROPOSTA. Reuneix split squat, gambada enrere i lateral amb càrrega. La lateral sense pes és a la tanda B.
+dec: PROPOSTA. Nereu, 31/12/2026: es manté, i la versió amb els peus fixos va abans de les que tenen passa. La lateral sense pes és a la tanda B.
 # frontissa-una-pes | for | inf | 3 | frontissa
 nom: Frontissa a una cama amb pes
 tip: Nova
@@ -666,18 +692,21 @@ sup: un peu; una mà, si cal
 obj: fg>tec
 req: tec! frontissa a una cama sense pes i estable @frontissa-una-cama; tec! frontissa amb l'esquena llarga @frontissa; ses! cap molèstia d'esquena ni de maluc; mat! pes revisat, terra sec i un suport a prop
 rel: com frontissa
+var: suport* = Amb una mà en un suport; lliure = Sense suport
+vac: suport = prescriu 2; lliure = prescriu 3
+vcom: lliure = Dret sobre una cama, un pes a la mà contrària. / Porta el maluc enrere mentre l'altra cama s'allunya. / Torna dret, amb el maluc quadrat.
 cap: pfro; eq
 tr: pfro>sortida.impuls:3
 dosi: prescrita rep/cama des90
 nota: Si l'equilibri falla abans que la cama, el pes sobra. Es fa amb la mà en un suport.
-com: Dret sobre una cama, un pes a la mà contrària. / Porta el maluc enrere mentre l'altra cama s'allunya. / Torna dret, amb el maluc quadrat.
+com: Una mà al suport i un pes a l'altra, dret sobre una cama. / Porta el maluc enrere mentre l'altra cama s'allunya. / Torna dret, amb el maluc quadrat.
 no: Obrir el maluc de costat o arrodonir l'esquena.
 si: Tronc i cama es mouen com una sola peça.
 atura: Dolor d'esquena o de maluc, o si perds l'equilibri.
 ang: De costat / De darrere
 acc: prescriu; entrenador
 petits: no
-dec: PROPOSTA. Va després de la versió sense pes de la tanda B.
+dec: PROPOSTA. Nereu, 31/12/2026: es manté, i la versió amb suport és la que serveix per aprendre.
 # pont-carrega | for | inf | 2 | pont
 nom: Pont de glutis amb pes
 tip: Variant
@@ -700,19 +729,19 @@ fas: pujar = concèntrica; pausa = isomètrica; baixar = excèntrica
 pos: panxa amunt, genolls doblegats
 sup: peus; esquena alta; cap
 obj: fg>tec
-req: tec! pont sense pes amb la lumbar quieta @pont-glutis; ses! cap molèstia d'esquena; mat! pes revisat i una tovallola a sota
+req: tec! pont sense pes amb la lumbar quieta @pont-glutis; ses! cap molèstia d'esquena; mat! pes revisat, tovallola gruixuda i un lloc de la pelvis on quedi estable
 rel: reg pont-glutis
 cap: fcam
 dosi: prescrita rep/total des60 mant2
-nota: El pes va sobre la part baixa de la panxa, mai sobre els ossos del maluc sense protecció. Les mans no el deixen anar.
-com: Panxa amunt, pes sobre la pelvis amb una tovallola i les mans que l'aguanten. / Empeny el terra i puja el maluc. / Para dos segons i baixa a poc a poc.
+nota: El pes es recolza sobre els ossos de davant de la pelvis, travessat i amb una tovallola gruixuda. Mai prem la panxa. Si no queda estable o fa mal, no es fa.
+com: Panxa amunt, pes travessat sobre la pelvis amb una tovallola i les mans que l'aguanten. / Empeny el terra i puja el maluc. / Para dos segons i baixa a poc a poc.
 no: Arquejar l'esquena per pujar més.
 si: Ho notes al gluti, no a l'esquena.
 atura: Dolor d'esquena, o si el pes fa mal on es recolza.
 ang: De costat / En diagonal
 acc: prescriu; entrenador
 petits: no
-dec: PROPOSTA. Alternativa sense material: el pont a una cama de la tanda B.
+dec: PROPOSTA. Nereu, 31/12/2026: modificat. S'hi poden considerar també els pesos lleugers, i el pes va estabilitzat sobre la pelvis, mai sobre la panxa.
 # talons-carrega | for | inf | 2 | turmell
 nom: Puntes de peu amb pes
 tip: Variant
@@ -737,6 +766,9 @@ sup: dos peus o un
 obj: fg>tec
 req: tec! puntes de peu sense pes, a dues i a una cama @puntes-peu; ses! cap molèstia de turmell ni de taló; mat! pes revisat, terra sec i suport ferm
 rel: reg puntes-peu
+var: dues* = Amb les dues cames; una = Amb una cama
+vac: dues = prescriu 1; una = prescriu 2
+vcom: una = Dret sobre una cama, un pes en una mà i l'altra en un suport. / Puja sobre la punta sense tirar-te endavant. / Baixa a poc a poc fins a terra.
 cap: fcam
 dosi: prescrita rep/total des60 exc2-3
 nota: Dolor al taló en un nedador que està creixent: no s'hi afegeix pes i es parla amb la família.
@@ -747,7 +779,7 @@ atura: Dolor al taló, al tendó o al bessó.
 ang: De costat / De darrere
 acc: prescriu; entrenador
 petits: no
-dec: PROPOSTA. Prioritat mitjana. Abans d'afegir pes, passar a una cama.
+dec: PROPOSTA. Nereu, 31/12/2026: es manté, amb les dues variants separades i la manuella més lleugera entre les possibles.
 # pujada-grao | for | inf | 2 | esquats
 nom: Pujada a un graó
 tip: Nova
@@ -770,7 +802,7 @@ fas: pujar = concèntrica; baixar = excèntrica
 pos: dret, un peu sencer a sobre del graó
 sup: un peu, alternant
 obj: fg>tec
-req: tec! gambada enrere estable @gambada-enrere; ses! cap molèstia de genoll; mat! graó baix que no es mou ni rellisca, i terra sec
+req: tec! gambada enrere estable @gambada-enrere; ses! cap molèstia de genoll; mat! plataforma baixa, estable i antilliscant, i terra sec
 rel: com gambada-enrere
 var: sense* = Sense pes [2 x 6-8 rep/cama des60]; pes = Amb un pes a cada mà
 vac: sense = entrenador 2; pes = prescriu 3
@@ -786,7 +818,7 @@ atura: Dolor de genoll, o si el graó es mou.
 ang: De costat / De cara
 acc: entrenador
 petits: no
-dec: PROPOSTA. Demana un graó baix i estable, que no és a la llista de material: cal confirmar que n'hi ha.
+dec: PROPOSTA. Nereu, 31/12/2026: es manté només si hi ha una plataforma realment estable i antilliscant. No consta que n'hi hagi.
 # transport-dos | for | core | 2 | antiinclinacio
 nom: Transport amb un pes a cada mà
 tip: Nova
@@ -821,7 +853,7 @@ atura: Dolor d'esquena, o si l'agafada falla.
 ang: De cara / De costat
 acc: prescriu; entrenador
 petits: no
-dec: PROPOSTA. El transport a un costat de la tanda C dona més feina al tronc. Aquest és el pas previ.
+dec: PROPOSTA. Nereu, 31/12/2026: es manté. S'hi pot començar amb els pesos més lleugers.
 # marxa-pes | for | core | 2 | antiinclinacio
 nom: Marxa al lloc amb un pes a un costat
 tip: Nova
@@ -844,8 +876,8 @@ fas: pujar el genoll = concèntrica; baixar-lo = excèntrica; tronc = predomini 
 pos: dret, un pes a una mà
 sup: un peu, alternant
 obj: tec>fg
-req: tec! marxa amb genolls alts sense inclinar-se @marxa-genolls; tec! planxa lateral amb bona línia @planxa-lateral; ses! cap molèstia d'esquena; mat! pes revisat, terra sec i calçat
-rel: com planxa-lateral; reg marxa-genolls
+req: tec! marxa amb genolls alts sense inclinar-se @marxa-genolls; tec! planxa lateral amb bona línia @planxa-lateral; tec! dret i parat amb el pes a un costat, sense inclinar-se @transport-un-costat; ses! cap molèstia d'esquena; mat! pes revisat, terra sec i calçat
+rel: com planxa-lateral; reg marxa-genolls; reg transport-un-costat
 cap: tronc; eq
 tr: tronc>crol.tronc:3
 dosi: prescrita rep/cama des60
@@ -856,7 +888,7 @@ atura: Dolor d'esquena, o si perds l'equilibri.
 ang: De cara / De costat
 acc: prescriu; entrenador
 petits: no
-dec: PROPOSTA. Útil quan no hi ha passadís per caminar.
+dec: PROPOSTA. Nereu, 31/12/2026: es manté, amb una versió quieta abans. Aquesta versió ja existeix: és «Dret i parat» del transport amb un pes a un costat. S'hi ha posat com a pas obligatori en lloc de repetir-la.
 # passos-goma | esc for | inf | 1 | maluc
 nom: Passos de costat amb goma
 tip: Nova
@@ -879,11 +911,11 @@ fas: obrir = concèntrica; tancar = excèntrica, frenant la goma
 pos: dret, genolls flexionats
 sup: dos peus, alternant
 obj: act>tec fg
-req: tec! esquat ben fet @esquat; ses cap molèstia de genoll ni de maluc; mat! goma revisada i terra sec
+req: tec! esquat ben fet @esquat; tec! passos fets davant de l'entrenador sense que els genolls es tanquin; ses cap molèstia de genoll ni de maluc; mat! goma revisada i terra sec
 rel: com esquat; com maluc-goma
 cap: fcam
 dosi: 1-2 x 6-8 rep/sentit
-nota: La goma, per sobre dels genolls per començar. Als peus costa més i es controla pitjor.
+nota: La goma, per sobre dels genolls. Als peus costa més i es controla pitjor.
 com: Goma per sobre dels genolls i cames flexionades. / Fes un pas de costat sense que els genolls es tanquin. / Acosta l'altre peu a poc a poc i continua.
 no: Ajuntar els peus de cop o balancejar el tronc.
 si: La goma sempre queda tensa.
@@ -891,7 +923,7 @@ atura: Dolor de genoll o de maluc.
 ang: De cara / De costat
 acc: autoritza
 petits: no
-dec: PROPOSTA. Bona opció d'activació abans de sortides, amb poc volum. L'efecte sobre la sortida no s'ha comprovat.
+dec: PROPOSTA. Nereu, 31/12/2026: es manté, amb la goma per sobre dels genolls i una comprovació individual abans de fer-ho sol.
 # maluc-goma | for esc | inf | 1 | maluc
 nom: Maluc amb goma, dempeus
 tip: Nova
@@ -922,7 +954,7 @@ vcom: tancar = De costat a l'ancoratge, goma al turmell de prop. / Porta la cama
 cap: add; eq
 tr: add>brasa.puntada:3
 dosi: 1-2 x 6-8 rep/cama des30-60
-nota: Tancar la cama va amb goma molt suau, sobretot en bracistes que ja hi noten càrrega.
+nota: Ancoratge baix. Obrir: de costat, goma al turmell de fora. Tancar: de costat, goma al turmell de prop. Enrere: de cara, goma al turmell. Tancar va amb goma molt suau, sobretot en bracistes que ja hi noten càrrega.
 com: De costat a l'ancoratge, goma al turmell de fora i mà al suport. / Obre la cama sense inclinar el tronc. / Torna a poc a poc.
 no: Balancejar el cos per arribar més lluny.
 si: La pelvis no es mou.
@@ -930,7 +962,7 @@ atura: Dolor de maluc, d'engonal o de genoll.
 ang: De cara / De costat
 acc: entrenador
 petits: no
-dec: PROPOSTA. Reuneix abducció, adducció i extensió. Cada variant té el seu permís.
+dec: PROPOSTA. Nereu, 31/12/2026: es manté. Cada direcció té les seves consignes, el seu ancoratge i el seu permís.
 # turmell-goma | mob for | inf | 1 | turmell
 nom: Turmell amb goma
 tip: Nova
@@ -954,8 +986,8 @@ sup: pelvis; cames
 obj: mob>tec act
 req: ses! cap molèstia de turmell; mat! goma revisada i ben posada al peu
 rel: com punta-flex; com puntes-peu
-var: punta* = Estirar la punta contra la goma [1-2 x 6-8 rep/peu]; recollir = Recollir la punta contra la goma, ancorada davant
-vac: punta = autoritza 1; recollir = autoritza 1
+var: punta* = Flexió plantar: estirar la punta contra la goma, que aguantes amb les mans [1-2 x 6-8 rep/peu]; recollir = Flexió dorsal: recollir la punta contra la goma, ancorada davant
+vac: punta = autoritza 1; recollir = entrenador 1
 vcom: recollir = Assegut, goma ancorada davant i passada per l'empenya. / Porta la punta cap a tu. / Torna a poc a poc.
 cap: mobtu
 tr: mobtu>crol.batuda:3; mobtu>brasa.puntada:3
@@ -968,7 +1000,7 @@ atura: Dolor de turmell o rampa.
 ang: De costat / En diagonal
 acc: autoritza
 petits: no
-dec: PROPOSTA. Una de les poques d'aquesta tanda que es podria fer sense l'entrenador, un cop ensenyada.
+dec: PROPOSTA. Nereu, 31/12/2026: modificat. Són dos exercicis diferents, i el que fa servir ancoratge va amb l'entrenador.
 # planxa-balanceig | for | core | 3 | planxes
 nom: Planxa amb balanceig
 tip: Nova
@@ -1004,7 +1036,7 @@ atura: Dolor d'esquena o d'espatlla, o quan la lumbar s'arqueja.
 ang: De costat / En diagonal
 acc: entrenador
 petits: no
-dec: PROPOSTA. És el tercer pas dels cinc cap a la roda.
+dec: PROPOSTA. Nereu, 31/12/2026: es manté. És el tercer pas cap a la roda. Es comprova que el cos es mou en bloc sense perdre el control del tronc.
 # roda-abdominal | for | core | 3 | planxes
 nom: Roda abdominal de genolls
 tip: Nova
@@ -1035,7 +1067,7 @@ vcom: lliure = De genolls, roda sota les espatlles i pelvis recollida. / Allunya
 cap: tronc
 tr: tronc>viratge.fletxa:3
 dosi: prescrita rep/total des90
-nota: Dominar la planxa no vol dir estar a punt per a la roda. Hi passa qui l'entrenador decideix, després de veure'l fer els passos anteriors.
+nota: L'entrenador comprova cada pas veient-lo: no hi ha cap nombre de segons ni de repeticions que obri el següent. No cal que tothom arribi a la roda.
 com: De genolls davant d'una paret, roda sota les espatlles. / Allunya-la a poc a poc fins que toqui la paret. / Torna amb els braços llargs, sense arquejar l'esquena.
 no: Deixar caure la panxa o arribar tan lluny que no puguis tornar.
 si: L'esquena és igual a l'anada i a la tornada.
@@ -1043,12 +1075,12 @@ atura: Dolor o pressió a la lumbar, dolor d'espatlla, o quan l'esquena s'arquej
 ang: De costat / En diagonal
 acc: prescriu; entrenador
 petits: no
-dec: PROPOSTA. Sempre prescrita i amb l'entrenador al costat. L'estudi llegit és en adults d'entre vint i quaranta anys: cap dada en menors.
+dec: PROPOSTA. Nereu, 31/12/2026: es manté com a exercici avançat, sempre prescrit i amb l'entrenador al costat. L'estudi llegit és en adults: cap dada en menors.
 # corro-cames | est | inf | 1 | corro
 nom: Corró de cames
 tip: Nova
 mira: bessons
-perque: Automassatge suau. Pot donar sensació d'alleujament i una mica més de moviment durant una estona.
+perque: Automassatge suau i opcional. No cal fer-lo ni abans ni després d'entrenar.
 pat: aut
 mov: tot el cos = desplaçament lent sobre el corró; genoll i maluc = sense recorregut buscat
 pla: sagital
@@ -1069,23 +1101,23 @@ req: ses! cap lesió, blau, ferida ni dolor recent a la zona; mat! corró sencer
 rel: com bessons; com quadriceps
 var: bessons* = Bessons [1-2 x 20-30 s/cama]; quadriceps = Davant de la cuixa; isquios = Darrere de la cuixa; glutis = Glutis; adductors = Cara interna de la cuixa
 vac: bessons = autoritza 1; quadriceps = autoritza 1; isquios = autoritza 1; glutis = autoritza 1; adductors = entrenador 2
-vcom: quadriceps = De bocaterrosa, corró sota la cuixa i avantbraços a terra. / Avança i recula a poc a poc, sense arribar al genoll. / Si molesta, treu-hi pes amb l'altra cama.; isquios = Assegut, corró sota la cuixa i mans darrere. / Avança i recula a poc a poc, sense arribar al genoll. / Si molesta, recolza-hi menys pes.; glutis = Assegut sobre el corró, una mica de costat. / Mou-te a poc a poc sobre la part tova. / No premis l'os de seure ni la lumbar.; adductors = De bocaterrosa, cuixa oberta i corró a la part interna. / Mou-te a poc a poc, lluny de l'engonal i del genoll. / Prem molt poc.
+vcom: quadriceps = De bocaterrosa, corró sota la cuixa i avantbraços a terra. / Avança i recula, sense arribar al genoll. / Suau, amb control i sense dolor.; isquios = Assegut, corró sota la cuixa i mans darrere. / Avança i recula, sense arribar al genoll. / Suau, amb control i sense dolor.; glutis = Assegut sobre el corró, una mica de costat. / Mou-te sobre la part tova, lluny de l'os i de la lumbar. / Suau, amb control i sense dolor.; adductors = De bocaterrosa, cuixa oberta i corró a la part interna. / Mou-te lluny de l'engonal i del genoll. / Suau, amb control i sense dolor.
 cap: cap
 dosi: 1-2 x 20-30 s/cama
-nota: No garanteix recuperar millor, no evita lesions i no desfà contractures. No va sobre el genoll, el turmell, ossos que sobresurten, el coll ni la lumbar.
-com: Assegut, corró sota el bessó i mans darrere. / Avança i recula a poc a poc, sense arribar al taló ni al genoll. / Si molesta, recolza-hi menys pes.
-no: Prémer fins que faci mal o quedar-se quiet sobre un punt dolorós.
+nota: No garanteix recuperar millor, no evita lesions i no desfà contractures. Si molesta, treu-hi pes. No va sobre el genoll, el turmell, ossos que sobresurten, el coll ni la lumbar.
+com: Assegut, corró sota el bessó i mans darrere. / Avança i recula, sense arribar al taló ni al genoll. / Suau, amb control i sense dolor.
+no: Buscar el dolor o quedar-se quiet sobre un punt que fa mal.
 si: Pots respirar tranquil i la cara no fa ganyotes.
 atura: Dolor, formigueig, o si queda un blau.
 ang: De costat / En diagonal
 acc: autoritza
 petits: no
-dec: PROPOSTA. Opcional. En adults, l'efecte agut és petit i no supera altres maneres d'escalfar. En adolescents, un estudi amb onze atletes no va trobar canvi significatiu del corró sol, i cap efecte no va durar deu minuts.
+dec: PROPOSTA. Nereu, 31/12/2026: es manté com a recurs opcional, amb la pressió que tria cada nedador. En joves, tres estudis petits: en onze atletes, el corró sol no va canviar prou el turmell; en dotze jugadors d'esquaix, un minut va canviar molt poc la flexibilitat; en dinou nedadores d'uns onze anys, afegir-lo a l'escalfament no va canviar ni el turmell ni la batuda.
 # corro-esquena | est | sup | 1 | corro
 nom: Corró de dorsal i esquena alta
 tip: Nova
 mira: dorsal-genolls
-perque: Automassatge suau de zones que el nedador fa servir molt.
+perque: Automassatge suau i opcional de l'esquena i el costat.
 pat: aut
 mov: tot el cos = desplaçament lent sobre el corró; columna = sense recorregut buscat
 pla: sagital
@@ -1104,20 +1136,20 @@ sup: corró; peus; mà
 obj: auto>
 req: ses! cap lesió ni dolor recent d'esquena, de costelles ni d'espatlla; mat! corró sencer i espai lliure
 rel: com dorsal-genolls; com extensio-corro
-var: dorsal* = Dorsal ample, de costat, per sota de l'aixella [1-2 x 20-30 s/costat]; alta = Esquena alta, entre els omòplats
-vac: dorsal = entrenador 1; alta = autoritza 1
-vcom: alta = Panxa amunt, corró entre els omòplats i mans al cap. / Passa a poc a poc per l'esquena alta. / Para abans d'arribar a la lumbar i al coll.
+var: dorsal* = Dorsal ample, de costat, per sota de l'aixella [1-2 x 20-30 s/costat]; alta = Esquena alta, el múscul del costat de l'omòplat
+vac: dorsal = entrenador 1; alta = entrenador 1
+vcom: alta = Panxa amunt i una mica girat, corró sota el múscul del costat de l'omòplat. / Mou-te uns centímetres, sense passar per sobre de la columna. / Suau, amb control i sense dolor.
 cap: cap
 dosi: 1-2 x 20-30 s/costat
-nota: No garanteix recuperar millor, no evita lesions i no desfà contractures. El corró no va mai al coll ni a la lumbar.
-com: De costat, corró sota la part de darrere de l'aixella. / Mou-te a poc a poc, uns centímetres. / Si molesta, recolza-hi menys pes.
-no: Prémer dins de l'aixella o sobre les costelles amb força.
+nota: No garanteix recuperar millor, no evita lesions i no desfà contractures. El corró no prem mai l'aixella, les costelles, la columna, el coll ni la lumbar.
+com: De costat, corró sota el costat de l'esquena, per darrere i per sota de l'aixella. / Mou-te uns centímetres, a poc a poc. / Suau, amb control i sense dolor.
+no: Prémer dins de l'aixella, sobre les costelles o sobre la columna.
 si: Pots respirar tranquil.
 atura: Dolor, formigueig al braç o falta d'aire.
 ang: De costat / En diagonal
 acc: entrenador
 petits: no
-dec: PROPOSTA. Opcional. El dorsal comença amb l'entrenador, perquè és fàcil prémer on no toca.
+dec: PROPOSTA. Nereu, 31/12/2026: es manté, amb l'entrenador al costat per començar.
 # extensio-corro | mob | core | 2 | extensio-toracica
 nom: Extensió d'esquena alta sobre el corró
 tip: Variant
@@ -1140,20 +1172,20 @@ fas: anar enrere = excèntrica dels abdominals; tornar = concèntrica
 pos: panxa amunt, corró travesser sota els omòplats
 sup: esquena alta; pelvis; peus
 obj: mob>act
-req: tec! extensió d'esquena alta a la cadira o a la paret @extensio-paret; ses! cap molèstia d'esquena ni de coll; mat! corró sencer i que no rellisqui
+req: tec! extensió d'esquena alta a la cadira o a la paret @extensio-paret; tec! primera pràctica amb l'entrenador al costat; ses! cap molèstia d'esquena ni de coll; mat! corró sencer i que no rellisqui
 rel: alt extensio-cadira; com corro-esquena
 cap: mobt
 tr: mobt>sortida.fletxa:3
 dosi: 1-2 x 5-6 rep/total
 nota: El maluc es queda a terra. Si puja, s'arqueja la lumbar i es perd l'exercici.
-com: Corró sota els omòplats, mans al cap i maluc a terra. / Obre el pit enrere a poc a poc, sense forçar. / Torna tancant les costelles.
+com: Corró a mitja esquena alta, cap recolzat a les mans i maluc a terra. / Obre el pit enrere a poc a poc, sense forçar. / Torna tancant les costelles.
 no: Penjar el cap o arquejar la lumbar.
 si: El moviment es nota a l'esquena alta.
 atura: Dolor d'esquena, mareig o formigueig.
 ang: De costat / En diagonal
 acc: autoritza
 petits: no
-dec: PROPOSTA. Es presenta a part de l'automassatge: aquí el corró és un suport i qui es mou és el nedador.`);
+dec: PROPOSTA. Nereu, 31/12/2026: es manté com a mobilitat, no com a automassatge. Abans de fer-ho sol, una primera pràctica amb l'entrenador.`);
 // El que l'entrenador va posar a la llista i no té fitxa pròpia, amb el motiu. ja: on és.
 const FORA=[
  {t:'Rem amb una mà',ja:'rem-una-ma',m:'Ja és a la tanda C, amb goma i amb pes.'},
@@ -1170,4 +1202,10 @@ const FORA=[
  {t:'Llançar la pilota contra el terra',ja:'llancament-baix',m:'No consta si les pilotes estan fetes per picar o rebotar. Es pot reconsiderar quan es miri el model.'},
  {t:'Llançar o rebre la pilota amb un company',ja:'llancament-pit',m:'Rebre una massa ràpida afegeix risc a mans i cara, i no cal per a l\'objectiu.'},
  {t:'Imitar la braçada amb goma',ja:'rem-goma, traccio-vertical',m:'Ho demana l\'entrenador: no s\'hi posa de manera automàtica. La força general va per una banda i la tècnica s\'entrena a l\'aigua.'}];
-module.exports={...T,FORA};
+// Variants que Nereu ha ajornat o retirat de moment (31/12/2026). No surten enlloc fins que algú demostri què aporten.
+const AJORNADES=[
+ {ex:'escarabat-pes',t:'Escarabat amb una manuella',m:'Cal comprovar que aporta alguna cosa respecte de les opcions sense pes.'},
+ {ex:'pla-escapular',t:'Elevació en diagonal amb manuelles',m:'Amb el braç estirat, el pes més lleuger del club és massa per a la majoria.'},
+ {ex:'rotacio-costat',t:'Rotació externa de costat amb manuella',m:'Retirada de moment. La goma suau s\'ajusta millor.'},
+ {ex:'llancament-pit',t:'Llançaments amb la pilota gran',m:'Reservada per a força controlada. Es podria estudiar en nedadors experimentats, després d\'una valoració individual.'}];
+module.exports={...T,FORA,AJORNADES};

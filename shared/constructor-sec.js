@@ -40,6 +40,7 @@
  function proposa(L,f,dispo,inv=M.CLUB,objs){const os=objs?.length?objs:[f.obj].filter(Boolean),tria=[],perque=[];if(!os.length)return{items:[],perque:['Tria almenys un objectiu.']};
   const cand=os.map(o=>filtra(L,{...f,obj:o},inv).filter(r=>r.mat.hiHa===true||r.mat.sense).sort((a,b)=>(b.obj[0]===o)-(a.obj[0]===o)||a.dif-b.dif||(b.bio.transf.length-a.bio.transf.length)));
   let canvi=true;while(canvi){canvi=false;os.forEach((o,n)=>{const r=cand[n].find(r=>!tria.some(t=>t.ex===r.ex||t.bio.pat===r.bio.pat&&t.perfil===o));if(!r)return;const i={...r,perfil:o,ser:null,q:null,des:null,resist:''},b=bloc([...tria,i],dispo);if((b.min+b.max)/2>dispo*60)return cand[n].splice(cand[n].indexOf(r),1),canvi=true,0;tria.push(i);canvi=true})}
+  if(L.some(r=>os.some(o=>r.obj.includes(o))&&M.demana(r.ex,r.variant).cal.some(c=>c.tipus==='espai'))&&inv.some(m=>m.tipus==='espai'&&m.te!==true))perque.push('Els llançaments no es proposen fins que confirmis que hi ha una zona seca, buida i lluny de l\'aigua.');
   os.forEach((o,n)=>{if(!tria.some(t=>t.perfil===o))perque.push(`No hi ha cap exercici de ${D.PERFILS[o].t.toLowerCase()} que hi encaixi amb aquests filtres i aquest temps.`)});return{items:ordena(tria),perque}}
  const C={MOMENTS,AUT,SEG,files,filtra,temps,bloc,ordena,proposa,minuts};if(nod)module.exports=C;else root.CONSTRUCTOR_SEC=C;
 })(typeof self!=='undefined'?self:this);
