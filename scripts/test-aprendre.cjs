@@ -13,12 +13,21 @@ for(const id of M){const f=path.join(N,'3d',`a-${id}.js`);a(fs.existsSync(f)&&fs
 const marques=fs.readFileSync(path.join(N,'3d/marques.js'),'utf8');for(const id of M.filter(i=>!/^(estil|hab)-/.test(i)))a(new RegExp(`"${id}":\\{"e":\\["`).test(marques),id+': sense error marcat');
 a.deepEqual(fs.readdirSync(path.join(N,'3d')).filter(f=>f.startsWith('a-')).map(f=>f.slice(2,-3)).sort(),[...M].sort());
 // Acadèmia: quatre estils i set habilitats, amb fases seguides de 0 a 1, animació, errors en moviment i exercicis del catàleg.
-const AC=require('../nedadors/academia-dades.js');a.deepEqual(Object.values(AC.estils).map(e=>e.t),['Crol','Esquena','Braça','Papallona']);a.equal(AC.habs.length,7);
+const CAD=require('../shared/cadenes.js'),AC=require('../nedadors/academia-dades.js');a.deepEqual(Object.values(AC.estils).map(e=>e.t),['Crol','Esquena','Braça','Papallona']);a.equal(AC.habs.length,7);
 const seguides=(l,q)=>{a.equal(l[0][0],0,q);a.equal(l[l.length-1][1],1,q);l.forEach((x,i)=>i&&a.equal(x[0],l[i-1][1],q))};
 const errors=id=>{const w={};new Function('window',fs.readFileSync(path.join(N,'3d',`a-${id}.js`),'utf8'))(w);return w.ANIM[id]};
-for(const e of Object.values(AC.estils)){a(M.includes(e.m));for(const r of e.l){seguides(r[2],e.t+' '+r[0]);a(AC.parts.some(p=>p[0]===r[1]))}for(const[k]of AC.parts)a.equal(e[k].length,3,e.t+' '+k);const n=errors(e.m);a.equal(n.errs.length,e.e.length,e.t+': cada error, amb el seu moviment');a.equal(n.segs[0][4],2);a(e.l.some(r=>r[2].some(b=>b[3]===1)))}
-for(const h of AC.habs){a(M.includes(h.m));seguides(h.f,h.t);a.equal(errors(h.m).errs.length,h.e.length,h.t);a(h.est&&h.p.length===3,h.id)}
-for(const x of[...Object.values(AC.estils),...AC.habs])for(const[ex,,q]of x.sec){const f=per(ex);a(f&&f.grup!=='club',ex);a(q>=2,x.t+': cap relació no és demostrada')}
+// Els errors van primer i les variants després: cap variant no surt mai pintada com a error, ni al revés.
+const moviments=(x,l,q)=>{const v=x.var.filter(v=>v[1]!=null).map(v=>v[1]);a.deepEqual(l.map((e,i)=>e.v?i:-1).filter(i=>i>=0),v,q+': variants');a.equal(l.length-v.length,x.e.length,q+': cada error, amb el seu moviment')};
+// Cinc calaixos separats: reglament, recomanable, variant, error i perill.
+for(const x of[...Object.values(AC.estils),...AC.habs,...AC.surts]){a(x.reg.length&&x.var.length,x.t);a(Array.isArray(x.ins),x.t);if(!AC.estils[x.m.slice(6)]&&x.f)a(x.ins.length,x.t+': falta el perill')}
+a.match(AC.reglament,/2026\/11\/26/);a.match(AC.visor,/No són mesures/);a.match(AC.model,/No hi ha una sola manera/);
+for(const h of AC.habs)for(const s of h.surt||[])a(AC.surts.some(x=>x.id===s),s);
+for(const e of Object.values(AC.estils)){a(M.includes(e.m));for(const r of e.l){seguides(r[2],e.t+' '+r[0]);a(AC.parts.some(p=>p[0]===r[1]))}for(const[k]of AC.parts)a.equal(e[k].length,3,e.t+' '+k);const n=errors(e.m);moviments(e,n.errs,e.t);a.equal(n.segs[0][4],2);a(e.l.some(r=>r[2].some(b=>b[3]===1)))}
+for(const h of[...AC.habs,...AC.surts]){a(M.includes(h.m));seguides(h.f,h.t);moviments(h,errors(h.m).errs,h.t);a(h.est&&h.p.length===3,h.id)}
+for(const x of[...Object.values(AC.estils),...AC.habs,...AC.surts])for(const ex of x.sec){const f=per(ex),k=Object.keys(AC.estils).find(k=>AC.estils[k]===x)||x.id,c=CAD.de(k,ex);a(f&&f.grup!=='club',ex);a(c,k+'>'+ex+' sense cadena');a([2,3].includes(c.g),k+': cap relació no és demostrada')}
+// La cadena sencera: exercici, capacitat, habilitat i indicador. Una hipòtesi es diu com a hipòtesi, i cada relació diu què no demostra.
+a.equal(CAD.L.length,[...Object.values(AC.estils),...AC.habs,...AC.surts].reduce((n,x)=>n+x.sec.length,0));a.equal(new Set(CAD.L.map(x=>x.d+x.ex)).size,CAD.L.length);for(const x of CAD.L)a(x.h&&x.c&&x.i&&x.j&&x.l.length>12,x.d+'>'+x.ex);
+for(const[d,ex]of[['brasa','esquat'],['esquena','pont-glutis'],['viratge-obert','llibre-obert'],['superficie','fletxa-paret'],['ondulacio','gat-vaca']])a.equal(CAD.de(d,ex).g,3,d+': dictamen del 31/12, només hipòtesi');a.match(CAD.AVIS,/S'aprèn nedant/);
 a.match(AC.avisHab,/no ho provis sol/);a.match(AC.avisHab,/només amb l'entrenador/);
 // Cap animació de terra no baixa de terra més de mig centímetre abans que la pantalla ho retalli: ho mira l'exportador. Aquí, que la pantalla ho faci.
 a.match(fs.readFileSync(path.join(N,'3d/giratori.js'),'utf8'),/P\[i\+2\]<0&&!A\.aigua/);
