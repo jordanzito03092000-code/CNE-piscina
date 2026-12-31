@@ -10,7 +10,7 @@ const tz=t=>LL[t]||t,fmtS=s=>fmt(Math.round(s*10)/10),mins=s=>Math.round(s/60)+'
 // A la graella, amb la nomenclatura del club: un dia de recuperació és AEL i un de mixt és AEM.
 window.sesNom=(p,x)=>{if(!x||x.off)return'DESC';const t=tipus(p,x);return t==='REC'?'AEL':t==='MIX'?'AEM':t};
 window.sesNT=t=>(TY.find(x=>x[0]===t)||[,t])[1];
-function tipus(p,x){const o=p.days[x.d]||{};return o.ty||o.z||(/recuperaci|suau|jocs|^lliure/i.test(x.t)?'REC':/velocitat curta|sortides|activaci/i.test(x.t)?'VEL':x.w.m.k==='tecnica'&&x.z==='AEL'?'TEC':x.z)}
+function tipus(p,x){if(x.ss>1)return x.jor.z||'';const o=p.days[x.d]||{};return o.ty||o.z||(/recuperaci|suau|jocs|^lliure/i.test(x.t)?'REC':/velocitat curta|sortides|activaci/i.test(x.t)?'VEL':x.w.m.k==='tecnica'&&x.z==='AEL'?'TEC':x.z)}
 const material=(p,g)=>p.mat||X.matGrup(g.name),posada=(p,d,cat)=>p.days[d]?.ses?.[cat]||null;
 
 // ——— Marques i ritmes ———
@@ -42,10 +42,10 @@ const nivell=c=>PROVES.CATS.indexOf(c);
 const motor=(g,abs=[],carr=0)=>{const sws=g.qui.filter(s=>!abs.includes(s.k)).map(s=>Object.assign(s,{n:Q.curtNom(s)}));return s=>X.graella(s,sws,{ritme:ritmeDe(g.cat),base:baseDe(g.cat),nv:nivell(g.cat),carrers:carr})};
 
 // ——— El context del dia per a una categoria ———
-function context(m,x,g,W){const p=m.p,f=g.o?.f,mt=material(p,m.g),INT=X.INT,z=d=>{const y=m.dia(d);if(!y||y.off)return null;const s=posada(p,d,g.id),f=s&&X.classifica(s);return{z:s?.z||tipus(p,y),...(f?{st:f.est,sig:f.sig}:{})}},recents={};for(const[d,o]of Object.entries(p.days)){const n=PLAN.diff(d,x.d),e=n>0&&n<=21&&o.ses?.[g.id]?.e;if(e)recents[e]=Math.min(n,recents[e]??99)}
- const mon=PLAN.monday(x.d),fetes=[];let intensos=0;for(let k=0;k<7;k++){const d=ASSIST.addDays(mon,k),s=posada(p,d,g.id);if(d!==x.d&&s)fetes.push({e:s.e,dia:Q.DL[k].toLowerCase()});if(INT.includes(z(d)?.z))intensos++}
+function context(m,x,g,W){const base=g.base||g.id,s2=x.ss>1,p=m.p,f=g.o?.f,mt=material(p,m.g),INT=X.INT,z=d=>{const y=m.dia(d);if(!y||y.off)return null;const s=posada(p,d,base),f=s&&X.classifica(s);return{z:s?.z||tipus(p,y),...(f?{st:f.est,sig:f.sig}:{})}},recents={};for(const[d,o]of Object.entries(p.days)){const n=PLAN.diff(d,x.d),e=n>0&&n<=21&&o.ses?.[base]?.e;if(e)recents[e]=Math.min(n,recents[e]??99)}
+ const mon=PLAN.monday(x.d),fetes=[];let intensos=0;for(let k=0;k<7;k++){const d=ASSIST.addDays(mon,k),s=posada(p,d,base);if((d!==x.d||s2)&&s)fetes.push({e:s.e,dia:Q.DL[k].toLowerCase()});if(INT.includes(z(d)?.z))intensos++}
  const cp=m.C.find(c=>['A','B'].includes(p.pr[c.id]?.[0])&&c.d>x.d),st=f?.st||'Lliure',nv=nivell(g.cat);
- return{cat:g.cat,nv,z:tipus(p,x),st,ref:!f||f.fam==='hab'?50:st==='Estils'?Math.max(100,f.d):f.d,fam:f?.fam||'',ph:g.o?PROVES.fase(x.d,g.o.c.d):0,m:Math.round((x.m0??x.m)*(p.cats?.[g.cat]??100)/100),min:x.min,dry:x.dry,mat:new Set(Object.keys(mt).filter(k=>mt[k]&&!(k==='pales'&&nv<3))),alguns:new Set(Object.keys(mt).filter(k=>mt[k]===1)),ahir:z(ASSIST.addDays(x.d,-1)),dema:z(ASSIST.addDays(x.d,1)),intensos,comp:cp?{dies:PLAN.diff(x.d,cp.d),t:cp.t}:null,fetes,recents}}
+ return{cat:g.cat,nv,z:tipus(p,x),st,ref:!f||f.fam==='hab'?50:st==='Estils'?Math.max(100,f.d):f.d,fam:f?.fam||'',ph:g.o?PROVES.fase(x.d,g.o.c.d):0,m:s2&&x.m0==null?Math.round(x.min*X.RIT[Math.max(0,nv)]/100)*100:Math.round((x.m0??x.m)*(p.cats?.[g.cat]??100)/100),min:x.min,dry:x.dry,mat:new Set(Object.keys(mt).filter(k=>mt[k]&&!(k==='pales'&&nv<3))),alguns:new Set(Object.keys(mt).filter(k=>mt[k]===1)),ahir:z(ASSIST.addDays(x.d,-1)),dema:z(ASSIST.addDays(x.d,1)),intensos,comp:cp?{dies:PLAN.diff(x.d,cp.d),t:cp.t}:null,fetes,recents}}
 // Tota la biblioteca compatible amb el dia; l'ordre i la viabilitat els decideix X.proposa. Les descartades pels entrenadors no surten.
 const ALT={0:{RP:['VEL'],VO2:['VEL'],AEI:['AEM','AEL'],MRP:['AEM','AEL'],REC:['TEC'],MIX:['AEL','TEC']},2:{VO2:['AEI']}},LT=new Map();
 const deBib=l=>{const k=l.id+'|'+l.text;if(!LT.has(k))LT.set(k,X.deText(parseTraining(l.text),l));return LT.get(k)};
@@ -121,18 +121,23 @@ function comencaDirecte(a){const{m,x,g,s}=a,mt=motor;if(x.d!==m.avui&&!confirm(`
 // Un toc per continuar preparant: la categoria següent del dia o el dia següent sense entrenament.
 function seguent(m,x,g){const gh=x.d===m.avui?' ghost':'';const L=dades(m,x).L,i=L.indexOf(g),q=[...L.slice(i+1),...L.slice(0,i)].find(y=>!posada(m.p,x.d,y.id));if(q)return`<button type="button" class="as-w${gh}" data-ses="cat|${esc(q.id)}">Ara, ${esc(q.cat)}${L.filter(y=>y.cat===q.cat).length>1&&q.o?' · '+esc(q.o.f.nom):''}</button>`;const d=Q.diaPendent(m,x.d);return d?`<button type="button" class="as-w${gh}" data-ses="ves|${d}">Ara, ${diaNom(d)}</button>`:''}
 
-function dades(m,x){const F=Q.focusSetmana(m,Math.floor(PLAN.diff(m.p.start,x.d)/7)),L=F.W[x.d]||[],g=L.find(q=>q.id===U.sc)||L[0]||null;return{L,g,F}}
+function dades(m,x){const F=Q.focusSetmana(m,Math.floor(PLAN.diff(m.p.start,x.d)/7)),L=(F.W[x.d]||[]).map(q=>x.ss>1?{...q,id:FISIC.clauS(q.id,x.ss),base:q.id}:q),g=L.find(q=>(q.base||q.id)===U.sc)||L[0]||null;return{L,g,F}}
+// Per al resum del dia: durada d'una sessió d'aigua amb els ritmes i els carrils del grup, i metres orientatius d'una segona sessió.
+window.sesDur=(g,s)=>s?.b?.length?motor(g,s.abs,s.carr)(s).dur:0;
+window.sesMetres=(m,x)=>{const{g}=dades(m,x);return g?context(m,x,g).m:null};
+window.sesEscala=(m,x,g,s)=>{const q=X.escala(X.copia(s),context(m,x,g).m,1);delete q.abs;delete q.carr;return q};
 const matHTML=(m)=>{const t=material(m.p,m.g);return`<div class="field"><span class="lbl">Material del grup</span><div class="chips wrap">${Object.entries(X.MAT).filter(([k])=>k!=='elastic').map(([k,n])=>xip('mat|'+k,n+(t[k]===1?' (alguns)':''),!!t[k])).join('')}</div><div class="hint">Toca per canviar: per a tothom, només alguns o cap.</div></div>`};
 window.sesHTML=(m,x)=>{const mon=PLAN.monday(x.d);
  // Una setmana llunyana no és sencera al mòbil: es baixa abans de deixar-hi tocar res, perquè ningú hi posi un entrenament a sobre d'un altre.
  if(Q.esFora(m.g.id,mon)){const e=Q.cercant(m.g.id,mon);if(!e)setTimeout(()=>Q.porta(m.g.id,mon));return`<section class="card ses"><h3>Entrenament</h3><p class="muted" style="margin:0" role="status">${e===2?'No s’han pogut baixar els entrenaments d’aquesta setmana. Són al servidor i no s’han perdut.':'S’estan baixant els entrenaments d’aquesta setmana…'}</p>${e===2?`<button type="button" class="ghost as-w" style="margin-top:10px" data-sesb="${mon}">Torna-ho a provar</button>`:''}</section>`}
  const{L,g,F}=dades(m,x);if(!g)return`<section class="card ses"><h3>Entrenament</h3><p class="muted" style="margin:0">${F.N.l.length?'Avui no toca a cap nedador amb l’any de naixement posat.':'Afegeix nedadors al grup per veure propostes amb els seus ritmes.'} <a href="#assistencia/grup/${encodeURIComponent(m.g.id)}">Nedadors del grup</a></p></section>`;
+ if(x.ss>1&&!x.jor.z&&!posada(m.p,x.d,g.id))return'';
  const c=context(m,x,g),s=posada(m.p,x.d,g.id),obrir=P&&P.d===x.d&&P.cat===g.id,f=g.o?.f;
  return`<section class="card ses"><div class="chips ses-cat" role="group" aria-label="Categoria">${L.map(q=>`<button type="button" class="chip" data-ses="cat|${esc(q.id)}" aria-pressed="${q===g}">${posada(m.p,x.d,q.id)?'✓ ':''}${esc(q.cat)}${L.filter(y=>y.cat===q.cat).length>1&&q.o?' · '+esc(q.o.f.nom):''} <span>${q.qui.length}</span></button>`).join('')}</div>
  ${F.N.tots?`<p class="pl-note" style="margin:0 0 10px">El grup encara no té nedadors: hi surten tots els de l’app. <a href="#assistencia/grup/${encodeURIComponent(m.g.id)}">Afegeix-los</a></p>`:''}
  ${f?`<details class="ses-f"><summary>Prepara <b>${esc(f.nom)}</b><span class="muted small">${PROVES.FASE[c.ph]} · ${esc(g.o.c.t)}, ${Q.curt(g.o.c.d)}</span></summary><div class="pv-h"><b>Hàbit</b><span>${esc(f.fam==='hab'?PROVES.HH[f.h]:PROVES.H[f.fam]+' '+PROVES.HS[f.st])}</span></div>${g.op.length>1?`<label class="lbl" for="sesF">Prova que es prepara</label><select id="sesF" data-fo="${esc(g.id)}">${g.op.map(o=>`<option value="${esc(o.f.k)}"${o.f.k===f.k?' selected':''}>${esc(o.f.nom)}${o.vol.size?` · ${o.vol.size===1?'1 la vol':o.vol.size+' la volen'}`:''}</option>`).join('')}</select>`:''}</details>`:''}
  ${s&&!obrir?sessio(m,x,g,c,s):(msg?`<p class="ses-msg" role="status">${esc(msg)}</p>`:'')+llista(m,x,g,c,!!s)+barra(null,1)}</section>`};
-window.sesTipus=(m,x)=>`<div class="chips ses-ty" role="group" aria-label="Tipus d’entrenament">${TY.map(([k,n])=>xip('ty|'+k,n,sesNom(m.p,x)===k)).join('')}</div>`;
+window.sesTipus=(m,x)=>`<div class="chips ses-ty" role="group" aria-label="Tipus d’entrenament">${TY.filter(([k])=>!(x.ss>1&&['FISIC','DESC'].includes(k))).map(([k,n])=>xip('ty|'+k,n,sesNom(m.p,x)===k)).join('')}</div>`;
 window.sesMat=matHTML;
 // Nereu: què no quadra als entrenaments posats aquesta setmana. Només llegeix.
 window.setmanaAvisos=()=>{const g=Q.G(),m=g&&Q.pla(g)&&Q.M();if(!m)return null;const o=[];for(const x of m.dies(m.now)){if(x.off)continue;const F=Q.focusSetmana(m,m.now);for(const g of F.W[x.d]||[]){const s=posada(m.p,x.d,g.id);if(!s)continue;const c=context(m,x,g);for(const v of X.comprova(s,c,motor(g,s.abs,s.carr)(s)))if(!v.ok)o.push(`${Q.DL[ASSIST.wd(x.d)]}, ${g.cat}: ${v.n.toLowerCase()}. ${v.t}`)}}return o};
@@ -191,21 +196,21 @@ function fesPrep(k,v){if(!Pr)return;const q=Pr.L[+v];
 
 // ——— Accions ———
 const main=document.getElementById('main'),DIST=[25,50,75,100,150,200,300,400,500,600,800,1000,1500];
-const ara=()=>{const m=Q.M(),x=m&&m.dia(U.d);if(!x||x.off)return null;const{g}=dades(m,x);return g&&{m,x,g,c:context(m,x,g),s:posada(m.p,x.d,g.id)}};
+const ara=()=>{const m=Q.M(),x=m&&Q.diaS(m,m.dia(U.d));if(!x||x.off)return null;const{g}=dades(m,x);return g&&{m,x,g,c:context(m,x,g),s:posada(m.p,x.d,g.id)}};
 const posa=(a,s,t,extra,val)=>{const d=a.x.d,id=a.g.id;Q.canvi(t,p=>{if(val)(p.val??={})[val]={t:1,at:Date.now()};const o=p.days[d]={...p.days[d]};o.ses={...o.ses};if(s)o.ses[id]=s;else{delete o.ses[id];if(!Object.keys(o.ses).length)delete o.ses}extra?.(o);if(!Object.keys(o).length)delete p.days[d]})};
 function ordre(t){const a=ara();if(!a)return;const r=X.ordena(t,a.s&&!(P&&P.d===a.x.d)?a.s:a.s||null,a.c),x=a.x;msg='';obert='';
  if(r.no!=null){msg=r.no;return Q.pinta()}
  if(r.s)return posa(a,r.s,r.msg);
- if(r.vull){const d=r.vull.dia>=0?ASSIST.addDays(PLAN.monday(x.d),r.vull.dia):x.d,y=a.m.dia(d);if(!y||y.off){msg=`${Q.DL[ASSIST.wd(d)]} no hi ha entrenament al pla.`;return Q.pinta()}P={d,cat:a.g.id,z:r.vull.z,n:r.vull.n,m:r.vull.m,ll:0};U.sc=a.g.id;return d!==x.d?Q.veDia(d):Q.pinta()}
+ if(r.vull){const d=r.vull.dia>=0?ASSIST.addDays(PLAN.monday(x.d),r.vull.dia):x.d,y=a.m.dia(d);if(!y||y.off){msg=`${Q.DL[ASSIST.wd(d)]} no hi ha entrenament al pla.`;return Q.pinta()}P={d,cat:a.g.id,z:r.vull.z,n:r.vull.n,m:r.vull.m,ll:0};U.sc=FISIC.cat(a.g.id);return d!==x.d?Q.veDia(d):Q.pinta()}
  if(r.fer==='alternativa'){P={d:x.d,cat:a.g.id,z:a.s?.z,ll:(P?.ll||0)+1,fora:a.s?.e,n:4};return Q.pinta()}
  if(r.fer==='forca'){const q=a.s?X.ambForca(a.s,a.c):null;P=null;if(q)return posa(a,q.s,`${r.dry} apuntat. ${q.n?q.n+' metres intensos menys i activació afegida':'Activació curta afegida'}`,o=>o.dry=r.dry);return Q.canvi(`${r.dry} apuntat. Propostes adaptades`,p=>Q.edD(p,'dry',r.dry))}
  if(r.fer==='carrers'&&a.s)return posa(a,{...a.s,carr:r.n},`Repartits en ${r.n} carrils`);
  if(r.fer==='presents'){if(!a.s){msg='Primer posa un entrenament al dia.';return Q.pinta()}const pr=window.assistPresents?.(a.m.g.id,x.d);if(!pr){msg='Encara no s’ha passat llista d’aquest dia. Toca aquí sota el nom de qui no hi és.';U.sesN=1;ajust=a.x.d+'|'+a.g.id;return Q.pinta()}const abs=a.g.qui.map(s=>s.k).filter(k=>!pr.has(k));return posa(a,{...a.s,abs},`Ritmes i sortides per a ${a.g.qui.length-abs.length} presents`)}
  msg='Primer posa un entrenament al dia.';Q.pinta()}
 main.addEventListener('click',e=>{const b=e.target.closest('[data-ses]');if(!b||b.disabled||route().tab!=='planificacio')return;const j=b.dataset.ses.indexOf('|'),k=b.dataset.ses.slice(0,j),v=b.dataset.ses.slice(j+1);
- if(k==='ty'){P=null;return Q.canvi(v==='DESC'?'Dia de descans':'Tipus canviat',p=>{const o=p.days[U.d]={...p.days[U.d]};if(v==='DESC'){o.off=1;return}delete o.off;delete o.r;delete o.lib;if(o.ty==='FISIC'&&v!=='FISIC'){delete o.m;delete o.t;if(o.dry==='Treball físic')delete o.dry}o.ty=v;o.z=AZ[v]||v;if(v==='FISIC'){o.m=0;o.t='Treball físic';o.dry=o.dry||Q.M().dia(U.d)?.dry||'Treball físic'}})}
+ if(k==='ty'){P=null;const n=Q.ssDe(Q.pla(Q.G()),U.d);if(n>1)return Q.canvi('Tipus canviat',p=>{const o=p.days[U.d]={...p.days[U.d]};o.jor={...o.jor,[n]:{...o.jor[n],z:v}}});return Q.canvi(v==='DESC'?'Dia de descans':'Tipus canviat',p=>{const o=p.days[U.d]={...p.days[U.d]};if(v==='DESC'){o.off=1;return}delete o.off;delete o.r;delete o.lib;if(o.ty==='FISIC'&&v!=='FISIC'){delete o.m;delete o.t;if(o.dry==='Treball físic')delete o.dry}o.ty=v;o.z=AZ[v]||v;if(v==='FISIC'){o.m=0;o.t='Treball físic';o.dry=o.dry||Q.M().dia(U.d)?.dry||'Treball físic'}})}
  if(k==='mat'){const g=Q.G();return Q.canvi('Material canviat',p=>{const t={...material(p,g)};t[v]=t[v]===2?1:t[v]?0:2;p.mat=t})}
- if(k==='cat'){U.sc=v;P=null;msg='';obert='';return Q.pinta()}
+ if(k==='cat'){U.sc=FISIC.cat(v);P=null;msg='';obert='';return Q.pinta()}
  if(k==='ves'){P=null;msg='';obert='';return Q.veDia(v)}
  if(k==='descarta')return valida(v,'0');
  if(k==='rit'){U.rit=U.rit?0:1;return Q.pinta()}
@@ -215,7 +220,7 @@ main.addEventListener('click',e=>{const b=e.target.closest('[data-ses]');if(!b||
  if(k==='altres'){P={...(P&&P.d===a.x.d&&P.cat===a.g.id?P:{d:a.x.d,cat:a.g.id}),ll:(P?.ll||0)+1};Q.pinta();main.querySelector('.ses-h')?.scrollIntoView({block:'start',behavior:'smooth'})}
  else if(k==='mostra'){P={d:a.x.d,cat:a.g.id,ll:0,fora:s?.e};msg='';Q.pinta()}
  else if(k==='tanca'){P=null;Q.pinta()}
- else if(k==='posa'){const{l,cc}=propostes(a.m,a.x,a.g,a.c),e=l[+v],q=X.copia(e.s);delete q.o;const vell=a.s;if(vell?.abs)q.abs=vell.abs;P=null;msg='';obert='';posa(a,q,`Entrenament posat a ${diaNom(a.x.d)}`,o=>{if(cc.z!==a.c.z&&Object.keys(o.ses).filter(k=>!FISIC.esFis(k)).length===1){o.ty=cc.z;o.z=AZ[cc.z]||cc.z;delete o.r}},e.o.font==='nou'&&!e.o.val?.t&&e.o.id);main.querySelector('.ses')?.scrollIntoView({block:'start'})}
+ else if(k==='posa'){const{l,cc}=propostes(a.m,a.x,a.g,a.c),e=l[+v],q=X.copia(e.s);delete q.o;const vell=a.s;if(vell?.abs)q.abs=vell.abs;P=null;msg='';obert='';posa(a,q,`Entrenament posat a ${diaNom(a.x.d)}`,o=>{if(a.x.ss>1){if(cc.z!==a.c.z)o.jor={...o.jor,[a.x.ss]:{...o.jor[a.x.ss],z:cc.z}};return}if(cc.z!==a.c.z&&Object.keys(o.ses).filter(k=>!FISIC.esFis(k)&&FISIC.nSes(k)<2).length===1){o.ty=cc.z;o.z=AZ[cc.z]||cc.z;delete o.r}},e.o.font==='nou'&&!e.o.val?.t&&e.o.id);main.querySelector('.ses')?.scrollIntoView({block:'start'})}
  else if(!s)return;
  else if(k==='viu'){const c=window.liveCur?.();if(c?.pla&&[c.pla.g,c.pla.d,c.pla.cat].join('|')===clauPla(a.m,a.x,a.g))window.liveObre();else comencaDirecte(a)}
  else if(k==='veu')window.liveVeu(v,()=>Q.pinta());

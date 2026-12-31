@@ -33,7 +33,7 @@ La resta de criteris no té cap estudi registrat aquí.
 
 ## 3. Pendents de validació empírica
 
-Cap dels 28 criteris no s'ha comprovat encara amb dades reals del CNE, tampoc els aprovats. Quan se'n comprovi un, s'hi afegeix el camp `dades` amb la mostra i la data.
+Cap dels 29 criteris no s'ha comprovat encara amb dades reals del CNE, tampoc els aprovats. Quan se'n comprovi un, s'hi afegeix el camp `dades` amb la mostra i la data.
 
 ## Com es registra i es compara el que s'ha nedat
 
@@ -95,6 +95,7 @@ Propostes de l'app. La pantalla diu que no estan validades.
 | Diferència de ritme màxima dins d’un carril | `1.07` | proposta de l’app |
 | Durada de referència de la sessió segons l’edat | `[60,60,75,105,105,105]` | proposta de l’app |
 | Quines sessions van bé per a cada prova | `shared/propostes.js`, `PLA` | proposta de l’app |
+| Dies abans d’una competició A en què s’avisa del treball en sec exigent. Orientatiu: cada pla el pot canviar | `2` | proposta de l’app: els mateixos dos dies en què el pla ja abaixa l’aigua. Nereu l’accepta com a orientatiu i configurable (setena entrega, 31/12/2026) |
 | Com puja i baixa la càrrega dins d’un cicle | `{estable:[1],p21:[1,1.05,0.7],p31:[0.95,1,1.05,0.7]}` | proposta de l’app |
 | Part del volum que queda a l’afinament | `{0:[],1:[0.6],2:[0.75,0.5],3:[0.8,0.65,0.5]}` | proposta de l’app |
 | Repartiment de metres per zona segons el tipus de sessió | `{AEL:[85,15,0,0,0],AEM:[48,45,7,0,0],AEI:[45,20,35,0,0],VO2:[60,15,5,20,0],RP:[72,14,4,0,10]}` | proposta de l’app |

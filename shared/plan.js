@@ -31,7 +31,7 @@
   const t=cu(add(d,1))?['Activació curta i sortides','RP','Mobilitat, 10 min']:cu(add(d,2))?['Recuperació i tècnica','AEL','']:TD[w.m.k][dies.length>4?n%5:Math.min(4,n)];
   const pes=k=>{const x=add(w.mon,k);return SH[k]*(cu(x)?0:cu(add(x,1))?.65:cu(add(x,2))?.9:1)},T=dies.reduce((s,k)=>s+pes(k),0)||1,z=o.z||t[1];
   const base=ctx.min(d)||p.min||90;
-  return{d,n,w,off:!!o.off,m:o.off?0:o.m??Math.round(w.km*10*pes(n)/T)*100,min:o.off?0:o.min??Math.round(base*Math.min(1,.62+.38*w.t)*(w.m.k==='transicio'?.6:1)/5)*5,z,r:o.r??ZR[z],t:o.t??t[0],dry:o.dry??t[2],lib:o.lib||null,ed:Object.keys(o).some(k=>k!=='ses'&&k!=='fo')}}
+  return{d,n,w,off:!!o.off,m:o.off?0:o.m??Math.round(w.km*10*pes(n)/T)*100,min:o.off?0:o.min??Math.round(base*Math.min(1,.62+.38*w.t)*(w.m.k==='transicio'?.6:1)/5)*5,z,r:o.r??ZR[z],t:o.t??t[0],dry:o.dry??t[2],lib:o.lib||null,ed:Object.keys(o).some(k=>!['ses','fo','jor'].includes(k))}}
  // Pla i fet. fets: {dia:{m,min,no}}; m null = llista sense metres. Els dies sense dades queden fora dels dos costats.
  function compare(ds,fets,avui){const pas=ds.filter(x=>x.d<avui&&!x.off&&x.m!==0),ok=pas.filter(x=>fets[x.d]&&fets[x.d].m!=null);
   return{pm:ok.reduce((s,x)=>s+x.m,0),fm:ok.reduce((s,x)=>s+fets[x.d].m,0),n:ok.length,falten:pas.length-ok.length}}
@@ -41,6 +41,9 @@
   const T=parts.reduce((s,q)=>s+(q.n||0),0),w=q=>T?(q.n||0)/T:1/parts.length;o.parts=parts.map(q=>({id:q.id,cat:q.cat,n:q.n,m:q.ses?q.ses.m:Math.round(x.m*(q.pct??100)/1000)*10,ses:!!q.ses}));
   o.mse=0;o.mes=0;o.zs={};o.st={};parts.forEach((q,i)=>{if(!q.ses){o.mes+=o.parts[i].m*w(q);return}o.mse+=q.ses.m*w(q);for(const[k,f]of[['zs','z'],['st','st']])for(const[a,v]of Object.entries(q.ses[f]||{}))o[k][a]=(o[k][a]||0)+v*w(q)});
   o.m=Math.round(o.mse+o.mes);o.font=parts.every(q=>q.ses)?'sessio':'mixt';return o}
+ // Hi afegeix els metres d'una altra sessió del mateix dia. Només compta el que hi ha posat: una segona sessió sense entrenament no s'estima.
+ function afegeix(y,parts){if(!y||!parts.some(q=>q.ses))return y;const e=real({...y,m:0},parts),zs={...y.zs},st={...y.st};for(const[a,b]of[[zs,e.zs],[st,e.st]])for(const[k,v]of Object.entries(b||{}))a[k]=(a[k]||0)+v;
+  return{...y,m:y.m+e.m,mse:y.mse+e.mse,zs,st,font:y.mes?'mixt':'sessio',parts:(y.parts.length?y.parts:parts.map(q=>({id:q.id,cat:q.cat,n:q.n,m:0,ses:true}))).map(q=>({...q,m:q.m+(e.parts.find(z=>z.id===q.id)?.m||0)}))}}
  // Zones i estils: a part el que surt dels entrenaments posats i el que s'estima pel tipus de dia.
  const zones=ds=>{const r={ses:{},st:{},est:[0,0,0,0,0],mse:0,mes:0};for(const x of ds){if(x.off)continue;const e=x.mes??x.m;r.mse+=x.mse||0;r.mes+=e;ZD[x.z].forEach((q,i)=>r.est[i]+=e*q/100);for(const[k,t]of[['zs',r.ses],['st',r.st]])for(const[a,v]of Object.entries(x[k]||{}))t[a]=(t[a]||0)+v}return r};
 
@@ -56,6 +59,6 @@
   A.forEach(([w,c],i)=>{const L=w-cur+1;if(L<1)return;macs.push(('Fins a '+c.t).slice(0,40));mac++;const k=Math.min(3,L);pre(L-k);put('competicio',k);cur=w+1;const seg=(A[i+1]?A[i+1][0]+1:N)-cur;if(seg>=4||(!A[i+1]&&seg>0)){put('transicio',1);cur++}});
   if(cur<N){macs.push(A.length?'Final de temporada':'Temporada');mac++;const r=N-cur;if(r<4)put('base',r);else{for(let q=r-1,k=0;q>0;k++){const w=q>=8?4:q>5?Math.ceil(q/2):q;put(k%2?'especific':'base',w,`${k%2?'Específic':'Base'} ${(k>>1)+1}`);q-=w}put('transicio',1)}}
   return{macs,m:out}}
- const api={diff,monday,PT,FT,ZD,ZR,weeks,day,compare,real,zones,propose};
+ const api={diff,monday,PT,FT,ZD,ZR,weeks,day,compare,real,afegeix,zones,propose};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.PLAN=api;
 })(typeof self!=='undefined'?self:this);

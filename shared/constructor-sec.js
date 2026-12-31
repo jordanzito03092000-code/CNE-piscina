@@ -42,5 +42,7 @@
   let canvi=true;while(canvi){canvi=false;os.forEach((o,n)=>{const r=cand[n].find(r=>!tria.some(t=>t.ex===r.ex||t.bio.pat===r.bio.pat&&t.perfil===o));if(!r)return;const i={...r,perfil:o,ser:null,q:null,des:null,resist:''},b=bloc([...tria,i],dispo);if((b.min+b.max)/2>dispo*60)return cand[n].splice(cand[n].indexOf(r),1),canvi=true,0;tria.push(i);canvi=true})}
   if(L.some(r=>os.some(o=>r.obj.includes(o))&&M.demana(r.ex,r.variant).cal.some(c=>c.tipus==='espai'))&&inv.some(m=>m.tipus==='espai'&&m.te!==true))perque.push('Els llançaments no es proposen fins que confirmis que hi ha una zona seca, buida i lluny de l\'aigua.');
   os.forEach((o,n)=>{if(!tria.some(t=>t.perfil===o))perque.push(`No hi ha cap exercici de ${D.PERFILS[o].t.toLowerCase()} que hi encaixi amb aquests filtres i aquest temps.`)});return{items:ordena(tria),perque}}
- const C={MOMENTS,AUT,SEG,files,filtra,temps,bloc,ordena,proposa,minuts};if(nod)module.exports=C;else root.CONSTRUCTOR_SEC=C;
+ // Altres maneres de treballar el mateix: mateix patró de moviment i mateix objectiu, a la mateixa zona. Sense ordre de progrés: la llista va de més senzilla a més complexa d'aprendre, i tria l'entrenador.
+ function germans(L,i){const b=L.find(r=>r.ex===i.ex)?.bio;if(!b)return[];return L.filter(r=>r.bio.reg===b.reg&&r.bio.pat===b.pat&&r.obj.includes(i.perfil)).sort((x,y)=>(y.ex===i.ex)-(x.ex===i.ex)||x.dif-y.dif)}
+ const C={germans,MOMENTS,AUT,SEG,files,filtra,temps,bloc,ordena,proposa,minuts};if(nod)module.exports=C;else root.CONSTRUCTOR_SEC=C;
 })(typeof self!=='undefined'?self:this);

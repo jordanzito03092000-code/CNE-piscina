@@ -30,6 +30,7 @@
   'sessio.carrils':{n:'Diferència de ritme màxima dins d’un carril',v:1.07,font:'proposta de l’app'},
   'sessio.minuts':{n:'Durada de referència de la sessió segons l’edat',v:[60,60,75,105,105,105],font:'proposta de l’app'},
   'sessio.prova':{n:'Quines sessions van bé per a cada prova',a:['shared/propostes.js','PLA'],font:'proposta de l’app'},
+  'sec.competicio':{n:'Dies abans d’una competició A en què s’avisa del treball en sec exigent. Orientatiu: cada pla el pot canviar',v:2,font:'proposta de l’app: els mateixos dos dies en què el pla ja abaixa l’aigua. Nereu l’accepta com a orientatiu i configurable (setena entrega, 31/12/2026)'},
   // ——— Planificació ———
   'pla.progressio':{n:'Com puja i baixa la càrrega dins d’un cicle',v:{estable:[1],p21:[1,1.05,.7],p31:[.95,1,1.05,.7]},font:'proposta de l’app'},
   'pla.afinament':{n:'Part del volum que queda a l’afinament',v:{0:[],1:[.6],2:[.75,.5],3:[.8,.65,.5]},font:'proposta de l’app'},
