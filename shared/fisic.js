@@ -60,6 +60,23 @@
  function text(fis,s,cx){return sequencia(s,fis).map(x=>x.t==='aigua'?`AIGUA: ${x.noms.join(', ')} · ${x.m} m`:`FÍSIC: ${x.bloc.n}\n${capBloc(x.bloc)}\n${x.bloc.items.map((i,n)=>{const l=Object.entries(i.ind||{}).map(([k])=>{const p=per(i,k),q=cx.nedador?.(k)||'';return p.no?`   ${q}: no el fa`:`   ${q}: ${dosi(p,x.bloc)||'la seva variant'}`});return[`${n+1}. ${cx.nom(i)}: ${dosi(i,x.bloc)||'dosi per escriure'}`,...l].join('\n')}).join('\n')}`).join('\n\n')}
  // Material per a tot el grup en un bloc: cada exercici és una estació si es fan alhora.
  function estacions(b,ned,inv,nom){if(!b.items.length)return null;const alhora=!['series','superserie'].includes(b.fmt),n=b.items.length;return M.estacions(b.items.map((i,k)=>({ex:i.ex,variant:i.variant,nom:nom(i),nedadors:alhora?Math.floor(ned/n)+(k<ned%n?1:0):ned})),inv)}
- const api={SUF,clau,esFis,cat,TIPUS,FMT,nou,teFis,tipus,sequencia,temps,durada,minuts,estimuls,aigua,avisos,objectius,per,pendent,dosi,capBloc,text,estacions};
+ // Proposta de sessió sencera: quin físic acompanya cada tipus d'aigua. Proposta de Claude del 31/12/2026, pendent de Nereu i de l'entrenador responsable.
+ // Idea de fons: abans de l'aigua, preparar sense cansar; després, la força, quan ja no treu qualitat. Si l'aigua ja és molt exigent, el sec és curt i suau.
+ // Potència, força màxima i hipertròfia no es proposen mai: les prescriu l'entrenador. Temps en minuts, orientatiu.
+ const CONJUNT={
+  AEL:{abans:['act'],despres:['fg','iso'],t:[6,18],per:'L\'aeròbic lleuger deixa lloc a la força general després de nedar.'},
+  AEM:{abans:['act'],despres:['iso','tec'],t:[6,14],per:'Després de l\'aeròbic mitjà, tronc i control. La força més exigent, millor un dia lleuger.'},
+  AEI:{abans:['act'],despres:['mob'],t:[6,8],per:'L\'aigua ja és exigent: el sec només prepara i ajuda a tornar a la calma.'},
+  VO2:{abans:['act'],despres:['mob'],t:[6,8],per:'L\'aigua ja és exigent: el sec només prepara i ajuda a tornar a la calma.'},
+  RP:{abans:['act'],despres:['mob'],t:[7,8],per:'Per nedar a ritme de prova convé arribar-hi fresc.'},
+  VEL:{abans:['act'],despres:['fg','iso'],t:[8,16],per:'Primer la velocitat, amb el cos fresc, i la força després.'},
+  TEC:{abans:['mob','tec'],despres:['iso'],t:[10,8],per:'Mobilitat i control en sec abans de buscar-los a l\'aigua.'},
+  REC:{abans:[],despres:['mob'],t:[0,8],per:'Dia de recuperació: només mobilitat suau.'},
+  FISIC:{abans:['act'],mig:['fg','fg','iso'],despres:['mob'],t:[8,8,25],per:'Preparar, treballar la força i acabar amb mobilitat.'}};
+ // o: {comp: dies que falten per a una competició A, fora: exercicis que ja han sortit}. L: files del constructor. Tria exercicis i mai dosis.
+ function conjunta(z,o,L,inv){const c=CONJUNT[z==='MIX'?'AEM':z]||CONJUNT.AEM,prop=o.comp!=null&&o.comp<=2,fets=new Set(o.fora||[]),usa=new Set(),blocs=[],perque=[prop?`Falten ${o.comp===1?'1 dia':o.comp+' dies'} per a una competició A: només activació i mobilitat.`:c.per];
+  const net=L.filter(r=>!r.tanda&&r.dif<=2&&r.acc!=='prescriu'),munta=(n,pos,objs,min)=>{const os=objs.filter(k=>!prop||['act','mob'].includes(k));if(!os.length||!min)return;const un=[...new Set(os)],tria=ex=>C.proposa(net.filter(r=>!usa.has(r.ex)&&!(ex&&fets.has(r.ex))),{},min,inv,un).items;let l=tria(1);if(!l.length)l=tria(0);l=l.slice(0,n==='Força i tronc'?5:3);if(!l.length)return;l.forEach(i=>usa.add(i.ex));blocs.push({n,fmt:'series',int:'',pos,items:l.map(i=>({ex:i.ex,variant:i.variant||'',perfil:i.perfil,u:i.bio.dosi.u,per:i.bio.dosi.per,ser:null,q:null,des:null,resist:''}))})};
+  munta('Activació',0,c.abans,c.t[0]);if(c.mig)munta('Força i tronc',null,c.mig,c.t[2]);munta(c.despres.includes('fg')?'Força i tronc':c.despres[0]==='mob'?'Mobilitat':'Tronc i control',null,c.despres,c.t[1]);return{blocs,perque}}
+ const api={CONJUNT,conjunta,SUF,clau,esFis,cat,TIPUS,FMT,nou,teFis,tipus,sequencia,temps,durada,minuts,estimuls,aigua,avisos,objectius,per,pendent,dosi,capBloc,text,estacions};
  if(nod)module.exports=api;else root.FISIC=api;
 })(typeof self!=='undefined'?self:this);

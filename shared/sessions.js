@@ -169,6 +169,13 @@
   const ra=(c.recents||{})[s.e];if(ra!=null)q-=ra<8?6:3;else if(o.font&&Object.keys(c.recents||{}).length>3)r.push('No s’ha fet les últimes 3 setmanes');
   q+=o.font==='club'||o.font==='own'?1:o.font==='nou'?(o.val?.t?.5:-.3):0;
   return{q,r:r.slice(0,3)}}
+ // Proposta conjunta: una mateixa sessió per a totes les categories que entrenen juntes, d'aleví a absolut. Mateix objectiu, mateixa estructura, mateix estil i mateixa consigna;
+ // cada categoria, amb els seus metres i els seus ritmes. Si l'estructura no encaixa en alguna, no es proposa. L: [{id, c: context, gr}].
+ // A aleví, un dia de VO₂ fa el mateix bloc com a aeròbic intens: el VO₂ encara no li toca.
+ function conjunta(L,{z,llavor=0,quantes=3,fetes=[]}={}){const l=L.filter(x=>x.c.nv>=2);if(!l.length||!z||z==='FISIC')return[];const mn=Math.min(...l.map(x=>x.c.nv)),fr=a=>{const o={};for(const x of a)o[x]=(o[x]||0)+1;return Object.entries(o).sort((a,b)=>b[1]-a[1])[0][0]},st=fr(l.map(x=>x.c.st)),ref=+fr(l.map(x=>x.c.ref)),mat=l.map(x=>x.c.mat).reduce((a,b)=>new Set([...a].filter(k=>b?.has(k))),l[0].c.mat||new Set()),F=new Set(fetes);
+  const P=E.filter(e=>e.z===(z==='MRP'?'AEI':z)&&((e.nv||0)<=mn||z==='VO2')&&(!e.mat||mat.has(e.mat))),out=[];
+  P.map((e,k)=>({e,q:(F.has(e.id)?-9:0)-((k-llavor)%P.length+P.length)%P.length})).sort((a,b)=>b.q-a.q).forEach(({e})=>{if(out.length>=quantes)return;const per=[];for(const x of l){const c={...x.c,st,ref,mat,z},s=munta(c,e,llavor);if(z==='VO2'&&c.nv<3){for(const b of s.b)for(const i of b.i)if(i.z==='VO2'){i.z='AEI';i.nota=i.nota||''}s.z='AEI';s.why='El mateix bloc que els grans, com a aeròbic intens. El VO₂ encara no toca a aleví.'}const G=ajusta(s,c,x.gr),v=comprova(s,c,G);if(v.some(q=>!q.ok&&['Durada','Sortides','Categoria','Seguretat'].includes(q.n)))return;per.push({id:x.id,cat:x.c.cat,s,G,v,f:classifica(s),m:metres(s)})}out.push({e:e.id,nom:e.nom,why:e.why,per})});
+  return out}
  // Entre 3 i 5 propostes diferents. gr(s) calcula la graella. extra: sessions de la biblioteca ja convertides, amb s.o (origen).
  // Primer la biblioteca, si encaixa; Nereu només omple el que falta.
  function proposa(c,gr,{llavor=0,quantes=4,extra=[]}={}){const pet=c.nv<2,fetes=new Set((c.fetes||[]).map(x=>x.e)),es=c.z==='MRP'?e=>MRPS.includes(e.id):e=>e.z===c.z;
@@ -250,6 +257,6 @@
   if(st&&/canvi|cambia|passa|pasa|fes|haz/.test(t)){const q=copia(s);for(const i of q.b.filter(b=>b.p).flatMap(b=>b.i))if(i.k!=='suau'){if(i.txt){i.t='';delete i.txt}i.st=curt({st,nv:c.nv})&&i.d>50?'Lliure':st}return{s:q,msg:`Bloc principal de ${NOM[st]}${curt({st,nv:c.nv})?', amb les sèries llargues a crol':''}`}}
   if(z||/entren|propost/.test(t))return{vull:{z,dia,n:4,m:M}};
   return{no:'No ho he entès. Prova «Redueix el volum a 3.500 metres» o «Canvia les sèries de 100 per 150».'}}
- const api={LIM,ritDe,ritT,TOPE,classifica,valora,desc,OBJ,INTEN,volta,matGrup,escala,afegeix,ambForca,treuMat,posaCnd,mats,ordena,copia,E,PET,NOM,ZN,MAT,RIT,INT,BASE,metres,munta,graella,comprova,proposa,ajusta,text,deText,descans,reparteix,ambRitme,potencia,rel,up5,I};
+ const api={LIM,ritDe,ritT,TOPE,classifica,valora,desc,OBJ,INTEN,volta,matGrup,escala,afegeix,ambForca,treuMat,posaCnd,mats,ordena,copia,E,PET,NOM,ZN,MAT,RIT,INT,BASE,metres,munta,graella,comprova,proposa,conjunta,ajusta,text,deText,descans,reparteix,ambRitme,potencia,rel,up5,I};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.SESSIONS=api;
 })(typeof self!=='undefined'?self:this);
