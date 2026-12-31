@@ -11,4 +11,6 @@ const fam=F.families(K,L);for(const f of fam)if(f.n>3)a(new Set(f.l.map(x=>[x.di
 const src=fs.readFileSync(require.resolve('../shared/families-sec.js'),'utf8');a(!/següent pes|puja a|progressa/.test(src));
 // Intencions combinades: totes diuen el perquè d'anar abans i de després, i la fatiga només es marca si va abans de l'aigua.
 for(const v of Object.values(I))a(v.que&&v.abans&&v.despres&&v.aigua&&['abans','despres'].includes(v.pos));a.equal(Object.keys(I).length,5);
+// Cada font diu qui, on, sobre qui i quins límits té. Cap no surt com a llegida si no ho és.
+const RF=require('../shared/referents.js');for(const x of RF.L){a(/^https:/.test(x.u)&&x.a&&x.pob&&x.cne&&x.lim&&RF.TIPUS[x.tipus]&&RF.VIST[x.vist],x.id);if(x.vist==='fitxa')a.match(x.cne,/Cap contingut|No s'ha fet servir/)}
 const R=F.revisa(K,L),n=t=>R.filter(r=>r.falta.includes(t)).length;console.log(`families: ${L.length} variants en ${fam.length} famílies. Falta: dosi pròpia a ${n('dosi pròpia')}, criteri propi d'aturada a ${n('criteri propi per aturar-se')} i requisits escrits a ${n('requisits')}`);

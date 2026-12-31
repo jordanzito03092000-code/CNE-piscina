@@ -22,7 +22,7 @@
    dosi:!d?'Sense dosi pròpia: no s\'hereta de cap altra variant. L\'escrius tu.':d.presc?'Sense dosi general. L\'escrius tu.':D.text(d)+' (orientativa)',dosiEstat:!d?'cap':d.presc?'prescrita':'orientativa',sup:SUP[r.acc],acc:r.acc,atura:[...(f.atura?[f.atura]:[]),...GEN],senseAtura:!f.atura,tanda:f.tanda||''}}
  // Què canvia en passar d'a a b. Només files diferents. Sense dir quina és millor.
  const CAMPS=[['pat','Patró principal'],['sec','També hi treballa'],['obj','Objectius compatibles'],['dif','Dificultat tècnica'],['resist','Resistència'],['estab','Estabilitat que demana'],['coord','Coordinació que demana'],['mat','Material'],['sup','Supervisió'],['pre','Abans cal']],txt=(k,v)=>k==='dif'?DIF[v]:['estab','coord'].includes(k)?N3[v]:Array.isArray(v)?v.join(', ')||'Res més':v;
- const compara=(a,b)=>CAMPS.filter(([k])=>txt(k,a[k])!==txt(k,b[k])).map(([k,t])=>({k,t,a:txt(k,a[k]),b:txt(k,b[k])}));
+ const compara=(a,b)=>CAMPS.filter(([k])=>txt(k,a[k])!==txt(k,b[k])).map(([k,t])=>({k,t,a:txt(k,a[k]),b:txt(k,b[k]),...(Array.isArray(a[k])?{mes:b[k].filter(x=>!a[k].includes(x)),menys:a[k].filter(x=>!b[k].includes(x))}:{})}));
  // Una família: variants amb el mateix patró a la mateixa zona. avis: per què no són intercanviables.
  function families(K,L){const o={};for(const r of L)(o[r.bio.reg+'|'+r.bio.pat]??=[]).push(r);return Object.entries(o).map(([k,l])=>{const F=l.map(r=>fitxa(r,K,L));return{k,t:K.pat[k.split('|')[1]],n:l.length,l:F,obj:[...new Set(F.flatMap(f=>f.obj))],comuns:F[0].obj.filter(x=>F.every(f=>f.obj.includes(x)))}})}
  // Revisió: què falta a cada variant. Una cosa que falta es diu; no s'omple.

@@ -19,7 +19,7 @@ const assert=require('assert'),{engega,mobil,chromium}=require('./servidor.cjs')
    assert(await cap(p),'el catàleg surt de la pantalla a '+ample);assert.equal(await p.locator('.ex3 .pest [data-et]').count(),0,'sense apartat d\'entrenador');
    await p.locator(`.carta[data-ex="${l[0]}"]`).click();await p.waitForSelector('#fx[open]');assert(await cap(p,'#fx'),'la fitxa surt de la pantalla a '+ample);
    if(ample===390){const f=F.find(x=>x.id===l[0]),t=await p.locator('#fx').innerText();
-    assert(t.includes(f.dosi)&&/orientativa/i.test(t)&&/entrenador te'ls ha ensenyat/.test(t),'quantitat orientativa i avís');assert(!/Quantitat validada/.test(t),'cap quantitat surt validada sense signatura');
+    assert(t.includes(f.dosi)&&/orientativa/i.test(t)&&/entrenador te'ls ha ensenyat/.test(t)&&['Què és?','Per a què serveix?','Com ho faig?','Què he d\'evitar?','Quan he de parar?','Ho puc fer sol?'].every(q=>t.includes(q)),'quantitat orientativa i avís');assert(!/Quantitat validada/.test(t),'cap quantitat surt validada sense signatura');
     await p.click('[data-ea="1"]');assert.equal(await p.getAttribute('[data-ea="1"]','aria-pressed'),'true');await p.click('[data-evel="0.5"]');assert.equal(await p.getAttribute('[data-evel="0.5"]','aria-pressed'),'true');
     await p.click('[data-evel="0.25"]');assert.equal(await p.getAttribute('[data-evel="0.25"]','aria-pressed'),'true');
     // La barra i els passos aturen el vídeo i mantenen el moment en canviar d'angle (si el navegador de proves pot llegir el vídeo).

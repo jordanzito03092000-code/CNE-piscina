@@ -5,7 +5,7 @@ const M=src.match(/M3D=\[(.*?)\]/)[1].replace(/'/g,'').split(',');
 const t=D.seccions.flatMap(s=>s.ex);a.equal(D.seccions.length,7);a.deepEqual([...t].sort(),FITXES.filter(f=>f.grup!=='club').map(f=>f.id).sort());
 for(const s of D.seccions)a(s.ex.length||s.buit,s.id);
 // Rutines: curtes i només amb exercicis de casa ja publicats. Cap d'explosiva, de força avançada ni prescrita.
-a.equal(D.rutines.length,8);for(const r of D.rutines){a(r.ex.length>=2&&r.ex.length<=4,r.id);for(const e of r.ex){const f=per(e);a(f&&f.grup!=='club'&&f.aut!=='prescriu',r.id+': '+e);a(f.petits,r.id+': '+e+' no és per a petits')}}
+a.equal(D.rutines.length,8);for(const r of D.rutines){a(r.quan&&r.no,r.id);a(r.ex.length>=2&&r.ex.length<=4,r.id);for(const e of r.ex){const f=per(e);a(f&&f.grup!=='club'&&f.aut!=='prescriu',r.id+': '+e);a(f.petits,r.id+': '+e+' no és per a petits')}}
 // Temes i parelles: 12 temes, 5 parelles, animació disponible i grau d'evidència igual o més prudent que el de la fitxa.
 a.equal(D.temes.length,12);for(const x of D.temes){a(x.t&&x.c&&x.p.length===3&&x.m,x.id);a(D.grups.some(g=>g[0]===x.g),x.id);if(x.v.m)a(M.includes(x.v.m)||per(x.v.m),x.id)}
 a.equal(D.parelles.length,5);for(const p of D.parelles){a(per(p.sec)&&M.includes(p.sec)&&M.includes(p.aigua),p.id);a(p.no&&D.graus[p.q],p.id);const g=Math.min(...BIO[p.sec].transf.map(t=>t.g));a(p.q>=g,p.id+': més segur que la fitxa');a(p.q>=2,p.id+': cap parella té estudis directes');if(p.q===3)a(/podria/i.test(p.per),p.id)}
@@ -37,6 +37,8 @@ a(!D.normal.some(x=>/tremol/i.test(x)));a(D.para.some(x=>/encara que sigui petit
 const txt=JSON.stringify([D,AC]).replace('No promet evitar lesions ni recuperar-se abans.','').replace('No posa notes, rànquings ni ratxes.','').replace('No és cap garantia de no fer-se mal','');
 a(!/prev[eé] lesions|evita(r)? lesions|garant|nedaràs més ràpid|rècord|ratxa|rànquing|punts\b|medalla|repte setmanal/i.test(txt),txt.match(/prev[eé] lesions|evita(r)? lesions|garant|nedaràs més ràpid|rècord|ratxa|rànquing|punts\b|medalla/i)?.[0]);
 a.match(txt,/No facis mai jocs d'aguantar la respiració/);a.match(D.greu,/116.*112/);a.equal(D.prova.o.filter(o=>o[1]).length,1);
+// Les sis preguntes: totes les fitxes del nedador tenen resposta, curta i sense promeses.
+const SIS=require('../nedadors/sis-preguntes.js');a.deepEqual(Object.keys(SIS).sort(),FITXES.filter(f=>f.grup!=='club').map(f=>f.id).sort());for(const[k,l]of Object.entries(SIS)){a.equal(l.length,2,k);for(const x of l)a(x.length>15&&x.length<85&&!/lesi|garant|més ràpid|prev/i.test(x),k+': '+x)}
 // No desa ni envia res.
 a(!/localStorage|sessionStorage|indexedDB|fetch\(|sb\.|\.rpc\(|\.from\(/.test(src),'aprendre.js no ha de desar ni enviar res');
 console.log('aprendre: proves correctes');

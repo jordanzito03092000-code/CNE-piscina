@@ -12,14 +12,14 @@ seccions:[
  {id:'cor',t:'Automassatge amb corró',s:'Suau, amb control i sense dolor. Mai damunt d\'un os, d\'una articulació ni d\'una lesió.',ex:[],buit:'Encara no hi ha cap exercici validat. Quan n\'hi hagi, te l\'ensenyarà l\'entrenador abans de fer-lo a casa.'}],
 // Rutines: poques, curtes i sense marcador. Un exercici que demana permís només hi entra si l'entrenador te l'ha donat.
 rutines:[
- {id:'despertar',t:'Despertar el cos',s:'Per començar el dia o abans de sortir cap a la piscina.',ex:['marxa-genolls','cercles-bracos','gat-vaca']},
- {id:'general',t:'Mobilitat general',s:'De cap a peus, sense pressa.',ex:['gat-vaca','llibre-obert','eixugaparabrises']},
- {id:'espatlles',t:'Espatlles i esquena',s:'Per moure bé els braços i la part alta de l\'esquena.',ex:['lliscament-paret','llibre-obert','extensio-paret']},
- {id:'malucs',t:'Malucs i turmells',s:'Per a les cames, amb control.',ex:['cercles-maluc','genoll-paret','punta-flex']},
- {id:'control',t:'Control corporal',s:'Braços i cames es mouen; el tronc, no.',ex:['dead-bug','bird-dog','toc-espatlla-paret']},
- {id:'fletxa',t:'Aprendre la fletxa',s:'Braços amunt sense arquejar l\'esquena.',ex:['lliscament-paret','fletxa-paret','punta-flex']},
- {id:'coordinacio',t:'Coordinació',s:'Braç i cama contraris, a poc a poc.',ex:['marxa-genolls','cercles-bracos','bird-dog']},
- {id:'suaus',t:'Estiraments suaus',s:'Per a un moment tranquil. Són opcionals.',ex:['dorsal-genolls','isquios-mans','bessons']}],
+ {id:'despertar',t:'Despertar el cos',s:'Per començar el dia o abans de sortir cap a la piscina.',quan:'Al matí o abans de marxar de casa.',no:'Ja has d\'arribar amb temps: si vas just, deixa-la estar. A la piscina escalfaràs igualment.',ex:['marxa-genolls','cercles-bracos','gat-vaca']},
+ {id:'general',t:'Mobilitat general',s:'De cap a peus, sense pressa.',quan:'Un dia que has estat molta estona assegut.',no:'No és per compensar un entrenament que no has fet.',ex:['gat-vaca','llibre-obert','eixugaparabrises']},
+ {id:'espatlles',t:'Espatlles i esquena',s:'Per moure bé els braços i la part alta de l\'esquena.',quan:'Un dia sense piscina o lluny de l\'entrenament.',no:'Si et molesta una espatlla, no la facis: digues-ho.',ex:['lliscament-paret','llibre-obert','extensio-paret']},
+ {id:'malucs',t:'Malucs i turmells',s:'Per a les cames, amb control.',quan:'Després d\'estar assegut, a l\'escola o al cotxe.',no:'Si et fa mal l\'engonal, el genoll o el turmell, no la facis.',ex:['cercles-maluc','genoll-paret','punta-flex']},
+ {id:'control',t:'Control corporal',s:'Braços i cames es mouen; el tronc, no.',quan:'Un dia que estàs descansat i t\'hi pots fixar.',no:'No la facis just després d\'entrenar fort: cansat, el tronc es mou.',ex:['dead-bug','bird-dog','toc-espatlla-paret']},
+ {id:'fletxa',t:'Aprendre la fletxa',s:'Braços amunt sense arquejar l\'esquena.',quan:'Abans d\'un entrenament en què vulguis fixar-te en la fletxa.',no:'No forcis els braços amunt. Fins on arribis còmode.',ex:['lliscament-paret','fletxa-paret','punta-flex']},
+ {id:'coordinacio',t:'Coordinació',s:'Braç i cama contraris, a poc a poc.',quan:'Quan tens espai i ningú no t\'atabala.',no:'Si et surt malament, para una estona. No cal repetir-la fins que surti.',ex:['marxa-genolls','cercles-bracos','bird-dog']},
+ {id:'suaus',t:'Estiraments suaus',s:'Per a un moment tranquil. Són opcionals.',quan:'Al vespre o després d\'un dia llarg.',no:'No la facis just abans de nedar ràpid ni quan estàs fred.',ex:['dorsal-genolls','isquios-mans','bessons']}],
 abansRutina:['Avui no toca si et fa mal alguna cosa, si et trobes malament o si estàs molt cansat.','No és un entrenament de més. No cal fer-la cada dia.','Si ets petit, fes-la amb un adult.'],
 // v: què s'ensenya. 3d = animació; cmp = comença amb la comparació entre ben fet i error.
 temes:[
