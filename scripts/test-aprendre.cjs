@@ -31,7 +31,9 @@ for(const e of Object.values(AC.estils)){a(M.includes(e.m));for(const r of e.l){
 for(const h of[...AC.habs,...AC.surts]){a(M.includes(h.m));seguides(h.f,h.t);moviments(h,errors(h.m).errs,h.t);a(h.est&&h.p.length===3,h.id)}
 for(const x of[...Object.values(AC.estils),...AC.habs,...AC.surts])for(const ex of x.sec){const f=per(ex),k=Object.keys(AC.estils).find(k=>AC.estils[k]===x)||x.id,c=CAD.de(k,ex);a(f&&f.grup!=='club',ex);a(c,k+'>'+ex+' sense cadena');a([2,3].includes(c.g),k+': cap relació no és demostrada')}
 // La cadena sencera: exercici, capacitat, habilitat i indicador. Una hipòtesi es diu com a hipòtesi, i cada relació diu què no demostra.
-a.equal(CAD.L.length,[...Object.values(AC.estils),...AC.habs,...AC.surts].reduce((n,x)=>n+x.sec.length,0));a.equal(new Set(CAD.L.map(x=>x.d+x.ex)).size,CAD.L.length);for(const x of CAD.L)a(x.h&&x.c&&x.i&&x.j&&x.l.length>12,x.d+'>'+x.ex);
+{// Les que no surten a l'acadèmia són les dels exercicis que només porta l'entrenador. Es veuen des de l'exercici.
+ const ac=new Set([...Object.entries(AC.estils),...[...AC.habs,...AC.surts].map(h=>[h.id,h])].flatMap(([k,x])=>x.sec.map(e=>k+'|'+e)));a.deepEqual(CAD.L.map(x=>x.d+'|'+x.ex).filter(k=>!ac.has(k)),['crol|planxa-tocs','brasa|rotacio-maluc-activa','sortida|salt-vertical','sortida|salt-horitzontal','viratge-crol|salt-vertical']);a.equal(CAD.L.length,ac.size+5);for(const x of CAD.L)a(x.w,x.d+'>'+x.ex+' sense tasca')}
+a.equal(new Set(CAD.L.map(x=>x.d+x.ex)).size,CAD.L.length);for(const x of CAD.L)a(x.h&&x.c&&x.i&&x.j&&x.l.length>12,x.d+'>'+x.ex);
 for(const[d,ex]of[['brasa','esquat'],['esquena','pont-glutis'],['viratge-obert','llibre-obert'],['superficie','fletxa-paret'],['ondulacio','gat-vaca']])a.equal(CAD.de(d,ex).g,3,d+': dictamen del 31/12, només hipòtesi');a.match(CAD.AVIS,/S'aprèn nedant/);
 a.match(AC.avisHab,/no ho provis sol/);a.match(AC.avisHab,/només amb l'entrenador/);
 // Cap animació de terra no baixa de terra més de mig centímetre abans que la pantalla ho retalli: ho mira l'exportador. Aquí, que la pantalla ho faci.
