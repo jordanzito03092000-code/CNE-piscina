@@ -6,7 +6,7 @@ if(process.argv[2]==='--registre'){const fs=require('fs'),h=f=>require('crypto')
 for(const r of R)a(r.ok,`${r.regla} · ${r.nom}: s'esperava ${r.esperat} «${r.diu}» i ha sortit ${r.obtingut} «${r.text}»`);
 for(const r of RI)a(r.ok,`integració · ${r.nom}: s'esperava ${JSON.stringify(r.esperat)} i ha sortit ${JSON.stringify(r.obtingut)}, pot ${r.pot}\n${r.text.join('\n')}`);
 for(const r of A.REGLES){a(r.v&&r.entrada.length&&r.cond&&r.msg&&r.font&&r.estat&&['bloqueig','advertencia','informacio'].includes(r.sev),r.id);a(C.some(c=>c.regla===r.id&&c.esp===r.sev)&&C.some(c=>c.regla===r.id&&!c.esp),r.id+' sense prova');a(!/Aprovat/.test(r.estat))}
-a.equal(A.REGLES.length,17);
+a.equal(A.REGLES.length,20);
 // Repeticions en reserva altes amb força màxima: avisa i deixa seguir.
 {const c=C.filter(c=>c.regla==='A07'&&c.esp);a(c.length&&c.every(c=>A.avalua(c.ctx).pot),'A07 no bloqueja mai')}
 // L'app no calcula ni proposa cap percentatge del màxim, ni cap repetició en reserva.

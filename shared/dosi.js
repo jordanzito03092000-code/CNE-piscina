@@ -8,7 +8,7 @@
  // presc: en menors, només amb valoració i prescripció. int: depèn de la intensitat, i les repeticions soles no la diuen. rel: quina resistència relativa hi és coherent, tal com la valora l'entrenador. res: admet repeticions en reserva, sempre opcionals. mes: «o més» descans. us: unitats que admet.
  const PERFILS={
   act:{t:'Activació',ser:[1,2],us:['rep'],q:[4,12],des:null},
-  tec:{t:'Aprenentatge tècnic',ser:[1,2],us:['rep'],q:[4,8],des:[30,60]},
+  tec:{t:'Aprenentatge tècnic',ser:[1,2],us:['rep'],q:[4,10],des:[30,60]},
   fg:{t:'Força general',ser:[2,3],us:['rep'],q:[6,12],des:[60,120],res:true},
   // Una resistència elevada no equival, per si sola, a un estímul de força màxima: hi compten també la intenció, el volum, el descans i la demanda de tota la sessió. Són camps a part i cap no se'n dedueix d'un altre.
   fm:{t:'Força màxima',ser:[2,4],us:['rep'],q:[3,5],des:[120,240],mes:true,presc:true,int:'carrega',rel:['elevada'],res:true},
@@ -17,7 +17,9 @@
   pot:{t:'Potència',ser:[2,4],us:['rep','contacte'],q:[3,5],des:[120,180],mes:true,presc:true,int:'velocitat'},
   iso:{t:'Estabilitat isomètrica',ser:[1,3],us:['s'],q:[8,30],des:[30,60]},
   mob:{t:'Mobilitat activa',ser:[1,2],us:['rep'],q:[5,10],des:null},
-  flex:{t:'Flexibilitat estàtica',ser:[1,2],us:['s'],q:[20,30],des:null}};
+  flex:{t:'Flexibilitat estàtica',ser:[1,2],us:['s'],q:[20,30],des:null},
+  // Automassatge amb el corró. No és mobilitat activa ni estirament. Proposta de Claude del 31/12/2026: la taula de l'entrenador no en parla.
+  auto:{t:'Automassatge',ser:[1,2],us:['s'],q:[20,30],des:null}};
  // El que pot descriure una dosi a més de sèries i quantitat. Tot és opcional tret del que demana completa(). Res no s'omple sol.
  const CAMPS={resist:'Resistència o dificultat de la variant',assist:'Assistència',rel:'Resistència relativa, segons l\'entrenador',rir:'Repeticions en reserva (opcional)',capRep:'Repeticions que se li han vist fer bé amb aquesta resistència (opcional)',capData:'Dia que es van veure',vel:'Intenció de velocitat',tut:'Temps sota tensió',mant:'Segons aguantant cada repetició',exc:'Segons de baixada',desRep:'Descans entre repeticions',des:'Descans entre sèries',desEx:'Descans entre exercicis',fi:'Quan s\'acaba',prio:'Objectiu prioritari'};
  // Com valora l'entrenador la resistència per a aquell nedador. És un judici, no un càlcul.

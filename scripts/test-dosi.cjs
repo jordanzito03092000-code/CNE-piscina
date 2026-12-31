@@ -25,7 +25,7 @@ for(const f of F){const b=B.BIO[f.id],i=f.id;a(b.arees.length&&b.arees.every(x=>
 const ruta=Object.values(B.FONTS);for(const x of ruta)for(const k of['t','u','pob','edat','int','vari','res','lim','vist','rev'])a(x[k],'font sense '+k);
 // Les onze fitxes amb dosi pròpia que el rang antic no recollia conserven la seva.
 const Q={'llibre-obert':[5,6],'cercles-maluc':[5],'extensio-paret':[5],'extensio-cadira':[5],'gambada-curta':[4,5],'gambada-rotacio':[4,5],'aterratge':[4,5],'lateral-paret':[8,15],'planxa-lateral':[8,15],'fletxa-paret':[8,10],'fletxa-terra':[8,15]};for(const[k,q]of Object.entries(Q))a.deepEqual(B.BIO[k].dosi.q,q,k);
-a.deepEqual([P.mob.q,P.act.q,P.tec.q,P.iso.q],[[5,10],[4,12],[4,8],[8,30]],'rangs generals del 30/12');
+a.deepEqual([P.mob.q,P.act.q,P.tec.q,P.iso.q],[[5,10],[4,12],[4,10],[8,30]],'rangs generals: aprenentatge tècnic, 4-10 des del 31/12 (taula de l\'entrenador)');
 const c=p=>D.comprova(p,B.BIO[p.ex]),net=r=>a.deepEqual([r.errors,r.avisos],[[],[]]);
 a(c({ex:'pectoral',perfil:'fm',prescrit:true,rir:2,resist:'x'}).errors.length,'força màxima en un estirament');
 a(c({ex:'flexions',perfil:'fm',ser:3,q:3,des:180,prescrit:true}).avisos.some(x=>/per si soles/.test(x)),'tres flexions no són força màxima');
