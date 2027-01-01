@@ -90,7 +90,7 @@
 
 /* Setmana curta: el que no es mira cada dia queda plegat */
 .pl-dins>.card{background:none;border:0;box-shadow:none;padding:16px 0 0;margin:16px 0 0;border-top:1px solid var(--border);border-radius:0}
-.pl .gw-t{margin:12px 0 4px}.ses-t .ses-w{margin:4px 0 12px}.ses-pub{margin:10px 0 0}.ses-aj{margin-top:4px;padding-bottom:12px;border-bottom:1px solid var(--border)}.ses-rb{min-height:44px;padding:0;margin-top:8px}
+.ses-tec{border-left:4px solid var(--gold);padding-left:12px}.ses-tc{display:grid;gap:10px;padding:6px 0 12px}.ses-tc+.ses-tc{border-top:1px solid var(--border)}.ses-tc strong{font-size:18px}.ses-tc .field,.ses-tc p{margin:0}.pl .gw-t{margin:12px 0 4px}.ses-t .ses-w{margin:4px 0 12px}.ses-pub{margin:10px 0 0}.ses-aj{margin-top:4px;padding-bottom:12px;border-bottom:1px solid var(--border)}.ses-rb{min-height:44px;padding:0;margin-top:8px}
 .ses-pr{scroll-margin-top:70px}.ses-pr h4{margin:18px 0 0;font-size:15px;color:var(--muted)}.ses-pr>.as-w:not(.ghost){margin-top:18px}
 .pr-i{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:4px 10px;align-items:start;padding:10px 0;border-bottom:1px solid var(--border)}.pr-i.no details{opacity:.55}.pr-c{width:44px;padding:0;font-size:20px}.pr-c[aria-checked=true]{background:var(--brand);color:#fff}.pr-a{padding:0 12px;font-size:15px}
 .pr-i summary{list-style:none;cursor:pointer;min-height:44px}.pr-i summary::-webkit-details-marker{display:none}.pr-i summary>*{display:block}.pr-i small{color:var(--muted);font-size:14px}.pr-i details[open]{grid-column:1/-1;grid-row:2}.pr-i details[open]~.pr-a{grid-column:3;grid-row:1}.pr-v{grid-column:1/-1}.pr-v .ses-v{margin:4px 0}

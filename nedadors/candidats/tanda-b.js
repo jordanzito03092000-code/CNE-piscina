@@ -660,7 +660,7 @@ var: tecnic* = Amb una pausa curta a la planxa. Per començar, amb passes altern
 vac: tecnic = entrenador 3; continu = prescriu 3
 cap: coor; tronc
 dosi: 1-2 x 4-5 rep/total des60
-nota: «Sense salt» vol dir sense el salt final: s'acaba dret, amb els peus a terra. L'animació ensenya els dos peus alhora. Amb passes alternes, primer un peu i després l'altre, també és correcte i serveix per començar.
+nota: «Sense salt» vol dir sense el salt final: s'acaba dret, amb els peus a terra. L'animació ensenya els dos peus alhora, amb un impuls petit i arran de terra: no és el salt que es treu. Amb passes alternes, primer un peu i després l'altre, també és correcte i serveix per començar.
 com: Ajup-te i posa les mans a terra. / Porta els dos peus enrere alhora, amb força, fins a la planxa. / Recull els dos peus alhora i posa't dret, sense saltar.
 no: Deixar caure el maluc o perdre la planxa per anar de pressa.
 si: El cos arriba recte a una planxa de debò.
@@ -696,7 +696,7 @@ rel: reg burpee-sense-salt
 cap: coor
 dosi: prescrita rep/total des60-90
 nota: No és treball específic de potència per a les sortides. Cada repetició té una recepció de salt, i es compten. No es busca mai aterrar cansat. No es competeix per repeticions ni s'arriba a la fallada. No surt a l'activació abans de l'aigua.
-com: Fes el burpee amb els dos peus alhora, fins a recollir-los. / Sense aturar-te, salta amunt amb tota la força i els braços amunt. / Aterra progressiu i tou, i frena abans del següent.
+com: Fes el burpee amb els dos peus alhora, fins a recollir-los. / Sense aturar-te, empeny amb els dos peus alhora i salta amb els braços amunt. / Aterra progressiu i tou, i frena abans del següent.
 no: Aterrar amb els genolls endins per anar més de pressa.
 si: L'última recepció és igual que la primera.
 atura: Mareig, dolor, o la primera recepció que fa soroll o perd la línia. S'acaba la sèrie encara que en quedin.
@@ -770,7 +770,7 @@ var: aprenentatge = Caixa molt baixa per aprendre a rebre i a baixar caminant. O
 vac: aprenentatge = prescriu 3; explosiu = prescriu 3
 cap: pot; ate
 dosi: prescrita contacte/total des120-180
-nota: No és treball específic de potència per a les sortides. L'alçada l'escriu l'entrenador per a cada nedador. Mai per edat ni per categoria. La caixa sola no garanteix un aterratge més segur ni menys càrrega.
+nota: Exercici especialitzat, sempre amb l'entrenador davant. No és treball específic de potència per a les sortides. L'alçada l'escriu l'entrenador per a cada nedador. Mai per edat ni per categoria. La caixa sola no garanteix un aterratge més segur ni menys càrrega.
 com: Peus a l'amplada del maluc, davant la caixa. / Salta i aterra tou, amb els dos peus sencers sobre la caixa. / Posa't dret i baixa caminant, un peu i després l'altre.
 no: Buscar més alçada encongint els genolls o aterrant sense control.
 si: Els peus sencers hi caben i et quedes quiet.

@@ -30,6 +30,10 @@
   papa06:{t:'Chollet, Seifert i col., 2006. Coordinació a papallona',u:'https://www.thieme-connect.com/products/all/doi/10.1055/s-2005-865658',d:'En proves curtes hi ha menys lliscament i braços i cames van més sincronitzats.',l:'Catorze nedadors d\'elit.'},
   papa17:{t:'Papallona a velocitat màxima, 2017',u:'https://pmc.ncbi.nlm.nih.gov/articles/PMC5765785',d:'34 nedadors. El moment de la primera batuda respecte de l\'entrada de les mans es relacionava amb la velocitat.',l:'Només esprint, i només homes.'},
   ondula22:{t:'Veiga i col., 2022. Ondulació sota l\'aigua (revisió)',u:'https://pmc.ncbi.nlm.nih.gov/articles/PMC9566274/',d:'25 estudis. L\'ona creix del tronc als peus, com un fuet. Entre nedadors hi ha molta diferència de freqüència i d\'amplada.',l:'Gairebé tots són adults o d\'elit.'},
+  simetria14:{t:'Atkison i col., 2014. Batuda avall i batuda amunt',u:'https://pubmed.ncbi.nlm.nih.gov/24290609/',d:'A l\'ondulació sota l\'aigua, els nedadors ràpids feien la batuda amunt i l\'avall més semblants que els lents.',l:'N\'hem llegit el resum. És horitzontal, no vertical.'},
+  lumbar00:{t:'Nyska i col., 2000. Mal d\'esquena en nedadors joves',u:'https://pubmed.ncbi.nlm.nih.gov/10950449/',d:'Descriu casos de lesió de la part baixa de l\'esquena en nedadors joves de papallona i braça.',l:'Només uns quants casos i n\'hem llegit el resum. No diu quina en va ser la causa.'},
+  vertusms:{t:'U.S. Masters Swimming. Exercicis de posició i batuda',u:'https://www.usms.org/fitness-and-training/guides/underwater-kick/body-alignment/drills',d:'Explica la batuda de papallona vertical: primer amb els braços creuats, i amb els braços en fletxa és més difícil. Les aletes la fan més fàcil.',l:'És material pedagògic per a adults, no cap estudi.'},
+  vertgoswim:{t:'GoSwim. Variants de la batuda vertical de papallona',u:'https://blog.goswim.tv/post/all-strokes-vertical-dolphin-variations',d:'Proposa canviar la posició dels braços per fer-la més fàcil o més difícil.',l:'Material pedagògic. També proposa aguantar tant com es pugui o afegir pes: aquí no ho fem servir.'},
   ondulaW:{t:'West i col., 2022. Ondulació sota l\'aigua',u:'https://pmc.ncbi.nlm.nih.gov/articles/PMC9334501',d:'La velocitat ve de com es combinen freqüència, amplada i postura.',l:'No dona una combinació única que valgui per a tothom.'},
   contacte:{t:'David i col., 2022. Contacte amb la paret al viratge',u:'https://pmc.ncbi.nlm.nih.gov/articles/PMC9354539',d:'Als 18 nedadors, el temps de contacte i la distància que ja feien servir els anaven millor que els imposats.',l:'Un sol estudi.'},
   sortEsq:{t:'De Jesus i col., 2014. Sortida d\'esquena (revisió)',u:'https://pmc.ncbi.nlm.nih.gov/articles/PMC4234766',d:'Descriu com canvia la sortida amb la posició inicial i el reglament.',l:'Pocs estudis, i molts són d\'abans del suport per als peus.'},
@@ -83,7 +87,7 @@
    ['Maluc','De costat: a prop de la superfície o assegut?','F',['manual:taula 9']],
    ['Braçades per llargada','Compta-les al mateix temps.','I',[]]],
   mod:'Les espatlles giren uns 39 graus i el maluc uns 26, al dibuix.'},
- brasa:{ang:['dreta','sota'],
+ brasa:{ang:['baix','dreta'],
   clau:'Braços, aire, puntada i cos llarg.',
   p:[
    ['Un ordre: braços, aire, puntada, cos llarg.','Si braços i cames es molesten, una part frena mentre l\'altra empeny.','F',['manual:taula 10']],
@@ -110,6 +114,25 @@
    ['Cuixes','De costat: quant s\'avancen?','F',['manual:taula 10']],
    ['Lliscament','Quant dura i si el cos perd velocitat.','I',['brasa14']]],
   mod:'Ritme tranquil, amb lliscament. Els genolls s\'obren una mica més que els malucs.'},
+ 'ondulacio-vertical':{ang:['dreta','cara'],
+  clau:'L\'ona surt del tronc i acaba als peus.',
+  p:[
+   ['L\'ona passa pel tronc, el maluc, els genolls i els turmells.','Creix cap als peus. Si comença als genolls, no és una ona.','I',['ondula22']],
+   ['Els peus treballen en tots dos sentits.','Nedant sota l\'aigua, els ràpids feien la batuda avall i l\'amunt més semblants. Dret, ho fem servir com a idea.','I',['simetria14']],
+   ['Primer, amb més ajuda.','Paret, braços creuats, braços mig alçats i fletxa. Es canvia quan la cara continua fora i l\'ona no es trenca.','C',['vertusms','vertgoswim']],
+   ['La lumbar acompanya, però no fa tota l\'ona.','Arquejar-la molt i moltes vegades la pot carregar.','I',['lumbar00']],
+   ['La cara és sempre fora.','Es respira quan es vol. No és cap exercici d\'aguantar.','C',[]]],
+  mus:[
+   ['Abdominals i erectors','porten l\'ona, alternant-se','I',['musond20']],
+   ['Quàdriceps','estiren els genolls quan els peus van endavant','I',['musond20']],
+   ['Isquiotibials i glutis','tornen les cames enrere','I',['musond20']]],
+  ctrl:[
+   ['Ona','De costat: es mou primer el tronc i l\'últim, els peus?','I',['ondula22']],
+   ['Genolls','De costat: cedeixen, però no pedalen?','C',[]],
+   ['Simetria','De cara: les dues cames fan el mateix?','C',[]],
+   ['Cara','Es manté fora i respira sense esforç? Si no, es torna a una manera més fàcil.','C',[]],
+   ['Transferència','Un altre dia i nedant: l\'ona horitzontal és més contínua que abans? No s\'ha demostrat que aquest exercici ho aconsegueixi.','I',[]]],
+  mod:'Cinc maneres de posar els braços. Els genolls, al dibuix, es dobleguen entre 5 i 56 graus. No és cap objectiu. El vídeo de referència que va passar l\'entrenador no s\'ha pogut veure: les postures surten de les fonts i cal comparar-les-hi.'},
  papallona:{ang:['dreta','cara'],
   clau:'Una ona endavant i dues batudes.',
   p:[
@@ -281,7 +304,12 @@
   fonts:id=>[...new Set(T.apunts(id).flatMap(a=>a[3]).map(k=>k.split(':')[0]))],
   // Peu de cada apunt: tipus i font pròpia. Sense cap text que vingui de fora.
   peu:(t,f)=>'<small class="tp t'+t+'"><b>'+T.TIPUS[t]+'</b>'+(f.length?f.map(k=>{const x=T.FONT(k);return' <a href="'+x.u+'" target="_blank" rel="noopener">'+x.t.split('. ')[0]+(x.on?' ('+x.on+')':'')+'</a>'}).join(';'):' '+T.SENSE)+'</small>',
-  ANGLES:{dreta:'De costat',cara:'De cara',darrere:'Per darrere',dalt:'De dalt',sota:'Des del fons',subm:'Sota l\'aigua',diagonal:'En diagonal'},
+  ANGLES:{dreta:'De costat',cara:'De cara',darrere:'Per darrere',dalt:'De dalt',sota:'Des del fons',baix:'Darrere i sota',subm:'Sota l\'aigua',diagonal:'En diagonal'},
+  // Camí de les mans: un color per a cada fase. Serveix per entendre l'ordre.
+  MANS:[['entra','Entra i s\'allarga','#3b8fb8',/Entr|allarg|Llargs|^$/],['agafa','Agafa','#d39b00',/Agaf|Obren/],['estira','Estira','#d1495b',/Estir|Tanquen/],['empeny','Empeny','#7a3fb5',/Empeny/],['torna','Torna','#7f93a8',/Torn|Endavant/]],
+  MANSQ:'Cada color és una fase i les fletxes diuen cap on va la mà. És el camí d\'aquest dibuix: ni és obligat ni és cap força.',
+  colorMa:t=>T.MANS.find(m=>m[3].test(t))[2],
+  fasesMans(e){const o=[null,null];for(const[n,p,b]of e.l)if(p==='bracos'){const r=b.map(x=>[x[0],x[1],T.colorMa(x[2])]);if(/dret/.test(n))o[1]=r;else if(/esquerre/.test(n))o[0]=r;else o[0]=o[1]=r}return o},
   FLETXA:'La fletxa blava diu cap on neda. Ni ella ni els recorreguts són forces: això no és cap simulació de l\'aigua.',
   MUS:'Què fa cada grup, a grans trets. No diu quant treballa: no ho hem mesurat, i entre nedadors canvia molt.',MUSF:['musest15'],
   VAR:'És el que s\'acostuma a veure. No és cap norma, i cada nedador hi pot arribar d\'una altra manera.'};

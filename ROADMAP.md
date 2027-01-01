@@ -46,6 +46,7 @@ Condició: prou setmanes de llistes, sessions en directe i tests. Sense dades no
 
 - Prova de comprensió amb nedadors de diferents categories i repàs de les animacions per part de Nereu.
 - Signatura de les quantitats per l'entrenador responsable (`nedadors/exercicis-validacions.js`).
+- Dotzena entrega (branca `sistema-fisic`, sense publicar): estils i habilitats revisats, 3D que es gira a totes les fitxes, ondulacions verticals i comparació d'observacions. Falta el dictamen de Nereu, la validació pràctica de l'entrenador i, per al seguiment real, el permís del club i de les famílies.
 - Preparació física (branca `sistema-fisic`, sense publicar): aplicat el dictamen de Nereu sobre la quarta entrega. Falta que miri les animacions corregides en moviment i les propostes de les tandes C i D (material del club), dir quantes unitats de cada material hi ha i la tensió real de cada goma, provar la demostració en un iPhone, i que l'entrenador responsable signi permisos i dosis. El constructor ja és dins de la planificació, també a la branca.
 - Fase 7 (mateixa branca): validar amb Nereu els textos d'«Aprèn», les rutines curtes, la taula que lliga cada tipus d'aigua amb el físic i la proposta conjunta. Provar les animacions en un iPhone.
 - Fase 8 (mateixa branca): diverses sessions per dia, objectius, variants per nedador i acadèmia en 3D. Falta que Nereu miri els estils, les habilitats i els errors en moviment, que confirmi A10, A12, A13 i A14, i provar-ho tot, també la veu, en un iPhone.

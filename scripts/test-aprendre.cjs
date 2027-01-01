@@ -28,7 +28,7 @@ for(const x of[...Object.values(AC.estils),...AC.habs,...AC.surts]){a(x.reg.leng
 a.match(AC.reglament,/2026\/11\/26/);a.match(AC.visor,/No són mesures/);a.match(AC.model,/No hi ha una sola manera/);
 for(const h of AC.habs)for(const s of h.surt||[])a(AC.surts.some(x=>x.id===s),s);
 for(const e of Object.values(AC.estils)){a(M.includes(e.m));for(const r of e.l){seguides(r[2],e.t+' '+r[0]);a(AC.parts.some(p=>p[0]===r[1]))}for(const[k]of AC.parts)a.equal(e[k].length,3,e.t+' '+k);const n=errors(e.m);moviments(e,n.errs,e.t);a.equal(n.segs[0][4],2);a(e.l.some(r=>r[2].some(b=>b[3]===1)))}
-for(const h of[...AC.habs,...AC.surts]){a(M.includes(h.m));seguides(h.f,h.t);moviments(h,errors(h.m).errs,h.t);a(h.est&&h.p.length===3,h.id)}
+for(const h of[...AC.habs,...AC.surts,...AC.tecs]){a(M.includes(h.m));seguides(h.f,h.t);moviments(h,errors(h.m).errs,h.t);a(h.est&&h.p.length===3,h.id)}
 for(const x of[...Object.values(AC.estils),...AC.habs,...AC.surts])for(const ex of x.sec){const f=per(ex),k=Object.keys(AC.estils).find(k=>AC.estils[k]===x)||x.id,c=CAD.de(k,ex);a(f&&f.grup!=='club',ex);a(c,k+'>'+ex+' sense cadena');a([2,3].includes(c.g),k+': cap relació no és demostrada')}
 // La cadena sencera: exercici, capacitat, habilitat i indicador. Una hipòtesi es diu com a hipòtesi, i cada relació diu què no demostra.
 {// Les que no surten a l'acadèmia són les dels exercicis que només porta l'entrenador. Es veuen des de l'exercici.
@@ -46,7 +46,9 @@ a(!/prev[eé] lesions|evita(r)? lesions|garant|nedaràs més ràpid|rècord|ratx
 a.match(txt,/No facis mai jocs d'aguantar la respiració/);a.match(D.greu,/116.*112/);a.equal(D.prova.o.filter(o=>o[1]).length,1);
 // Les cinc preguntes d'Aprenc: totes les fitxes, els estils i les habilitats tenen resposta, curta i sense promeses, anatomia ni angles.
 const SIS=require('../nedadors/sis-preguntes.js');a.deepEqual(Object.keys(SIS).sort(),FITXES.filter(f=>f.grup!=='club').map(f=>f.id).sort());for(const[k,l]of Object.entries(SIS)){a.equal(l.length,3,k);for(const x of l)a(x.length>15&&x.length<95&&!/lesi|garant|més ràpid|prev/i.test(x.replace('No fa nedar més ràpid.','')),k+': '+x)}
-for(const x of[...Object.values(AC.estils),...AC.habs,...AC.surts]){a.equal(x.q.length,4,x.t);a.equal(x.q[2].length,3,x.t);for(const y of x.q.flat())a(y.length>15&&y.length<80&&!/graus|múscul|dorsal|pectoral|estudi|més ràpid|garant|\d/i.test(y),x.t+': '+y)}
+for(const x of[...Object.values(AC.estils),...AC.habs,...AC.surts,...AC.tecs]){a.equal(x.q.length,4,x.t);a.equal(x.q[2].length,3,x.t);for(const y of x.q.flat())a(y.length>15&&y.length<80&&!/graus|múscul|dorsal|pectoral|estudi|més ràpid|garant|\d/i.test(y),x.t+': '+y)}
+// Tècnica amb l'entrenador: cinc maneres, cap quantitat, i el que Jordan va demanar: cara fora, sense pes, sense cronòmetre i mai sol.
+{a.equal(AC.tecs.length,1);const t=AC.tecs[0],x=JSON.stringify(t);a.deepEqual(t.man.map(m=>m[1]),['Amb la paret','Braços creuats','Braços mig alçats','Fletxa','Amb aletes']);for(const m of t.man)a(M.includes(m[0]),m[0]);a.equal(t.e.length,5);a.match(x,/cara (és|sempre|sempre és) ?(sempre )?fora/);a.match(x,/Sense pes, sense cronòmetre/);a.match(x,/taló obert/);a.match(AC.avisTec,/No és un exercici per fer sol/);a(!/\d+ ?(s|segons|minuts|sèries|rep)\b/i.test(x),'cap dosi');a(t.est.includes('es comprova després, nedant'))}
 // No desa ni envia res.
 a(!/localStorage|sessionStorage|indexedDB|fetch\(|sb\.|\.rpc\(|\.from\(/.test(src),'aprendre.js no ha de desar ni enviar res');
 console.log('aprendre: proves correctes');
