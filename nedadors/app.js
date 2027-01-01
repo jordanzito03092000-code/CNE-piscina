@@ -80,7 +80,7 @@ const senseXarxa=e=>!!e&&(!navigator.onLine||/Failed to fetch|NetworkError|Load 
 const ALIES={perfil:'progres',marques:'progres',resultats:'progres'};
 function go(v){let[w,sub]=String(v).split(':');w=ALIES[w]||w;if(w==='progres'&&sub)S.pg=sub;v=w;S.view=v;document.querySelectorAll('section.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
  document.querySelectorAll('nav button').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
- scrollTo(0,0);if(S.me?.role==='nedador'){document.querySelector('header').classList.toggle('min',v!=='inici');if(v==='progres')pgMostra()}if(v==='feedback')drawFb($('fbChart'),S.fb,$('fbTip'));
+ scrollTo(0,0);if(S.me?.role==='nedador'){document.querySelector('header').classList.toggle('min',v!=='inici');if(v==='progres')pgMostra();if(v==='competicions')actualitzaConvocatories()}if(v==='feedback')drawFb($('fbChart'),S.fb,$('fbTip'));
  if(v==='cNotes')markNotesSeen()}
 document.querySelectorAll('nav').forEach(n=>n.addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)}));
 let back='inici';
@@ -103,19 +103,31 @@ async function start(){
  else{$('navSw').hidden=false;$('navCo').hidden=true;await loadSwimmer();go('inici');let vista=false;try{vista=!!localStorage.getItem('cne-ned-intro-'+p.id)}catch(e){}maybeIntro();avisa(!vista)}
 }
 
-function obreCopia(c){S.me=c.me;S.sense=true;show('app');$('navSw').hidden=false;$('navCo').hidden=true;posaNedador(c.sync,c.prof);S.goals=c.goals||{};S.fb=[];Exercicis.nedador({petits:S.kids});renderSwimmer();go('inici');toast('Sense connexió: veus l\'última còpia de la teva fitxa.')}
+function obreCopia(c){S.me=c.me;S.sense=true;show('app');$('navSw').hidden=false;$('navCo').hidden=true;S.conv=c.conv||[];S.convError=!Array.isArray(c.conv);posaNedador(c.sync,c.prof);S.goals=c.goals||{};S.fb=[];Exercicis.nedador({petits:S.kids});renderSwimmer();go('inici');toast('Sense connexió: veus l\'última còpia de la teva fitxa.')}
 addEventListener('online',()=>{if(S.sense){S.sense=false;start()}});
 
 // ══ NEDADOR ══
+// Si la taula encara no existeix al servidor, és com no tenir-ne cap: no és cap error de connexió.
+const cvFalta=e=>/^(PGRST205|42P01)$/.test(e?.code||'');
 async function loadSwimmer(){const p=S.me;
- const[{data:sync},pr]=await Promise.all([p.swimmer_id?sb.from('coach_sync').select('name,year,manual,plan').eq('swimmer_key',p.swimmer_id).maybeSingle():{data:null},sb.rpc('my_profile')]);
+ const[{data:sync},pr,cv]=await Promise.all([p.swimmer_id?sb.from('coach_sync').select('name,year,manual,plan').eq('swimmer_key',p.swimmer_id).maybeSingle():{data:null},sb.rpc('my_profile'),p.swimmer_id?sb.from('comp_convocatories').select('*').eq('swimmer_key',p.swimmer_id):{data:[]}]);
  if(pr.error)toast('Ara no es poden carregar les teves marques. Torna-ho a provar d\'aquí a una estona.');
+ const cp=copia();S.profErr=!!pr.error;S.convError=!!cv.error&&!cvFalta(cv.error);S.conv=S.convError?(cp?.me?.id===p.id?cp.conv||[]:[]):cv.data||[];
  posaNedador(sync,pr.data);
  Exercicis.nedador({petits:S.kids});
  const[f,g]=await Promise.all([sb.from('feedback').select('*').eq('user_id',p.id).gte('day',daysAgo(60)).order('day'),sb.from('goals').select('*').eq('user_id',p.id)]);
  S.fb=f.data||[];S.goals=Object.fromEntries((g.data||[]).map(x=>[x.event,+x.time]));
  desaCopia(!pr.error&&!g.error);renderSwimmer()}
-function desaCopia(ok=true){if(ok&&S.me?.role==='nedador')copia({at:Date.now(),me:S.me,sync:S.sync,prof:S.prof,goals:S.goals})}
+let cvBusy=false;
+async function actualitzaConvocatories(){
+ const p=S.me;if(cvBusy||p?.role!=='nedador'||!p.swimmer_id||!S.prof||!navigator.onLine)return;
+ cvBusy=true;try{const r=await sb.from('comp_convocatories').select('*').eq('swimmer_key',p.swimmer_id);if(S.me!==p)return;
+ S.convError=!!r.error&&!cvFalta(r.error);if(!S.convError){S.conv=r.data||[];desaCopia(!S.profErr);renderNou()}
+ renderNext();if(FX&&!FX.coach)fxPinta();renderInici();
+ }catch(e){if(S.me===p){S.convError=true;renderNext()}}finally{cvBusy=false}
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)actualitzaConvocatories()});
+function desaCopia(ok=true){if(ok&&!S.convError&&S.me?.role==='nedador')copia({at:Date.now(),me:S.me,sync:S.sync,prof:S.prof,goals:S.goals,conv:S.conv})}
 function posaNedador(sync,prof){const p=S.me;S.sync=sync||null;S.prof=prof||{};S.prof.objectius=(S.prof.objectius||[]).map(dvObj);posaResultats(S.prof.resultats);
  const year=SWIM[p.swimmer_id]?.year||sync?.year||null;
  S.marks=p.swimmer_id?marksOf(p.swimmer_id,sync):[];S.ev=evs()[0]||null;
@@ -132,20 +144,27 @@ const isPB=m=>!S.marks.some(o=>o.ev===m.ev&&o.d<m.d&&o.t<=m.t);
 const bestOf=ev=>S.marks.reduce((b,m)=>m.ev===ev&&(!b||m.t<b.t)?m:b,null);
 function evs(){const seen=new Map();S.marks.forEach(m=>seen.set(m.ev,(seen.get(m.ev)||0)+1));return[...seen.entries()].sort((a,b)=>b[1]-a[1]).map(x=>x[0])}
 
-// Calendari de competicions: el del pla del seu grup (les importants, amb estrella), les proves previstes i, quan surten, sèrie i carril.
-// Si el grup encara no té pla, hi surt el calendari de la FAN. Els entrenaments no s'ensenyen mai als nedadors.
-function calendari(){const td=iso(new Date()),comps=new Map(),posa=(k,o)=>comps.set(k,{id:k,planned:[],rows:[],...comps.get(k),...o});
+// Dues llistes: les competicions on l'ha convocat l'entrenador i, a part, el calendari general. Els entrenaments no s'ensenyen mai als nedadors.
+const cvClau=id=>CONVOCATORIES.clau(id,FAN_SNAPSHOT,calMateixa);
+const convocades=()=>CONVOCATORIES.calendari(S.conv,S.sync?.plan,S.prof?.series,iso(new Date()),cvClau);
+// Calendari general: el del pla del seu grup (les importants, amb estrella), les proves previstes i, quan surten, sèrie i carril. Si el grup encara no té pla, el de la FAN.
+function general(){const td=iso(new Date()),comps=new Map(),posa=(k,o)=>comps.set(k,{id:k,planned:[],rows:[],...comps.get(k),...o});
  for(const p of S.sync?.plan||[])if(!p.ses&&(p.end||p.date)>=td)posa(p.ev,{title:p.title,date:p.date,end:p.end||p.date,city:p.city||'',imp:p.imp,dub:p.dub,ini:p.ini,planned:(p.events||[]).map(e=>e.name)});
  for(const d of S.prof.series||[])if(d.date>=td)posa(d.ev,{title:comps.get(d.ev)?.title||d.title,date:d.date,end:comps.get(d.ev)?.end||d.date,city:comps.get(d.ev)?.city||d.city||'',rows:d.rows.map(r=>({name:r.name||'Prova '+r.n,heat:r.heat,lane:r.lane,entry:r.entry}))});
  if(!(S.sync?.plan||[]).some(p=>p.cal))for(const r of (typeof FAN_SNAPSHOT!=='undefined'&&FAN_SNAPSHOT.calendar?.rows)||[]){if(r.org!=='FAN'||r.e<td||[...comps.values()].some(c=>c.date===r.d)||r.program?.events?.length&&FX?.any&&!fxPot(FX,r).length)continue;posa(r.id,{title:r.t,date:r.d,end:r.e,city:r.place||'',dub:r.dubte})}
- return[...comps.values()].sort((a,b)=>a.date<b.date?-1:1)}
+ return CONVOCATORIES.general([...comps.values()].sort((a,b)=>a.date<b.date?-1:1),S.conv,cvClau)}
+const estatComp=c=>c.estat==='confirmada'?'Confirmada':c.estat==='descartada'?'Descartada':'Prevista';
 const MESC=['gen','febr','març','abr','maig','juny','jul','ag','set','oct','nov','des'];
-function renderNext(){const td=iso(new Date()),L=calendari(),el=$('nextComp');$('calCard').hidden=!L.length;if(!L.length)return;
+function renderNext(){const td=iso(new Date()),C=convocades(),L=general(),el=$('nextComp');$('calCard').hidden=false;
+ const av=S.convError||S.sense?'<p class="sub">Ara no es poden actualitzar les convocatòries. Veus l’última còpia, si n’hi ha.</p>':'';
+ const baixes=(S.conv||[]).filter(c=>c.estat==='descartada'&&c.end_date>=td);
+ const cancel=baixes.length?`<details class="cal-m"><summary>${baixes.length===1?'Una convocatòria descartada':baixes.length+' convocatòries descartades'}</summary>${baixes.map(c=>`<p class="sub">${esc(c.title)} · ${dLlarg(c.date)}</p>`).join('')}</details>`:'';
  const dies=d=>Math.round((new Date(d+'T12:00')-new Date(td+'T12:00'))/864e5),falten=d=>{const n=dies(d);return n<=0?'Ara':n===1?'Demà':n<14?`D’aquí a ${n} dies`:`D’aquí a ${Math.round(n/7)} setmanes`};
- const fila=(c,n)=>{const f=c.end>c.date&&!c.ini,m1=+c.date.slice(5,7)-1,m2=+c.end.slice(5,7)-1;return`<div class="cal-c${c.imp?' imp':''}"><div class="cal-d"><b>${+c.date.slice(8)}${f&&m1===m2?'-'+ +c.end.slice(8):''}</b>${MESC[m1]}</div><div class="cal-t"><h3>${esc(c.title)}</h3><p class="sub">${[c.city&&esc(c.city),f&&m1!==m2?'fins al '+(+c.end.slice(8))+' '+MESC[m2]:'',c.dub?'data per confirmar':'',n===0||c.imp?falten(c.date):''].filter(Boolean).join(' · ')}</p>${c.imp?'<span class="pill gold">★ Important</span>':''}${c.rows.length?c.rows.map(r=>`<div class="res"><span>${esc(r.name)}</span><span class="pill">Sèrie ${esc(r.heat)} · Carril ${esc(r.lane)}</span><span class="t">${esc(r.entry||'')}</span></div>`).join(''):c.planned.length?`<p class="sub">Hi nedes: ${esc(c.planned.join(', '))}</p>`:''}</div></div>`};
+ const fila=(c,n)=>{const f=c.end>c.date&&!c.ini,m1=+c.date.slice(5,7)-1,m2=+c.end.slice(5,7)-1;return`<div class="cal-c${c.imp?' imp':''}"><div class="cal-d"><b>${+c.date.slice(8)}${f&&m1===m2?'-'+ +c.end.slice(8):''}</b>${MESC[m1]}</div><div class="cal-t"><h3>${esc(c.title)}</h3><p class="sub">${[c.city&&esc(c.city),f&&m1!==m2?'fins al '+(+c.end.slice(8))+' '+MESC[m2]:'',c.dub?'data per confirmar':'',n===0||c.imp?falten(c.date):''].filter(Boolean).join(' · ')}</p>${c.imp?'<span class="pill gold">★ Important</span>':''}${c.estat?`<span class="pill${c.estat==='confirmada'?' ok':''}">${estatComp(c)}</span>`:''}${c.hora?`<p class="sub"><b>Trobada:</b> ${esc(c.hora)}</p>`:''}${c.notes?`<p class="sub">${esc(c.notes)}</p>`:''}${c.rows.length?c.rows.map(r=>`<div class="res"><span>${esc(r.name)}</span><span class="pill">Sèrie ${esc(r.heat)} · Carril ${esc(r.lane)}</span><span class="t">${esc(r.entry||'')}</span></div>`).join(''):c.planned.length?`<p class="sub">Proves previstes: ${esc(c.planned.join(', '))}</p>`:''}</div></div>`};
  // Les primeres quatre i totes les importants a la vista; la resta de la temporada, amb un toc.
- const obert=el.querySelector('details')?.open,a=L.filter((c,n)=>n<4||c.imp),b=L.filter((c,n)=>!(n<4||c.imp));
- el.innerHTML=a.map(c=>fila(c,L.indexOf(c))).join('')+(b.length?`<details class="cal-m"${obert?' open':''}><summary>${b.length===1?'Una competició més':b.length+' competicions més'}</summary>${b.map(c=>fila(c,9)).join('')}</details>`:'')+`<p class="sub" style="margin-top:10px">Que surti aquí no vol dir que hi estiguis inscrit: ho decidiu amb l’entrenador.</p>`}
+ const obert=el.querySelector('[data-mes]')?.open,a=L.filter((c,n)=>n<4||c.imp),b=L.filter((c,n)=>!(n<4||c.imp));
+ el.innerHTML=av+(C.length?C.map(fila).join('')+'<p class="sub" style="margin-top:10px">Prevista: encara pot canviar. Confirmada: hi vas, però la inscripció a la federació va a part.</p>':'<p class="sub">Encara no tens cap convocatòria.</p>')+cancel
+  +(L.length?`<h2 style="margin-top:22px">Calendari de competicions</h2><p class="sub">Que surti aquí no vol dir que hi estiguis convocat ni inscrit.</p>`+a.map(c=>fila(c,C.length?9:L.indexOf(c))).join('')+(b.length?`<details class="cal-m" data-mes${obert?' open':''}><summary>${b.length===1?'Una competició més':b.length+' competicions més'}</summary>${b.map(c=>fila(c,9)).join('')}</details>`:''):'')}
 // Avui: el que ajuda ara, en aquest ordre (criteri contrastat amb Nereu). Una targeta sense res a dir no surt.
 function renderInici(){renderNou();const td=iso(new Date()),P=S.prof||{},k=S.kids,dt=d=>d?` · ${dLlarg(d)}`:'';
  // Focus: el que l'entrenador ha validat que treballa ara (tècnica en procés o començant).
@@ -159,10 +178,10 @@ function renderInici(){renderNou();const td=iso(new Date()),P=S.prof||{},k=S.kid
  if(oa.length)$('goalHome').innerHTML=`<p class="eye"><span>${oa.length>1?'Els teus objectius':'El teu objectiu'}</span><span class="de">Acordat amb l’entrenador</span></p>${oa.map(o=>dvTarja(FX,o)).join('')}${near?`<div class="dv-propi"><p class="eye"><span>I el que t’has posat tu</span></p>${propi}</div>`:''}`;
  else if(near)$('goalHome').innerHTML=`<p class="eye"><span>El teu objectiu</span><span class="de">Te l’has posat tu</span></p>${propi}`;
  // Propera competició, amb l'objectiu de l'entrenador si n'hi ha i, si cal, la tria de proves.
- const c=calendari().find(x=>(x.end||x.date)>=td);$('nextCard').hidden=!c;
- if(c){const n=Math.round((new Date(c.date+'T12:00')-new Date(td+'T12:00'))/864e5),ev=String(c.id).startsWith('fan-')?c.id:FAN.find(e=>e.start<=c.date&&(e.end||e.start)>=c.date&&e.program?.events?.length)?.id||null,ob=ev&&P.focus?.[ev],
+ const c=convocades()[0]||general()[0];$('nextCard').hidden=!c;
+ if(c){const n=Math.round((new Date(c.date+'T12:00')-new Date(td+'T12:00'))/864e5),ev=String(c.id).startsWith('fan-')?c.id:(FAN.find(e=>cvClau(e.id)===cvClau(c.id))||FAN.find(e=>e.start<=c.date&&(e.end||e.start)>=c.date&&e.program?.events?.length))?.id||null,ob=ev&&P.focus?.[ev],
    tria=FX&&!FX.coach?fxProximes(FX).find(({e})=>e.id===ev&&(!e.deadline?.close||e.deadline.close>=td)&&!Object.keys((P.prefs||{})[e.id]||{}).length):null,m1=+c.date.slice(5,7)-1;
-  $('nextCard').innerHTML=`<p class="eye"><span>Propera competició</span>${c.imp?'<span class="de">★ Important</span>':''}</p><div class="cal-c" style="border:0;padding:0"><div class="cal-d"><b>${+c.date.slice(8)}</b>${MESC[m1]}</div><div class="cal-t"><h3>${esc(c.title)}</h3><p class="sub">${[c.city&&esc(c.city),n<=0?'Ara':n===1?'Demà':`D’aquí a ${n} dies`].filter(Boolean).join(' · ')}</p></div></div>
+  $('nextCard').innerHTML=`<p class="eye"><span>Propera competició</span>${c.imp?'<span class="de">★ Important</span>':''}</p><div class="cal-c" style="border:0;padding:0"><div class="cal-d"><b>${+c.date.slice(8)}</b>${MESC[m1]}</div><div class="cal-t"><h3>${esc(c.title)}</h3>${c.estat?`<span class="pill${c.estat==='confirmada'?' ok':''}">${estatComp(c)}</span>`:''}<p class="sub">${[c.city&&esc(c.city),n<=0?'Ara':n===1?'Demà':`D’aquí a ${n} dies`].filter(Boolean).join(' · ')}</p></div></div>
   ${ob?`<div class="note" style="margin-top:8px"><b>Objectiu de l’entrenador:</b> ${esc(ob)}</div>`:''}<div class="row" style="margin-top:10px">${tria?'<button class="btn goldb" data-go="competicions">Tria les proves</button>':''}<button class="btn" data-go="competicions">Calendari</button></div>`}
  // Comentari de l'entrenador: l'últim que ha publicat.
  const nt=(P.notes||[])[0];$('noteCard').hidden=!nt;if(nt)$('noteCard').innerHTML=`<p class="eye"><span>${k?'L’entrenador et diu':'Comentari de l’entrenador'}</span><span class="de">${dLlarg(nt.d)}</span></p><p class="dv-q">${esc(nt.t)}</p>`;
@@ -708,7 +727,7 @@ const fxPot=(F,e)=>(e.program?.events||[]).filter(v=>!v.relay&&(v.sex==='X'||!F.
 // Límit de proves de la normativa per a la seva categoria. Si la norma diu a quines jornades s'aplica i no és una d'elles, no se'n diu cap.
 function fxLimit(F,e){const f=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),c=f(category(F.any)),j=(e.title.match(/^(\d+)\s*ª/)||[])[1];
  for(const l of e.program?.limits||[]){const[cap,...r]=l.split(':'),t=f(r.join(':'));if(!c||f(cap).slice(0,5)!==c.slice(0,5))continue;const m=t.match(/maxim de (\d+) proves/);if(!m)continue;const js=t.match(/jornad(?:a|es) ([\d, i]+)/);if(js&&!(js[1].match(/\d+/g)||[]).includes(j))continue;return{n:+m[1],sessio:/per sessio/.test(t)}}return null}
-const fxProximes=F=>{const td=iso(new Date());return F.any?FAN.filter(e=>(e.end||e.start)>=td).map(e=>({e,ev:fxPot(F,e)})).filter(x=>x.ev.length).sort((a,b)=>a.e.start<b.e.start?-1:1).slice(0,4):[]};
+const fxProximes=F=>{const td=iso(new Date());return F.any?FAN.filter(e=>(e.end||e.start)>=td&&(F.coach||!(S.conv||[]).some(c=>c.estat==='descartada'&&cvClau(c.ev)===cvClau(e.id)))).map(e=>({e,ev:fxPot(F,e)})).filter(x=>x.ev.length).sort((a,b)=>a.e.start<b.e.start?-1:1).slice(0,4):[]};
 function fxCompes(F){const c=F.coach,L=fxProximes(F),td=iso(new Date());if(!L.length)return `<section class="card" id="fxComp"><h2>Pròximes competicions</h2><p class="sub">${F.any?'Quan surti el programa de proves de la pròxima competició, aquí veuràs les que '+(c?'pot':'pots')+' nedar.':'Falta l’any de naixement per saber quines proves pot nedar.'}</p></section>`;
  return `<section class="card" id="fxComp"><h2>Pròximes competicions</h2><p class="sub">${c?`Les preferències que ha marcat ${fxPrimer(F)}.`:F.gran?'Tria què t’agradaria nedar. Pots deixar-ne sense marcar.':'Quines proves t’agradaria nedar? Només marca les que vulguis.'}</p>${c?'':'<p class="sub" style="margin-top:6px"><b>La vull</b>: per sobre de tot. <b>Igual</b>: no et fa res nedar-la. <b>No</b>: prefereixes no nedar-la.</p>'}
  ${L.map(({e,ev},i)=>{const f=(F.prof.prefs||{})[e.id]||{},n=ev.filter(v=>f[fxKey(v)]).length,lim=fxLimit(F,e),tanca=e.deadline?.close,tard=tanca?tanca<td:e.start<=td,fo=(F.prof.focus||{})[e.id],pl=F.plan.find(x=>x.ev===e.id&&x.events?.length),dis=tard||S.sense?' disabled':'';
@@ -831,12 +850,16 @@ NOVETATS.versio();
 const petja=t=>{let h=7;for(const c of String(t))h=(h*31+c.charCodeAt(0))|0;return String(h)};
 function nouEstat(){const P=S.prof||{},o={};if(P.tecnica)o.tec=petja(JSON.stringify(P.tecnica));
  for(const a of P.assoliments||[])o['ass|'+petja(a.t+a.d)]='1';for(const[e,t]of Object.entries(P.focus||{}))o['fo|'+e]=petja(t);
- for(const m of P.resultats?.marks||[])o['res|'+m.c]=String(+(o['res|'+m.c]||0)+1);for(const d of P.series||[])o['ser|'+d.ev]=petja(JSON.stringify(d.rows));return o}
+ for(const m of P.resultats?.marks||[])o['res|'+m.c]=String(+(o['res|'+m.c]||0)+1);for(const d of P.series||[])o['ser|'+d.ev]=petja(JSON.stringify(d.rows));for(const c of S.conv||[])o['cv|'+c.ev]=petja(JSON.stringify(c));
+ // Sense resposta del servidor, les convocatòries ja vistes es conserven: no han de tornar a sortir com a noves.
+ if(S.convError)for(const[k,v]of Object.entries(NOVETATS.llegeix(nouClau())||{}))if(k.startsWith('cv|')&&!o[k])o[k]=v;
+ return o}
 const nouClau=()=>'cne-ned-vist-'+S.me.id;
-function renderNou(){const el=$('nouCard');if(!S.me||S.me.role!=='nedador'||!S.prof?.resultats){el.hidden=true;return}const ara=nouEstat(),abans=NOVETATS.llegeix(nouClau());if(!abans){NOVETATS.desa(nouClau(),ara);el.hidden=true;return}
+function renderNou(){const el=$('nouCard');if(!S.me||S.me.role!=='nedador'||!S.prof||S.profErr){el.hidden=true;return}const ara=nouEstat(),abans=NOVETATS.llegeix(nouClau());if(!abans){NOVETATS.desa(nouClau(),ara);el.hidden=true;return}
  const td=iso(new Date()),nom=e=>FAN.find(x=>x.id===e)?.title||S.prof.series?.find(x=>x.ev===e)?.title||'una competició',c=NOVETATS.canvis(abans,ara),L=[];
  for(const k of c){const[t,v]=k.split('|');if(t==='res')L.push(['resultats',`Ja hi ha els teus resultats: ${COMP[v]?.title||'última competició'}`]);
   else if(t==='ser'){const d=S.prof.series.find(x=>x.ev===v);if(d&&d.date>=td)L.push(['inici',`Ja saps la teva sèrie i el carril: ${nom(v)}`])}
+  else if(t==='cv'){const cv=(S.conv||[]).find(x=>x.ev===v);if(cv&&cv.end_date>=td)L.push(['competicions',estatComp(cv)+': '+cv.title])}
   else if(t==='tec')L.push(['progres:tec',S.kids?'L’entrenador t’ha explicat què has de practicar ara':'L’entrenador ha valorat la teva tècnica']);
   else if(t==='fo')L.push(['competicions',`Tens un objectiu nou: ${nom(v)}`])}
  const na=c.filter(k=>k.startsWith('ass|')).length;if(na)L.unshift(['progres:ass',na===1?'Tens un assoliment nou!':`Tens ${na} assoliments nous!`]);

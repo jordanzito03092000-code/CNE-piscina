@@ -1,0 +1,16 @@
+const assert=require('node:assert/strict'),C=require('../shared/convocatories.js');
+const td='2027-01-01',base={date:'2027-02-01',end_date:'2027-02-02',title:'Prova fictícia'};
+const rows=[{...base,ev:'a',estat:'prevista'},{...base,ev:'b',estat:'confirmada'},{...base,ev:'c',estat:'descartada'},{...base,ev:'d',estat:'confirmada',date:'2026-12-01',end_date:'2026-12-02'}];
+const p=[{ev:'a',imp:1,events:[{name:'100 m'}]},{ev:'no-convocada',events:[{name:'50 m'}]}],s=[{ev:'b',rows:[{n:2,heat:3,lane:4}]},{ev:'no-convocada',rows:[{n:1}]}];
+assert.deepEqual(C.calendari([],p,s,td),[]);
+const l=C.calendari(rows,p,s,td);assert.deepEqual(l.map(x=>x.id),['a','b']);
+assert.equal(l[0].imp,1);assert.deepEqual(l[0].planned,['100 m']);assert.equal(l[1].rows[0].lane,4);
+assert.deepEqual(C.actives(rows,'2027-02-03'),[]);
+const snap={events:[{id:'fan-1'}],calendar:{rows:[{id:'cal-1'}]}};
+assert.equal(C.clau('fan-1',snap,()=>true),'cal-1');
+assert.equal(C.clau('fan-1',{...snap,events:[...snap.events,{id:'fan-2'}]},()=>true),'fan-1');
+assert.equal(C.calendari([{...base,ev:'cal-1',estat:'prevista'}],[{ev:'fan-1',events:[{name:'50 m'}]}],[],td,x=>C.clau(x,snap,()=>true))[0].planned[0],'50 m');
+const gen=[{id:'fan-1'},{id:'b'},{id:'altra'}];
+assert.deepEqual(C.general(gen,[{ev:'cal-1',estat:'confirmada'},{ev:'b',estat:'descartada'}],x=>C.clau(x,snap,()=>true)).map(x=>x.id),['altra']);
+assert.deepEqual(C.general(gen,[]).length,3);
+console.log('Convocatòries: només les pròpies publicades i actives, proves i sèries correctes');

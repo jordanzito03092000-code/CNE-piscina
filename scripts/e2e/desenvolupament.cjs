@@ -7,11 +7,12 @@ const assert=require('assert'),{engega,mobil,chromium}=require('./servidor.cjs')
   await srv.usuari(H+'a1','ONA','ona@example.com','nedador','Ona Fictícia','ona-f');
   const d10=await srv.sql(`select current_date-10`),avui=await srv.sql(`select current_date`);
   await srv.sql(`insert into public.club_data(id,data) values('resultats',${srv.lit({checked:avui,pool:'25 m',comps:[{id:'c1',title:'Trofeu Inventat',date:d10,city:'Lloc'}],swimmers:[{id:'ona-f',name:'Ona Fictícia',year:2012,sex:'F'}],marks:[{c:'c1',s:'ona-f',d:100,st:'Lliure',t:68.41}],ranks:{season:'2026-27',list:[]},gone:[]})}),('series','{"docs":[]}')`);
+  await srv.sql(`insert into public.comp_convocatories(swimmer_key,ev,title,date,end_date,estat) values('ona-f','comp-prova','Competició de prova',current_date+1,current_date+1,'prevista')`);
   const ses=async m=>(await srv.atén(JSON.stringify({login:{email:m,password:'contrasenya1'}}))).data;
   const obre=async m=>{const c=await mobil(b,srv),p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));p.on('dialog',d=>d.accept());await p.goto(srv.url+'manifest.webmanifest');
    await p.evaluate(s=>{localStorage.setItem('sb-proves-auth-token',JSON.stringify(s));localStorage.setItem('cne-ned-intro-'+s.user.id,'1')},await ses(m));
    await p.goto(srv.url+'nedadors/');await p.waitForSelector('#appView:not([hidden])');
-   await p.waitForFunction(()=>!document.getElementById('navCo').hidden&&document.getElementById('swList')?.children.length||!document.getElementById('nextCard').hidden,null,{timeout:20000});await p.waitForTimeout(300);return p};
+   await p.waitForFunction(()=>!document.getElementById('navCo').hidden&&document.getElementById('swList')?.children.length||!document.getElementById('calCard').hidden,null,{timeout:20000});await p.waitForTimeout(300);return p};
   const toca=async(p,s,t='')=>{await p.waitForSelector(s,{state:'attached'});await p.evaluate(([s,t])=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());[...document.querySelectorAll(s)].find(e=>e.textContent.includes(t)).click()},[s,t]);await p.waitForTimeout(400)};
   // Amb tota la bateria en marxa el servidor va lent: s'espera fins que la base de dades diu el que toca.
   const espera=async(q,v,m)=>{for(let i=0;i<80&&await srv.sql(q)!==v;i++)await new Promise(r=>setTimeout(r,100));assert.equal(await srv.sql(q),v,m)},text=async(p,s,re)=>{await p.waitForFunction(([s,r])=>new RegExp(r).test(document.querySelector(s)?.innerText||''),[s,re.source],{timeout:10000}).catch(()=>{})};
@@ -47,7 +48,7 @@ const assert=require('assert'),{engega,mobil,chromium}=require('./servidor.cjs')
   await text(q,'#fxDv',/Diu: Sí/);assert(/Diu: Sí/.test(await q.locator('#fxDv').innerText()));await toca(q,'[data-dvconf$=",0"]');
   await espera(`select (steps->0->>'n')||(steps->0->>'e') from public.swimmer_goals where kind='proces'`,'sitrue','percepció i confirmació, per separat');
   const id=await srv.sql(`select id from public.swimmer_goals where kind='proces'`);await toca(q,`[data-dvst="${id},assolit"]`);
-  await p.reload();await p.waitForFunction(()=>!document.getElementById('nextCard').hidden);await p.waitForTimeout(300);
+  await p.reload();await p.waitForFunction(()=>!document.getElementById('calCard').hidden);await p.waitForTimeout(300);
   assert(!/Respiració bilateral/.test(await p.locator('#goalHome').innerText()),'l\'assolit ja no és a Avui');
   assert(/Objectiu: Respiració bilateral/.test(await p.locator('#pg-ass').textContent()),'surt als assoliments');ok('Confirmat per l\'entrenadora i assolit');
   assert.deepEqual(errs,[],'errors a la pàgina');

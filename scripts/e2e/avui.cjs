@@ -13,12 +13,13 @@ const assert=require('assert'),{engega,mobil,chromium}=require('./servidor.cjs')
   await srv.sql(`insert into public.tech_reviews(swimmer_key,items,published_at) values('ona-f',${srv.lit([{a:'Viratges',t:'Tombarella sense mirar la paret',l:1,nx:'Comptar braçades des de la línia'},{a:'Sortides',t:'Fletxa 5 m',l:3,nx:''}])},now());
    insert into public.goals(user_id,event,time) values('${H}a1','100 lliures',66.5);
    insert into public.comp_focus(swimmer_key,ev,txt) values('ona-f','fan-10634','Sortir controlada i acabar fort')`);
+  await srv.sql(`insert into public.comp_convocatories(swimmer_key,ev,title,date,end_date,estat) values('ona-f','fan-10634','Competició de prova',current_date+1,current_date+1,'confirmada')`);
   const ses=async m=>(await srv.atén(JSON.stringify({login:{email:m,password:'contrasenya1'}}))).data;
   const obre=async(m,ample=390)=>{const c=await mobil(b,srv,{ample}),p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));p.on('dialog',d=>d.dismiss());await p.goto(srv.url+'manifest.webmanifest');
    await p.evaluate(s=>{localStorage.setItem('sb-proves-auth-token',JSON.stringify(s));localStorage.setItem('cne-ned-intro-'+s.user.id,'1')},await ses(m));
    await p.goto(srv.url+'nedadors/');await p.waitForSelector('#appView:not([hidden])');
    // Amb tota la bateria alhora, les dades poden trigar: s'espera que la pantalla Avui estigui pintada.
-   await p.waitForFunction(()=>!document.getElementById('nextCard').hidden,null,{timeout:20000});await p.waitForTimeout(300);await p.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));return p};
+   await p.waitForFunction(()=>!document.getElementById('calCard').hidden,null,{timeout:20000});await p.waitForTimeout(300);await p.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));return p};
   const toca=async(p,s)=>{await p.waitForSelector(s,{state:'attached'});await p.evaluate(s=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());document.querySelector(s).click()},s);await p.waitForTimeout(300)};
   const vis=(p,s)=>p.locator(s).isVisible();
 
@@ -50,7 +51,7 @@ const assert=require('assert'),{engega,mobil,chromium}=require('./servidor.cjs')
   const q=await obre('mar@example.com');
   const ids=await q.$$eval('#v-inici > .card:not([hidden])',l=>l.map(e=>e.id).filter(x=>x!=='nouCard'));assert.deepEqual(ids.filter(x=>x!=='nextCard'),['todayCard'],'sense feina de l\'entrenador, només surt el que té contingut: '+ids);
   assert.equal(await q.locator('#pgOfi').innerHTML(),'','nivell 1: sense mínimes ni classificacions');
-  await toca(q,'nav [data-v="competicions"]');assert(/El dia de la competició/.test(await q.locator('#cmPrefs').innerText()));ok('Nivell 1: més senzill');
+  await toca(q,'nav [data-v="competicions"]');assert(/Encara no tens cap convocatòria/.test(await q.locator('#nextComp').innerText()));assert(/El dia de la competició/.test(await q.locator('#cmPrefs').innerText()));ok('Nivell 1: més senzill');
   assert.deepEqual(errs,[],'errors a la pàgina');
   console.log('Avui i navegació: tot correcte')}
  catch(e){console.error('HA FALLAT',e);process.exitCode=1}finally{await b.close();srv.para()}})();
