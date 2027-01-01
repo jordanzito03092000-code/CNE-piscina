@@ -1,5 +1,5 @@
 // App dels nedadors: funciona sense connexió amb l'última versió desada. Les dades (Supabase) sempre van per xarxa.
-const CACHE='cne-nedadors-v31';
+const CACHE='cne-nedadors-v32';
 // Imatges i vídeos dels exercicis: es desen quan es miren i no es tornen a baixar. Si es refan, s'ha de pujar el número.
 const MEDIA='cne-ex3d-1';
 const FILES=['./','index.html','app.css','app.js','exercicis.css','exercicis-dades.js','exercicis.js','config.js','lib/supabase.js','manifest.webmanifest','../fan-data.js','../minimes-data.js','../shared/criteris.js','../shared/convocatories.js','../fan.js','../shared/classif.js','../shared/assist.js','../shared/novetats.js','../shared/novetats.css','../icon-192.png','../apple-touch-icon.png'];

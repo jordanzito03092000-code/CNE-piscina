@@ -103,21 +103,22 @@ async function start(){
  else{$('navSw').hidden=false;$('navCo').hidden=true;await loadSwimmer();go('inici');let vista=false;try{vista=!!localStorage.getItem('cne-ned-intro-'+p.id)}catch(e){}maybeIntro();avisa(!vista)}
 }
 
-function obreCopia(c){S.me=c.me;S.sense=true;show('app');$('navSw').hidden=false;$('navCo').hidden=true;S.conv=c.conv||[];S.convError=!Array.isArray(c.conv);posaNedador(c.sync,c.prof);S.goals=c.goals||{};S.fb=[];Exercicis.nedador({petits:S.kids});renderSwimmer();go('inici');toast('Sense connexió: veus l\'última còpia de la teva fitxa.')}
+function obreCopia(c){S.me=c.me;S.sense=true;show('app');$('navSw').hidden=false;$('navCo').hidden=true;S.conv=c.conv||[];S.convError=!Array.isArray(c.conv);posaNedador(c.sync,c.prof);S.goals=c.goals||{};S.fb=[];Exercicis.nedador({petits:S.petits});renderSwimmer();go('inici');toast('Sense connexió: veus l\'última còpia de la teva fitxa.')}
 addEventListener('online',()=>{if(S.sense){S.sense=false;start()}});
 
 // ══ NEDADOR ══
 // Si la taula encara no existeix al servidor, és com no tenir-ne cap: no és cap error de connexió.
 const cvFalta=e=>/^(PGRST205|42P01)$/.test(e?.code||'');
 async function loadSwimmer(){const p=S.me;
- const[{data:sync},pr,cv]=await Promise.all([p.swimmer_id?sb.from('coach_sync').select('name,year,manual,plan').eq('swimmer_key',p.swimmer_id).maybeSingle():{data:null},sb.rpc('my_profile'),p.swimmer_id?sb.from('comp_convocatories').select('*').eq('swimmer_key',p.swimmer_id):{data:[]}]);
+ const[sy,pr,cv]=await Promise.all([p.swimmer_id?sb.from('coach_sync').select('name,year,manual,plan').eq('swimmer_key',p.swimmer_id).maybeSingle():{data:null},sb.rpc('my_profile'),p.swimmer_id?sb.from('comp_convocatories').select('*').eq('swimmer_key',p.swimmer_id):{data:[]}]);
  if(pr.error)toast('Ara no es poden carregar les teves marques. Torna-ho a provar d\'aquí a una estona.');
- const cp=copia();S.profErr=!!pr.error;S.convError=!!cv.error&&!cvFalta(cv.error);S.conv=S.convError?(cp?.me?.id===p.id?cp.conv||[]:[]):cv.data||[];
- posaNedador(sync,pr.data);
- Exercicis.nedador({petits:S.kids});
+ const cp=copia();// Si una crida no arriba, val l'última còpia d'aquest mateix compte: sense any de naixement no se sap quins exercicis són per a la seva edat.
+ const meva=cp?.me?.id===p.id?cp:null,sync=sy.error?meva?.sync:sy.data,prof=pr.error?meva?.prof:pr.data;S.profErr=!!pr.error;S.convError=!!cv.error&&!cvFalta(cv.error);S.conv=S.convError?(cp?.me?.id===p.id?cp.conv||[]:[]):cv.data||[];
+ posaNedador(sync,prof);
+ Exercicis.nedador({petits:S.petits});
  const[f,g]=await Promise.all([sb.from('feedback').select('*').eq('user_id',p.id).gte('day',daysAgo(60)).order('day'),sb.from('goals').select('*').eq('user_id',p.id)]);
  S.fb=f.data||[];S.goals=Object.fromEntries((g.data||[]).map(x=>[x.event,+x.time]));
- desaCopia(!pr.error&&!g.error);renderSwimmer()}
+ desaCopia(!pr.error&&!sy.error&&!g.error);renderSwimmer()}
 let cvBusy=false;
 async function actualitzaConvocatories(){
  const p=S.me;if(cvBusy||p?.role!=='nedador'||!p.swimmer_id||!S.prof||!navigator.onLine)return;
@@ -131,7 +132,7 @@ function desaCopia(ok=true){if(ok&&!S.convError&&S.me?.role==='nedador')copia({a
 function posaNedador(sync,prof){const p=S.me;S.sync=sync||null;S.prof=prof||{};S.prof.objectius=(S.prof.objectius||[]).map(dvObj);posaResultats(S.prof.resultats);
  const year=SWIM[p.swimmer_id]?.year||sync?.year||null;
  S.marks=p.swimmer_id?marksOf(p.swimmer_id,sync):[];S.ev=evs()[0]||null;
- S.kids=['Prebenjamí','Benjamí'].includes(category(year));S.nivell=S.prof.vista?.nivell||NIVELLS[category(year)]||3;S.minimes=S.prof.vista?.minimes??S.nivell>=3;buildScales();seg(true);
+ S.kids=['Prebenjamí','Benjamí'].includes(category(year));S.petits=S.kids||!year;S.nivell=S.prof.vista?.nivell||NIVELLS[category(year)]||3;S.minimes=S.prof.vista?.minimes??S.nivell>=3;buildScales();seg(true);
  if(S.kids){$('wGoodL').textContent='Què has après aquesta setmana?';$('wBetterL').textContent='Què t\'ha costat més?';$('wHelpL').textContent='Què t\'agradaria aprendre?'}
  $('cat').textContent=[category(year),year].filter(Boolean).join(' · ');
  $('hi').textContent='Hola, '+p.name.split(' ')[0]+'!';

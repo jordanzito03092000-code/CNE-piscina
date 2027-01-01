@@ -2,6 +2,12 @@
 
 Els canvis que veuen els usuaris també són a `shared/novetats.js`.
 
+## 2027-01-01 · Exercicis segons l'edat, també amb mala connexió
+
+Publicat amb l'autorització de l'entrenador responsable. Sense canvis a Supabase.
+
+- CNE Nedadors: si la fitxa no arriba, es fa servir l'última còpia del mateix compte. Si no se sap l'edat, només surten els exercicis per als més petits. Abans en podien sortir per a més grans. Ho comprova `scripts/e2e/edat.cjs`.
+
 ## 2027-01-01 · Convocatòries individuals
 
 Publicat amb l'autorització de l'entrenador responsable. `nedadors/convocatories.sql` ja és a Supabase (marxa enrere: `convocatories.down.sql`, que esborra les convocatòries). Sense el SQL, CNE Nedadors funciona igual que abans.
