@@ -210,10 +210,10 @@ Ordre dels fitxers SQL: `supabase` → `exercicis-prod` → `assistencia` → `p
 
 Viu a la branca `nereu/fase-1` i en un projecte de proves separat. No està connectat a aquestes apps. El Nereu de CNE Piscina calcula al mòbil i no envia res. Quan s'uneixin, el model ha de fer servir els mòduls de `shared/` i no fórmules pròpies.
 
-### Convocatòries individuals (pendent de desplegament)
+### Convocatòries individuals
 
 - La taula `comp_convocatories` és independent de `coach_sync` i dels plans; RLS permet llegir la fila pròpia o els nedadors sota la responsabilitat de l’entrenador. Només `convocatories_publica` escriu, amb comprovació de permisos i versió i una única transacció. No es fan inscripcions federatives.
 - L’editor s’obre a Competicions o al pla del grup; la prioritat A/B/C continua sent del pla, no és una convocatòria. No es publiquen dades d’una competició si no s’ha triat un estat. La baixa és «descartada».
 - Els nedadors veuen dues llistes: «Les meves competicions» (convocatòries actives, amb les seves proves i sèries, i les descartades a part) i, a sota, el calendari general de sempre, sense les que ja són a dalt. Les preferències de proves es poden marcar sense convocatòria, menys a les descartades. La clau del calendari anual es reutilitza quan la correspondència amb el web és única; si hi ha ambigüitat, cal revisar-la a mà. Els canvis de data del calendari extern no es publiquen sols: l’entrenador els revisa i torna a publicar.
 - Si la taula no existeix, CNE Nedadors funciona com abans.
-- Abans de fusionar/publicar: aplicar `nedadors/convocatories.sql` amb autorització, verificar els permisos i publicar les primeres convocatòries (no convertir les previsions de grup en assistències). Avisos dins l’app, no notificacions push.
+- L'SQL és a `nedadors/convocatories.sql`, aplicat el 2027-01-01. Les previsions de grup no es converteixen en convocatòries. Avisos dins l’app, no notificacions push.
