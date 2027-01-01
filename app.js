@@ -276,7 +276,7 @@ function evCard(e,next){const d=D(e.start),multi=e.end&&e.end!==e.start,n=daysTo
  const when=ongoing?'<span class="badge gold">Avui</span>':next&&n>0?`<span class="badge gold">D’aquí a ${n===1?'1 dia':n+' dies'}</span>`:'';
  return `<article class="card ev${next?' next':''}"><div class="date"><b>${d.getDate()}</b><span>${MON3[d.getMonth()]}</span>${multi?`<small>al ${D(e.end).getDate()} ${MON3[D(e.end).getMonth()]}</small>`:''}</div>
  <div class="ev-body">${when}<h3>${esc(e.title)}</h3><div class="place">${esc([e.place,e.city].filter(Boolean).join(' · ')||'Lloc pendent')}</div>
- ${e.info.length?`<ul>${e.info.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>`:''}${deadlineLine(e)}${!S.past&&e.program?.events?.length&&S.swimmers.length&&typeof trHref==='function'&&daysTo(e.start)>=0?`<a class="btn tr-go" href="${trHref(e.id)}">Proposta de proves ›</a>`:''}${!S.past&&daysTo(e.end||e.start)>=0?`<button type="button" class="ghost" data-cv-ev="${esc(e.id)}">Convocatòria individual</button>`:''}${programHTML(e)}${typeof relaysHTML==='function'?relaysHTML(e):''}${typeof seriesHTML==='function'?seriesHTML(e):''}
+ ${e.info.length?`<ul>${e.info.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>`:''}${deadlineLine(e)}${!S.past&&e.program?.events?.length&&S.swimmers.length&&typeof trHref==='function'&&daysTo(e.start)>=0?`<a class="btn tr-go" href="${trHref(e.id)}">Proposta de proves ›</a>`:''}${!S.past&&daysTo(e.end||e.start)>=0?`<button type="button" class="ghost" data-cv-ev="${esc(e.id)}">Convocatòria i informació</button>${window.CONV?.resum(e)||''}`:''}${programHTML(e)}${typeof relaysHTML==='function'?relaysHTML(e):''}${typeof seriesHTML==='function'?seriesHTML(e):''}
  <div class="links">${e.links.map(l=>`<a class="k-${l.kind}" href="${esc(l.url)}" target="_blank" rel="noopener" title="${esc(l.label)}">${esc(l.kindName)}</a>`).join('')}<a class="fan" href="${esc(e.url)}" target="_blank" rel="noopener">Fitxa FAN ›</a></div></div></article>`}
 function drawComps(){
  // Manté obertes les seccions desplegades quan es torna a pintar (p. ex. en marcar una prova prevista).
@@ -288,6 +288,7 @@ function drawComps(){
  ${typeof calEstatHTML==='function'?calEstatHTML():''}${!S.past&&dls.length?`<section class="card alert" aria-label="Inscripcions"><h3>Inscripcions a punt de tancar</h3>${dls.map(e=>{const n=daysTo(e.deadline.close);return `<div class="list-row"><div class="grow"><strong>${esc(e.title)}</strong><div class="muted small">${esc(e.deadline.platform.split(' ')[0])} · tanca ${dmy(e.deadline.close)}</div></div><span class="pill${n<=3?' urgent':''}">${n===0?'Avui':n===1?'Demà':n+' dies'}</span></div>`}).join('')}</section>`:''}${!S.past&&typeof seriesAlertHTML==='function'?seriesAlertHTML(all):''}`;
  if(!list.length)h+=`<p class="empty">${S.past?'Encara no hi ha competicions passades aquesta temporada.':'No hi ha competicions properes publicades.'}</p>`;
  let month='';list.forEach((e,i)=>{const m=D(e.start);const key=MONTHS[m.getMonth()]+' '+m.getFullYear();if(key!==month){month=key;h+=`<div class="month">${key}</div>`}h+=evCard(e,!S.past&&i===0)});
+ if(!S.past)h+=window.CONV?.altresHTML(all)||'';
  h+=`<div id="calEstat"></div><div class="status"><span class="muted small" id="fanStatus"></span><button class="link" id="fanRefresh">Actualitza</button></div>
  <section class="card"><h3>Avisos d’inscripció a l’iPhone</h3><p class="muted small" style="margin:0 0 10px">Subscriu-te una vegada al calendari d’inscripcions i l’iPhone t’avisarà 3 dies abans que tanqui cada inscripció. Les dates surten de les normatives de la FAN i s’actualitzen soles cada dia.</p><a class="btn" href="${ICS_URL}">Activa els avisos al Calendari</a><p class="muted small" style="margin:10px 0 0">En subscriure’t, desactiva l’opció «Eliminar alertes» perquè sonin els avisos.</p></section>`;
  $('#main').innerHTML=h;paintStatus();
@@ -296,7 +297,7 @@ function drawComps(){
  if(typeof bindRelays==='function')bindRelays(drawComps);
  bindSeg('when',v=>{S.past=v==='1';save();drawComps()});
  $('#fanRefresh').onclick=()=>refreshFan(true);
- $$('#main [data-cv-ev]').forEach(b=>b.onclick=()=>{const e=all.find(x=>x.id===b.dataset.cvEv);if(e)window.obrirConvocatoria?.(e)});
+ $$('#main [data-cv-ev]').forEach(b=>b.onclick=()=>{const e=all.find(x=>x.id===b.dataset.cvEv);if(e)window.obrirConvocatoria?.(e)});window.CONV?.lliga(all);
  $$('#main [data-swimmers]').forEach(b=>b.onclick=swimmersSheet);
 }
 

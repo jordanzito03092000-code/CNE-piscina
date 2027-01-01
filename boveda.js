@@ -9,7 +9,7 @@
 const BOVEDA=(()=>{
  const META='cne-boveda',AUTH='cne-entrenadors-auth',SYNC='cne-nedadors-sync',PDF='cne-privat-pdf',APART='cne-apart|';
  const DIES_SENSE_XARXA=14;
- const CLAUS=['cne-app-priv-v1','cne-privat-v1','cne-assist-v1','cne-plan-v1','cne-live-v1','cne-nuvol-v1','cne-piscina-vist'];
+ const CLAUS=['cne-app-priv-v1','cne-privat-v1','cne-assist-v1','cne-plan-v1','cne-live-v1','cne-nuvol-v1','cne-piscina-vist','cne-conv-v1'];
  const VELLES=['cne-piscina-v1'];
  const llegeix=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
  const escriu=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){console.warn('No s’ha pogut desar '+k,e);return false}};

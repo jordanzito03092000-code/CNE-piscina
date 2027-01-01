@@ -36,7 +36,7 @@ const assert=require('assert'),{engega,mobil,chromium}=require('./servidor.cjs')
   await text(p,'#goalHome',/Baixar el 100/);await text(p,'#noteCard',/viratges/);const g=await p.locator('#goalHome').innerText();
   assert(/Acordat amb l’entrenador/i.test(g)&&/Respiració bilateral/.test(g)&&/Baixar el 100/.test(g)&&/Mesurat: la teva millor és 1:08,41/.test(g)&&/15 de gener/.test(g),'objectius a Avui: '+g);
   const n=await p.locator('#noteCard').innerText();assert(/Molt bé els viratges/.test(n)&&!/Esborrany intern/.test(await p.locator('body').innerText()),'només el comentari publicat');
-  assert(await p.evaluate(()=>{const ids=[...document.querySelectorAll('#v-inici > .card:not([hidden])')].map(e=>e.id);return ids.indexOf('noteCard')===ids.indexOf('nextCard')+1}),'el comentari va després de la propera competició');
+  assert(await p.evaluate(()=>{const ids=[...document.querySelectorAll('#v-inici > .card:not([hidden])')].map(e=>e.id);return ids.filter(x=>x!=='nouCard')[0]==='nextCard'&&ids.indexOf('noteCard')===ids.indexOf('goalHome')+1}),'amb convocatòria, la competició és la primera; el comentari va després dels objectius');
   await toca(p,'#goalHome [data-gp$=",0,mig"]');
   await espera(`select steps->0->>'n' from public.swimmer_goals where kind='proces'`,'mig');assert.equal(await p.locator('#goalHome [data-gp$=",0,mig"]').getAttribute('aria-pressed'),'true');
   await toca(p,'#goalHome [data-gp$=",0,mig"]');await espera(`select coalesce(steps->0->>'n','buit') from public.swimmer_goals where kind='proces'`,'buit','tornar-hi a tocar ho treu');

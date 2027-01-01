@@ -24,13 +24,15 @@
  const started=(s,now)=>s.d+s.t<=iso(now)+pad(now.getHours())+':'+pad(now.getMinutes());
  // Cada nedador té els seus dies ({k,n,days:[0..6]}). Sense dies indicats surt a totes les llistes, perquè no se'n perdi cap.
  const due=(g,day)=>(g.members||[]).filter(m=>!m.days||m.days.includes(wd(day)));
- const pending=(list,now)=>list.filter(s=>!s.r&&started(s,now)&&(due(s.g,s.d).length>0||!s.g.members.length));
+ // fora(k,s): aquell dia competeix. No se l'espera a l'entrenament i no li compta com a falta.
+ const MAI=()=>false;
+ const pending=(list,now,fora=MAI)=>list.filter(s=>!s.r&&started(s,now)&&(due(s.g,s.d).some(m=>!fora(m.k,s))||!s.g.members.length));
  const count=l=>{const c={p:0,a:0,j:0};for(const x of Object.values(l||{}))c[x.s]++;return c};
  // justCounts: si les justificades baixen el percentatge. Es mostren sempre a part.
  const pct=(c,justCounts)=>{const n=c.p+c.a+(justCounts?c.j:0);return n?Math.round(c.p/n*100):null};
  // Qui ve un dia que no li toca (x) es compta a part: ni puja ni baixa el percentatge.
- function stats(list,members,justCounts){
-  const done=list.filter(s=>s.r&&s.r.done),per=members.map(m=>{const f=done.map(s=>s.r.l[m.k]).filter(Boolean),v=f.filter(x=>!x.x).map(x=>x.s),c={p:0,a:0,j:0};v.forEach(x=>c[x]++);return{...m,c,v,ex:f.length-v.length,pc:pct(c,justCounts)}});
+ function stats(list,members,justCounts,fora=MAI){
+  const done=list.filter(s=>s.r&&s.r.done),per=members.map(m=>{const f=done.map(s=>{const x=s.r.l[m.k];return x&&x.s!=='p'&&fora(m.k,s)?null:x}).filter(Boolean),v=f.filter(x=>!x.x).map(x=>x.s),c={p:0,a:0,j:0};v.forEach(x=>c[x]++);return{...m,c,v,ex:f.length-v.length,cp:done.filter(s=>s.r.l[m.k]?.s!=='p'&&fora(m.k,s)).length,pc:pct(c,justCounts)}});
   const tot=per.reduce((a,x)=>({p:a.p+x.c.p,a:a.a+x.c.a,j:a.j+x.c.j}),{p:0,a:0,j:0});
   return{per:per.sort((a,b)=>(a.pc??101)-(b.pc??101)||a.n.localeCompare(b.n,'ca')),pc:pct(tot,justCounts),n:done.length,m:done.reduce((a,s)=>a+(s.r.m||0),0),noM:done.filter(s=>s.r.m==null).length}}
  // Ajunta el que arriba del servidor amb el del mòbil. El que hi ha pendent d'enviar no es trepitja mai.

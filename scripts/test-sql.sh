@@ -19,7 +19,10 @@ q prod scripts/sql/abans-acces.sql; q prod nedadors/acces.sql; q prod nedadors/n
 prova scripts/test-acces.sql; prova scripts/test-nuvol.sql
 # Fase 2 de CNE Nedadors: objectius, comentaris i nivell. Es pot desfer i tornar a posar.
 q prod nedadors/desenvolupament.sql; prova scripts/test-desenvolupament.sql; prova scripts/test-acces.sql; q prod nedadors/desenvolupament.down.sql; prova scripts/test-acces.sql; q prod nedadors/desenvolupament.sql; prova scripts/test-desenvolupament.sql
-q prod nedadors/convocatories.sql; prova scripts/test-convocatories.sql; q prod nedadors/convocatories.down.sql
+q prod nedadors/convocatories.sql; prova scripts/test-convocatories.sql
+# Informació de la competició i relleus: aplicar, desfer i tornar a aplicar sense perdre les convocatòries.
+q prod nedadors/competicions.sql; prova scripts/test-competicions.sql; prova scripts/test-convocatories.sql; q prod nedadors/competicions.down.sql; prova scripts/test-convocatories.sql; q prod nedadors/competicions.sql; prova scripts/test-competicions.sql; q prod nedadors/competicions.down.sql
+q prod nedadors/convocatories.down.sql
 # Proposta encara no aplicada: les files de setmana, i la marxa enrere.
 q prod nedadors/setmanes.sql; prova scripts/test-setmanes.sql; prova scripts/test-acces.sql; q prod nedadors/setmanes.down.sql; prova scripts/test-acces.sql
 # 3. Es pot desfer i tornar a posar.

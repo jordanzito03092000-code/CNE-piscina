@@ -13,4 +13,17 @@ assert.equal(C.calendari([{...base,ev:'cal-1',estat:'prevista'}],[{ev:'fan-1',ev
 const gen=[{id:'fan-1'},{id:'b'},{id:'altra'}];
 assert.deepEqual(C.general(gen,[{ev:'cal-1',estat:'confirmada'},{ev:'b',estat:'descartada'}],x=>C.clau(x,snap,()=>true)).map(x=>x.id),['altra']);
 assert.deepEqual(C.general(gen,[]).length,3);
+// Hores: la FAN només dona orientatives, i només si no hi ha dubte
+const fan={start:'2027-02-01',end:'2027-02-01',info:['Escalfament: 09h00','Inici competició 10h00']};
+assert.deepEqual(C.hores({},'2027-02-01',fan).map(h=>h.estat+h.h),['pend','ori09:00','ori10:00','pend']);
+assert.deepEqual(C.hores({dies:{'2027-02-01':{ini:{h:'10:30',ok:1}}}},'2027-02-01',fan).map(h=>h.estat+h.h),['pend','pend','ok10:30','pend']);
+assert.deepEqual(C.horesFAN({...fan,end:'2027-02-02'}),{});assert.deepEqual(C.horesFAN({...fan,info:['Escalfament 08h00','Escalfament 15h00']}),{});
+assert(C.ordre({conv:{h:'08:00'},ini:{h:'09:00'}})&&!C.ordre({conv:{h:'10:00'},ini:{h:'09:00'}}));
+assert.equal(C.url('javascript:alert(1)'),'');assert.equal(C.url('http://a.cat'),'');assert.equal(C.mapa({},'lloc per determinar'),'');assert(C.mapa({},'Encamp').startsWith('https://'));
+// Relleus: d'equips a files i de files a equips
+const T=[{n:3,name:'4x50',e:'A',ok:true,legs:['a','b','','d']}],R=['a','b','d'].map(k=>({swimmer_key:k,estat:'confirmada',relleus:C.postes(T,k)}));
+assert.deepEqual(C.equips(R),T);assert.equal(C.estatRelleu(R[0]),'confirmat');assert.equal(C.estatRelleu({relleus:[{ok:true},{}]}),'confirmat');assert.equal(C.estatRelleu({relleu:'no'}),'no');assert.equal(C.estatRelleu({}),'pendent');
+// Entrenament afectat
+const cr=[{...base,ev:'x',swimmer_key:'a',estat:'confirmada'}],se={id:'2027-02-01|g|18:15',d:'2027-02-01'};
+assert(C.competeix(cr,{},'a',se));assert(!C.competeix(cr,{},'b',se));assert(!C.competeix(cr,{x:{ent:[]}},'a',se));assert(!C.competeix([{...cr[0],estat:'descartada'}],{},'a',se));assert(!C.competeix([{...cr[0],end_date:'2027-02-12'}],{},'a',se));
 console.log('Convocatòries: només les pròpies publicades i actives, proves i sèries correctes');

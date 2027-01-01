@@ -2,6 +2,15 @@
 
 Els canvis que veuen els usuaris també són a `shared/novetats.js`.
 
+## Sense publicar · Competicions, relleus i famílies
+
+A la branca `competicions-families`. Cal el sí de l'entrenador responsable i aplicar abans `nedadors/competicions.sql` (marxa enrere: `competicions.down.sql`, que esborra horaris, informació i relleus però no les convocatòries).
+
+- CNE Piscina: «Convocatòria i informació» té quatre apartats (nedadors i proves, relleus, horaris, informació) i es publica d'un sol cop. També per a la Lliga Base, abans que surti al web de la FAN, i per a competicions creades a mà.
+- Els equips de relleus es desen a part de les proves individuals: canviar-los no toca cap prova.
+- Assistència i directe: qui competeix surt a part i no compta com a falta. L'entrenament del grup no se suspèn.
+- CNE Nedadors: la pròxima competició amb convocatòria és la primera targeta d'Avui. La fitxa distingeix hores confirmades, orientatives i pendents. «El que et toca» diu, dia a dia, competició o entrenament habitual, sense dir mai què s'hi fa.
+
 ## 2027-01-01 · Exercicis segons l'edat, també amb mala connexió
 
 Publicat amb l'autorització de l'entrenador responsable. Sense canvis a Supabase.
