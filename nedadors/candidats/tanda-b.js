@@ -434,7 +434,7 @@ cap: tronc; coor
 tr: tronc>crol.tronc:2
 dosi: 1-2 x 5-6 rep/costat des60
 nota: No és treball específic de potència per a les sortides. La ràpida es prescriu amb tres dades a part: quants canvis per minut, si el peu recolza o rebota, i quin error fa parar.
-vcom: rapid = Planxa amb els braços estesos i un genoll endavant. / Canvia les cames seguit, l'una torna mentre l'altra avança. / Mantén la pelvis controlada, sense rebots excessius, i el pit no s'enfonsa entre els braços. Si passa, para.
+vcom: rapid = Planxa amb els braços estesos i un genoll endavant. / Canvia les cames seguit, l'una torna mentre l'altra avança. / Mantén la pelvis controlada, sense rebots excessius. El pit no s'enfonsa entre els braços. Si passa, para.
 com: Planxa amb els braços estesos. / Porta un genoll cap al pit, a poc a poc. / Torna el peu enrere, recolza'l i llavors canvia.
 no: Rebotar amb el maluc amunt i avall.
 si: El maluc no canvia d'alçada.
