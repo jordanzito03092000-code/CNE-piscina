@@ -2,6 +2,14 @@
 
 Els canvis que veuen els usuaris també són a `shared/novetats.js`.
 
+## 2027-01-01 · Convocatòries individuals
+
+Publicat amb l'autorització de l'entrenador responsable. `nedadors/convocatories.sql` ja és a Supabase (marxa enrere: `convocatories.down.sql`, que esborra les convocatòries). Sense el SQL, CNE Nedadors funciona igual que abans.
+
+- CNE Piscina: «Convocatòria individual» a cada competició i al pla del grup. Estat (prevista, confirmada o descartada), hora i punt de trobada i observacions, per nedador o per categoria. No surt res fins que l'entrenador ho publica, i no fa cap inscripció.
+- CNE Nedadors: «Les meves competicions» a dalt i el calendari general a sota. Un canvi de convocatòria surt a «Nou per a tu».
+- Cada nedador només llegeix les seves. Un entrenador de grup només convoca els del seu grup.
+
 ## 2026-12-30 · Exercicis en 3D a CNE Nedadors
 
 Publicat amb l'autorització de l'entrenador responsable. Nereu accepta les 56 fitxes i les dosis com a referències inicials orientatives. Sense canvis a Supabase.

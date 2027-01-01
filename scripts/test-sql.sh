@@ -19,6 +19,7 @@ q prod scripts/sql/abans-acces.sql; q prod nedadors/acces.sql; q prod nedadors/n
 prova scripts/test-acces.sql; prova scripts/test-nuvol.sql
 # Fase 2 de CNE Nedadors: objectius, comentaris i nivell. Es pot desfer i tornar a posar.
 q prod nedadors/desenvolupament.sql; prova scripts/test-desenvolupament.sql; prova scripts/test-acces.sql; q prod nedadors/desenvolupament.down.sql; prova scripts/test-acces.sql; q prod nedadors/desenvolupament.sql; prova scripts/test-desenvolupament.sql
+q prod nedadors/convocatories.sql; prova scripts/test-convocatories.sql; q prod nedadors/convocatories.down.sql
 # Proposta encara no aplicada: les files de setmana, i la marxa enrere.
 q prod nedadors/setmanes.sql; prova scripts/test-setmanes.sql; prova scripts/test-acces.sql; q prod nedadors/setmanes.down.sql; prova scripts/test-acces.sql
 # Proposta encara no aplicada: preparació física, i la marxa enrere. Amb REGISTRE=fitxer, hi desa cada intent, l'esperat i l'obtingut.

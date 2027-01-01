@@ -9,7 +9,7 @@ const assert=require('assert'),{engega,mobil,chromium}=require('./servidor.cjs')
    const s=(await srv.atén(JSON.stringify({login:{email:m,password:'contrasenya1'}}))).data;await p.evaluate(s=>{localStorage.setItem('sb-proves-auth-token',JSON.stringify(s));localStorage.setItem('cne-ned-intro-'+s.user.id,'1')},s);
    await p.goto(srv.url+'nedadors/');await p.waitForSelector('#appView:not([hidden])');await p.waitForSelector(`#${v==='cEx'?'exCo':'exNed'} .carta`,{state:'attached',timeout:20000});
    // En acabar de carregar, l'app va a la primera pantalla: s'espera abans de canviar de pestanya, també amb la màquina carregada.
-   await p.waitForFunction(c=>c?document.querySelector('#navCo .on,#navCo [aria-current]'):!document.getElementById('nextCard').hidden,v==='cEx',{timeout:20000});await p.waitForTimeout(500);
+   await p.waitForFunction(c=>c?document.querySelector('#navCo .on,#navCo [aria-current]'):!document.getElementById('calCard').hidden,v==='cEx',{timeout:20000});await p.waitForTimeout(500);
    await p.evaluate(v=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());document.querySelector(`nav [data-v="${v}"]`).click()},v);await p.waitForSelector('.ex3 .carta:visible');return p};
   const ids=p=>p.$$eval('.carta',l=>l.filter(e=>e.offsetParent).map(e=>e.dataset.ex)),
    cap=(p,s='document.documentElement')=>p.evaluate(s=>{const e=s==='document.documentElement'?document.documentElement:document.querySelector(s);return e.scrollWidth<=e.clientWidth},s);
