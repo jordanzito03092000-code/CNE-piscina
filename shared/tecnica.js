@@ -115,13 +115,13 @@
    ['Lliscament','Quant dura i si el cos perd velocitat.','I',['brasa14']]],
   mod:'Ritme tranquil, amb lliscament. Els genolls s\'obren una mica més que els malucs.'},
  'ondulacio-vertical':{ang:['dreta','cara'],
-  clau:'L\'ona surt del tronc i acaba als peus.',
+  clau:'L\'ona passa pel maluc i acaba als peus.',
   p:[
    ['L\'ona passa pel tronc, el maluc, els genolls i els turmells.','Creix cap als peus. Si comença als genolls, no és una ona.','I',['ondula22']],
    ['Els peus treballen en tots dos sentits.','Nedant sota l\'aigua, els ràpids feien la batuda avall i l\'amunt més semblants. Dret, ho fem servir com a idea.','I',['simetria14']],
-   ['Primer, amb més ajuda.','Paret, braços creuats, braços mig alçats i fletxa. Es canvia quan la cara continua fora i l\'ona no es trenca.','C',['vertusms','vertgoswim']],
+   ['Primer, amb més ajuda.','La paret i els braços creuats ajuden; la fletxa és la més avançada. Les aletes són material: poden facilitar una part i exigir-ne més una altra. L\'ordre el decideix l\'entrenador.','C',['vertusms','vertgoswim']],
    ['La lumbar acompanya, però no fa tota l\'ona.','Arquejar-la molt i moltes vegades la pot carregar.','I',['lumbar00']],
-   ['La cara és sempre fora.','Es respira quan es vol. No és cap exercici d\'aguantar.','C',[]]],
+   ['La boca i el nas són sempre fora.','Es respira quan es vol. No és cap exercici d\'aguantar.','C',[]]],
   mus:[
    ['Abdominals i erectors','porten l\'ona, alternant-se','I',['musond20']],
    ['Quàdriceps','estiren els genolls quan els peus van endavant','I',['musond20']],
@@ -132,7 +132,7 @@
    ['Simetria','De cara: les dues cames fan el mateix?','C',[]],
    ['Cara','Es manté fora i respira sense esforç? Si no, es torna a una manera més fàcil.','C',[]],
    ['Transferència','Un altre dia i nedant: l\'ona horitzontal és més contínua que abans? No s\'ha demostrat que aquest exercici ho aconsegueixi.','I',[]]],
-  mod:'Cinc maneres de posar els braços. Els genolls, al dibuix, es dobleguen entre 5 i 56 graus. No és cap objectiu. El vídeo de referència que va passar l\'entrenador no s\'ha pogut veure: les postures surten de les fonts i cal comparar-les-hi.'},
+  mod:'Cinc maneres de fer-la. Els genolls, al dibuix, es dobleguen entre 5 i 48 graus. No és cap objectiu. El vídeo de referència que va passar l\'entrenador no s\'ha pogut veure: les postures surten de les fonts i cal comparar-les-hi. No representa cap nedador ni cap entrenador concret.'},
  papallona:{ang:['dreta','cara'],
   clau:'Una ona endavant i dues batudes.',
   p:[
@@ -174,7 +174,7 @@
    ['Braços i cap','De costat: es queden gairebé quiets?','I',['ondula22']],
    ['Genolls','De costat: es dobleguen molt o acompanyen?','F',['manual:taula 11']],
    ['Batuda amunt','Les cames tornen sense frenar? Cada nedador ho fa a la seva manera.','I',['ondulaW']]],
-  mod:'Un xic més suau que la dels nedadors adults dels estudis: els genolls es dobleguen fins a uns 58 graus.'},
+  mod:'Un xic més suau que la dels nedadors adults dels estudis: els genolls es dobleguen fins a uns 56 graus.'},
  superficie:{ang:['dreta','diagonal'],
   clau:'Puja a poc a poc i neda abans de respirar.',
   p:[
@@ -190,7 +190,7 @@
    ['Angle de pujada','De costat.','I',[]],
    ['Cap en sortir','En línia o mirant endavant?','F',['manual:taula 12']],
    ['Primera braçada','S\'atura el cos o continua?','I',[]]],
-  mod:'Una pujada de crol amb poques batudes.'},
+  mod:'L\'última ondulació i la primera braçada s\'encavalquen: el cos no s\'atura entremig.'},
  sortida:{ang:['dreta','diagonal'],
   clau:'Empeny fort i entra per un sol lloc.',
   'clauF':['manual:taula 12'],
@@ -207,7 +207,7 @@
   ctrl:[
    ['Temps fins a un tram igual per a tothom','Sempre la mateixa distància i la mateixa manera de cronometrar.','I',['sortida14']],
    ['Entrada','De costat: un forat o una panxada?','F',['manual:taula 12']]],
-  mod:'Un peu enrere. Amb els dos peus davant també és correcte.'},
+  mod:'Un peu enrere. Amb els dos peus davant també és correcte. Les set parts van seguides i la fondària és del dibuix, no un objectiu.'},
  'sortida-esquena':{ang:['dreta','diagonal'],
   clau:'Empeny enrere, fes l\'arc i entren les mans.',
   p:[
@@ -282,7 +282,7 @@
   ctrl:[
    ['Lliscaments','Són llargs o ja s\'ha parat el cos?','I',[]],
    ['Retorn','Les mans passen a prop del pit?','I',[]]],
-  mod:'La batuda de papallona es fa durant la braçada.'},
+  mod:'La batuda de papallona es fa durant la braçada. Al dibuix s\'ha mirat una cosa: quan surt el cap. Això no demostra que compleixi tot el reglament.'},
  'surt-papallona':{ang:['dreta','diagonal'],
   clau:'Ondula fins que surts i enllaça la braçada.',
   p:[

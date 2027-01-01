@@ -1,6 +1,6 @@
 // Exercicis tècnics amb l'entrenador i comparació d'observacions: cap quantitat posada per l'app, cap causa afirmada i cap conclusió si falten dades.
 const a=require('assert'),T=require('../shared/tecnics.js'),X=require('../shared/transferencia.js'),AC=require('../nedadors/academia-dades.js'),TE=require('../shared/tecnica.js');
-const o=T.de('ondulacio-vertical');a.equal(o.vars.length,5);a.equal(o.err.length,5);a.match(o.tipus,/sempre amb l'entrenador/);a.match(o.seg.join(' '),/Cara sempre fora.*respiració lliure.*Sense pes.*durada.*apnea/);a(!/\d/.test(JSON.stringify(o)),'cap dosi a la fitxa');
+const o=T.de('ondulacio-vertical');a.equal(o.vars.length,5);a.equal(o.err.length,5);a.match(o.tipus,/sempre amb l'entrenador/);a.match(o.seg.join(' '),/Boca i nas sempre fora.*respirar lliurement.*recupera un suport segur.*Sense llast, apnea, hiperventilació ni reptes de permanència/);a(!/\d/.test(JSON.stringify(o)),'cap dosi a la fitxa');
 a.deepEqual(T.text([{id:'ondulacio-vertical',v:'paret'}]),['Ondulacions verticals (amb la paret): quantitat per decidir']);a.deepEqual(T.neta([{id:'inventat'},null,{id:'ondulacio-vertical',v:'volar',nota:'x'.repeat(400)}]),[{id:'ondulacio-vertical',v:'paret',nota:'x'.repeat(160)}]);a.deepEqual(T.neta('res'),[]);
 // Cada cadena porta a un moviment que existeix i diu el seu límit.
 a.equal(X.L.length,5);for(const x of X.L){a(TE.M[x.id]&&(AC.estils[x.id]||[...AC.habs,...AC.surts,...AC.tecs].some(h=>h.id===x.id)),x.id);for(const k of['ex','c','h','w','i','limit'])a(x[k],x.id+' '+k)}

@@ -9,8 +9,9 @@ a(de('frontissa-una-pes/lliure').pre[0].includes('ben feta'));a(de('frontissa-un
 const fam=F.families(K,L);for(const f of fam)if(f.n>3)a(new Set(f.l.map(x=>[x.dif,x.resist,x.estab,x.sup].join())).size>1,f.t);
 // Tres relacions separades, i cada una apunta a variants que existeixen.
 {const w=k=>{const[ex,v='']=k.split('/');return F.relacions(L.find(r=>r.ex===ex&&r.variant===v),K,L)},t=w('frontissa');a(t.tecnica.some(x=>x.clau==='frontissa-paret'&&x.dir==='més senzill'));a(w('rem-goma').semblant.some(x=>/^rem-invertit/.test(x.clau)));for(const r of L){const R=F.relacions(r,K,L);for(const l of Object.values(R))a(!l.some(x=>x.clau===(r.ex+(r.variant?'/'+r.variant:''))))}
-// Els tres burpees diuen com s'entra, com se surt i si hi ha salt.
-const b=['burpee-adaptat','burpee-sense-salt/tecnic','burpee-salt'].map(k=>de(k).mode);a.equal(new Set(b).size,3);a.match(b[2],/Amb salt vertical/);a.match(b[0]+b[1],/Sense salt final.*Sense salt final/)}
+// Burpees: set maneres, cada una diu com s'entra, com se surt i si hi ha salt final. Els salts finals i els recolzaments de la transició no se sumen mai.
+a.equal(F.BURPEES.length,7);const b=F.BURPEES.map(x=>de(x[0]));a.equal(new Set(b.map(x=>x.mode)).size,7);for(const x of b){const fi=/salt (vertical al final|final amb)/.test(x.mode);a.equal(F.salts(x.clau).finals,fi?1:0,x.clau);a.equal(F.salts(x.clau).transicio,/passes$/.test(x.clau)?0:2,x.clau);a(x.salts&&['entrenador','prescriu'].includes(x.acc),x.clau)}
+a.deepEqual(F.salts('burpee-salt/vertical',4),{finals:4,transicio:8});a.equal(F.salts('esquat'),null);for(const k of['burpee-sense-salt/flexio','burpee-salt/vertical','burpee-salt/fletxa'])a.equal(de(k).acc,'prescriu',k);a.match(de('burpee-salt/fletxa').mode,/No substitueix el treball de potència/);a(!K.f.some(f=>/^burpee sense salt$/i.test(f.nom)),'el nom és «sense salt final»')}
 a.match(de('frontissa').mat,/pal/);a.match(de('flexions/inclinades').mat,/suport ferm/);a.match(de('rotacio-externa').mat,/tovallola/);a.deepEqual(de('isquios-mans/actiu').obj,['Mobilitat activa']);a(!K.b['isquios-mans'].vars.find(v=>v.id==='actiu').dosi,'no se n\'inventa la dosi');
 a.deepEqual(F.revisa(K,L).filter(r=>r.falta.some(x=>x!=='dosi pròpia')),[],'cada variant té com parar-se i què ha d\'ensenyar el nedador');
 // Cadenes: les fonts existeixen i les que no en tenen ho diuen.

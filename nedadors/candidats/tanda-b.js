@@ -434,7 +434,7 @@ cap: tronc; coor
 tr: tronc>crol.tronc:2
 dosi: 1-2 x 5-6 rep/costat des60
 nota: No és treball específic de potència per a les sortides. La ràpida es prescriu amb tres dades a part: quants canvis per minut, si el peu recolza o rebota, i quin error fa parar.
-vcom: rapid = Planxa amb els braços estesos i un genoll endavant. / Canvia les cames seguit, l'una torna mentre l'altra avança. / La pelvis no bota i el pit no s'enfonsa entre els braços. Si passa, para.
+vcom: rapid = Planxa amb els braços estesos i un genoll endavant. / Canvia les cames seguit, l'una torna mentre l'altra avança. / Mantén la pelvis controlada, sense rebots excessius, i el pit no s'enfonsa entre els braços. Si passa, para.
 com: Planxa amb els braços estesos. / Porta un genoll cap al pit, a poc a poc. / Torna el peu enrere, recolza'l i llavors canvia.
 no: Rebotar amb el maluc amunt i avall.
 si: El maluc no canvia d'alçada.
@@ -621,9 +621,12 @@ sup: mans al suport; dos peus, amb fase aèria curta
 obj: tec>act
 req: tec! esquat controlat @esquat; tec! planxa inclinada amb bona línia @planxa-paret; mat! suport ferm que no es mou, i terra que no rellisca
 rel: pro burpee-sense-salt; com esquat
+var: passes = Passes alternes: primer un peu i després l'altre [1-2 x 4-5 rep/total des60]; dos* = Impuls simultani dels dos peus, d'anada i de tornada [1-2 x 4-5 rep/total des60]
+vac: passes = entrenador 2; dos = entrenador 2
+vcom: passes = Doblega't i posa les mans planes al suport. / Porta un peu enrere i després l'altre, fins a la planxa, amb el cos recte. / Torna amb un peu i després l'altre, i posa't dret.
 cap: coor
 dosi: 1-2 x 4-5 rep/total des60
-nota: Sense flexió de braços ni salt final. Primer el control, després la velocitat. Si la planxa encara no aguanta, es fa portant un peu i després l'altre.
+nota: Sense flexió de braços ni salt final. Són dues maneres diferents: passes alternes o els dos peus alhora. Primer el control, després la velocitat.
 com: Doblega't i posa les mans planes al suport. / Porta els dos peus enrere alhora i frena a la planxa, amb el cos recte. / Torna amb els dos peus alhora, recolza'ls bé i posa't dret.
 no: Deixar caure el maluc quan els peus arriben enrere.
 si: El suport no es mou i el cos arriba recte a la planxa.
@@ -633,7 +636,7 @@ acc: entrenador
 petits: no
 dec: Canviat per l'entrenador responsable el 31/12/2026. Nereu encara no ha vist el canvi, i falta validar-ne l'animació. Abans els peus anaven d'un en un. Ara van alhora i amb energia.
 # burpee-sense-salt | for | tot | 3 | burpees
-nom: Burpee sense salt
+nom: Burpee sense salt final
 tip: Nova
 mira: esquat
 perque: El mateix encadenament amb les mans a terra. Els peus van i tornen amb passes alternes o amb un impuls dels dos alhora. S'acaba dret, sense flexió de braços ni salt final.
@@ -656,11 +659,12 @@ sup: mans; dos peus, amb fase aèria curta
 obj: tec>act fr
 req: tec! burpee adaptat amb les transicions clares @burpee-adaptat; tec! planxa amb els braços estesos i bona línia @planxa-alta; ses! canells sense molèstia; mat! terra que no rellisca
 rel: reg burpee-adaptat; pro burpee-salt
-var: tecnic* = Amb una pausa curta a la planxa. Per començar, amb passes alternes. Després, els dos peus alhora i enèrgic [1-2 x 4-5 rep/total des60] >tec act; continu = Encadenat, per a força-resistència. Només prescrit i amb el tècnic comprovat. Sense dosi pròpia >fr
-vac: tecnic = entrenador 3; continu = prescriu 3
+var: passes = A terra, amb passes alternes: primer un peu i després l'altre [1-2 x 4-5 rep/total des60] >tec act; tecnic* = A terra, amb impuls simultani dels dos peus i una pausa curta a la planxa [1-2 x 4-5 rep/total des60] >tec act; flexio = Amb una flexió de braços a la planxa. Més exigència de braços i tronc. Sense dosi pròpia >fr; continu = Encadenat, per a força-resistència. Només prescrit i amb el tècnic comprovat. Sense dosi pròpia >fr
+vac: passes = entrenador 3; tecnic = entrenador 3; flexio = prescriu 3; continu = prescriu 3
+vcom: passes = Ajup-te i posa les mans a terra. / Porta un peu enrere i després l'altre, fins a la planxa. / Torna amb un peu i després l'altre, i posa't dret, sense saltar.; flexio = Ajup-te, posa les mans a terra i porta els dos peus enrere. / Baixa el pit d'una peça i empeny fins a la planxa. / Recull els dos peus alhora i posa't dret, sense saltar.
 cap: coor; tronc
 dosi: 1-2 x 4-5 rep/total des60
-nota: «Sense salt» vol dir sense el salt final: s'acaba dret, amb els peus a terra. L'animació ensenya els dos peus alhora, amb un impuls petit i arran de terra: no és el salt que es treu. Amb passes alternes, primer un peu i després l'altre, també és correcte i serveix per començar.
+nota: «Sense salt final» vol dir que s'acaba dret, amb els peus a terra. Quan els dos peus van alhora sí que hi ha un impuls petit, arran de terra: es compta a part. Amb passes alternes no hi és.
 com: Ajup-te i posa les mans a terra. / Porta els dos peus enrere alhora, amb força, fins a la planxa. / Recull els dos peus alhora i posa't dret, sense saltar.
 no: Deixar caure el maluc o perdre la planxa per anar de pressa.
 si: El cos arriba recte a una planxa de debò.
@@ -683,20 +687,23 @@ res: pes del cos
 par: energia; nombre de repeticions; pausa entre repeticions
 imp: mans i peus empenyen el terra avall. En rebre, els peus també, per frenar
 rea: el terra empeny els peus amunt: primer enlaira el cos i després el frena
-dsp: com el burpee sense salt, i acaba amb un salt recte
+dsp: com el burpee sense salt final, i acaba amb un salt recte
 mot: quàdriceps; gluti major; bessons i soli; flexors del maluc
 sin: deltoide anterior; tríceps
 est: abdominals; gluti mitjà; serrat anterior
-fas: fins a la planxa = com el burpee sense salt; impulsar = concèntrica; rebre = excèntrica de turmell, genoll i maluc
+fas: fins a la planxa = com el burpee sense salt final; impulsar = concèntrica; rebre = excèntrica de turmell, genoll i maluc
 pos: dret
 sup: mans; peus, amb fase de vol
 obj: fr>
-req: tec! burpee sense salt amb la planxa ben feta @burpee-sense-salt; tec! frenada des de puntetes estable @aterratge; tec! salt vertical amb bona recepció @salt-vertical; ses! sense dolor de genoll, de taló ni de canell; mat! terra sec, llis i calçat
+req: tec! burpee sense salt final amb la planxa ben feta @burpee-sense-salt; tec! frenada des de puntetes estable @aterratge; tec! salt vertical amb bona recepció @salt-vertical; ses! sense dolor de genoll, de taló ni de canell; mat! terra sec, llis i calçat
 rel: reg burpee-sense-salt
+var: vertical* = Amb salt vertical al final. Sense dosi pròpia >fr; fletxa = Amb salt final en posició de fletxa. Variant tècnica de condicionament general. Sense dosi pròpia >fr
+vac: vertical = prescriu 3; fletxa = prescriu 3
+vcom: fletxa = Fes el burpee amb els dos peus alhora, fins a recollir-los. / Recolza bé els peus i queda't estable. Llavors empeny i salta en fletxa: mans juntes i braços fins on arribin còmodes. / Aterra progressiu i tou, i frena abans del següent.
 cap: coor
 dosi: prescrita rep/total des60-90
-nota: No és treball específic de potència per a les sortides. Cada repetició té una recepció de salt, i es compten. No es busca mai aterrar cansat. No es competeix per repeticions ni s'arriba a la fallada. No surt a l'activació abans de l'aigua.
-com: Fes el burpee amb els dos peus alhora, fins a recollir-los. / Sense aturar-te, empeny amb els dos peus alhora i salta amb els braços amunt. / Aterra progressiu i tou, i frena abans del següent.
+nota: No és treball específic de potència per a les sortides. La tècnica passa davant de fer-ho sense pausa. Es compten a part els salts finals i els recolzaments de la transició, perquè no demanen el mateix. No es busca mai aterrar cansat. No es competeix per repeticions ni s'arriba a la fallada. No surt a l'activació abans de l'aigua.
+com: Fes el burpee amb els dos peus alhora, fins a recollir-los. / Recolza bé els peus i queda't estable. Llavors empeny amb les dues cames i salta amb els braços amunt. / Aterra progressiu i tou, i frena abans del següent.
 no: Aterrar amb els genolls endins per anar més de pressa.
 si: L'última recepció és igual que la primera.
 atura: Mareig, dolor, o la primera recepció que fa soroll o perd la línia. S'acaba la sèrie encara que en quedin.
