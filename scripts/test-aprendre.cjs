@@ -44,8 +44,9 @@ a(!D.normal.some(x=>/tremol/i.test(x)));a(D.para.some(x=>/encara que sigui petit
 const txt=JSON.stringify([D,AC]).replace('No promet evitar lesions ni recuperar-se abans.','').replace('No posa notes, rànquings ni ratxes.','').replace('No és cap garantia de no fer-se mal','');
 a(!/prev[eé] lesions|evita(r)? lesions|garant|nedaràs més ràpid|rècord|ratxa|rànquing|punts\b|medalla|repte setmanal/i.test(txt),txt.match(/prev[eé] lesions|evita(r)? lesions|garant|nedaràs més ràpid|rècord|ratxa|rànquing|punts\b|medalla/i)?.[0]);
 a.match(txt,/No facis mai jocs d'aguantar la respiració/);a.match(D.greu,/116.*112/);a.equal(D.prova.o.filter(o=>o[1]).length,1);
-// Les sis preguntes: totes les fitxes del nedador tenen resposta, curta i sense promeses.
-const SIS=require('../nedadors/sis-preguntes.js');a.deepEqual(Object.keys(SIS).sort(),FITXES.filter(f=>f.grup!=='club').map(f=>f.id).sort());for(const[k,l]of Object.entries(SIS)){a.equal(l.length,2,k);for(const x of l)a(x.length>15&&x.length<85&&!/lesi|garant|més ràpid|prev/i.test(x),k+': '+x)}
+// Les cinc preguntes d'Aprenc: totes les fitxes, els estils i les habilitats tenen resposta, curta i sense promeses, anatomia ni angles.
+const SIS=require('../nedadors/sis-preguntes.js');a.deepEqual(Object.keys(SIS).sort(),FITXES.filter(f=>f.grup!=='club').map(f=>f.id).sort());for(const[k,l]of Object.entries(SIS)){a.equal(l.length,3,k);for(const x of l)a(x.length>15&&x.length<95&&!/lesi|garant|més ràpid|prev/i.test(x.replace('No fa nedar més ràpid.','')),k+': '+x)}
+for(const x of[...Object.values(AC.estils),...AC.habs,...AC.surts]){a.equal(x.q.length,4,x.t);a.equal(x.q[2].length,3,x.t);for(const y of x.q.flat())a(y.length>15&&y.length<80&&!/graus|múscul|dorsal|pectoral|estudi|més ràpid|garant|\d/i.test(y),x.t+': '+y)}
 // No desa ni envia res.
 a(!/localStorage|sessionStorage|indexedDB|fetch\(|sb\.|\.rpc\(|\.from\(/.test(src),'aprendre.js no ha de desar ni enviar res');
 console.log('aprendre: proves correctes');
