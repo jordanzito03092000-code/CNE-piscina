@@ -2,6 +2,14 @@
 
 Els canvis que veuen els usuaris també són a `shared/novetats.js`.
 
+## En branca, sense publicar · Metodologia CNE
+
+Textos pendents de Nereu i de l'entrenador responsable. Sense canvis a Supabase, al pla, als ritmes, als criteris ni al catàleg d'exercicis.
+
+- CNE Piscina, a Entrenaments: «Metodologia CNE», amb tres unitats. Fitxes, exemples per a la piscina, versió dels nedadors i de les famílies, com saber si s'ha après, i fonts amb els seus límits.
+- CNE Nedadors, a Aprèn: tres temes nous amb tres nivells, una cosa per tocar i preguntes sense nota. A «Per a la família», tres pàgines noves.
+- No es desa res i no es puntua ningú.
+
 ## 2027-01-01 · Exercicis segons l'edat, també amb mala connexió
 
 Publicat amb l'autorització de l'entrenador responsable. Sense canvis a Supabase.

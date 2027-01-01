@@ -27,6 +27,15 @@ Nereu contrasta i l'entrenador responsable aprova, en aquest ordre:
 
 També els 16 entrenaments de la biblioteca marcats «per validar».
 
+## 2b. Metodologia CNE
+
+Coneixement aplicable, amb el mateix contingut per a entrenadors, nedadors i famílies, a diferent profunditat. En branca, sense publicar.
+
+- [x] Tres primeres unitats escrites: energia i adaptació, tria i dosi dels exercicis, preparació mental
+- [ ] Dictamen de Nereu i signatura de l'entrenador responsable, fitxa per fitxa
+- [ ] Prova de comprensió amb nedadors, sense puntuar ni desar
+- [ ] Unitats següents, quan aquestes estiguin contrastades: aprenentatge motor, salut i hàbits, i revisió del que s'ha planificat i el que s'ha fet
+
 ## 3. Unir la feina i el rendiment
 
 - Validació amb dades reals: relacionar prescrit, executat, descans, condicions i calibratge (vegeu «Dades per validar els criteris» a [ARCHITECTURE.md](ARCHITECTURE.md)). Cap llindar fisiològic nou sense contrast previ amb Nereu.
