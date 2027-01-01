@@ -18,7 +18,9 @@
  const DE={nereu:'Nereu',entrenador:'l\'entrenador'},TIPUS={f:'Suport fix',t:'Transferència de pes',c:'Canvi de suports',d:'Desplaçament',v:'Vol i recepció'};
  const D=()=>root.VUIT_DADES||(typeof require==='function'?require('./vuit-dades.js'):{DIBUIX:{},PETJADES:{}});
  const enAigua=id=>/^(estil|hab)-/.test(id);
- function estat(id,F=FIRMES){const h=D().PETJADES[id];return V.map(v=>{if(v.aigua&&!enAigua(id))return{...v,e:'no',txt:'No escau: és un exercici en sec'};
+ // Per què una validació no toca. Les cinc bàsiques són a l'aigua, no en sec: ensenyen una part d'un gest, i una part sola no es neda en competició.
+ const PER_QUE_NO=id=>/^aigua-/.test(id)?'No escau: és una habilitat bàsica a l\'aigua, per aprendre. Ensenya una part del gest, no una prova. El reglament es revisa a l\'estil o a l\'habilitat sencera':'No escau: és un exercici en sec';
+ function estat(id,F=FIRMES){const h=D().PETJADES[id];return V.map(v=>{if(v.aigua&&!enAigua(id))return{...v,e:'no',txt:PER_QUE_NO(id)};
   const ult=q=>F.filter(f=>f.id===id&&f.k===v.k&&f.qui===q).pop(),l=v.qui.map(q=>[q,ult(q)]),mal=l.find(([,f])=>f&&f.h===h&&!f.ok);if(mal)return{...v,e:'corregir',txt:'S\'ha de corregir'+(mal[1].nota?': '+mal[1].nota:'')};
   const falta=l.filter(([,f])=>!(f&&f.ok&&f.h===h));if(!falta.length&&h)return{...v,e:'fet',txt:'Validat'};
   return{...v,e:'pendent',txt:`Pendent de ${falta.map(([q])=>DE[q]).join(' i de ')}`+(falta.some(([,f])=>f&&f.h!==h)?'. El dibuix ha canviat des de l\'última revisió':'')}})}

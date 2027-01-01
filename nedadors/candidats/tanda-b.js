@@ -397,8 +397,8 @@ vac: genolls = entrenador 2; peus = entrenador 3
 dosi: 1-2 x 4 rep/costat des60
 nota: Els peus pivoten, i a la variant de genolls roden cuixa i genoll amb la pelvis. Mai es torça el cos damunt d'un genoll fix.
 vcom: genolls = Planxa amb els braços estesos i els genolls sobre una superfície tova. / Gira pit, maluc i cuixes junts. Els genolls roden amb tu, no es queden clavats. / Torna frenant i canvia.
-com: Planxa amb els braços estesos, peus separats. / Gira pit i maluc junts, fins on controles. Els peus pivoten amb tu. / Torna frenant i canvia.
-no: Girar només el braç o deixar caure el maluc.
+com: Planxa amb els braços estesos, peus separats. / Empeny el terra amb la mà de suport i gira pit i maluc junts, fins on controles. Els peus pivoten amb tu. / Torna frenant i canvia.
+no: Girar només el braç, enfonsar-se sobre l'espatlla de suport o deixar caure el maluc.
 si: Pit i maluc giren junts.
 atura: Dolor d'espatlla o de canell.
 ang: De cara / En diagonal
@@ -433,8 +433,8 @@ vac: lent = entrenador 2; rapid = prescriu 3
 cap: tronc; coor
 tr: tronc>crol.tronc:2
 dosi: 1-2 x 5-6 rep/costat des60
-nota: La ràpida es prescriu amb tres dades a part: quants canvis per minut, si el peu recolza o rebota, i quin error fa parar.
-vcom: rapid = Planxa amb els braços estesos i un genoll endavant. / Canvia les cames seguit, l'una torna mentre l'altra avança. / El maluc no bota. Si puja o baixa, para.
+nota: No és treball específic de potència per a les sortides. La ràpida es prescriu amb tres dades a part: quants canvis per minut, si el peu recolza o rebota, i quin error fa parar.
+vcom: rapid = Planxa amb els braços estesos i un genoll endavant. / Canvia les cames seguit, l'una torna mentre l'altra avança. / La pelvis no bota i el pit no s'enfonsa entre els braços. Si passa, para.
 com: Planxa amb els braços estesos. / Porta un genoll cap al pit, a poc a poc. / Torna el peu enrere, recolza'l i llavors canvia.
 no: Rebotar amb el maluc amunt i avall.
 si: El maluc no canvia d'alçada.
@@ -623,10 +623,10 @@ req: tec! esquat controlat @esquat; tec! planxa inclinada amb bona línia @planx
 rel: pro burpee-sense-salt; com esquat
 cap: coor
 dosi: 1-2 x 4-5 rep/total des60
-nota: Enèrgic, sense flexió de braços ni salt final. Si la planxa encara no aguanta, es fa portant un peu i després l'altre.
-com: Doblega't i posa les mans al suport. / Porta els dos peus enrere alhora, amb força, fins a la planxa. / Torna amb els dos peus alhora i posa't dret.
+nota: Sense flexió de braços ni salt final. Primer el control, després la velocitat. Si la planxa encara no aguanta, es fa portant un peu i després l'altre.
+com: Doblega't i posa les mans planes al suport. / Porta els dos peus enrere alhora i frena a la planxa, amb el cos recte. / Torna amb els dos peus alhora, recolza'ls bé i posa't dret.
 no: Deixar caure el maluc quan els peus arriben enrere.
-si: Els dos peus arriben alhora i el cos queda recte.
+si: El suport no es mou i el cos arriba recte a la planxa.
 atura: Mareig, dolor de canell o quan el maluc cau en arribar.
 ang: De costat / En diagonal
 acc: entrenador
@@ -636,7 +636,7 @@ dec: Canviat per l'entrenador responsable el 31/12/2026. Nereu encara no ha vist
 nom: Burpee sense salt
 tip: Nova
 mira: esquat
-perque: El mateix encadenament amb les mans a terra. Els dos peus es mouen alhora, i no hi ha flexió de braços ni salt final.
+perque: El mateix encadenament amb les mans a terra. Els peus van i tornen amb passes alternes o amb un impuls dels dos alhora. S'acaba dret, sense flexió de braços ni salt final.
 pat: cos+esq+ant
 mov: maluc i genoll = flexió i extensió; espatlla = flexió i suport; columna = posició estable
 pla: sagital
@@ -656,14 +656,14 @@ sup: mans; dos peus, amb fase aèria curta
 obj: tec>act fr
 req: tec! burpee adaptat amb les transicions clares @burpee-adaptat; tec! planxa amb els braços estesos i bona línia @planxa-alta; ses! canells sense molèstia; mat! terra que no rellisca
 rel: reg burpee-adaptat; pro burpee-salt
-var: tecnic* = Enèrgic, amb una pausa curta a la planxa [1-2 x 4-5 rep/total des60] >tec act; continu = Encadenat, per a força-resistència. Només prescrit i amb el tècnic comprovat. Sense dosi pròpia >fr
+var: tecnic* = Amb una pausa curta a la planxa. Per començar, amb passes alternes. Després, els dos peus alhora i enèrgic [1-2 x 4-5 rep/total des60] >tec act; continu = Encadenat, per a força-resistència. Només prescrit i amb el tècnic comprovat. Sense dosi pròpia >fr
 vac: tecnic = entrenador 3; continu = prescriu 3
 cap: coor; tronc
 dosi: 1-2 x 4-5 rep/total des60
-nota: «Sense salt» vol dir sense el salt final. Els dos peus sí que se separen un moment de terra, alhora.
-com: Ajup-te i posa les mans a terra. / Porta els dos peus enrere alhora, amb força, fins a la planxa. / Recull els dos peus alhora i posa't dret.
-no: Portar un peu i després l'altre, o deixar caure el maluc.
-si: Els dos peus arriben alhora a una planxa de debò.
+nota: «Sense salt» vol dir sense el salt final: s'acaba dret, amb els peus a terra. L'animació ensenya els dos peus alhora. Amb passes alternes, primer un peu i després l'altre, també és correcte i serveix per començar.
+com: Ajup-te i posa les mans a terra. / Porta els dos peus enrere alhora, amb força, fins a la planxa. / Recull els dos peus alhora i posa't dret, sense saltar.
+no: Deixar caure el maluc o perdre la planxa per anar de pressa.
+si: El cos arriba recte a una planxa de debò.
 atura: Mareig, dolor de canell o d'esquena, o quan la planxa es perd.
 ang: De costat / En diagonal
 acc: entrenador
@@ -695,7 +695,7 @@ req: tec! burpee sense salt amb la planxa ben feta @burpee-sense-salt; tec! fren
 rel: reg burpee-sense-salt
 cap: coor
 dosi: prescrita rep/total des60-90
-nota: Cada repetició té una recepció de salt, i es compten. No es busca mai aterrar cansat. No es competeix per repeticions ni s'arriba a la fallada. No surt a l'activació abans de l'aigua.
+nota: No és treball específic de potència per a les sortides. Cada repetició té una recepció de salt, i es compten. No es busca mai aterrar cansat. No es competeix per repeticions ni s'arriba a la fallada. No surt a l'activació abans de l'aigua.
 com: Fes el burpee amb els dos peus alhora, fins a recollir-los. / Sense aturar-te, salta amunt amb tota la força i els braços amunt. / Aterra progressiu i tou, i frena abans del següent.
 no: Aterrar amb els genolls endins per anar més de pressa.
 si: L'última recepció és igual que la primera.
@@ -769,11 +769,10 @@ rel: com salt-vertical
 var: aprenentatge = Caixa molt baixa per aprendre a rebre i a baixar caminant. Objectiu tècnic >tec; explosiu* = Intenció de velocitat màxima i descans complet >pot
 vac: aprenentatge = prescriu 3; explosiu = prescriu 3
 cap: pot; ate
-tr: pot>sortida.impuls:2; pot>viratge.impuls:2
 dosi: prescrita contacte/total des120-180
-nota: L'alçada l'escriu l'entrenador per a cada nedador. Mai per edat ni per categoria. La caixa sola no garanteix un aterratge més segur ni menys càrrega.
+nota: No és treball específic de potència per a les sortides. L'alçada l'escriu l'entrenador per a cada nedador. Mai per edat ni per categoria. La caixa sola no garanteix un aterratge més segur ni menys càrrega.
 com: Peus a l'amplada del maluc, davant la caixa. / Salta i aterra tou, amb els dos peus sencers sobre la caixa. / Posa't dret i baixa caminant, un peu i després l'altre.
-no: Encongir els genolls per arribar a una caixa massa alta.
+no: Buscar més alçada encongint els genolls o aterrant sense control.
 si: Els peus sencers hi caben i et quedes quiet.
 atura: Si toques la vora, dubtes o el salt empitjora.
 ang: De costat / En diagonal

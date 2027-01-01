@@ -7,6 +7,7 @@ for(const f of fs.readdirSync(path.join(R,'nedadors/3d')).filter(f=>f.startsWith
 a.equal(V.FIRMES.length,0);for(const id of Object.keys(D.PETJADES)){a(!V.validada(id),id);a(V.estat(id).every(x=>x.e==='pendent'||x.e==='no'),id)}
 // El reglament només es revisa als estils i a les habilitats.
 a.equal(V.estat('esquat').find(x=>x.k==='reglament').e,'no');a.equal(V.estat('estil-crol').find(x=>x.k==='reglament').e,'pendent');
+for(const i of['alineacio','batuda','fletxa','impuls','rotacio']){const x=V.estat('aigua-'+i).find(x=>x.k==='reglament');a.equal(x.e,'no');a.match(x.txt,/habilitat bàsica a l'aigua/);a(!/en sec/.test(x.txt))}
 // Una firma val per a una sola validació, demana totes les persones que toquen i cau si el dibuix canvia.
 const h=D.PETJADES.esquat,f=(k,qui,o={})=>({quan:'2027-01-01',qui,id:'esquat',k,h,ok:true,...o}),e=(F,k)=>V.estat('esquat',F).find(x=>x.k===k);
 a.equal(e([f('anatomia','nereu')],'anatomia').e,'fet');a.equal(e([f('anatomia','nereu')],'biomecanica').e,'pendent');a.equal(e([f('anatomia','entrenador')],'anatomia').e,'pendent','la firma de qui no toca no val');

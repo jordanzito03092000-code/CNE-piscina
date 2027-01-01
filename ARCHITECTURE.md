@@ -230,7 +230,7 @@ Ordre dels fitxers SQL: `supabase` → `exercicis-prod` → `assistencia` → `p
 |---|---|---|
 | Càlculs | `scripts/test-*.cjs` | Cada motor, els criteris i que no hi hagi dades de nedadors |
 | Permisos | `scripts/test-*.sql` | Qui pot llegir i escriure cada taula, aplicar i desfer |
-| Navegador | `scripts/e2e/` | Privacitat, sincronització, capacitat d'una temporada, del pla al directe i a la llista, seguiment i text maliciós, amb les dues apps |
+| Navegador | `scripts/e2e/` | Privacitat, sincronització, capacitat d'una temporada, del pla al directe i a la llista, seguiment i text maliciós, connexió dolenta (`xarxa.cjs`) i permisos de cada compte a totes les taules i funcions (`permisos.cjs`), amb les dues apps |
 
 ## Nereu amb model extern
 

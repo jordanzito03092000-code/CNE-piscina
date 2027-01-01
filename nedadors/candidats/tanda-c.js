@@ -67,12 +67,12 @@ req: tec! rem amb goma i les dues mans, controlat @rem-goma; ses! cap molèstia 
 rel: reg rem-goma; com antirotacio; com rem-invertit; com rem-inclinat
 var: goma* = Dret, amb goma [2 x 6-8 rep/braç des60]; pes = Amb un pes i l'altra mà en un suport. El pes el tria l'entrenador
 vac: goma = entrenador 2; pes = prescriu 2
-vcom: pes = Una mà al suport, esquena llarga i pes a l'altra mà. / Porta el colze enrere, a prop de les costelles. / Torna a poc a poc fins a estirar el braç.
+vcom: pes = Una mà al suport, esquena llarga i pes a l'altra mà. / Porta el colze enrere, a prop de les costelles: l'omòplat acompanya el braç. / Torna a poc a poc fins a estirar el braç.
 cap: ftra; rot
 tr: ftra>crol.traccio:3; rot>crol.rotacio:3
 dosi: 2 x 6-8 rep/braç des60
 nota: Semblar-se a un braç de crol no fa que hi passi. És força general.
-com: De cara a l'ancoratge, goma en una mà i peus ferms. / Porta el colze enrere, a prop de les costelles. / Torna a poc a poc, sense que el pit giri.
+com: De cara a l'ancoratge, goma en una mà i peus ferms. / Porta el colze enrere, a prop de les costelles: l'omòplat acompanya el braç. / Torna a poc a poc, sense que el pit giri.
 no: Girar el tronc per acabar l'estirada.
 si: El pit mira endavant tota l'estona.
 atura: Dolor d'espatlla, de colze o d'esquena.
