@@ -14,7 +14,7 @@ const NOMS=['Ona Fictícia','Biel Inventat','Carla Exemple'],H='00000000-0000-00
   const magatzem=p=>p.evaluate(()=>JSON.stringify(localStorage)+JSON.stringify(sessionStorage));
   const net=(t,q)=>{for(const n of NOMS)assert(!t.includes(n),`${q}: hi surt «${n}»`);for(const k of ['ona-f','biel-i','carla-e'])assert(!t.includes(k),`${q}: hi surt la clau ${k}`)};
   // Espera que arribi una dada al mòbil: en un ordinador lent, un temps fix no n'hi ha prou.
-  const arriba=(p,k)=>p.waitForFunction(k=>JSON.stringify(localStorage).includes(k)&&NUVOL.estat==='ok',k,{timeout:30000}).then(()=>p.waitForTimeout(300));
+  const arriba=(p,k)=>p.waitForFunction(k=>(localStorage.getItem('cne-privat-v1')||'').includes(k)&&NUVOL.estat==='ok',k,{timeout:30000}).then(()=>p.waitForTimeout(300));
   const entra=async(p,m)=>{await p.evaluate(()=>{location.hash='#inici'});await p.click('#settingsBtn');await p.fill('#nsEmail',m);await p.fill('#nsPass','contrasenya1');await Promise.all([p.waitForNavigation(),p.click('#nsForm button')]);await p.waitForFunction(()=>typeof NUVOL!=='undefined');await p.waitForTimeout(3600)};
   // 1
   let p=await obre();net(await text(p)+await magatzem(p),'sense compte');
