@@ -28,6 +28,8 @@
   'velocitat.fatiga':{n:'Repeticions mínimes per descriure la caiguda en velocitat sota fatiga',v:{reps:3},font:'proposta de l’app. No hi ha cap llindar de caiguda: falten dades del club'},
   'sessio.topalls':{n:'Metres intensos màxims per sessió i edat',v:{RP:[0,0,500,800,1000,1000],VO2:[0,0,0,900,1200,1200],VEL:[250,300,400,500,500,500],AEI:[0,0,900,1500,2000,2000]},font:'proposta de l’app'},
   'sessio.carrils':{n:'Diferència de ritme màxima dins d’un carril',v:1.07,font:'proposta de l’app'},
+  // Segons d'explicació i correcció per sèrie principal i categoria. entre: segons entre nedadors d'un carril; un: quan surten d'un en un. carrer: nedadors per carril si no se sap. nivell: quant més de temps demana cada grup.
+  'sessio.temps':{n:'Temps que no és nedar: explicacions, correccions i sortides, i quant hi afegeix el nivell del grup',v:{explica:[60,60,45,30,30,30],entre:5,un:10,carrer:6,nivell:{solt:.9,mig:1,apren:1.2}},font:'proposta de l’app'},
   'sessio.minuts':{n:'Durada de referència de la sessió segons l’edat',v:[60,60,75,105,105,105],font:'proposta de l’app'},
   'sessio.prova':{n:'Quines sessions van bé per a cada prova',a:['shared/propostes.js','PLA'],font:'proposta de l’app'},
   // ——— Planificació ———
@@ -77,7 +79,7 @@
   {n:'Propostes de reajustament',t:'Han de dir els fets i d’on surten, l’objectiu afectat, la interpretació, el que falta, l’alternativa si es justifica, les conseqüències i els límits. Decideix l’entrenador. Si falten dades, no són compatibles o no hi ha criteri aprovat, no es proposa res. Cap compensació automàtica de volum ni diagnòstic de fatiga.'}],
  fonts:['ravé-2021','bergeron-2015']};
  // Quins criteris hi ha darrere de cada recomanació que surt a la pantalla.
- const US={sessio:['zones.factors','zones.curtes','sessio.metres_minut','sessio.recuperacio','sessio.velocitat','velocitat.fatiga','sessio.topalls','sessio.carrils','sessio.prova'],pla:['pla.progressio','pla.afinament','pla.zones','pla.duresa','pla.cicles'],
+ const US={sessio:['zones.factors','zones.curtes','sessio.metres_minut','sessio.temps','sessio.recuperacio','sessio.velocitat','velocitat.fatiga','sessio.topalls','sessio.carrils','sessio.prova'],pla:['pla.progressio','pla.afinament','pla.zones','pla.duresa','pla.cicles'],
   tests:['tests.marge','tests.repeticio','tests.cicle','tests.sortides'],proves:['comp.aprop','comp.cami','comp.proves'],nereu:['nereu.lectura','sessio.prova']};
  const fixa=o=>{if(o&&typeof o==='object'){Object.values(o).forEach(fixa);Object.freeze(o)}return o};fixa(L);fixa(US);fixa(REGISTRE);fixa(PLANIFICACIO);fixa(FONTS);
  const cal=id=>{if(!Object.hasOwn(L,id))throw new Error('criteri desconegut: '+id);return L[id]};

@@ -2,6 +2,15 @@
 
 Els canvis que veuen els usuaris també són a `shared/novetats.js`.
 
+## Sense publicar · Condicions de Nereu sobre la Lliga Base
+
+Dictamen favorable amb condicions. Pendent de l'autorització de l'entrenador responsable. Sense canvis a Supabase.
+
+- Sis entrenaments de prebenjamí i benjamí porten les condicions de seguretat escrites. La tombarella se separa del viratge de braça, la papallona es pot acabar en crol i «Sortides i 15 metres» passa a dir-se «Sortides i transició a la superfície».
+- Cap entrenament generat demana un mínim de batecs sota l'aigua.
+- «Hi cap en el temps?»: estima nedar, descansar, explicar i esperar segons el nivell del grup. Si no hi cap, diu què deixar sense tocar l'objectiu ni els descansos. Ja no es diu que uns metres són massa per a una categoria. Criteri nou `sessio.temps`, sense validar. Les sessions proposades compten el mateix temps.
+- La fitxa separa la demanda global de la de cada sèrie i no diu «lleugera» pel tipus de sessió.
+
 ## 2027-01-02 · Lliga Base amb respiració lliure
 
 Publicat amb l'autorització de l'entrenador responsable. Sense canvis a Supabase.
