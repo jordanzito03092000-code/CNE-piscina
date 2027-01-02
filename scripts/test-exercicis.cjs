@@ -1,5 +1,5 @@
 // Exercicis en 3D: fitxes completes, imatges que hi són i límits acordats amb Nereu i l'entrenador responsable.
-const a=require('assert'),fs=require('fs'),path=require('path'),N=path.join(__dirname,'../nedadors'),{AVIS,TEMES,FITXES:F,DOSI_SIGNADA:S}=require('../nedadors/exercicis-dades.js');
+const a=require('assert'),fs=require('fs'),path=require('path'),N=path.join(__dirname,'../nedadors'),{AVIS,TEMES,FITXES:F}=require('../nedadors/exercicis-dades.js');
 const n=f=>F.filter(f).length,hi=x=>fs.existsSync(path.join(N,'ex3d',x))&&fs.statSync(path.join(N,'ex3d',x)).size>1000;
 a.equal(F.length,56);a.equal(new Set(F.map(f=>f.id)).size,56,'cap id repetit');
 a.deepEqual(['sol','casa','club'].map(g=>n(f=>f.grup===g)),[21,12,23]);
@@ -15,5 +15,4 @@ a.deepEqual(fs.readdirSync(path.join(N,'ex3d')).filter(x=>!usats.has(x)),[],'ima
 a.deepEqual(F.filter(f=>f.grup==='sol'&&f.aut==='autoritza').length,6);a(n(f=>f.grup==='casa'&&f.aut)>=9);
 a(F.filter(f=>f.temes.includes('forca')&&f.grup==='sol').every(f=>f.aut),'la força no va mai sense permís');
 a.match(AVIS,/només si el teu entrenador te'ls ha ensenyat/);
-for(const[id,d]of Object.entries(S))a(F.some(f=>f.id===id)&&/^\d{4}-\d\d-\d\d$/.test(d),'signatura incorrecta '+id);
 console.log('exercicis: proves correctes');

@@ -18,7 +18,7 @@ Branca `consolidacio-p0`. **No publicada.** Necessita `nedadors/concurrencia.sql
 - Objectius actius: es veuen tots, també a partir del tercer. El nedador se'n pot posar un en una prova que no ha nedat mai, sense cap marca inventada.
 - Preparar la setmana: si es canvia una proposta, les següents es tornen a calcular. Les que ha triat l'entrenador i els entrenaments ja posats no canvien.
 - Mínimes: cada normativa diu última consulta correcta, últim intent i resultat, versió del document i revisió humana. Un intent fallit no invalida les mínimes, però es veu.
-- Exercicis: sense la signatura de l'entrenador, el nedador hi llegeix «Te la diu l'entrenador».
+- Exercicis: sense la signatura de l'entrenador, el nedador hi llegeix «T'ho diu l'entrenador».
 - Tests: es diu la diferència mesurada, sense «millora» ni «empitjora».
 - Textos: les zones ja no s'expliquen com a llindars fisiològics, la velocitat crítica és una estimació i menys braçades no vol dir menys energia.
 - Publicació: qualsevol branca passa les proves. A `main`, el codi no es publica amb proves fallides, amb un control crític pendent a `controls.json` o sense autorització. Cal activar-ho a la configuració de GitHub.
@@ -31,6 +31,74 @@ Dictamen de Nereu del 2/1/2027: d'acord amb condicions. Falta l'autorització de
 - Si no hi cap: cada sèrie és essencial, complementària o opcional, i l'entrenador ho canvia. Tres sortides (menys repeticions, bloc complementari més curt, ajornar una tasca), cadascuna amb els minuts i els metres. L'escalfament, la calma, els descansos i l'essencial no es toquen. Res no canvia sense un toc.
 - Demanda prevista i percebuda: registre voluntari de l'entrenador en quatre dimensions (metabòlica, neuromuscular, tècnica i coordinativa, mental i atencional). No se sumen, no donen cap nota i no canvien cap càrrega. No surt a CNE Nedadors.
 - La fitxa diu la demanda de cada sèrie i no diu «lleugera» pel tipus de sessió. Ja no es diu que uns metres són massa per a una categoria.
+
+## En branca, sense publicar · Metodologia CNE, setena entrega
+
+Pendent de Nereu i de l'entrenador responsable. Sense canvis a Supabase, als ritmes, a les zones ni als criteris.
+
+- Unitat nova, «Competició» per a l'entrenador i «Cada prova és diferent» per a nedadors i famílies: distància, estil, repartiment de l'esforç, energia de cada prova, preparació, entre proves, individualització i anàlisi. Disset fitxes, cinc casos i vint-i-una fonts.
+- «Una prova, per dins»: tria distància i estil i diu què la decideix, on s'escapa i què preguntar després. No diu cap ritme ni afegeix cap tasca al pla.
+- Ajustos pel dictamen del LAB v2.3: a Rendiment, millor marca, diferència, tendència i canvi més gran del que balla són quatre coses separades; a Planificació, maneres d'afinar per triar, i la prioritat A, B o C només orienta; una referència de càrrega diu si és per logística o per criteri.
+- «El meu pla de cursa» per als nedadors: una idea per a cada tros. Sense temps i sense desar-ho.
+
+## En branca, sense publicar · Metodologia CNE, sisena entrega
+
+Pendent de Nereu, de l'entrenador responsable i del professional sanitari que toqui. Sense canvis a Supabase, a «Com estàs» ni als criteris. No es recull cap dada de salut.
+
+- Unitat nova, «Salut» per a l'entrenador i «Cuidar-me per nedar i per viure» per a nedadors i famílies: son, aigua, menjar, malaltia, creixement, regla, dolor, benestar i intimitat. Quinze fitxes, cinc casos i vint-i-sis fonts. Cada fitxa diu quin professional l'ha de revisar.
+- «Què faig si…»: dotze senyals, cadascun amb una sola resposta. Diu què fer, no què té. Els greus porten al 112.
+- «Quan hauria d'apagar el llum?»: resta les hores de son recomanades de l'hora de llevar-se. No pregunta quant s'ha dormit.
+
+## En branca, sense publicar · Metodologia CNE, cinquena entrega
+
+Pendent de Nereu i de l'entrenador responsable. Sense canvis a Supabase, als ritmes, a les zones ni als criteris.
+
+- Unitat nova, «Rendiment» per a l'entrenador i «Entendre els meus temps» per a nedadors i famílies: mesurar bé, la cursa tros a tros i l'evolució al llarg dels mesos. Catorze fitxes, set preguntes amb la prova que les respon, cinc casos i disset fonts.
+- «Llegir uns parcials» i «Quant pesa un error del dit»: descriuen i prou. Cap llindar de millora, cap predicció i cap puntuació. No es desa res.
+- «Va lligat amb»: cada fitxa de la metodologia porta a les que l'expliquen o la continuen, de la capacitat a l'aigua i de l'aigua a com es mesura.
+
+## En branca, sense publicar · Metodologia CNE, quarta entrega
+
+Aplica el dictamen de Nereu sobre la tercera, que és favorable amb correccions i no autoritza el desplegament. Sense canvis a Supabase, als ritmes, a les zones ni als criteris.
+
+- Unitat nova, «Planificació» per a l'entrenador i «Com es progressa» per a nedadors i famílies: camí de molts anys, temporada, setmana i decisió. Quinze fitxes, cinc casos sencers, un mapa per etapes i vint-i-tres fonts.
+- «Dues marques, una diferència»: només la diferència observada, en segons i en percentatge, i què cal mirar abans de dir-ne millora. Sense llindars.
+- Correccions del dictamen sobre aquesta entrega: fora els marges del 2 % i del 3,9 %, els percentatges d'afinament i «sense fatiga no hi ha estímul». Vacances, malaltia i lesió, separades. Cap model de periodització es dona per millor.
+- Els nedadors hi veuen com es progressa, mai cap sessió ni cap pla.
+- Estructura comuna: capacitat física, moviment corporal, habilitat aquàtica, intervenció tècnica, indicador observable i contrast individual.
+- «Ha funcionat la correcció?»: separa el que s'observa, les causes, el que es prova, la resposta del moment i el que es manté.
+- Laboratori en 3D: «Cap on empeny» passa a dir-se «Com es mou i s'orienta», amb capes independents de moviment, superfície, alineació i propulsió conceptual. Cap no és una mesura.
+- Matisos a les vint-i-quatre fitxes de biomecànica i indicadors prioritaris a les nou habilitats.
+
+## En branca, sense publicar · Metodologia CNE, tercera entrega
+
+Pendent de Nereu i de l'entrenador responsable. Sense canvis a Supabase, als ritmes, a les zones ni als criteris.
+
+- Unitat nova, «Biomecànica», a les dues apps: resistència, propulsió, coordinació, freqüència i distància per cicle, els quatre estils, sortida, viratge, arribada, ondulació i diferències entre nedadors. Vint-i-quatre fitxes per a l'entrenador, cadascuna amb què volem, per què, com ho entrenem, com ho observem i com sabem si funciona, tres nivells per als nedadors i una pàgina per a les famílies.
+- Visualitzacions noves: el forat que obre el cos, les tres maneres de frenar, la velocitat al quadrat, freqüència per distància i l'ona del tronc als peus, estirat i dret, amb cinc errors.
+- «Comptar sense enganyar-se»: dos trams comparats amb metres, segons i cicles. No desa res.
+- Textos que donaven a entendre que menys braçades és més eficiència, corregits a les propostes d'entrenament i al model tècnic.
+- Força reactiva: quatre objectius i dosi de familiarització segons el dictamen de Nereu sobre la segona entrega. Fitxes corregides, sense ordre obligatori, i l'impuls amb frenada en dues variants.
+- «Del problema a la resposta»: nou habilitats, cadascuna amb vuit passos, de l'error a la tasca i a com comprovar-ho. També s'hi entra des de la planificació. No crea cap sessió.
+- Laboratori en 3D: «Cap on empeny» dibuixa direccions il·lustratives, sense cap mesura, i cada error porta què provar, una altra causa possible i la fitxa.
+- Textos d'energia, força, mental, aprenentatge i protecció corregits amb el dictamen sobre la segona entrega.
+
+## En branca, sense publicar · Metodologia CNE, segona entrega
+
+Aplica el dictamen de Nereu sobre la primera, que és conceptual i condicionat. Sense canvis a Supabase, als ritmes, a les zones ni als criteris. Res no està validat.
+
+- Correccions: fisiologia (sistemes simultanis, velocitat i potència separades, llindars que no són el mateix, sense temps de recuperació universals), física (cadena exercici, capacitat, habilitat i indicador) i mental (catorze fitxes i protecció dels menors).
+- Cada afirmació diu de quin tipus és: evidència, justificació, criteri del CNE, hipòtesi o observació. Cada font diu amb qui es va fer i si es pot aplicar a nedadors menors.
+- Unitat nova, «Aprendre tècnica», a les dues apps: aprenentatge motor i pedagogia. Per a l'entrenador, també «Del problema a la tasca» i les consignes segons edat.
+- Quatre fitxes de força reactiva i frenada, només per a entrenadors i per validar (`tanda-e.js`).
+
+## En branca, sense publicar · Metodologia CNE
+
+Textos pendents de Nereu i de l'entrenador responsable. Sense canvis a Supabase, al pla, als ritmes, als criteris ni al catàleg d'exercicis.
+
+- CNE Piscina, a Entrenaments: «Metodologia CNE», amb tres unitats. Fitxes, exemples per a la piscina, versió dels nedadors i de les famílies, com saber si s'ha après, i fonts amb els seus límits.
+- CNE Nedadors, a Aprèn: tres temes nous amb tres nivells, una cosa per tocar i preguntes sense nota. A «Per a la família», tres pàgines noves.
+- No es desa res i no es puntua ningú.
 
 ## 2027-01-02 · Condicions de Nereu sobre la Lliga Base
 

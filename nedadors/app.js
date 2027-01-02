@@ -106,7 +106,7 @@ async function start(){
  else{$('navSw').hidden=false;$('navCo').hidden=true;await loadSwimmer();go('inici');let vista=false;try{vista=!!localStorage.getItem('cne-ned-intro-'+p.id)}catch(e){}maybeIntro();avisa(!vista)}
 }
 
-function obreCopia(c){S.me=c.me;S.sense=true;show('app');$('navSw').hidden=false;$('navCo').hidden=true;S.conv=c.conv||[];S.cinfo=c.cinfo||{};S.convError=!Array.isArray(c.conv);posaNedador(c.sync,c.prof);S.goals=c.goals||{};S.fb=[];Exercicis.nedador({petits:S.petits});renderSwimmer();go('inici');toast('Sense connexió: veus l\'última còpia de la teva fitxa.')}
+function obreCopia(c){S.me=c.me;S.sense=true;show('app');$('navSw').hidden=false;$('navCo').hidden=true;S.conv=c.conv||[];S.cinfo=c.cinfo||{};S.convError=!Array.isArray(c.conv);posaNedador(c.sync,c.prof);S.goals=c.goals||{};S.fb=[];Aprendre.nedador({petits:S.petits,nivell:S.nivell});Exercicis.nedador({petits:S.petits});renderSwimmer();go('inici');toast('Sense connexió: veus l\'última còpia de la teva fitxa.')}
 addEventListener('online',()=>{if(S.sense){S.sense=false;start()}});
 
 // ══ NEDADOR ══
@@ -120,7 +120,9 @@ async function loadSwimmer(){const p=S.me;
  const cp=copia();// Si una crida no arriba, val l'última còpia d'aquest mateix compte: sense any de naixement no se sap quins exercicis són per a la seva edat.
  const meva=cp?.me?.id===p.id?cp:null,sync=sy.error?meva?.sync:sy.data,prof=pr.error?meva?.prof:pr.data;S.profErr=!!pr.error;S.convError=!!cv.error&&!cvFalta(cv.error);S.conv=S.convError?(cp?.me?.id===p.id?cp.conv||[]:[]):cv.data||[];S.cinfo=ci||(cp?.me?.id===p.id?cp.cinfo:null)||{};
  posaNedador(sync,prof);
- Exercicis.nedador({petits:S.petits});
+ // L'exercici assignat necessita preparacio.sql, que encara no és a producció: sense CNE_PREP no es demana.
+ const prep=window.CNE_PREP?await sb.rpc('my_prep'):null;
+ Aprendre.nedador({petits:S.petits,nivell:S.nivell,pla:prep?.data});Exercicis.nedador({petits:S.petits});
  const[f,g]=await Promise.all([sb.from('feedback').select('*').eq('user_id',p.id).gte('day',daysAgo(60)).order('day'),sb.from('goals').select('*').eq('user_id',p.id)]);
  S.fb=f.data||[];S.goals=Object.fromEntries((g.data||[]).map(x=>[x.event,+x.time]));
  desaCopia(!pr.error&&!sy.error&&!g.error);renderSwimmer()}
