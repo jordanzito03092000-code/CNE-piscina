@@ -2,6 +2,20 @@
 
 Els canvis que veuen els usuaris també són a `shared/novetats.js`.
 
+## En branca, sense publicar · Dictàmens de les metodologies 5, 6 i 7 i del LAB v2.4 (`metodologia-dictamen-567`)
+
+Surt de `direccio-esportiva`. Sense canvis a Supabase ni als identificadors de les fitxes. Pendent de Nereu, de l'entrenador responsable i, la part de salut, dels professionals que toqui.
+
+- Mesures: quatre conceptes separats. L'app ja no diu que un canvi supera la variabilitat del nedador. Ensenya les marques, la direcció de les tres últimes i, amb vuit, la dispersió, sense classificar ningú. També a les respostes de Nereu. `shared/diferencia.js`.
+- Set protocols amb variable, prerequisits, condicions, mètode, invalidació, repeticions, lectura i decisió. Quatre porten als tests que l'app ja tenia i els altres tres són nous, pendents de provar a la piscina.
+- Cada enllaç entre fitxes diu quina mena de relació és, i els delicats porten un matís. Cap no és causal.
+- Parcials, transferència del sec a l'aigua, velocitat crítica, sortides i viratges, corregits.
+- Salut: «Què faig si…» refeta i marcada com a no validada, a un toc des de qualsevol unitat. Ofegament i lesió de coll, a part. L'absència de regla no atura ningú.
+- Descans: un dia per setmana sense esport organitzat i desconnexions durant l'any, sense cap comptador.
+- Competició: etapes flexibles en lloc de categories, competències per al 200 papallona, consignes per estil i fase, i energia només per a crol simulat.
+- Anàlisi per prova, a la fitxa del nedador: ajunta el que ja hi ha i diu què falta. No desa res ni puntua. `shared/analisi.js`.
+- Visor tècnic: un carril per segment amb una ratlla que segueix el moviment. En tocar un tros, s'hi atura.
+
 ## En branca, sense publicar · El fil de la temporada (`direccio-esportiva`)
 
 Primera peça del sistema de direcció esportiva. Només CNE Piscina. Sense canvis a Supabase, als ritmes, a les zones, a les càrregues ni als criteris. Pendent de Nereu i de l'entrenador responsable.

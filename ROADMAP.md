@@ -42,6 +42,9 @@ Coneixement aplicable, amb el mateix contingut per a entrenadors, nedadors i fam
 - [x] Unitat de salut, recuperació i desenvolupament integral (2/1/2027); pendent de dictamen
 - [ ] Revisió de la unitat de salut per professionals: metge, nutricionista, psicòleg i fisioterapeuta
 - [x] Unitat d'especificitat competitiva (2/1/2027); pendent de dictamen
+- [x] Correccions dels dictàmens sobre les entregues cinquena, sisena i setena i del LAB v2.4 (2/1/2027); pendents que Nereu les confirmi
+- [ ] Model 3D de les arribades
+- [ ] Decidir si es desen els cicles comptats: és una dada nova de menors
 - [ ] El club ha de dir qui és el referent de protecció dels menors, el circuit i la confidencialitat
 
 ## 2c. Direcció esportiva

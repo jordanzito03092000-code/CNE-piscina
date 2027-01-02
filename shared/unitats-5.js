@@ -29,7 +29,7 @@
   ['arribada','Arribada','Els últims metres, fins a tocar.','Has nedat fins a la paret o has parat una mica abans?','He mantingut el que feia fins a tocar?']];
  // Dues curses inventades de 100 metres, en piscina de 25, amb el mateix temps final. Parcials de 25, en segons.
  const CURSES=[['a','Cursa A',[14.4,16.2,17.1,17.5],'Surt molt ràpida i cada tros li costa més.'],['b','Cursa B',[15.1,16.5,16.9,16.7],'Surt una mica més tranquil·la i l\'últim tros encara el manté.']];
- const CURSA_TXT={2:'Mateix temps final i dos camins diferents. El número del marcador no t\'ho diu.',3:'El primer tros sempre surt més ràpid, perquè hi ha la sortida. Per això no es compara amb els altres. I una cursa no diu quin camí t\'anirà millor: s\'ha de provar.'};
+ const CURSA_TXT={2:'Mateix temps final i dos camins diferents. El número del marcador no t\'ho diu.',3:'El primer parcial inclou la sortida. Es pot utilitzar per descriure el repartiment de la cursa, però no representa les mateixes condicions de nado que els altres. I una cursa no diu quin camí t\'anirà millor: s\'ha de provar.'};
  U.NED.push({id:'rend',t:'Entendre els meus temps',s:'Què diu un número i què no.',ico:'crono',vis:'trossos',
   n:{1:{idea:'Una cursa té trossos. A cada tros hi pots aprendre una cosa.',
     p:['Sortir, nedar, girar i arribar.','El temps diu quant has trigat. No diu com has nedat.','Mira\'t a tu, no el carril del costat.'],

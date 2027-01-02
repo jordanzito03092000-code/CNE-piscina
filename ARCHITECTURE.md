@@ -37,7 +37,8 @@ Els mòduls de `shared/` funcionen igual al navegador i a Node. Per això es pro
 | `calendari-tests` | Quin test i quin dia, segons els cicles i les competicions |
 | `afinament` | Estratègies d'afinament i què ha decidit l'entrenador a cada competició (`p.af`). Cap xifra |
 | `referencies` | Què hi cap per horari i què recomana l'entrenador al grup (`p.rf`) |
-| `diferencia` | Millor marca, diferència, tendència i variació pròpia |
+| `diferencia` | Millor marca, diferència, direcció de les tres últimes i dispersió. Cap judici |
+| `analisi` | Anàlisi individual d'una prova amb dades que ja hi ha, i què falta |
 | `calendari-proves` | Competicions obertes i proves que accepta el servidor (`comp_calendari`) |
 | `plan` | Cicles, setmanes, afinament, metres i zones reals del dia, previst i fet |
 | `sessions`, `proves`, `propostes` | Munten i comproven sessions, per dia o per prova |

@@ -69,8 +69,8 @@
   pregunta:'Quina cosa et surt ara que al setembre no et sortia?',parla:'Si fa dues setmanes o més que està cansat, dorm malament, ha perdut les ganes o es posa malalt sovint, parleu amb l\'entrenador i amb el metge. No cal esperar tant si hi ha dolor o alguna cosa us preocupa.',f:['varietat24','junior19','consistent00','son16']});
  // ——— Dues marques ——— Només la diferència observada. Cap llindar: el dictamen de Nereu del 2/1/2027 va treure els del 2 % i del 3,9 %, perquè una mitjana de grup no decideix si una persona ha canviat.
  const dif=({a,b})=>a>0&&b>0?{s:Math.round((a-b)*100)/100,d:(a-b)/a}:null;
- const CANVI={no:'És el que ha passat entre aquests dos temps. No diu si el nedador ha canviat ni per què.',
-  p:['Són la mateixa prova, la mateixa piscina i el mateix cronometratge?','Compares amb un temps habitual o amb la seva millor marca? La millor sol ser un dia molt bo, i després costa repetir-la.','Torna a sortir en una altra cursa o en un altre test?','Hi ha alguna altra cosa que hi encaixi: un parcial, un viratge, la freqüència, com ho explica?'],
+ const CANVI={no:'Una millor marca nova és una millora de la marca registrada, però no demostra una adaptació fisiològica ni identifica la seva causa.',
+  p:['Són la mateixa prova, la mateixa piscina i el mateix cronometratge?','Són oficials i estan confirmades?','Quant temps ha passat entre una i l\'altra?','Han canviat les condicions: entrenament, descans, competició, material?','Compares amb un temps habitual o amb la seva millor marca? La millor sol ser un dia molt bo, i després costa repetir-la.','Torna a sortir en una altra cursa o en un altre test?','Hi ha alguna altra cosa que hi encaixi: un parcial, un viratge, la freqüència, com ho explica?','Podria ser error de mesura, que ja coneix el test o que l\'ha nedat d\'una altra manera?'],
   ma:'Cronometrat a mà, l\'error del dit també hi és. En distàncies curtes pot ser tan gran com la diferència.'};
  Object.assign(U,{CAMI,DIES,dif,CANVI});
  if(typeof module!=='undefined'&&module.exports)module.exports=U;
