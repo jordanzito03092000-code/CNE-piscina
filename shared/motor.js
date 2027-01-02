@@ -26,6 +26,7 @@
   rit:{con:['Surt al teu ritme, no al del costat'],men:'rutina',bio:['La tècnica que farà servir a la prova, al ritme de la prova.','aigua|ritmes'],ren:['Parcials comparats amb el ritme que us havíeu marcat abans de començar.','rend|parcials'],pl:'Quan s’acosta la competició que orienta el cicle. Abans, trams curts.'},
   efi:{con:['Una cosa, i mira si surt sola'],men:'concentracio',bio:['Mateixa velocitat amb menys cost, o més velocitat amb el mateix. No és només fer menys braçades.','aigua|eficiencia'],ren:['Braçades i temps junts, al mateix ritme.','rend|cicle'],pl:SUAU},
   for:{con:['Bona forma a cada repetició'],men:'motivacio',bio:['Quin gest de l’aigua podria rebre aquesta força.','forca|coor'],ren:['L’indicador en sec i el de l’aigua, per separat. Que millorin tots dos no diu que un sigui la causa de l’altre.','rend|transferencia'],pl:'Mira quina aigua té el mateix dia i l’endemà.'},
+  pot:{con:['Ràpid i net, i descansa'],men:'concentracio',bio:['Quin gest de l’aigua podria rebre aquesta potència.','forca|pot'],ren:['L’indicador en sec i el de l’aigua, per separat.','rend|transferencia'],pl:'Amb el cos descansat. Que no tregui qualitat a la velocitat de l’aigua.'},
   rec:{con:['Neda fluix i a gust'],men:'nervis',bio:['Nedar còmode, sense perdre la sensació de l’aigua.','aigua|posicio'],ren:['Com arriben a la sessió següent. Pregunta-ho, no ho dedueixis.','energia|recuperacio'],pl:'Després del que més ha costat. De vegades, el millor és no nedar.'}};
  // Com entra la part mental dins de la sessió, sense afegir-hi cap bloc ni cap nota.
  const INT={concentracio:'Abans de la sèrie, cadascú diu una sola cosa on posarà l’atenció.',objectius:'Cadascú es posa un objectiu que depengui d’ell, no del temps dels altres.',rutina:'Fan la seva rutina curta abans de la primera repetició bona.',nervis:'Una repetició com si fos la cursa, i parlar de què han notat.',visualitzar:'Uns segons per imaginar el gest abans de fer-lo.',errors:'Després d’un error, què faran diferent a la següent. Res més.',confianca:'Al final, cadascú diu una cosa que li ha sortit i com ho sap.',dialeg:'Trien la frase que es diran quan costi. Mai per tapar dolor.',motivacio:'Poden triar l’ordre o una de les tasques.',equip:'Per parelles: un mira i l’altre pregunta què ha vist.'};
@@ -33,7 +34,7 @@
  // mat: Set amb el material del grup, o null si no es coneix. nv: nivell de categoria del grup.
  function tasques(k,{mat=null,nv=null}={}){const q=TEC[k],l=q?q.tas.map(id=>X.E.find(e=>e.id===id)).filter(Boolean):X.E.filter(e=>(D.CAP[k]?.z||[]).includes(e.z));return l.filter(e=>nv==null||(e.nv||0)<=nv).map(e=>({id:e.id,n:e.nom,z:e.z,per:e.why,mat:e.mat||'',falta:!!(e.mat&&mat&&!mat.has(e.mat))}))}
  // Les set mirades. Cada una: [títol, text, enllaços [[text, fitxa]]].
- function mirades(k){const q=TEC[k]||CAPS[k];if(!q)return[];const c=D.CAP[k],fk=q.fk||(k==='for'?['fg','pot']:[]),tit=r=>D.fitxa(r)?.t||'Obre la fitxa',a=r=>[tit(r),r];
+ function mirades(k){const q=TEC[k]||CAPS[k];if(!q)return[];const c=D.CAP[k],fk=q.fk||(k==='for'?['fg']:k==='pot'?['pot']:[]),tit=r=>D.fitxa(r)?.t||'Obre la fitxa',a=r=>[tit(r),r];
   return[['Biomecànica',q.bio[0],[a(q.bio[1])]],
    ['Fisiologia',q.ef?q.ef[0]:'La zona és el que demanes, no el que el cos hi respon.',q.ef?[a(q.ef[1])]:c.aca.slice(0,2).map(x=>[...x])],
    ['Preparació física',fk.length?`${esTec(k)?'Opcional. Un error tècnic no demostra cap mancança física. Hi pot anar: ':''}${fk.map(x=>D.FIS[x].t.toLowerCase()).join(', ')}.${esTec(k)?' Només amb exercicis que ja teniu autoritzats.':''}`:'No cal afegir-hi físic per aquest objectiu.',[...fk.map(x=>a('forca|'+x)),...(q.pont?[['Com podria arribar a l’aigua','aigua|con-'+q.pont]]:[])]],
@@ -44,8 +45,8 @@
  // Una relació entre una cosa en sec i una d'aquàtica és una hipòtesi; la resta, ampliació.
  const tipus=r=>/con-/.test(r)?'Hipòtesi de transferència':'';
  // dies: el que dona la pantalla {d, st, z, t, dry, l}. Ordena els que encara són a temps i diu per què. No en tria cap.
- function dies(k,l,{exig=['AEI','VO2','RP','MRP','VEL']}={}){const q=TEC[k],c=D.CAP[k],zs=q?q.z:c?.z||[],cap=q?'svi':k;
-  return l.map((y,i)=>{if(!['pend','mig','conf'].includes(y.st))return null;const r=[];let n=0;if(zs.includes(y.z)){n+=2;r.push('el tipus de dia hi encaixa')}if(q?new RegExp(k.slice(0,6),'i').test(y.t||''):T.capsDia(y).includes(cap)){n+=2;r.push('ja hi era previst')}
+ function dies(k,l,{exig=['AEI','VO2','RP','MRP','VEL']}={}){const q=TEC[k],c=D.CAP[k],zs=q?q.z:c?.z||[];
+  return l.map((y,i)=>{if(!['pend','mig','conf'].includes(y.st))return null;const r=[];let n=0;if(zs.includes(y.z)){n+=2;r.push('el tipus de dia hi encaixa')}if(q?new RegExp(k.slice(0,6),'i').test(y.t||''):T.capsDia(y).includes(k)){n+=2;r.push('ja hi era previst')}
    if(y.l?.some(x=>x.c?.hab?.includes(k))){n+=2;r.push('l’entrenament posat ja en porta')}
    const ab=l[i-1];if(zs.includes('VEL')&&ab&&ab.st!=='desc'&&exig.includes(ab.z)&&PLAnext(ab.d,y.d)){n-=1;r.push('el dia abans és exigent')}
    if(y.st==='conf')r.push('ja té entrenament: no canvia');return{d:y.d,st:y.st,t:y.t||'',n,r}}).filter(Boolean).sort((a,b)=>b.n-a.n||(a.d<b.d?-1:1))}
@@ -53,7 +54,8 @@
  // L'objectiu d'una sessió: days[d].jor[n].ot = {h: objectiu, c: consigna, m: preparació mental, i: control}. Només el que ha triat l'entrenador.
  const MAX={c:60,i:80},net=q=>{const o={};if(existeix(q?.h))o.h=q.h;for(const f of['c','i']){const t=String(q?.[f]??'').trim().replace(/\s+/g,' ').slice(0,MAX[f]);if(t)o[f]=t}if(D.MEN[q?.m])o.m=q.m;return Object.keys(o).length?o:null};
  // Quines habilitats o capacitats compten com a previstes un dia amb objectiu triat: serveix per ordenar les propostes.
- const capDe=k=>!existeix(k)?[]:!TEC[k]?[k]:['Viratges','Sortides','Subaquàtic','Arribades'].includes(k)?['svi']:k==='Control del ritme'?['rit']:['efi'];
+ const DE_HAB={Viratges:['vir'],Arribades:['vir'],Sortides:['sor'],Subaquàtic:['ond'],'Posició del cos':['hid'],'Control del ritme':['rit']};
+ const capDe=k=>!existeix(k)?[]:!TEC[k]?[k]:DE_HAB[k]||['efi'];
  const api={TEC,CAPS,OBJ,INT,MAX,nom,esTec,existeix,tasques,mirades,tipus,dies,net,capDe};
  if(nod)module.exports=api;else root.MOTOR=api;
 })(typeof self!=='undefined'?self:this);

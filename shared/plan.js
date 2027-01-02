@@ -1,6 +1,6 @@
 // Planificació de temporada: càlculs purs (sense pantalla ni xarxa). Provats a scripts/test-plan.cjs.
 (function(root){
- const CR=typeof module!=='undefined'&&module.exports?require('./criteris.js'):root.CRITERIS,PR=CR.v('pla.progressio');
+ const CR=typeof module!=='undefined'&&module.exports?require('./criteris.js'):root.CRITERIS,PF=typeof module!=='undefined'&&module.exports?require('./pla-fisic.js'):root.PLA_FISIC,PR=CR.v('pla.progressio');
  const A=typeof module!=='undefined'&&module.exports?require('./assist.js'):root.ASSIST,{addDays:add,wd}=A;
  const num=s=>{const[y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)/864e5},diff=(a,b)=>num(b)-num(a);
  const monday=s=>add(s,-wd(s));
@@ -32,7 +32,7 @@
   const t=ab(d,1)?['Activació curta i sortides','RP','Mobilitat, 10 min']:ab(d,2)?['Recuperació i tècnica','AEL','']:TD[w.m.k][dies.length>4?n%5:Math.min(4,n)];
   const pes=k=>{const x=add(w.mon,k);return SH[k]*(cu(x)?0:ab(x,1)?.a.w?.65:ab(x,2)?.a.w?.9:1)},T=dies.reduce((s,k)=>s+pes(k),0)||1,z=o.z||t[1];
   const base=ctx.min(d)||p.min||90;
-  return{d,n,w,off:!!o.off,m:o.off?0:o.m??Math.round(w.km*10*pes(n)/T)*100,min:o.off?0:o.min??Math.round(base*Math.min(1,.62+.38*w.t)*(w.m.k==='transicio'?.6:1)/5)*5,z,r:o.r??ZR[z],t:o.t??t[0],dry:o.dry??t[2],lib:o.lib||null,ed:Object.keys(o).some(k=>!['ses','fo','jor'].includes(k))}}
+  return{d,n,w,off:!!o.off,m:o.off?0:o.m??Math.round(w.km*10*pes(n)/T)*100,min:o.off?0:o.min??Math.round(base*Math.min(1,.62+.38*w.t)*(w.m.k==='transicio'?.6:1)/5)*5,z,r:o.r??ZR[z],t:o.t??t[0],dry:o.dry??PF.text(w.m,n)??t[2],lib:o.lib||null,ed:Object.keys(o).some(k=>!['ses','fo','jor'].includes(k))}}
  // Pla i fet. fets: {dia:{m,min,no}}; m null = llista sense metres. Els dies sense dades queden fora dels dos costats.
  function compare(ds,fets,avui){const pas=ds.filter(x=>x.d<avui&&!x.off&&x.m!==0),ok=pas.filter(x=>fets[x.d]&&fets[x.d].m!=null);
   return{pm:ok.reduce((s,x)=>s+x.m,0),fm:ok.reduce((s,x)=>s+fets[x.d].m,0),n:ok.length,falten:pas.length-ok.length}}

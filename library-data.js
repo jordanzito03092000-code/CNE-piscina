@@ -123,7 +123,7 @@ cne:{t:'Metodologia del CNE (document de Nereu, versió 1.1)',tipus:'Club',u:'',
 
 // Entrenaments nous redactats per al CNE a partir de les fonts. Cap no és copiat d'un altre equip. Queden «per validar» fins que un entrenador els accepta.
 const NEW_LIBRARY=[
-{id:'nou-aei-200-jr',name:'10×200 a ritme sostingut',type:'AEI',style:'Lliure',cats:['Júnior','Absolut'],src:['nikitakis'],why:'Puja el ritme que es pot mantenir. El descans curt permet fer molts metres a la intensitat bona sense que es dispari.',text:`# Escalfament
+{id:'nou-aei-200-jr',name:'10×200 a ritme sostingut',type:'AEI',style:'Lliure',cats:['Júnior','Absolut'],src:['nikitakis'],why:'Puja el ritme que es pot mantenir. El descans, el ritme i la distància, junts, fan l’exigència. Ajusta’ls a cadascú.',text:`# Escalfament
 400 crol i esquena suau
 4x50 crol progressius r15"
 # Tècnica
@@ -172,7 +172,7 @@ const NEW_LIBRARY=[
 6x200 AEL crol r20" | Llarg i relaxat
 # Calma
 300 crol i esquena suau`},
-{id:'nou-rp-50x200',name:'12×50 a ritme de 200',type:'RP',style:'Lliure',cats:['Júnior','Absolut'],src:['papadimitriou','menting'],why:'S’assagen els tres últims 50 del 200, que són els que decideixen la cursa.',text:`# Escalfament
+{id:'nou-rp-50x200',name:'12×50 a ritme de 200',type:'RP',style:'Lliure',cats:['Júnior','Absolut'],src:['papadimitriou','menting'],why:'S’assagen els tres últims 50 del 200, que és on costa més mantenir el ritme.',text:`# Escalfament
 400 crol i esquena suau
 4x50 crol progressius r20"
 # Tècnica
@@ -198,7 +198,7 @@ const NEW_LIBRARY=[
 4x50 AEL esquena r15"
 # Calma
 200 crol i esquena suau`},
-{id:'nou-vel-parat',name:'Velocitat amb descans parat',type:'VEL',style:'Lliure',cats:['Infantil','Júnior','Absolut'],src:['toubekis'],why:'En sèries curtes al màxim, descansar parat a la paret manté millor la velocitat que nedar suau.',text:`# Escalfament
+{id:'nou-vel-parat',name:'Velocitat amb descans parat',type:'VEL',style:'Lliure',cats:['Infantil','Júnior','Absolut'],src:['toubekis'],why:'En sèries curtes al màxim, descansar parat a la paret pot ajudar a mantenir la velocitat millor que nedar suau.',text:`# Escalfament
 400 crol i esquena suau
 6x50 crol progressius r20"
 # Tècnica
@@ -212,7 +212,7 @@ const NEW_LIBRARY=[
 6x200 AEL crol r20" | Comptar braçades
 # Calma
 300 crol i esquena suau`},
-{id:'nou-tec-ondulacio',name:'Ondulació en cinc passos',type:'TEC',style:'Papallona',cats:['Aleví','Infantil'],src:['ruiz','usasw'],why:'De sentir el cos a batre ràpid, pas a pas. L’atenció va a la batuda cap amunt, que és on més es millora.',text:`# Escalfament
+{id:'nou-tec-ondulacio',name:'Ondulació en cinc passos',type:'TEC',style:'Papallona',cats:['Aleví','Infantil'],src:['ruiz','usasw'],why:'De sentir el cos a batre ràpid, pas a pas. L’atenció va a la batuda cap amunt, que sovint queda oblidada.',text:`# Escalfament
 200 crol i esquena suau
 4x50 estils r15"
 # Principal
@@ -239,7 +239,7 @@ const NEW_LIBRARY=[
 4x100 AEL crol r15"
 # Calma
 200 crol i esquena suau`},
-{id:'nou-aem-mig',name:'200 amb el mig ben nedat',type:'AEM',style:'Lliure',cats:['Infantil','Júnior','Absolut'],src:['menting'],why:'Els joves surten massa ràpid. Aquí aprenen a controlar el primer 50 i a no perdre ritme als del mig.',text:`# Escalfament
+{id:'nou-aem-mig',name:'200 amb el mig ben nedat',type:'AEM',style:'Lliure',cats:['Infantil','Júnior','Absolut'],src:['menting'],why:'Sortir massa ràpid és habitual. Aquí practiquen com controlar el primer 50 i a no perdre ritme als del mig.',text:`# Escalfament
 400 crol i esquena suau
 4x50 crol progressius r15"
 # Tècnica
@@ -253,7 +253,7 @@ const NEW_LIBRARY=[
 4x100 AEL esquena r15"
 # Calma
 200 crol i esquena suau`},
-{id:'nou-aem-estils-al',name:'Estils sostinguts',type:'AEM',style:'Estils',cats:['Aleví'],src:['canada'],why:'Base aeròbica amb els quatre estils: més recursos tècnics i sense especialitzar-se abans d’hora.',text:`# Escalfament
+{id:'nou-aem-estils-al',name:'Estils sostinguts',type:'AEM',style:'Estils',cats:['Aleví'],src:['canada'],why:'Aeròbic amb els quatre estils: més recursos tècnics i sense especialitzar-se abans d’hora.',text:`# Escalfament
 200 crol i esquena suau
 4x50 peus r15" | Un estil cada vegada
 # Tècnica
@@ -265,7 +265,7 @@ const NEW_LIBRARY=[
 4x100 AEL esquena r15"
 # Calma
 200 crol i esquena suau`},
-{id:'nou-ael-al',name:'Cames i posició del cos',type:'AEL',style:'Estils',cats:['Aleví'],src:['canada'],why:'Les cames sostenen la posició. Cada tasca de peus es passa de seguida al nedar complet.',text:`# Escalfament
+{id:'nou-ael-al',name:'Cames i posició del cos',type:'AEL',style:'Estils',cats:['Aleví'],src:['canada'],why:'Cames i posició, una darrere l’altra. Cada tasca de peus es passa de seguida al nedar complet.',text:`# Escalfament
 200 crol i esquena suau
 4x50 estils r15"
 # Principal
@@ -277,7 +277,7 @@ const NEW_LIBRARY=[
 4x100 AEL estils r20"
 # Calma
 200 crol i esquena suau`},
-{id:'nou-ael-pales',name:'Pales i tornar a sentir l’aigua',type:'AEL',style:'Lliure',cats:['Júnior','Absolut'],src:['lopezplaza'],why:'Les pales allarguen la braçada. El 200 següent, sense material, busca mantenir aquesta llargada.',text:`# Escalfament
+{id:'nou-ael-pales',name:'Pales i tornar a sentir l’aigua',type:'AEL',style:'Lliure',cats:['Júnior','Absolut'],src:['lopezplaza'],why:'Amb pales la braçada sol ser més llarga. El 200 següent, sense material, serveix per mirar què en queda.',text:`# Escalfament
 400 crol i esquena suau
 4x50 estils r15"
 # Tècnica
@@ -290,7 +290,7 @@ const NEW_LIBRARY=[
 4x100 AEL estils r20"
 # Calma
 200 crol i esquena suau`},
-{id:'nou-aem-forca',name:'5×400 després de força',type:'AEM',style:'Lliure',cats:['Júnior','Absolut'],src:['arsoniadis'],dry:1,why:'Després del gimnàs, un treball aeròbic moderat es tolera millor que els esprints.',text:`# Escalfament
+{id:'nou-aem-forca',name:'5×400 després de força',type:'AEM',style:'Lliure',cats:['Júnior','Absolut'],src:['arsoniadis'],dry:1,why:'Després del gimnàs, un treball aeròbic moderat pot encaixar millor que els esprints. Depèn de com arribi cadascú.',text:`# Escalfament
 400 crol i esquena suau
 4x50 crol progressius r15"
 # Tècnica
@@ -302,7 +302,7 @@ const NEW_LIBRARY=[
 4x100 AEL estils r20"
 # Calma
 300 crol i esquena suau`},
-{id:'nou-mrp-100',name:'12×100 a millor ritme mitjà',type:'AEI',style:'Lliure',cats:['Infantil','Júnior','Absolut'],src:['cne'],why:'Bloc de control del club: compta la mitjana i la diferència entre la primera i l’última.',text:`# Escalfament
+{id:'nou-mrp-100',name:'12×100 a millor ritme mitjà',type:'AEI',style:'Lliure',cats:['Infantil','Júnior','Absolut'],src:['cne'],why:'Bloc de control del club: descriu la mitjana i la diferència entre la primera i l’última, en aquestes condicions.',text:`# Escalfament
 400 crol i esquena suau
 4x50 crol progressius r15"
 # Tècnica
@@ -314,7 +314,7 @@ const NEW_LIBRARY=[
 6x100 AEL esquena r15"
 # Calma
 300 crol i esquena suau`},
-{id:'nou-rec-comp',name:'Recuperació després de competir',type:'REC',style:'Lliure',cats:['Infantil','Júnior','Absolut'],src:['sorgente'],why:'Metres variats i descans curt per tornar a sentir-se bé, sense afegir cansament.',text:`# Escalfament
+{id:'nou-rec-comp',name:'Recuperació després de competir',type:'REC',style:'Lliure',cats:['Infantil','Júnior','Absolut'],src:['sorgente'],why:'Metres variats i descans curt per moure’s després de competir, amb poca exigència.',text:`# Escalfament
 300 crol i esquena suau
 # Principal
 2x50 peus crol r20" | 10 m vius i la resta suau
@@ -326,5 +326,5 @@ const NEW_LIBRARY=[
 200 crol i esquena suau`}];
 
 // Per què serveix cada entrenament que ja hi havia: la justificació que es llegeix a les propostes.
-{const W={'base-0':'Sèries llargues i còmodes per nedar molta estona amb la mateixa sensació.','base-1':'Repeticions curtes que ensenyen regularitat: totes dins del mateix segon.','base-2':'Volum aeròbic repartit entre els quatre estils, sense carregar sempre les mateixes espatlles.','base-3':'Ritme mitjà estable amb la mateixa freqüència de braçada: base sòlida per a 200 i 400.','base-4':'Ensenya a guardar per al final: la segona meitat de cada 500, més ràpida.','base-5':'Base aeròbica d’esquena, amb rotació i maluc alt durant molts metres.','base-6':'150 exigents on cal controlar la sortida: qui comença massa ràpid no els iguala.','base-7':'Esforços més llargs a ritme intens per sostenir el mig d’un 400.','base-8':'Resistència específica de braça amb repeticions prou curtes per no trencar el lliscament.','base-9':'Dotze minuts d’esforç molt alt, repartits en repeticions que encara es neden bé.','base-10':'Repeticions més llargues: donen temps a pujar el consum d’oxigen i mantenir-lo.','base-11':'Intensitat alta de papallona en trams de 50, perquè l’estil no es trenqui.','base-12':'La prova repartida en trams de 50 per nedar-los exactament al ritme objectiu.','base-13':'Trams llargs a ritme de prova amb descans gran: assaja la cursa amb qualitat.','base-14':'Molts 25 a la freqüència de la prova, amb poc cansament.','base-15':'Primer aprendre a lliscar i a entrar net a l’aigua: tota la resta en surt.','base-16':'Aeròbic sense adonar-se’n: canvien d’estil i de tasca abans de perdre l’atenció.','base-17':'Velocitat curta i relleus: rapidesa jugant, amb descans de sobra.','base-18':'Uneix viratge, ondulació i nedar, que és on més segons es guanyen en edats base.','base-19':'Base aeròbica amb els quatre estils, per no especialitzar-se abans d’hora.','base-20':'Sortir, arribar a la superfície i seguir nedant sense perdre velocitat, amb descans sencer.','base-21':'Primer contacte amb el ritme mitjà en blocs curts i amb els cicles iguals.','base-22':'Dedica temps a l’estil més fluix i ho comprova nedant estils complets.','base-23':'Intensitat alta en trams curts i controlats.','base-24':'Velocitat de sortida i de viratge, amb aeròbic al mig per recuperar.','base-25':'Base aeròbica i, en acabat, ritme de prova amb una mica de cansament, com a la cursa.','base-26':'Tècnica cronometrada: sortides i viratges mesurats en lloc de fets d’esma.','base-27':'Velocitat en blocs amb recuperació completa, perquè cada 50 sigui ràpid de debò.','base-28':'Prepara les proves de crol i la sortida de la Lliga Base.','base-29':'Prepara esquena i l’ondulació dorsal de la Lliga Base.','base-30':'Prepara la braça i el seu viratge i, a part, la tombarella amb lliscament de la Lliga Base.','base-31':'Prepara papallona i la sortida de la Lliga Base.','club-2026-12-04-ael-tranquil':'Volum tranquil on el material allarga la braçada i dona varietat.','club-2026-12-03-subaquatics-benj':'Porta el subaquàtic curt a nedar fort de seguida, que és com es fa servir a la cursa.','club-2026-12-02-aem-vel':'Tres blocs que alternen control i propulsió, i velocitat al final.'};
+{const W={'base-0':'Sèries llargues i còmodes per nedar molta estona amb la mateixa sensació.','base-1':'Repeticions curtes que ensenyen regularitat: totes dins del mateix segon.','base-2':'Aeròbic repartit entre els quatre estils: el gest canvia i no es repeteix sempre el mateix.','base-3':'Ritme mitjà estable. Mira si la freqüència i els temps es mantenen junts.','base-4':'Per practicar com es reparteix l’esforç: la segona meitat de cada 500, més ràpida.','base-5':'Base aeròbica d’esquena, amb rotació i maluc alt durant molts metres.','base-6':'150 exigents on cal controlar la sortida: qui comença massa ràpid no els iguala.','base-7':'Esforços més llargs a ritme intens per sostenir el mig d’un 400.','base-8':'Resistència específica de braça amb repeticions prou curtes per no trencar el lliscament.','base-9':'Dotze minuts d’esforç molt alt, repartits en repeticions que encara es neden bé.','base-10':'Repeticions més llargues: més estona seguida a un ritme molt alt. Mira si la tècnica aguanta.','base-11':'Intensitat alta de papallona en trams de 50, perquè l’estil no es trenqui.','base-12':'La prova repartida en trams de 50 per nedar-los exactament al ritme objectiu.','base-13':'Trams llargs a ritme de prova amb descans gran: assaja la cursa amb qualitat.','base-14':'Molts 25 a la freqüència de la prova, amb descans per nedar-los bé.','base-15':'Primer aprendre a lliscar i a entrar net a l’aigua: tota la resta en surt.','base-16':'Aeròbic variat: canvien d’estil i de tasca abans de perdre l’atenció.','base-17':'Velocitat curta i relleus: rapidesa jugant, amb descans de sobra.','base-18':'Uneix viratge, ondulació i nedar, una cosa darrere l’altra i sense parar.','base-19':'Aeròbic amb els quatre estils, per no especialitzar-se abans d’hora.','base-20':'Sortir, arribar a la superfície i seguir nedant sense perdre velocitat, amb descans sencer.','base-21':'Primer contacte amb el ritme mitjà en blocs curts i amb els cicles iguals.','base-22':'Dedica temps a l’estil més fluix i ho comprova nedant estils complets.','base-23':'Intensitat alta en trams curts i controlats.','base-24':'Velocitat de sortida i de viratge, amb aeròbic al mig per recuperar.','base-25':'Base aeròbica i, en acabat, ritme de prova amb una mica de cansament, com a la cursa.','base-26':'Tècnica cronometrada: sortides i viratges mesurats en lloc de fets d’esma.','base-27':'Velocitat en blocs amb recuperació completa, perquè cada 50 sigui ràpid de debò.','base-28':'Prepara les proves de crol i la sortida de la Lliga Base.','base-29':'Prepara esquena i l’ondulació dorsal de la Lliga Base.','base-30':'Prepara la braça i el seu viratge i, a part, la tombarella amb lliscament de la Lliga Base.','base-31':'Prepara papallona i la sortida de la Lliga Base.','club-2026-12-04-ael-tranquil':'Volum tranquil on el material allarga la braçada i dona varietat.','club-2026-12-03-subaquatics-benj':'Porta el subaquàtic curt a nedar fort de seguida, que és com es fa servir a la cursa.','club-2026-12-02-aem-vel':'Tres blocs que alternen control i propulsió, i velocitat al final.'};
 for(const l of [...BASE_LIBRARY,...CLUB_LIBRARY])l.why??=W[l.id]}
