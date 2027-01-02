@@ -38,7 +38,9 @@ Coneixement aplicable, amb el mateix contingut per a entrenadors, nedadors i fam
 - [x] Unitat de biomecànica i hidrodinàmica, ampliada amb el dictamen sobre la segona entrega; pendent de dictamen
 - [x] Correccions del dictamen sobre la tercera entrega (2/1/2027) i unitat de planificació; pendents de dictamen
 - [x] Correccions del dictamen sobre la quarta entrega (2/1/2027) i unitat de rendiment; pendent de dictamen
-- [ ] Unitats següents, en aquest ordre: salut, recuperació i desenvolupament integral, i especificitat competitiva
+- [x] Unitat de salut, recuperació i desenvolupament integral (2/1/2027); pendent de dictamen
+- [ ] Revisió de la unitat de salut per professionals: metge, nutricionista, psicòleg i fisioterapeuta
+- [x] Unitat d'especificitat competitiva (2/1/2027); pendent de dictamen
 - [ ] El club ha de dir qui és el referent de protecció dels menors, el circuit i la confidencialitat
 
 ## 2c. Direcció esportiva
@@ -46,7 +48,7 @@ Coneixement aplicable, amb el mateix contingut per a entrenadors, nedadors i fam
 Una peça cada vegada, amb el vistiplau de Nereu i de l'entrenador responsable abans de passar a la següent.
 
 - [x] Fil de la temporada, «Per què avui» i registre de decisions. En branca, sense publicar
-- [x] Prioritat A, B o C per nedador i competició, amb objectiu i indicador. En branca. Falta llegir-hi les seves proves
+- [x] Prioritat A, B o C per nedador i competició, amb objectiu i indicador. En branca. Falta llegir-hi les seves proves i explicar-les amb `UNITATS_COACH.prova`
 - [x] Propostes diàries que llegeixin el fil: aigua, físic i combinat. En branca. Falta que el volum del complement depengui de l'objectiu
 - [x] Previst, proposta, confirmat, fet, resposta i ajust, i replanificar una setmana. En branca
 - [ ] Acadèmia amb un sol índex: cerca, relacions entre fitxes i les àrees que falten

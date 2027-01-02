@@ -20,6 +20,23 @@ Primera peça del sistema de direcció esportiva. Només CNE Piscina. Sense canv
 - Les decisions de replanificar guarden el fonament, la versió, l'estat de validació i els límits.
 - Fora la frase «S'hi arriba afinat» de les competicions A.
 
+## En branca, sense publicar · Metodologia CNE, setena entrega
+
+Pendent de Nereu i de l'entrenador responsable. Sense canvis a Supabase, als ritmes, a les zones ni als criteris.
+
+- Unitat nova, «Competició» per a l'entrenador i «Cada prova és diferent» per a nedadors i famílies: distància, estil, repartiment de l'esforç, energia de cada prova, preparació, entre proves, individualització i anàlisi. Disset fitxes, cinc casos i vint-i-una fonts.
+- «Una prova, per dins»: tria distància i estil i diu què la decideix, on s'escapa i què preguntar després. No diu cap ritme ni afegeix cap tasca al pla.
+- Ajustos pel dictamen del LAB v2.3: a Rendiment, millor marca, diferència, tendència i canvi més gran del que balla són quatre coses separades; a Planificació, maneres d'afinar per triar, i la prioritat A, B o C només orienta; una referència de càrrega diu si és per logística o per criteri.
+- «El meu pla de cursa» per als nedadors: una idea per a cada tros. Sense temps i sense desar-ho.
+
+## En branca, sense publicar · Metodologia CNE, sisena entrega
+
+Pendent de Nereu, de l'entrenador responsable i del professional sanitari que toqui. Sense canvis a Supabase, a «Com estàs» ni als criteris. No es recull cap dada de salut.
+
+- Unitat nova, «Salut» per a l'entrenador i «Cuidar-me per nedar i per viure» per a nedadors i famílies: son, aigua, menjar, malaltia, creixement, regla, dolor, benestar i intimitat. Quinze fitxes, cinc casos i vint-i-sis fonts. Cada fitxa diu quin professional l'ha de revisar.
+- «Què faig si…»: dotze senyals, cadascun amb una sola resposta. Diu què fer, no què té. Els greus porten al 112.
+- «Quan hauria d'apagar el llum?»: resta les hores de son recomanades de l'hora de llevar-se. No pregunta quant s'ha dormit.
+
 ## En branca, sense publicar · Metodologia CNE, cinquena entrega
 
 Pendent de Nereu i de l'entrenador responsable. Sense canvis a Supabase, als ritmes, a les zones ni als criteris.
