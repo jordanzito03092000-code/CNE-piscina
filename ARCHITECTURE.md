@@ -53,6 +53,8 @@ Els mòduls de `shared/` funcionen igual al navegador i a Node. Per això es pro
 | `motor` | Un objectiu tècnic o físic: fitxes, tasques i dies que hi van bé |
 | `models` | Sis maneres d'organitzar una temporada, comparades amb el pla que hi ha |
 | `descans` | Dies lliures, pauses de la temporada i sessions de primera hora |
+| `cicles` | Canvi de data o resposta del grup: quins cicles es podrien moure i què es conserva |
+| `fonaments` | Quins criteris fa servir una proposta, signats o per validar |
 | `junta` | Unió de canvis de dos mòbils |
 
 `app.js` encara porta dues taules de referència, que són dades i no criteris: conversió entre distàncies per categoria (rànquings de la FCN) i la corba de World Aquatics.
@@ -149,6 +151,9 @@ L'**executat** no entra mai a l'ordre: amb 3 repeticions en 6 setmanes i totes l
 - `compara` diu a favor, en contra i què falta saber de cada model. No els ordena. `esbos` només omple cicles buits, quan l'entrenador el tria, i ho apunta a `p.dec`. Mai toca metres, sessions ni afinament.
 - `descans` avisa i prou. L'hora de llevar-se es compta amb `p.mrg`, els minuts que l'entrenador diu que passen entre llevar-se i l'aigua; sense aquesta dada no es dona cap hora. No es pregunta a cap nedador quant dorm. Les setmanes sense natació organitzada es llisten, sense comptar-les contra cap objectiu anual.
 - `p.af[competició].j` és el motiu de l'afinament, escrit per l'entrenador.
+- `cicles.data` i `cicles.resposta` tornen opcions amb l'abans i el després. Una setmana que guanya un cicle la perd un altre, i la temporada acaba el mateix dia. Els objectius van amb el cicle; sessions, metres i setmanes escrites es queden a la seva data. Si es mou una pausa, s'avisa. Queda a `p.dec` amb la clau `cicles1`.
+- La data només es canvia a les competicions pròpies del grup (`p.own`). El calendari oficial no es toca des d'aquí: `mogudes` compara la data d'ara amb la que es va desar en posar-hi la prioritat i ho avisa.
+- `fonaments.de` llegeix l'estat de cada criteri al registre. Cap llista escrita a mà diu que una cosa està signada.
 - Res d'això no va a CNE Nedadors. `e2e/motor` ho comprova.
 
 ### Condicions de cada sèrie

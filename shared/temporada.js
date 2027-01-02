@@ -7,6 +7,7 @@
  // D'on surt cada orientació que queda al registre. El pla en desa la clau: la versió i els límits són aquí.
  const FONAMENT={
   replan1:{t:'Replanificar una setmana',v:'1, 2/1/2027',font:'Criteri de Claude a partir de les directrius de l’entrenador responsable i de Nereu del 2/1/2027',estat:'Pendent de Nereu i de l’entrenador responsable',lim:'Compta zones i text de les sèries. No sap com està cada nedador ni si l’estímul és prou.'},
+  cicles1:{t:'Moure cicles per un canvi de data o per la resposta del grup',v:'1, 2/1/2027',font:'Criteri de Claude a partir del dictamen de Nereu sobre el LAB v2.4 (2/1/2027)',estat:'Pendent de Nereu i de l’entrenador responsable',lim:'Només compta setmanes. No sap quant de temps necessita cada nedador ni si l’estímul és prou.'},
   ajust1:{t:'Ajustar la tasca següent',v:'1, 2/1/2027',font:'Criteri de Claude, lligat a les fitxes de Metodologia CNE',estat:'Pendent de Nereu i de l’entrenador responsable',lim:'Parteix d’una sola sessió. No demostra cap adaptació.'}};
  // ——— Prioritat i disponibilitat de cada nedador ———
  const prior=(p,id,k)=>{const q=k&&p.ind?.[k]?.c?.[id]?.p,g=p.pr?.[id]?.[0]||'';return q?{v:q,de:'n'}:{v:g,de:g?'g':''}};

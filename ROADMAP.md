@@ -53,6 +53,7 @@ Una peça cada vegada, amb el vistiplau de Nereu i de l'entrenador responsable a
 - [x] Propostes diàries que llegeixin el fil: aigua, físic i combinat. En branca. Falta que el volum del complement depengui de l'objectiu
 - [x] Previst, proposta, confirmat, fet, resposta i ajust, i replanificar una setmana. En branca
 - [x] Motor de l'Acadèmia a la tasca, el dia complet, comparar models de periodització i avisos de descans. En branca, pendent de Nereu
+- [x] Canvi de data, resposta del grup i criteris de cada proposta, amb cinc casos inventats per a Nereu. En branca
 - [ ] Acadèmia amb un sol índex: cerca, relacions entre fitxes i les àrees que falten
 - [ ] Nereu contrasta el fil amb el que hi ha posat, sense dades personals **(cal aprovació)**
 
