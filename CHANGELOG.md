@@ -2,6 +2,14 @@
 
 Els canvis que veuen els usuaris també són a `shared/novetats.js`.
 
+## En branca, sense publicar · Metodologia CNE, cinquena entrega
+
+Pendent de Nereu i de l'entrenador responsable. Sense canvis a Supabase, als ritmes, a les zones ni als criteris.
+
+- Unitat nova, «Rendiment» per a l'entrenador i «Entendre els meus temps» per a nedadors i famílies: mesurar bé, la cursa tros a tros i l'evolució al llarg dels mesos. Catorze fitxes, set preguntes amb la prova que les respon, cinc casos i disset fonts.
+- «Llegir uns parcials» i «Quant pesa un error del dit»: descriuen i prou. Cap llindar de millora, cap predicció i cap puntuació. No es desa res.
+- «Va lligat amb»: cada fitxa de la metodologia porta a les que l'expliquen o la continuen, de la capacitat a l'aigua i de l'aigua a com es mesura.
+
 ## En branca, sense publicar · Metodologia CNE, quarta entrega
 
 Aplica el dictamen de Nereu sobre la tercera, que és favorable amb correccions i no autoritza el desplegament. Sense canvis a Supabase, als ritmes, a les zones ni als criteris.

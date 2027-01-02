@@ -35,3 +35,9 @@
 
 /* Fil de sis passos i gràfica del camí */
 .un-pas{list-style:none;margin:8px 0 16px;padding:0;display:grid;gap:4px;counter-reset:p}.un-pas li{counter-increment:p;display:flex;align-items:center;gap:10px;min-height:40px;padding:4px 12px;border-radius:12px;background:var(--us);font-weight:600}.un-pas li::before{content:counter(p);flex:none;width:26px;height:26px;border-radius:50%;background:#0b2a5b;color:#fff;font-size:14px;display:grid;place-items:center}
+
+/* Rendiment: trossos d'una cursa i parcials */
+.uo-tr{stroke:#8fb0e0;stroke-width:12;stroke-linecap:butt!important}.uo-tr.on{stroke:#d9691e}.un-pcs{display:grid;gap:6px;margin:8px 0}.un-pcs>div{display:grid;grid-template-columns:18px 1fr 66px;gap:8px;align-items:center}.un-pcs i{height:22px;border-radius:6px;background:var(--us)}.un-pcs i b{display:block;height:100%;border-radius:6px;background:var(--ae)}.un-pcs em{font-style:normal;font-weight:600;text-align:right;font-size:15px}
+.un-q4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0}.un-q4 label{font-size:14px;color:var(--muted);text-align:center}.un-q4 input{width:100%;box-sizing:border-box;min-height:46px;font:600 17px system-ui,sans-serif;text-align:center;border:1px solid var(--ul);border-radius:12px;background:var(--uc);color:var(--ut)}
+.un-u button:last-child:nth-child(odd){grid-column:1/-1}
+.uv .un-dt button small{display:block;font-weight:400;font-size:13px;color:var(--muted)}
