@@ -4,7 +4,7 @@ Els canvis que veuen els usuaris també són a `shared/novetats.js`.
 
 ## 2027-01-02 · Convocar per llicència catalana
 
-Sense publicar. Sense canvis a Supabase.
+Publicat amb l'autorització de l'entrenador responsable. Sense canvis a Supabase.
 
 - A les competicions de la Federació Catalana, la convocatòria mostra primer els nedadors amb la llicència catalana, sigui quina sigui la categoria. Amb «Mostra» es poden veure tots.
 - La llicència es marca des de la mateixa llista. És la mateixa dada que surt a Classificacions.
