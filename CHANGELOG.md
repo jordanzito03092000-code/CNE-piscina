@@ -2,6 +2,15 @@
 
 Els canvis que veuen els usuaris també són a `shared/novetats.js`.
 
+## En branca, sense publicar · Metodologia CNE, segona entrega
+
+Aplica el dictamen de Nereu sobre la primera, que és conceptual i condicionat. Sense canvis a Supabase, als ritmes, a les zones ni als criteris. Res no està validat.
+
+- Correccions: fisiologia (sistemes simultanis, velocitat i potència separades, llindars que no són el mateix, sense temps de recuperació universals), física (cadena exercici, capacitat, habilitat i indicador) i mental (catorze fitxes i protecció dels menors).
+- Cada afirmació diu de quin tipus és: evidència, justificació, criteri del CNE, hipòtesi o observació. Cada font diu amb qui es va fer i si es pot aplicar a nedadors menors.
+- Unitat nova, «Aprendre tècnica», a les dues apps: aprenentatge motor i pedagogia. Per a l'entrenador, també «Del problema a la tasca» i les consignes segons edat.
+- Quatre fitxes de força reactiva i frenada, només per a entrenadors i per validar (`tanda-e.js`).
+
 ## En branca, sense publicar · Metodologia CNE
 
 Textos pendents de Nereu i de l'entrenador responsable. Sense canvis a Supabase, al pla, als ritmes, als criteris ni al catàleg d'exercicis.

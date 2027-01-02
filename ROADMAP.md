@@ -34,7 +34,9 @@ Coneixement aplicable, amb el mateix contingut per a entrenadors, nedadors i fam
 - [x] Tres primeres unitats escrites: energia i adaptació, tria i dosi dels exercicis, preparació mental
 - [ ] Dictamen de Nereu i signatura de l'entrenador responsable, fitxa per fitxa
 - [ ] Prova de comprensió amb nedadors, sense puntuar ni desar
-- [ ] Unitats següents, quan aquestes estiguin contrastades: aprenentatge motor, salut i hàbits, i revisió del que s'ha planificat i el que s'ha fet
+- [x] Correccions del dictamen de Nereu del 2/1/2027 i unitat d'aprenentatge motor i pedagogia
+- [ ] Unitats següents, en aquest ordre: biomecànica i hidrodinàmica, planificació, salut, i anàlisi del rendiment
+- [ ] El club ha de dir qui és el referent de protecció dels menors, el circuit i la confidencialitat
 
 ## 3. Unir la feina i el rendiment
 
