@@ -26,13 +26,17 @@
   entorn22:{t:'Sakalidis i col., 2022. Rivals, entrenador i ritme (revisió)',u:'https://pmc.ncbi.nlm.nih.gov/articles/PMC9739682',v:'text',p:'Revisió narrativa, sense dades noves',a:'c',d:'Planificar, nedar i repassar la cursa formen un cicle. Rivals i entrenador hi influeixen a cada pas.',l:'És sobretot un marc teòric. Els autors diuen que encara s\'ha estudiat poc.'}
  });
  // ——— Un pla de cursa per pensar-hi ——— [id, nom del tros, nivell mínim, opcions]
+ // Consignes que canvien amb l'estil i la fase (dictamen de Nereu del 2/1/2027). Nedar: la consigna surt d'ESTILS_PLA.
  const PLACURSA=[
-  ['surt','Sortida',1,['Fletxa llarga','Peus ràpids i amunt']],
-  ['comen','Primers metres',2,['Llarg i fàcil','Ràpid i relaxat','El meu ritme, no el del costat']],
-  ['mig','El mig',1,['Cames que no paren','Braçada llarga','Una paret darrere l\'altra']],
-  ['fi','El final',1,['Arribo nedant fins a tocar','Mantinc la forma encara que costi']]];
+  ['surt','Sortida',1,['Impuls controlat, entrada alineada']],
+  ['trans','Transició',2,['Surt a la superfície i enllaça el gest amb fluïdesa']],
+  ['nedar','Nedar',1,['El meu ritme, no el del costat']],
+  ['gir','Viratge',1,['Aproximació, gir, impuls i transició']],
+  ['fi','Arribada',1,['Neda fins a tocar la paret reglamentàriament']]];
+ const ESTILS_PLA=[['crol','Crol','Agafa aigua i mantén una respiració funcional'],['esquena','Esquena','Mantén l\'alineació i prepara la paret'],['brasa','Braça','Coordina braços, respiració, peus i extensió'],['papa','Papallona','Coordina l\'ona, la batuda i la braçada']];
+ const idees=(f,e)=>{const x=PLACURSA.find(x=>x[0]===f);return f==='nedar'?[ESTILS_PLA.find(y=>y[0]===e)[2],...x[3]]:x[3]};
  const DISTANCIES=[['c','Curta','50 i 100. Passa de pressa: poques idees i molt clares.'],['m','Mitjana','200 i 400. El mig és on més es nota qui s\'ha repartit bé.'],['l','Llarga','800 i 1500. Busca un ritme que et puguis creure i guarda alguna cosa per al final.']];
- const PLA_TXT={1:'Explica-ho a l\'entrenador abans de nedar.',2:'Tres o quatre idees són prou. Si en portes més, no en recordaràs cap.',3:'És un punt de partida. Després de la cursa, mira què has fet de debò i què canviaries.'};
+ const PLA_TXT={1:'Explica-ho a l\'entrenador abans de nedar.',2:'Una idea pot ser suficient. Si en portes massa, no en recordaràs cap.',3:'És un punt de partida. Després de la cursa, mira què has fet de debò i què canviaries.'};
  U.NED.push({id:'comp',t:'Cada prova és diferent',s:'Com es neda un 50, un 400 o la teva prova.',ico:'copa',vis:'placursa',
   n:{1:{idea:'Cada cursa té el seu ritme. Si surts a tope, al final costa més.',
     p:['Una cursa curta: ràpid i amb bona forma.','Una cursa llarga: a poc a poc al principi.','Prova-les totes. Ja triaràs més endavant.'],
@@ -40,14 +44,14 @@
     prova:[{q:'Com surts en una cursa llarga?',o:[['Tan ràpid com puc',0,'Et cansaries de seguida. Guarda forces.'],['Tranquil, per poder acabar bé',1,'Molt bé. Així arribes al final amb forces.']]},
      {q:'Només t\'agrada crol. Què fas amb els altres estils?',o:[['Els provo igual',1,'Sí! Cada estil t\'ensenya coses que et serveixen per a tots.'],['No cal nedar-los',0,'Encara no saps quin t\'agradarà d\'aquí a uns anys.']]}]},
    2:{idea:'Saber què demana la teva prova t\'ajuda a repartir-te i a no copiar el carril del costat.',
-    p:['Al 100, el segon 50 compta molt. Al 200 i al 400, el mig.','El pla ha de cabre en tres idees.','Després de nedar, primer explica què has notat. Després mira el temps.'],
-    mes:['Un 100 teu pot durar molt més que el d\'un nedador gran. El nom de la prova és el mateix, però l\'esforç no. Per això no cal que et reparteixis com ell.','Cada estil té el seu perill. A papallona, sortir massa fort. A braça, córrer i deixar de lliscar. A esquena, comptar malament les banderes. A crol, perdre les cames.','Respira sempre que ho necessitis. Aguantar l\'aire no és una prova de valentia.'],
-    fes:['Abans de la pròxima cursa, digues el teu pla en veu alta en tres idees. Si no et surt, és massa llarg.'],
+    p:['Tota la cursa compta. Mira on canvia la teva manera de nedar.','El pla ha de ser curt. Amb una idea en pots tenir prou.','Després de nedar, primer explica què has notat. Després mira el temps.'],
+    mes:['Un 100 teu pot durar molt més que el d\'un nedador gran. El nom de la prova és el mateix, però l\'esforç no. Per això no cal que et reparteixis com ell.','Cada estil té el seu perill. A papallona, sortir massa fort. A braça, perdre l\'ordre dels moviments. A esquena, comptar malament les banderes. A crol, perdre les cames.','Respira sempre que ho necessitis. Aguantar l\'aire no és una prova de valentia.'],
+    fes:['Abans de la pròxima cursa, digues el teu pla en veu alta. Si no et surt de memòria, és massa llarg.'],
     prova:[{q:'El del costat surt molt més ràpid que tu en un 200. Què fas?',o:[['El segueixo',0,'El seu pla no és el teu. Potser s\'ha equivocat ell.'],['Continuo amb el meu ritme',1,'Exacte. Al mig de la cursa ja veuràs com esteu.']]},
      {q:'Acabes la cursa. Què és el primer que fas?',o:[['Penso què he notat i què he provat',1,'Molt bé. El temps serà allà igualment.'],['Busco en quin lloc he quedat',0,'El lloc depèn també dels altres. Comença pel que has fet tu.']]}]},
    3:{idea:'No hi ha una manera correcta de nedar una prova. Hi ha la teva, i es troba provant i repassant.',
     p:['Distància, estil i persona: les tres coses canvien el pla.','Un campió és el resultat de molts anys. No és una plantilla.','Canvia una cosa cada vegada i mira si es repeteix.'],
-    mes:['En un estudi, nedadors de 18 anys van fer un 400 més ràpid repartint-se a la seva manera que obligats a sortir més de pressa.','Els finalistes mundials neden molts metres sota l\'aigua després de molts anys de feina. Si tu a sota t\'alenteixes, surt abans. Els 15 metres són un límit del reglament, no un repte.','En una prova d\'estils no guanya qui té el millor estil, sinó qui canvia bé de l\'un a l\'altre i no es buida a la papallona.','Que ara et vagi millor el 50 o el 400 no diu què seràs. Amb els anys canvia.'],
+    mes:['Cansament i dolor no són el mateix. Si alguna cosa fa mal, no aguantis: para i digues-ho.','En un estudi, nedadors de 18 anys van fer un 400 més ràpid repartint-se a la seva manera que obligats a sortir més de pressa.','Els finalistes mundials neden molts metres sota l\'aigua després de molts anys de feina. Si tu a sota t\'alenteixes, surt abans. Els 15 metres són un límit del reglament, no un repte.','En una prova d\'estils no guanya qui té el millor estil, sinó qui canvia bé de l\'un a l\'altre i no es buida a la papallona.','Que ara et vagi millor el 50 o el 400 no diu què seràs. Amb els anys canvia.'],
     fes:['Després d\'una cursa, escriu: una cosa que repetiria, una que canviaria i com ho sabré. Parla-ho amb l\'entrenador l\'endemà, no al moment.'],
     prova:[{q:'Un finalista olímpic surt molt fort al 200 i guanya. L\'has de copiar?',o:[['Sí, si li funciona a ell',0,'Té un altre cos i molts més anys de feina. Pots provar idees, però mirant com et va a tu.'],['Ho puc provar un dia i mirar com em va',1,'Exacte. Provar és diferent de copiar.']]},
      {q:'Has canviat la sortida i la cursa ha sortit millor. Què en saps?',o:[['Que la sortida ha estat la causa',0,'Pot ser. Però aquell dia hi havia moltes altres coses. Mira si es repeteix.'],['Que val la pena tornar-ho a provar',1,'Molt bé. Dues o tres curses expliquen més que una.']]}]}}});
@@ -56,6 +60,6 @@
   feu:['Deixeu que passi primer per l\'entrenador quan surt de l\'aigua.','Porteu roba d\'abric, aigua i menjar que ja conegui. Entre proves, sec i tranquil.','Pregunteu què volia provar avui.'],
   no:['Cridar-li ritmes des de la grada.','Triar-li la prova perquè hi guanyaria.','Repassar la cursa al cotxe si no en té ganes.'],
   pregunta:'Què volies provar avui, i com ha anat?',parla:'Si no dorm abans de competir, vomita sovint, es troba malament cada vegada o demana de no anar-hi, parleu amb l\'entrenador. Si dura, també amb el metge o un psicòleg.',f:['distan24','joves22','post23','espera22']});
- Object.assign(U,{PLACURSA,DISTANCIES,PLA_TXT});
+ Object.assign(U,{PLACURSA,ESTILS_PLA,idees,DISTANCIES,PLA_TXT});
  if(typeof module!=='undefined'&&module.exports)module.exports=U;
 })(typeof self!=='undefined'?self:this);

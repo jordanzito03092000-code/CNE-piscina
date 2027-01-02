@@ -235,6 +235,8 @@ function resumScreen(){const c=C(),set=curSet(),ve=velSet(set);
 // Compliment: previst i fet, bloc a bloc. L'entrenador pot dir que un canvi era una adaptació; llavors no compta com a incompliment.
 const EST={complert:['✓','Com estava previst'],adaptat:['~','Adaptat'],incident:['!','Incidència'],desviat:['≠','Diferent del previst'],sense:['·','Sense dades']};
 const compliment=c=>{const r=COMPLIMENT.sessio(c,{objectiu:(id,set,i)=>{const v=velSet(set);return v&&v.e<set.dist?NaN:objDe(c,i,id)}});if(!c.test)for(const s of r.series)if(s.reps!=null){if(senseObj(c,s.i))s.notes.push('Sense objectiu desat: el ritme no es valora');else if(c.present.some(id=>altraCosa(c,s.i,id)))s.notes.push('Nedat diferent del previst: el ritme no es valora per a qui ha canviat')};return r};
+// Sèries de velocitat sota fatiga ja cronometrades d'un nedador, per a l'anàlisi individual. Només llegeix.
+window.liveFatiga=id=>L.history.filter(h=>!h.discarded&&!h.test&&h.present.includes(id)).flatMap(h=>h.sets.flatMap((s,j)=>{if(velSet(s)?.tip!=='fatiga')return[];const ts=velReps(h,j,id).map(x=>x.esprint).filter(Number.isFinite),n=CD.nedat(s,h.cnd?.[j],id);return ts.length?[{date:h.date,nom:s.label,st:n.st,pool:h.pool,ts,prog:repsDe(s,id)}]:[]}));
 window.liveCompliment=compliment;window.liveAbans=velAbans;
 function complHTML(c,edit=true){const r=compliment(c),mt=v=>v.toLocaleString('ca')+' m';
  return `<div class="lv-cp"><div class="lv-tiles"><div><b>${r.pct==null?'—':r.pct+' %'}</b><span>dels metres amb dada</span></div><div><b>${mt(r.fet)}</b><span>de ${mt(r.prev)} previstos</span></div>${r.dur!=null?`<div><b>${r.dur} min</b><span>de durada</span></div>`:''}</div>

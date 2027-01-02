@@ -108,5 +108,5 @@ Propostes de l'app. La pantalla diu que no estan validades.
 | Quan una marca és a prop de la mínima | `1.03` | proposta de l’app |
 | Fins on es mira una mínima per proposar una prova | `1.06` | proposta de l’app |
 | Proves per nedador si la normativa no posa límit | `3` | proposta de l’app |
-| Curses de la mateixa prova i piscina que calen per parlar de tendència, i per estimar la variació pròpia del nedador | `{tendencia:3,variacio:8}` | proposta de l’app |
+| Curses de la mateixa prova i piscina que calen per descriure la direcció de les últimes (no és cap tendència consolidada), i per mostrar-ne la dispersió (exploratori) | `{direccio:3,dispersio:8}` | proposta de l’app |
 | Quan Nereu parla de caiguda al final o de sortida massa ràpida | `{caiguda:0.04,sortida:0.88}` | proposta de l’app |
