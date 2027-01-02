@@ -28,6 +28,7 @@ Branca `consolidacio-p0`. **No publicada.** Necessita `nedadors/concurrencia.sql
 - Afinament: la lletra A ja no redueix cap metre ni canvia els dos dies d'abans. Fer-los suaus és una opció a cada competició, i no toca els metres. L'entrenador tria una estratègia, què redueix, què manté i com ho valorarà, i hi posa els seus percentatges si en vol. Surt `pla.afinament` dels criteris. Els plans que ja tenien la reducció de l'app la conserven, marcada com a heretada, fins que l'entrenador decideixi.
 - Temps: fora el 0,5 % que separava «estable» de «millora». Se separen millor marca, diferència amb l'anterior, tendència i canvi que supera la variació pròpia del nedador, aquesta última només amb vuit curses o més. `shared/diferencia.js`.
 - Referències per grup: el que hi cap per horari, a part del que l'entrenador recomana. Cap límit només per l'edat. `shared/referencies.js`.
+- Sortir del compte: si una baixada acabava just mentre s'esborraven les dades, les podia tornar a deixar al mòbil. Ja no.
 - Un mòbil d'entrenador sense connexió tanca les dades al cap de 7 dies, i no de 14.
 - Igual amb l'estat d'un objectiu, el nivell i les mínimes, les preferències de proves i l'esborrany de tècnica.
 - Un mòbil endarrerit baixa primer els canvis dels altres abans d'enviar res a CNE Nedadors.

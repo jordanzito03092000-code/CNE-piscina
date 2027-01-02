@@ -32,7 +32,7 @@ const assert=require('assert'),{engega,mobil,chromium}=require('./servidor.cjs')
 
   // Dos entrenadors: el segon veu que ja ha canviat, i no trepitja.
   const r=await obre('dos@example.com');await fitxa(r);await toca(q,`[data-dvst="${id2},assolit"]`);await espera(`select status from public.swimmer_goals where id=${id2}`,'assolit');
-  await toca(r,`[data-dvst="${id2},arxivat"]`);await r.waitForTimeout(500);assert.equal(await srv.sql(`select status from public.swimmer_goals where id=${id2}`),'assolit');assert(/altre entrenador/.test(await r.locator('#toast').innerText()),'no ho diu');
+  await toca(r,`[data-dvst="${id2},arxivat"]`);await r.waitForFunction(()=>/altre entrenador/.test(document.querySelector('#toast')?.innerText||''),null,{timeout:15000}).catch(()=>{});assert.equal(await srv.sql(`select status from public.swimmer_goals where id=${id2}`),'assolit');assert(/altre entrenador/.test(await r.locator('#toast').innerText()),'no ho diu');
   await Promise.all([q.selectOption('#dvNiv','4'),r.selectOption('#dvMin','0')]);await espera(`select nivell||','||minimes from public.swimmer_settings where swimmer_key='ona-f'`,'4,false','un ajust ha trepitjat l\'altre');
   assert.equal(await srv.sql(`select string_agg(que,',' order by id) from public.swimmer_goal_log where goal_id=${id}`),'creat,percepcio,confirmacio,percepcio');ok('dos entrenadors alhora, i l\'històric ho conserva tot');
 

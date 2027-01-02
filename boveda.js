@@ -26,7 +26,8 @@ const BOVEDA=(()=>{
  const set=(k,v)=>tancada?false:escriu(k,v);
  const hiHaDades=()=>CLAUS.some(k=>localStorage.getItem(k)!=null);
  const recarrega=()=>{tancada=true;location.reload()};
- async function esborra(){for(const k of [...CLAUS,...VELLES])treu(k);treu(META);try{await caches.delete(PDF)}catch{}}
+ // Primer es tanca: si una baixada encara estava en marxa, en acabar ja no pot tornar a escriure res.
+ async function esborra(){tancada=true;for(const k of [...CLAUS,...VELLES])treu(k);treu(META);try{await caches.delete(PDF)}catch{}}
  // Després d'entrar amb correu i contrasenya i comprovar que és entrenador.
  function obre(uid){const m=meta();
   if(m.de&&m.de!==uid){for(const k of CLAUS){const v=localStorage.getItem(k);if(v!=null){try{localStorage.setItem(APART+m.de+'|'+k,v)}catch(e){console.warn(e);return false}treu(k)}}try{caches.delete(PDF)}catch{}}
