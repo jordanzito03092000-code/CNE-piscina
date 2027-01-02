@@ -16,6 +16,11 @@ for(const l of['A','B','C'])as.deepEqual(km(pla({pr:{c:[l,0]}})),km(pla({})),l+'
 as(km(pla({pr:{c:['B',0]},af:{c:{f:[.9,.7]}}}))[4]<km(pla({}))[4]);as.deepEqual(km(pla({pr:{c:['X',0]},af:{c:{f:[.5]}}})),km(pla({})));
 // Plans que ja tenien la reducció de l'app: no canvien sols en actualitzar, i es diu que és heretada.
 as.deepEqual(F.de({pr:{c:['A',2]}},'c').f,[.75,.5]);as(F.de({pr:{c:['A',2]}},'c').heretat);as.equal(F.de({pr:{c:['B',2]}},'c'),null);as(!F.de({pr:{c:['A',2]},af:{c:{f:[]}}},'c').heretat,'mana el que ha decidit l’entrenador');
+// Els dos dies abans: la lletra sola no els toca. Si l'entrenador ho tria, canvia el tipus de sessió i cap metre, amb qualsevol lletra.
+{const ctx={dies:()=>[0,1,2,3,4],min:()=>90},dies=o=>{const p=pla({days:{},...o}),q=P.weeks(p,W);return[0,1,2,3,4].map(n=>P.day(p,q,W,'2026-10-0'+(5+n),ctx))},r0=dies({pr:{c:['C',0]}}),t=l=>l.map(x=>x.t),mt=l=>l.map(x=>x.m);
+ const a=dies({pr:{c:['A',0]}});as.deepEqual([t(a),mt(a)],[t(r0),mt(r0)],'la A sola ha canviat els dies');
+ for(const l of['A','B']){const u=dies({pr:{c:[l,0]},af:{c:{f:[],u:1}}});as.deepEqual(t(u).slice(3),['Recuperació i tècnica','Activació curta i sortides']);as.deepEqual(mt(u),mt(r0))}
+ as.equal(t(dies({pr:{c:['A',2]}}))[4],'Activació curta i sortides','un pla heretat no canvia sol')}
 // Les estratègies no porten xifres, i només fan servir opcions que existeixen.
 for(const e of F.ESTRAT){as(!/\d/.test(JSON.stringify({...e,id:''})),e.n);e.r.forEach(x=>as(F.REDUIR.includes(x)));e.m.forEach(x=>as(F.MANTENIR.includes(x)));e.v.forEach(x=>as(F.VALORAR.includes(x)))}
 as.throws(()=>C.v('pla.afinament'));

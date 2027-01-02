@@ -16,6 +16,7 @@ const assert=require('assert'),{engega,mobil,chromium}=require('./servidor.cjs')
   // Els números els posa l'entrenador: dues setmanes al 100 %, i en baixa una.
   await p.click('[data-af="n~2~own-c"]');assert.deepEqual(await km(),k0);for(let i=0;i<4;i++)await p.click('[data-st="af:1:own-c,-1"]');assert((await km()).filter((x,i)=>x<k0[i]).length===1);assert.match(await p.textContent('[data-afi="own-c"] summary'),/100 %, 80 %/);await ample('afinament','[data-afi="own-c"]');
   await p.click('#toast button');assert.match(await p.textContent('[data-afi="own-c"] summary'),/100 %, 85 %/,'es pot desfer');
+  {const k=await km();await p.click('[data-af="u~~own-c"]');assert.equal(await p.getAttribute('[data-af="u~~own-c"]','aria-pressed'),'true');assert.deepEqual(await km(),k,'els dos últims dies no toquen metres');await p.click('[data-af="u~~own-c"]')}
   await p.click('[data-af="x~~own-c"]');assert.deepEqual(await km(),k0);
   // Referències: l'horari a part de la recomanació, i cap número fins que l'entrenador el posa.
   await P(()=>{location.hash='#planificacio/ajustos'});await p.waitForSelector('#plRef');const t=await p.textContent('#main');assert(/Límit d’horari/.test(t)&&/Recomanació teva/.test(t));assert.equal(await p.locator('[data-rf^="posa~"]').count(),4);
