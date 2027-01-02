@@ -33,11 +33,11 @@
  function opcions(sws,C,d,z,us){const M=new Map();
   for(const c of vigents(C,d)){const w=dies(d,c.d)/7;
    // Júnior i absolut s'especialitzen: pesen les proves on ja tenen marca i es poden repetir més. Els petits toquen de tot.
-   for(const s of sws){const ja=new Set(),gran=nivell(cat(s.year,d))>3;for(const ev of c.prog){if(!pot(ev,s))continue;const f=focus(ev);if(!f||f.rel||ja.has(f.k))continue;ja.add(f.k);
+   for(const s of sws){const cp=s.prior?.(c.id)||c.pr;if(cp==='X')continue;const ja=new Set(),gran=nivell(cat(s.year,d))>3;for(const ev of c.prog){if(!pot(ev,s))continue;const f=focus(ev);if(!f||f.rel||ja.has(f.k))continue;ja.add(f.k);
      let o=M.get(f.k);if(!o)M.set(f.k,o={f,c,qui:new Set(),vol:new Set(),no:new Set(),q:0});
      if(o.qui.has(s.k))continue;o.qui.add(s.k);const pf=s.prefs?.(c.id)?.[ev.dist+'|'+(ev.stroke||ev.name)],pla=s.previst?.(c.id)?.includes(ev.n);
      if(pf==='v')o.vol.add(s.k);if(pf==='n')o.no.add(s.k);
-     o.q+=(pla?1.6:1)+(pf==='v'?1.5:pf==='n'?-1:0)+({A:1.2,B:.6}[c.pr]||0)+Math.max(0,1.2-w/6)+(gran&&s.marques?.[f.k]?1.2:0)-(us?.[s.k]?.[f.k]||0)*(gran?.8:1.6)-(us?.[s.k]?.[f.st]||0)*(gran?.2:.7)}}}
+     o.q+=(pla?1.6:1)+(pf==='v'?1.5:pf==='n'?-1:0)+({A:1.2,B:.6}[cp]||0)+Math.max(0,1.2-w/6)+(gran&&s.marques?.[f.k]?1.2:0)-(us?.[s.k]?.[f.k]||0)*(gran?.8:1.6)-(us?.[s.k]?.[f.st]||0)*(gran?.2:.7)}}}
   return[...M.values()].map(o=>({...o,q:o.q/sws.length+(FIT[z]||FIT.AEL)[o.f.fam]})).sort((a,b)=>b.q-a.q||a.f.k.localeCompare(b.f.k))}
 
  // Setmana sencera: cada dia, un focus per categoria, sense repetir prova ni estil si n'hi ha d'altres per treballar.

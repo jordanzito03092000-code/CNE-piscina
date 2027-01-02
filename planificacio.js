@@ -83,7 +83,7 @@ function ambProves(m){const cal=FAN_SNAPSHOT.calendar?.rows||[],ev=new Map(fanEv
   return{id:c.id,d:c.d,e:c.e,t:c.t,pr:pr(m.p,c),prog,font:pg?.source,url:pg?.sourceUrl}})}
 function nedadors(m){const best=analyse(allMarks()),per={};for(const b of best.values())if(b.pool==='25 m')(per[b.sw.id]??={})[b.d+'|'+b.st]=b.mark?.t||b.entry;
  const dins=new Map(m.g.members.map(x=>[x.k,x])),tots=!dins.size;
- return{tots,l:S.swimmers.filter(s=>tots||dins.has(nsKey(s))).map(s=>{const k=nsKey(s);return{k,sw:s,name:s.name,year:s.year,sex:s.sex,days:dins.get(k)?.days||null,marques:per[k]||per[s.id]||{},prefs:id=>PRIVAT.prefs(id,k),previst:id=>S.plan?.[id]?.[s.id]||[]}})}}
+ return{tots,l:S.swimmers.filter(s=>tots||dins.has(nsKey(s))).map(s=>{const k=nsKey(s);return{k,sw:s,name:s.name,year:s.year,sex:s.sex,days:dins.get(k)?.days||null,prior:id=>m.p.ind?.[k]?.c?.[id]?.p,marques:per[k]||per[s.id]||{},prefs:id=>PRIVAT.prefs(id,k),previst:id=>S.plan?.[id]?.[s.id]||[]}})}}
 function focusSetmana(m,i){if(m._w[i])return m._w[i];if(!m.W[i])return{ds:[],N:{l:[]},C:[],W:{}};const ds=[0,1,2,3,4,5,6].map(n=>m.cru(A.addDays(m.W[i].mon,n))).filter(Boolean),N=m._n??=nedadors(m),C=m._c??=ambProves(m),tria={};for(const x of ds)if(m.p.days[x.d]?.fo)tria[x.d]=m.p.days[x.d].fo;return m._w[i]={ds,N,C,W:T.setmana(ds,N.l,C,tria)}}
 const rati=ct=>(st,a,b)=>distRatio('25 m',st,b,a,catOfGroup(ct)||'Absolut'),curtNom=s=>{const[n,...r]=s.name.split(' '),alt=S.swimmers.some(x=>x!==s.sw&&x.name.split(' ')[0]===n);return alt&&r[0]?n+' '+r[0][0]+'.':n};
 const nivellGran=c=>T.CATS.indexOf(c)>=2;

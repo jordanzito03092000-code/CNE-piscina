@@ -155,6 +155,9 @@ L'**executat** no entra mai a l'ordre: amb 3 repeticions en 6 setmanes i totes l
 - `cicles.data` i `cicles.resposta` tornen opcions amb l'abans i el després. Una setmana que guanya un cicle la perd un altre, i la temporada acaba el mateix dia. Els objectius van amb el cicle; sessions, metres i setmanes escrites es queden a la seva data. Si es mou una pausa, s'avisa. Queda a `p.dec` amb la clau `cicles1`.
 - La data només es canvia a les competicions pròpies del grup (`p.own`). El calendari oficial no es toca des d'aquí: `mogudes` compara la data d'ara amb la que es va desar en posar-hi la prioritat i ho avisa.
 - `fonaments.de` llegeix l'estat de cada criteri al registre. Cap llista escrita a mà diu que una cosa està signada.
+- `fonaments.factors` repassa els nou punts que Nereu demana a cada proposta i diu si la dada hi és, si n'hi ha una part o si falta. No puntua res.
+- Sis tipus de sessió: aigua, físic i combinada (`fisTria`), tècnica (`ty: 'TEC'`, només si el dia és buit), control (porta als tests) i adaptada (`p.ind[nedador].ad`, que no toca la del grup).
+- `proves.opcions` fa servir la prioritat de cada nedador quan en té una de pròpia. Qui no hi va no compta per triar la prova del dia.
 - Res d'això no va a CNE Nedadors. `e2e/motor` ho comprova.
 
 ### Condicions de cada sèrie

@@ -35,6 +35,9 @@ Primera peça del sistema de direcció esportiva. Només CNE Piscina. Sense canv
 - «El dia complet»: aigua, físic, tècnica, el cap, control i descans. L'objectiu i la consigna són de la sessió; posar-los no canvia cap entrenament.
 - «Maneres d'organitzar-lo»: sis models de periodització comparats amb el pla. Cap és el recomanat. Triar-ne un només omple cicles buits i es pot desfer.
 - Replanificar per un canvi de data o segons com respon el grup: què queda afectat, què es conserva i quins cicles es podrien moure. Cap opció s'aplica sola. Si el calendari oficial canvia una data, surt un avís.
+- Sis tipus de sessió a triar: aigua, físic, combinada, tècnica, control o adaptada per a un nedador.
+- Cada proposta repassa nou punts, de l'objectiu a la interferència entre físic i aigua, i diu quina dada li falta.
+- La prova que es prepara cada dia té en compte la prioritat de cada nedador.
 - Cada proposta diu quins criteris signats fa servir i quins falten per validar.
 - Descans: dies lliures, pauses de la temporada i avís d'horari a les sessions de primera hora. No bloqueja res ni pregunta quant dorm ningú.
 - Afinament: freqüència, durada, densitat, força i potència, familiarització i recuperació, amb el motiu escrit. Sense percentatges ni durades de sèrie.
