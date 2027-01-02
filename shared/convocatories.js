@@ -48,6 +48,8 @@
  // Mentre l'entrenador no tria quins entrenaments toca, són tots els dels dies de competició. Les que duren més d'una setmana (copes virtuals) no en toquen cap.
  const afecta=(info,r,s)=>Array.isArray(info?.ent)?info.ent.includes(s.id):s.d>=r.date&&s.d<=r.end_date&&suma(r.date,7)>r.end_date;
  const competeix=(rows,infos,k,s)=>(rows||[]).find(r=>r.swimmer_key===k&&r.estat!=='descartada'&&afecta(infos?.[r.ev],r,s))||null;
- const api={actives,calendari,clau,general,HORES,MATERIAL,NOTA_RELLEUS,RELLEU,dies,esHora,horesFAN,hores,ordre,url,perDir,mapa,estatRelleu,equips,postes,afecta,competeix};
+ // A les jornades i trofeus de la Federació Catalana hi va qui té la llicència catalana, no una categoria. Algunes es neden a Andorra i el calendari les marca com a FAN.
+ const catalana=(ev,row)=>row?.org==='FCN'||(ev?.cats||[]).some(c=>/^(lliga catalana|fcn|campionats de catalunya)$/i.test(c))||/jornada lliga/i.test(row?.t||'')&&!/base/i.test(row.t);
+ const api={actives,catalana,calendari,clau,general,HORES,MATERIAL,NOTA_RELLEUS,RELLEU,dies,esHora,horesFAN,hores,ordre,url,perDir,mapa,estatRelleu,equips,postes,afecta,competeix};
  if(typeof module!=='undefined')module.exports=api;else root.CONVOCATORIES=api;
 })(globalThis);
