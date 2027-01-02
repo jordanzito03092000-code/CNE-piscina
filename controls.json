@@ -1,5 +1,5 @@
 [
- {"id":"sql-concurrencia","critic":true,"estat":"pendent","que":"nedadors/concurrencia.sql aplicat a Supabase abans de publicar el codi que el fa servir","qui":"entrenador responsable"},
+ {"id":"sql-concurrencia","critic":true,"estat":"pendent","que":"nedadors/concurrencia.sql i supressio.sql aplicats a Supabase abans de publicar el codi que el fa servir","qui":"entrenador responsable"},
  {"id":"historial","critic":true,"estat":"pendent","que":"Pla de sanejament de l'historial decidit","qui":"entrenador responsable"},
  {"id":"validacio-esportiva","critic":false,"estat":"pendent","que":"Dosis, exercicis i animacions sense signar: l'app diu que són proposta o no les ensenya al nedador","qui":"Nereu i entrenador responsable"}
 ]
