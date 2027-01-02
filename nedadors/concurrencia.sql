@@ -82,9 +82,9 @@ create table if not exists public.swimmer_goal_log (
   at timestamptz not null default clock_timestamp(),
   by uuid default auth.uid(),
   canal text not null check (canal in ('entrenador', 'compte del nedador', 'administració')),
-  que text not null check (que in ('creat', 'percepcio', 'confirmacio', 'estat', 'eliminat')),
+  que text not null check (que in ('creat', 'percepcio', 'confirmacio', 'estat', 'dada', 'eliminat')),
   pas_id text,
-  pas text,                                                              -- text del pas; a «creat» i «eliminat», el títol de l'objectiu
+  pas text,                                                              -- text del pas; a «creat» i «eliminat», el títol de l'objectiu; a «dada», quin camp
   abans text,
   ara text,
   rev int                                                                -- revisió que en queda
@@ -108,6 +108,8 @@ begin
   if new.status is distinct from old.status then
     insert into public.swimmer_goal_log (goal_id, swimmer_key, canal, que, abans, ara, rev) values (new.id, new.swimmer_key, c, 'estat', old.status, new.status, new.estat_rev);
   end if;
+  -- Títol, prova, temps i dates: cap app no els canvia; si ho fa l'administració, també hi queda.
+  insert into public.swimmer_goal_log (goal_id, swimmer_key, canal, que, pas, abans, ara) select new.id, new.swimmer_key, c, 'dada', k, to_jsonb(old) ->> k, to_jsonb(new) ->> k from unnest(array['title', 'kind', 'ev', 'target', 'agreed_on', 'review_on']) k where to_jsonb(old) ->> k is distinct from to_jsonb(new) ->> k;
   for i in 0 .. greatest(jsonb_array_length(new.steps), jsonb_array_length(old.steps)) - 1 loop
     a := old.steps -> i; b := new.steps -> i;
     if a ->> 'n' is distinct from b ->> 'n' then
