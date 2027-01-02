@@ -28,6 +28,12 @@ Textos pendents de Nereu i de l'entrenador responsable. Sense canvis a Supabase,
 - CNE Piscina, a Entrenaments: «Metodologia CNE», amb tres unitats. Fitxes, exemples per a la piscina, versió dels nedadors i de les famílies, com saber si s'ha après, i fonts amb els seus límits.
 - CNE Nedadors, a Aprèn: tres temes nous amb tres nivells, una cosa per tocar i preguntes sense nota. A «Per a la família», tres pàgines noves.
 - No es desa res i no es puntua ningú.
+## 2027-01-02 · Lliga Base amb respiració lliure
+
+Publicat amb l'autorització de l'entrenador responsable. Sense canvis a Supabase.
+
+- Biblioteca, prebenjamí i benjamí: cap sèrie «sense respirar», cap mínim d'ondulacions i 5 m com a màxim sota l'aigua. Les sèries de sortida i de velocitat de la Lliga Base passen de 8 a 6 repeticions i de 40-45 s a 1 minut de descans.
+- Les sessions que l'app proposa per a aquestes categories segueixen la mateixa regla. `test-valida` i `test-proves` ho comproven.
 
 ## 2027-01-02 · Convocar per llicència catalana
 

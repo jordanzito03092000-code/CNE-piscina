@@ -18,8 +18,10 @@
 
  // Hàbit: el que el nedador s'ha d'endur automatitzat, segons la distància i segons l'estil.
  const H={v:'Primers i últims 5 metres sense respirar i braços ràpids fins a tocar.',c:'Sortir amb control i mantenir la llargada de braçada quan arriba el cansament.',m:'Repartir l’esforç: el tercer quart es neda amb més atenció, perquè és on es perd més temps.',l:'Tots els 50 iguals. Respirar des de la primera braçada i no sortir massa ràpid.',e:'Canviar d’estil sense pausa a la paret i sortir ja nedant l’estil següent.',hab:'Fletxa ben tancada: una mà sobre l’altra, colzes estesos i cap entre els braços.'};
+ // Els petits no entrenen sense respirar ni per metres sota l'aigua, encara que la prova de la Lliga Base ho demani.
+ const HPET={...H,v:'Respiració lliure i braços ràpids fins a tocar.'},SBQ=5;
  const HS={Lliure:'Colze alt i girar el cap sense aixecar-lo.',Esquena:'Maluc alt i comptar les braçades des de les banderes.',Braça:'Acabar la cama i lliscar abans de tornar a estirar.',Papallona:'Dos batecs per cicle i braços relaxats per sobre de l’aigua.',Estils:'Cuidar l’estil més fluix: és on hi ha més temps per guanyar.'};
- const HH={sortida:'Batecs amb els dos peus alhora, des del tronc, fins a la distància marcada.',esquena:'Empenta per sota de l’aigua, d’esquena, i batecs amb els peus junts.',viratge:'No respirar l’última braçada abans del viratge i sortir en fletxa d’esquena.'};
+ const HH={sortida:'Batecs amb els dos peus alhora, des del tronc, i sortir a respirar sempre que calgui.',esquena:'Empenta per sota de l’aigua, d’esquena, i batecs amb els peus junts. Sortir a respirar sempre que calgui.',viratge:'Respirar quan calgui abans de girar i sortir en fletxa d’esquena.'};
 
  // Quin tipus de sessió encaixa amb cada família.
  const FIT={AEL:{hab:2,v:1.2,c:1,m:1,l:1,e:1.6},AEM:{hab:.4,v:.4,c:1,m:1.8,l:2,e:1.4},AEI:{hab:0,v:.3,c:1.2,m:2,l:2,e:1},VO2:{hab:0,v:.6,c:1.8,m:2,l:1.4,e:1.2},RP:{hab:2,v:2,c:2,m:1.4,l:1,e:1.4}};
@@ -52,7 +54,7 @@
  const RIT=(typeof module!=='undefined'&&module.exports?require('./criteris.js'):root.CRITERIS).v('sessio.metres_minut');
  const fase=(d,c)=>{const w=dies(d,c)/7;return w<=2?2:w<=5?1:0},FASE=['Crear l’hàbit','Acostar-lo a la prova','Assajar la prova'];
  // Sessió en el format de la biblioteca. x: dia del pla (z, m, min). f: focus. nv: 0 prebenjamí ... 5 absolut.
- function sessio({cat:ct,f,ph,z,m,min,rel=[]}){const nv=nivell(ct),pet=nv<2,al=nv===2,M=Math.max(400,Math.round(Math.min(m,min*RIT[nv])/50)*50),B=[],g=M>=2600;let tot=0;
+ function sessio({cat:ct,f,ph,z,m,min,rel=[]}){const nv=nivell(ct),pet=nv<2,al=nv===2,M=Math.max(400,Math.round(Math.min(m,min*RIT[nv])/50)*50),B=[],g=M>=2600,HX=pet?HPET:H;let tot=0;
   const st=nomSt(f.st),pap=f.st==='Papallona',bl=n=>{const l=[];B.push([n,l]);return(r,d,t,q,nota)=>{if(r<1)return;l.push(`${r>1?r+'x':''}${d} ${t}${q?' r'+q:''}${nota?' | '+nota:''}`);tot+=r*d}};
   const R=(share,d,lo,hi)=>Math.min(hi,Math.max(lo,Math.round(M*share/d)));
   // Els petits no fan zones altes: es converteixen en velocitat curta amb descans llarg o en nedar aeròbic suau.
@@ -64,14 +66,14 @@
   if(f.fam==='hab'||nv<4&&(f.fam==='v'||pap))a(f.fam==='hab'?0:4,25,`${pap?'batecs de papallona':'sortida i nedar '+st}`,'30"','Fletxa ben tancada i batecs fins a les banderes');
   a=bl(f.fam==='hab'?'Habilitat: '+f.nom:`Principal: ${f.nom}`);
   const pa=(d,t)=>pap&&d>(nv<3?25:50)?`${t} (meitat papallona, meitat crol)`:t;
-  if(f.fam==='hab'){const L=ph===0?Math.min(f.d,5):ph===1?Math.min(f.d,Math.max(5,Math.round(f.d*.7))):f.d;
-   if(f.h==='viratge'){a(8,25,'viratge i lliscament','30"','Entrar des de les banderes, viratge i fletxa d’esquena'+(ph?' fins a passar 7,5 m':'')+'. '+HH.viratge);a(4,25,'VEL crol amb viratge','45"','Sense respirar l’última braçada')}
-   else{a(8,25,f.h==='esquena'?'empenta, subaquàtic d’esquena i nedar':'sortida, subaquàtic i nedar',ph?'45"':'30"',`Subaquàtic fins a ${L} m i la resta suau. ${HH[f.h]} D’un en un, amb descans complet.`);a(4,25,f.h==='esquena'?'peus esquena':'peus de papallona','20"','Mateix ritme de batecs')}}
+  if(f.fam==='hab'){const L=Math.min(f.d,SBQ);
+   if(f.h==='viratge'){a(8,25,'viratge i lliscament','30"','Entrar des de les banderes, viratge i fletxa d’esquena, '+SBQ+' m com a màxim. '+HH.viratge);a(4,25,'VEL crol amb viratge',"1'",'Respiració lliure')}
+   else{a(8,25,f.h==='esquena'?'empenta, subaquàtic d’esquena i nedar':'sortida, subaquàtic i nedar',ph?"1'":'45"',`Màxim ${L} m sota l’aigua i la resta suau. ${HH[f.h]} D’un en un, amb descans complet.`);a(4,25,f.h==='esquena'?'peus esquena':'peus de papallona','20"','Mateix ritme de batecs')}}
   else if(Z==='AEL'){a(R(.3,f.fam==='v'||pet?50:100,3,pet?8:16),f.fam==='v'||pet?50:100,pa(f.fam==='v'||pet?50:100,`AEL ${st}`),'15"','Comptar braçades: les mateixes a totes');}
-  else if(Z==='AEM'){const d=pet?50:f.fam==='l'?al||!g?200:400:f.fam==='m'?al||!g?100:200:f.fam==='e'?100:al?50:100;a(R(.38,d,pet?4:3,pet?10:14),d,pa(d,`AEM ${st}`),d>=200?'20"':'15"',H[f.fam]);if(f.fam==='v'||f.fam==='c')a(pet?4:6,25,`VEL ${st}`,'45"','Ràpid i ben nedat')}
-  else if(Z==='AEI'){const d=f.fam==='v'?50:f.fam==='c'?al?50:100:f.fam==='m'?al?100:150:f.fam==='e'?al?50:100:al?100:200;a(Math.min(Math.floor([0,0,900,1500,2000,2000][nv]/d),R(.32,d,4,24)),d,pa(d,`AEI ${st}`),d>=150?'20"':'15"',H[f.fam])}
+  else if(Z==='AEM'){const d=pet?50:f.fam==='l'?al||!g?200:400:f.fam==='m'?al||!g?100:200:f.fam==='e'?100:al?50:100;a(R(.38,d,pet?4:3,pet?10:14),d,pa(d,`AEM ${st}`),d>=200?'20"':'15"',HX[f.fam]);if(f.fam==='v'||f.fam==='c')a(pet?4:6,25,`VEL ${st}`,'45"','Ràpid i ben nedat')}
+  else if(Z==='AEI'){const d=f.fam==='v'?50:f.fam==='c'?al?50:100:f.fam==='m'?al?100:150:f.fam==='e'?al?50:100:al?100:200;a(Math.min(Math.floor([0,0,900,1500,2000,2000][nv]/d),R(.32,d,4,24)),d,pa(d,`AEI ${st}`),d>=150?'20"':'15"',HX[f.fam])}
   else if(Z==='VO2'){const d=f.fam==='v'?50:f.fam==='c'?75:f.fam==='l'?200:100;a(Math.min(Math.floor([0,0,0,900,1200,1200][nv]/d),R(.25,d,4,16)),d,pa(d,`VO2 ${st}`),d===200?"1'30\"":d===50?'45"':"1'",'Esforç alt sense perdre la tècnica. Si es trenca, s’acaba el bloc')}
-  else if(pet){const d=25;a(ph===2?6:8,d,`VEL ${st}`,"1'",'Ràpid i amb descans llarg. '+H[f.fam]);if(f.d>25)a(ph===2?3:2,Math.min(f.d,75),`${st} com a la cursa`,"1'30\"",f.d>50?'Mateix ritme de principi a fi':'De la sortida a tocar la paret')}
+  else if(pet){const d=25;a(ph===2?6:8,d,`VEL ${st}`,"1'",'Ràpid i amb descans llarg. '+HX[f.fam]);if(f.d>25)a(ph===2?3:2,Math.min(f.d,75),`${st} com a la cursa`,"1'30\"",f.d>50?'Mateix ritme de principi a fi':'De la sortida a tocar la paret')}
   else{const mx=[0,0,500,800,1000,1000][nv],q=(d,s=.18)=>Math.max(4,Math.min(Math.floor(mx/d),R(s,d,4,24)));
    if(f.fam==='v'){a(q(25,.09),25,`RP ${st}`,'45"','Freqüència de prova. '+H.v);if(f.d>25)a(ph===2?4:3,50,`RP ${st}`,"2'",'Des del podi, com a la cursa')}
    else if(f.fam==='c'){if(ph===2){a(4,25,`RP ${st}`,'10"','100 trencat: quatre 25 seguits a ritme de prova');a(1,100,'suau, crol o esquena','1\'');a(2,50,`RP ${st}`,"2'",'Ritme del segon 50')}else a(Math.min(q(50),Math.floor(mx*.6/50)),50,`RP ${st}`,ph?'30"':'45"','Ritme del segon 50. '+H.c)}
@@ -92,6 +94,6 @@
  function perfil(marques,f,rati){if(!f||f.fam==='hab'||f.st==='Estils')return null;const L=Object.entries(marques||{}).map(([k,t])=>{const[d,st]=k.split('|');return{d:+d,st,t}}).filter(x=>x.st===f.st&&x.d>=50).sort((a,b)=>a.d-b.d);if(L.length<2)return null;
   const i=L.findIndex(x=>x.d>=f.d),b=L[i<1?i<0?L.length-1:1:i],a=L[L.indexOf(b)-1],q=b.t/(a.t*rati(f.st,a.d,b.d))-1;
   return{a,b,q,tipus:q>.025?'aguantar':q<-.025?'velocitat':'equilibri'}}
- const api={CATS,cat,pot,focus,H,HS,HH,vigents,opcions,setmana,relleus,fase,FASE,sessio,perfil,RIT,dies};
+ const api={CATS,cat,pot,focus,H,HPET,HS,HH,vigents,opcions,setmana,relleus,fase,FASE,sessio,perfil,RIT,dies};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.PROVES=api;
 })(typeof self!=='undefined'?self:this);

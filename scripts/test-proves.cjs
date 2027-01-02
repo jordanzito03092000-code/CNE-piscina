@@ -18,6 +18,8 @@ let n=0;const F=[[15,'','15 m Sortida amb subaquàtic'],[10,'Esquena','10 m Nado
 for(const st of['Lliure','Esquena','Braça','Papallona','Estils'])for(const d of[25,50,75,100,150,200,400,800,1500])if(!(st==='Estils'&&d<100))F.push(V.focus(E(d,st,'X',[])));
 for(const ct of V.CATS)for(const f of F)for(const ph of[0,1,2])for(const z of['AEL','AEM','AEI','VO2','RP'])for(const[m,min]of[[4800,120],[3000,75],[1500,60]])for(const rel of[[],[{peus:true,st:'Esquena'}],[{st:'Estils'}]]){
  const s=V.sessio({cat:ct,f,ph,z,m,min,rel}),b=parseTraining(s.text),t=[ct,f.k,ph,z,m].join(' ');n++;a.equal(metres(b),s.m,t);a(b.every(x=>x.items.every(i=>i.reps&&i.dist)),t+'\n'+s.text);a(s.m<=m*1.12+60,`${t}: ${s.m}\n${s.text}`);
+ // Seguretat: als petits, cap sèrie sense respirar ni més de 5 m sota l'aigua.
+ if(V.CATS.indexOf(ct)<2){a(!/sense respirar|no respir/i.test(s.text),t);for(const x of s.text.matchAll(/(\d+) m (?:sota|subaqu)/g))if(!s.text.includes('Habilitat: '+f.nom)||!f.nom.includes(x[0]))a(+x[1]<=5,t+x[0])}
  if(V.CATS.indexOf(ct)<2)a(!/\b(VO2|AEI|RP)\b/.test(s.text),t);if(ct==='Aleví')a(!/VO2/.test(s.text));if(m===4800&&min===120)a(s.m>=Math.min(m,min*V.RIT[V.CATS.indexOf(ct)])*.93,`${t} curt: ${s.m}`)}
 const r=(st,x,y)=>Math.pow(y/x,1.1);a.equal(V.perfil({'50|Lliure':30,'100|Lliure':70},{fam:'c',d:100,st:'Lliure'},r).tipus,'aguantar');a.equal(V.perfil({'50|Lliure':30,'100|Lliure':61},{fam:'c',d:100,st:'Lliure'},r).tipus,'velocitat');a.equal(V.perfil({'50|Lliure':30},{fam:'c',d:100,st:'Lliure'},r),null);
 console.log('proves i entrenaments: '+n+' sessions correctes');
