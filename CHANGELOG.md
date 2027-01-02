@@ -10,6 +10,7 @@ Primera peça del sistema de direcció esportiva. Només CNE Piscina. Sense canv
 - «Què busquem»: a quins dies de la setmana surt cada capacitat. Compta les zones i el text de les sèries, i no en treu cap conclusió.
 - «Per què avui»: nou respostes per sessió. Cada una diu d'on surt, i el que falta es diu. Porten a la fitxa de Metodologia CNE.
 - Registre de decisions: què deia abans, què diu ara i per què. Només creix.
+- Marcar una competició amb una A ja no posa dues setmanes d'afinament. Les setmanes les tria l'entrenador. Els plans que ja en tenien no canvien.
 - Plantejament de la temporada, amb el motiu. Cap model és el recomanat i cap càrrega no en depèn.
 
 ## En branca, sense publicar · Metodologia CNE, cinquena entrega
