@@ -96,7 +96,7 @@ Propostes de l'app. La pantalla diu que no estan validades.
 | Temps que no és nedar (explicacions, canvis i sortides) i ajust dels temps estimats segons el domini del grup | `{inici:60,blocs:30,explica:[60,60,45,30,30,30],entre:5,un:10,carrer:6,nivell:{solt:0.9,mig:1,apren:1.2}}` | proposta de l’app. Nereu l’accepta com a referència inicial editable (2/1/2027), no com a criteri validat: falta contrastar-la amb sessions reals del club |
 | Durada de referència de la sessió segons l’edat | `[60,60,75,105,105,105]` | proposta de l’app |
 | Quines sessions van bé per a cada prova | `shared/propostes.js`, `PLA` | proposta de l’app |
-| Dies abans d’una competició A en què s’avisa del treball en sec exigent. Orientatiu: cada pla el pot canviar | `2` | proposta de l’app: els mateixos dos dies en què el pla ja abaixa l’aigua. Nereu l’accepta com a orientatiu i configurable (setena entrega, 31/12/2026) |
+| Dies abans d’una competició A en què s’avisa del treball en sec exigent. Orientatiu: cada pla el pot canviar | `2` | proposta de l’app. Només avisa: no canvia cap sessió. Nereu l’accepta com a orientatiu i configurable (setena entrega, 31/12/2026) |
 | Com puja i baixa la càrrega dins d’un cicle | `{estable:[1],p21:[1,1.05,0.7],p31:[0.95,1,1.05,0.7]}` | proposta de l’app |
 | Repartiment de metres per zona segons el tipus de sessió | `{AEL:[85,15,0,0,0],AEM:[48,45,7,0,0],AEI:[45,20,35,0,0],VO2:[60,15,5,20,0],RP:[72,14,4,0,10]}` | proposta de l’app |
 | Duresa prevista de cada tipus de sessió | `{AEL:3,AEM:4,AEI:6,VO2:8,RP:7}` | proposta de l’app |

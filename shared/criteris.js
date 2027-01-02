@@ -32,7 +32,7 @@
   'sessio.temps':{n:'Temps que no és nedar (explicacions, canvis i sortides) i ajust dels temps estimats segons el domini del grup',v:{inici:60,blocs:30,explica:[60,60,45,30,30,30],entre:5,un:10,carrer:6,nivell:{solt:.9,mig:1,apren:1.2}},font:'proposta de l’app. Nereu l’accepta com a referència inicial editable (2/1/2027), no com a criteri validat: falta contrastar-la amb sessions reals del club'},
   'sessio.minuts':{n:'Durada de referència de la sessió segons l’edat',v:[60,60,75,105,105,105],font:'proposta de l’app'},
   'sessio.prova':{n:'Quines sessions van bé per a cada prova',a:['shared/propostes.js','PLA'],font:'proposta de l’app'},
-  'sec.competicio':{n:'Dies abans d’una competició A en què s’avisa del treball en sec exigent. Orientatiu: cada pla el pot canviar',v:2,font:'proposta de l’app: els mateixos dos dies en què el pla ja abaixa l’aigua. Nereu l’accepta com a orientatiu i configurable (setena entrega, 31/12/2026)'},
+  'sec.competicio':{n:'Dies abans d’una competició A en què s’avisa del treball en sec exigent. Orientatiu: cada pla el pot canviar',v:2,font:'proposta de l’app. Només avisa: no canvia cap sessió. Nereu l’accepta com a orientatiu i configurable (setena entrega, 31/12/2026)'},
   // ——— Planificació ———
   'pla.progressio':{n:'Com puja i baixa la càrrega dins d’un cicle',v:{estable:[1],p21:[1,1.05,.7],p31:[.95,1,1.05,.7]},font:'proposta de l’app'},
   'pla.zones':{n:'Repartiment de metres per zona segons el tipus de sessió',v:{AEL:[85,15,0,0,0],AEM:[48,45,7,0,0],AEI:[45,20,35,0,0],VO2:[60,15,5,20,0],RP:[72,14,4,0,10]},font:'proposta de l’app'},
