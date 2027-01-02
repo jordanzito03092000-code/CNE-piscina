@@ -247,3 +247,13 @@ Viu a la branca `nereu/fase-1` i en un projecte de proves separat. No està conn
 - Els nedadors veuen dues llistes: «Les meves competicions» (convocatòries actives, amb les seves proves i sèries, i les descartades a part) i, a sota, el calendari general de sempre, sense les que ja són a dalt. Les preferències de proves es poden marcar sense convocatòria, menys a les descartades. La clau del calendari anual es reutilitza quan la correspondència amb el web és única; si hi ha ambigüitat, cal revisar-la a mà. Els canvis de data del calendari extern no es publiquen sols: l’entrenador els revisa i torna a publicar.
 - Si la taula no existeix, CNE Nedadors funciona com abans.
 - L'SQL és a `nedadors/convocatories.sql`, aplicat el 2027-01-01. Les previsions de grup no es converteixen en convocatòries. Avisos dins l’app, no notificacions push.
+
+### Informació de la competició, relleus i entrenament afectat
+
+- Cada dada és en un sol lloc: la informació comuna a `comp_info` (un registre per competició), qui hi va i les seves postes de relleu a `comp_convocatories`, i les proves individuals a `S.plan` (que arriba a la família per `coach_sync.plan`, com abans). Els càlculs són a `shared/convocatories.js`.
+- Un equip de relleus és la suma de les postes de les files. No hi ha cap taula d'equips, i per això una família no pot llegir mai els noms dels companys.
+- `competicio_publica` ho desa tot o res, amb versió. Una família només llegeix la informació de les competicions on el seu nedador està convocat. Un entrenador de grup no canvia la informació comuna si hi ha convocats d'altres grups.
+- Les hores que l'entrenador no ha revisat surten de la fitxa de la FAN, sempre com a orientatives.
+- L'entrenament no es cancel·la. `competeix()` diu qui no hi és esperat: per defecte, tots els entrenaments dels dies de competició (menys a les que duren més d'una setmana); l'entrenador pot desmarcar-ne. No es desa cap marca d'assistència per als convocats.
+- Els documents són enllaços `https`. No s'hi pugen fitxers.
+- CNE Nedadors mostra el dia i l'hora de l'entrenament habitual segons l'horari del grup, mai el contingut ni el tipus. Els dies de vacances no hi consten.

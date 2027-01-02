@@ -116,7 +116,7 @@ function directeHTML(m,x,g,s){const c=window.liveCur?.(),mateix=c?.pla&&[c.pla.g
  return`${fet?`<p class="ses-n ses-ok">✓ Fet en directe el ${Q.curt(fet.date)}. <button type="button" class="link" data-ses="veu|${esc(fet.id)}">Mira’l</button></p>`:''}<button type="button" class="as-w${x.d===m.avui&&!fet?'':' ghost'} ses-viu" data-ses="viu|">${mateix?'Continua en directe':fet?'Torna’l a fer en directe':'Comença en directe'}</button>`}
 function comencaDirecte(a){const{m,x,g,s}=a,mt=motor;if(x.d!==m.avui&&!confirm(`Aquest entrenament és de ${diaNom(x.d)}, ${Q.curt(x.d)}. El vols fer avui?`))return;
  const de=sw=>({k:nsKey(sw),sw,name:sw.name}),avui=m.avui;
- window.liveDelPla({nom:s.n,style:a.c.st,pla:{g:m.g.id,gn:m.g.name,d:x.d,cat:g.id,ct:g.cat},qui:g.qui.map(q=>({k:q.k,id:q.sw.id})),abs:s.abs||[],llista:window.assistPresents?.(m.g.id,avui)||null,
+ window.liveDelPla({nom:s.n,style:a.c.st,pla:{g:m.g.id,gn:m.g.name,d:x.d,cat:g.id,ct:g.cat},qui:g.qui.map(q=>({k:q.k,id:q.sw.id})),abs:[...new Set([...(s.abs||[]),...(window.CONV?.foraDe(m.g.id,avui,g.qui.map(q=>q.k))||[])])],llista:window.assistPresents?.(m.g.id,avui)||null,
   // Torna les sèries en text (el mateix format de sempre) i, per a cada una, els carrils: repeticions, sortida i qui hi va.
   prepara:ids=>{const qui=ids.map(id=>g.qui.find(q=>q.sw.id===id)||de(swimmerById(id))),G=mt({...g,qui},[],s.carr)(s),its=s.b.flatMap(b=>b.i.map(i=>({b,i})));
    return{text:X.text(s,G),st:its.map(({i})=>i.st),carr:its.map(({b,i})=>b.p?G.it.get(i).fila.map(f=>({r:f.r,cd:f.cd,qui:f.q.map(q=>q.x.sw.id)})):null),carrils:G.C.map(c=>c.map(q=>q.sw.id)),sense:G.sense.map(q=>q.sw.id)}}})}

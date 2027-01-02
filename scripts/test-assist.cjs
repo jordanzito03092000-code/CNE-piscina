@@ -26,4 +26,7 @@ eq(A.pending(A.sessions([{...g,members:[{k:'x',n:'X',days:[0]}]}],{},'2026-12-23
 const R3={a:rec('2026-12-21|g|18:00',{x:{n:'X',s:'a'},z:{n:'Z',s:'p'}}),b:rec('2026-12-23|g|18:00',{y:{n:'Y',s:'p'},x:{n:'X',s:'p',x:true},z:{n:'Z',s:'p'}})};
 st=A.stats(A.sessions([g3],R3,'2026-12-21','2026-12-23'),g3.members,true);
 eq(st.per.map(x=>[x.k,x.pc,x.ex]),[['x',0,1],['y',100,0],['z',100,0]]);eq(st.pc,75);
+// Qui competeix no queda pendent ni compta com a falta
+{const g4={id:'c',name:'C',sched:[{from:'2026-12-01',slots:[{d:0,t:'18:00',min:60}]}],members:[{k:'x',n:'X'},{k:'y',n:'Y'}]},d='2026-12-21',R4={s:{id:d+'|c|18:00',g:'c',d,t:'18:00',min:60,done:true,l:{x:{s:'a'},y:{s:'p'}}}},L4=A.sessions([g4],R4,d,d),f=k=>k==='x';
+ const s4=A.stats(L4,g4.members,true,f);eq([s4.pc,s4.per.find(m=>m.k==='x').cp],[100,1]);eq(A.pending(A.sessions([g4],{},d,d),new Date(2026,11,22),()=>true),[])}
 console.log('assistència: proves correctes');

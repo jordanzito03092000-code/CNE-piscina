@@ -103,17 +103,19 @@ async function start(){
  else{$('navSw').hidden=false;$('navCo').hidden=true;await loadSwimmer();go('inici');let vista=false;try{vista=!!localStorage.getItem('cne-ned-intro-'+p.id)}catch(e){}maybeIntro();avisa(!vista)}
 }
 
-function obreCopia(c){S.me=c.me;S.sense=true;show('app');$('navSw').hidden=false;$('navCo').hidden=true;S.conv=c.conv||[];S.convError=!Array.isArray(c.conv);posaNedador(c.sync,c.prof);S.goals=c.goals||{};S.fb=[];Aprendre.nedador({petits:S.petits,nivell:S.nivell});Exercicis.nedador({petits:S.petits});renderSwimmer();go('inici');toast('Sense connexió: veus l\'última còpia de la teva fitxa.')}
+function obreCopia(c){S.me=c.me;S.sense=true;show('app');$('navSw').hidden=false;$('navCo').hidden=true;S.conv=c.conv||[];S.cinfo=c.cinfo||{};S.convError=!Array.isArray(c.conv);posaNedador(c.sync,c.prof);S.goals=c.goals||{};S.fb=[];Aprendre.nedador({petits:S.petits,nivell:S.nivell});Exercicis.nedador({petits:S.petits});renderSwimmer();go('inici');toast('Sense connexió: veus l\'última còpia de la teva fitxa.')}
 addEventListener('online',()=>{if(S.sense){S.sense=false;start()}});
 
 // ══ NEDADOR ══
 // Si la taula encara no existeix al servidor, és com no tenir-ne cap: no és cap error de connexió.
 const cvFalta=e=>/^(PGRST205|42P01)$/.test(e?.code||'');
+// Horaris, lloc i documents de les competicions on està convocat (comp_info). Si no arriben, null: val la còpia. Si la taula encara no hi és, no n'hi ha cap.
+async function cvInfo(p){if(!p.swimmer_id)return{};const{data,error}=await sb.from('comp_info').select('*');return error?cvFalta(error)?{}:null:Object.fromEntries((data||[]).map(x=>[x.ev,x.info||{}]))}
 async function loadSwimmer(){const p=S.me;
- const[sy,pr,cv]=await Promise.all([p.swimmer_id?sb.from('coach_sync').select('name,year,manual,plan').eq('swimmer_key',p.swimmer_id).maybeSingle():{data:null},sb.rpc('my_profile'),p.swimmer_id?sb.from('comp_convocatories').select('*').eq('swimmer_key',p.swimmer_id):{data:[]}]);
+ const[sy,pr,cv,ci]=await Promise.all([p.swimmer_id?sb.from('coach_sync').select('name,year,manual,plan').eq('swimmer_key',p.swimmer_id).maybeSingle():{data:null},sb.rpc('my_profile'),p.swimmer_id?sb.from('comp_convocatories').select('*').eq('swimmer_key',p.swimmer_id):{data:[]},cvInfo(p)]);
  if(pr.error)toast('Ara no es poden carregar les teves marques. Torna-ho a provar d\'aquí a una estona.');
  const cp=copia();// Si una crida no arriba, val l'última còpia d'aquest mateix compte: sense any de naixement no se sap quins exercicis són per a la seva edat.
- const meva=cp?.me?.id===p.id?cp:null,sync=sy.error?meva?.sync:sy.data,prof=pr.error?meva?.prof:pr.data;S.profErr=!!pr.error;S.convError=!!cv.error&&!cvFalta(cv.error);S.conv=S.convError?(cp?.me?.id===p.id?cp.conv||[]:[]):cv.data||[];
+ const meva=cp?.me?.id===p.id?cp:null,sync=sy.error?meva?.sync:sy.data,prof=pr.error?meva?.prof:pr.data;S.profErr=!!pr.error;S.convError=!!cv.error&&!cvFalta(cv.error);S.conv=S.convError?(cp?.me?.id===p.id?cp.conv||[]:[]):cv.data||[];S.cinfo=ci||(cp?.me?.id===p.id?cp.cinfo:null)||{};
  posaNedador(sync,prof);
  // L'exercici assignat necessita preparacio.sql, que encara no és a producció: sense CNE_PREP no es demana.
  const prep=window.CNE_PREP?await sb.rpc('my_prep'):null;
@@ -124,13 +126,13 @@ async function loadSwimmer(){const p=S.me;
 let cvBusy=false;
 async function actualitzaConvocatories(){
  const p=S.me;if(cvBusy||p?.role!=='nedador'||!p.swimmer_id||!S.prof||!navigator.onLine)return;
- cvBusy=true;try{const r=await sb.from('comp_convocatories').select('*').eq('swimmer_key',p.swimmer_id);if(S.me!==p)return;
+ cvBusy=true;try{const[r,ci]=await Promise.all([sb.from('comp_convocatories').select('*').eq('swimmer_key',p.swimmer_id),cvInfo(p)]);if(S.me!==p)return;if(ci)S.cinfo=ci;
  S.convError=!!r.error&&!cvFalta(r.error);if(!S.convError){S.conv=r.data||[];desaCopia(!S.profErr);renderNou()}
  renderNext();if(FX&&!FX.coach)fxPinta();renderInici();
  }catch(e){if(S.me===p){S.convError=true;renderNext()}}finally{cvBusy=false}
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)actualitzaConvocatories()});
-function desaCopia(ok=true){if(ok&&!S.convError&&S.me?.role==='nedador')copia({at:Date.now(),me:S.me,sync:S.sync,prof:S.prof,goals:S.goals,conv:S.conv})}
+function desaCopia(ok=true){if(ok&&!S.convError&&S.me?.role==='nedador')copia({at:Date.now(),me:S.me,sync:S.sync,prof:S.prof,goals:S.goals,conv:S.conv,cinfo:S.cinfo})}
 function posaNedador(sync,prof){const p=S.me;S.sync=sync||null;S.prof=prof||{};S.prof.objectius=(S.prof.objectius||[]).map(dvObj);posaResultats(S.prof.resultats);
  const year=SWIM[p.swimmer_id]?.year||sync?.year||null;
  S.marks=p.swimmer_id?marksOf(p.swimmer_id,sync):[];S.ev=evs()[0]||null;
@@ -158,16 +160,54 @@ function general(){const td=iso(new Date()),comps=new Map(),posa=(k,o)=>comps.se
  return CONVOCATORIES.general([...comps.values()].sort((a,b)=>a.date<b.date?-1:1),S.conv,cvClau)}
 const estatComp=c=>c.estat==='confirmada'?'Confirmada':c.estat==='descartada'?'Descartada':'Prevista';
 const MESC=['gen','febr','març','abr','maig','juny','jul','ag','set','oct','nov','des'];
-function renderNext(){const td=iso(new Date()),C=convocades(),L=general(),el=$('nextComp');$('calCard').hidden=false;
+function renderNext(){renderSetmana();const td=iso(new Date()),C=convocades(),L=general(),el=$('nextComp');$('calCard').hidden=false;
  const av=S.convError||S.sense?'<p class="sub">Ara no es poden actualitzar les convocatòries. Veus l’última còpia, si n’hi ha.</p>':'';
  const baixes=(S.conv||[]).filter(c=>c.estat==='descartada'&&c.end_date>=td);
  const cancel=baixes.length?`<details class="cal-m"><summary>${baixes.length===1?'Una convocatòria descartada':baixes.length+' convocatòries descartades'}</summary>${baixes.map(c=>`<p class="sub">${esc(c.title)} · ${dLlarg(c.date)}</p>`).join('')}</details>`:'';
  const dies=d=>Math.round((new Date(d+'T12:00')-new Date(td+'T12:00'))/864e5),falten=d=>{const n=dies(d);return n<=0?'Ara':n===1?'Demà':n<14?`D’aquí a ${n} dies`:`D’aquí a ${Math.round(n/7)} setmanes`};
- const fila=(c,n)=>{const f=c.end>c.date&&!c.ini,m1=+c.date.slice(5,7)-1,m2=+c.end.slice(5,7)-1;return`<div class="cal-c${c.imp?' imp':''}"><div class="cal-d"><b>${+c.date.slice(8)}${f&&m1===m2?'-'+ +c.end.slice(8):''}</b>${MESC[m1]}</div><div class="cal-t"><h3>${esc(c.title)}</h3><p class="sub">${[c.city&&esc(c.city),f&&m1!==m2?'fins al '+(+c.end.slice(8))+' '+MESC[m2]:'',c.dub?'data per confirmar':'',n===0||c.imp?falten(c.date):''].filter(Boolean).join(' · ')}</p>${c.imp?'<span class="pill gold">★ Important</span>':''}${c.estat?`<span class="pill${c.estat==='confirmada'?' ok':''}">${estatComp(c)}</span>`:''}${c.hora?`<p class="sub"><b>Trobada:</b> ${esc(c.hora)}</p>`:''}${c.notes?`<p class="sub">${esc(c.notes)}</p>`:''}${c.rows.length?c.rows.map(r=>`<div class="res"><span>${esc(r.name)}</span><span class="pill">Sèrie ${esc(r.heat)} · Carril ${esc(r.lane)}</span><span class="t">${esc(r.entry||'')}</span></div>`).join(''):c.planned.length?`<p class="sub">Proves previstes: ${esc(c.planned.join(', '))}</p>`:''}</div></div>`};
+ const fila=(c,n)=>{const f=c.end>c.date&&!c.ini,m1=+c.date.slice(5,7)-1,m2=+c.end.slice(5,7)-1;return`<div class="cal-c${c.imp?' imp':''}"><div class="cal-d"><b>${+c.date.slice(8)}${f&&m1===m2?'-'+ +c.end.slice(8):''}</b>${MESC[m1]}</div><div class="cal-t"><h3>${esc(c.title)}</h3><p class="sub">${[c.city&&esc(c.city),f&&m1!==m2?'fins al '+(+c.end.slice(8))+' '+MESC[m2]:'',c.dub?'data per confirmar':'',n===0||c.imp?falten(c.date):''].filter(Boolean).join(' · ')}</p>${c.imp?'<span class="pill gold">★ Important</span>':''}${c.estat?`<span class="pill${c.estat==='confirmada'?' ok':''}">${estatComp(c)}</span>`:''}${c.estat?'':`${c.hora?`<p class="sub"><b>Trobada:</b> ${esc(c.hora)}</p>`:''}${c.notes?`<p class="sub">${esc(c.notes)}</p>`:''}${c.rows.length?c.rows.map(r=>`<div class="res"><span>${esc(r.name)}</span><span class="pill">Sèrie ${esc(r.heat)} · Carril ${esc(r.lane)}</span><span class="t">${esc(r.entry||'')}</span></div>`).join(''):c.planned.length?`<p class="sub">Proves previstes: ${esc(c.planned.join(', '))}</p>`:''}`}</div></div>`};
  // Les primeres quatre i totes les importants a la vista; la resta de la temporada, amb un toc.
- const obert=el.querySelector('[data-mes]')?.open,a=L.filter((c,n)=>n<4||c.imp),b=L.filter((c,n)=>!(n<4||c.imp));
- el.innerHTML=av+(C.length?C.map(fila).join('')+'<p class="sub" style="margin-top:10px">Prevista: encara pot canviar. Confirmada: hi vas, però la inscripció a la federació va a part.</p>':'<p class="sub">Encara no tens cap convocatòria.</p>')+cancel
+ const oberts=Object.fromEntries([...el.querySelectorAll('[data-cp]')].map(d=>[d.dataset.cp,d.open])),obert=el.querySelector('[data-mes]')?.open,a=L.filter((c,n)=>n<4||c.imp),b=L.filter((c,n)=>!(n<4||c.imp));
+ el.innerHTML=av+(C.length?C.map((c,n)=>`<article class="cp">${fila(c,0)}<details data-cp="${esc(c.id)}"${oberts[c.id]??n===0?' open':''}><summary>Tota la informació</summary>${cpFitxa(c)}</details></article>`).join('')+'<p class="sub" style="margin-top:10px">Prevista: encara pot canviar. Confirmada: hi vas, però la inscripció a la federació va a part.</p>':'<p class="sub">Encara no tens cap convocatòria.</p>')+cancel
   +(L.length?`<h2 style="margin-top:22px">Calendari de competicions</h2><p class="sub">Que surti aquí no vol dir que hi estiguis convocat ni inscrit.</p>`+a.map(c=>fila(c,C.length?9:L.indexOf(c))).join('')+(b.length?`<details class="cal-m" data-mes${obert?' open':''}><summary>${b.length===1?'Una competició més':b.length+' competicions més'}</summary>${b.map(c=>fila(c,9)).join('')}</details>`:''):'')}
+// ——— Una competició, explicada per a qui no n'ha vist mai cap ———
+const DIA_=['diumenge','dilluns','dimarts','dimecres','dijous','divendres','dissabte'],diaSet=d=>DIA_[new Date(d+'T12:00').getDay()];
+const CPE={ok:['Confirmat','ok'],ori:['Orientatiu','ori'],pend:['Pendent de confirmar','pend']},cpTag=e=>`<span class="cp-e ${CPE[e][1]}">${CPE[e][0]}</span>`,PEND='<span class="cp-e pend">Pendent de confirmar</span>';
+function cpDades(c){const k=cvClau(c.id),row=(S.conv||[]).find(r=>r.ev===c.id)||{},info=S.cinfo?.[c.id]||{},fan=FAN.find(e=>cvClau(e.id)===k)||null,lloc=info.lloc||c.city||'',prog=(fan||FAN_SNAPSHOT.calendar?.rows?.find(r=>r.id===k))?.program?.events||[];
+ return{row,info,fan,lloc:CONVOCATORIES.perDir(lloc)?'':lloc,mapa:CONVOCATORIES.mapa(info,lloc),dies:CONVOCATORIES.dies(c.date,c.end),
+  // Si el programa ja hi és i no porta cap relleu, no hi ha res pendent.
+  rel:prog.length&&!prog.some(v=>v.relay)&&!(row.relleus||[]).length?'no':CONVOCATORIES.estatRelleu(row)}}
+const cpLloc=D=>`<p class="cp-l">${D.lloc?esc(D.lloc):PEND}</p>${D.mapa?`<a class="btn cp-map" href="${esc(D.mapa)}" target="_blank" rel="noopener">Com arribar-hi</a>`:''}`;
+const cpLlargs=n=>{const m=/^(\d+)\s*m/.exec(n||''),l=m?m[1]/25:0;return l>=1&&l%1===0?`${l===1?'1 llarg':l+' llargs'} en piscina de 25 m`:''};
+const cpProves=c=>c.rows.length?c.rows.map(r=>({t:r.name,s:`Inscrit · Sèrie ${r.heat??'—'} · Carril ${r.lane??'—'}`})):c.proves.map(p=>({t:p.name,s:[p.n?'Prova '+p.n+' del programa':'',cpLlargs(p.name)].filter(Boolean).join(' · ')}));
+// L'entrenament habitual d'aquells dies que no li toca perquè competeix. Mai què s'hi fa.
+const cpEntrenos=(from,to)=>{const k=S.me?.swimmer_id;return!k||!S.prof?.grups?.length?[]:fxSessions({k,prof:S.prof},from,to).filter(s=>s.g.sched.length&&ASSIST.due(s.g,s.d).length&&s.r?.done!==false).map(s=>({...s,comp:CONVOCATORIES.competeix(S.conv,S.cinfo,k,s)}))};
+function cpFitxa(c){const D=cpDades(c),i=D.info,P=cpProves(c),sec=(t,h,x='')=>`<section class="cp-s"${x}><h4>${t}</h4>${h}</section>`,rl=D.row.relleus||[],
+  E=cpEntrenos(c.date,c.end),no=E.filter(s=>s.comp?.ev===c.id),si=E.filter(s=>!s.comp),
+  docs=[...(i.docs||[]).map(d=>({t:d.t,u:CONVOCATORIES.url(d.u)})),...(D.fan?.links||[]).filter(l=>l.kind!=='resultats').map(l=>({t:{horaris:'Programa i horaris',normativa:'Normativa',series:'Sèries i carrils',sortida:'Llista de sortida',convocatoria:'Convocatòria oficial'}[l.kind]||l.label,u:CONVOCATORIES.url(l.url)}))].filter(d=>d.u);
+ return`${(i.avisos||[]).length?sec('Avisos',i.avisos.map(a=>`<div class="note"><b>${dLlarg(a.d)}:</b> ${esc(a.t)}</div>`).join('')):''}
+ ${sec('On és',cpLloc(D))}
+ ${sec('A quina hora',`${c.hora?`<div class="note"><b>Per a ${esc((S.me?.name||'').split(' ')[0])}:</b> ${esc(c.hora)}</div>`:''}${D.dies.map(d=>`${D.dies.length>1?`<h5>${diaSet(d)} ${+d.slice(8)}</h5>`:''}<ol class="cp-h">${CONVOCATORIES.hores(i,d,D.fan).map(h=>`<li class="${h.estat}"><b>${h.h||'—'}</b><span><strong>${h.t}</strong><small>${h.que}</small>${cpTag(h.estat)}</span></li>`).join('')}</ol>`).join('')}${D.dies.some(d=>CONVOCATORIES.hores(i,d,D.fan).some(h=>h.estat==='ori'))?'<p class="sub">Orientatiu vol dir que l’hora encara pot canviar.</p>':''}`)}
+ ${sec('Què neda',P.length?`<ul class="cp-p">${P.map(p=>`<li><strong>${esc(p.t)}</strong><small>${esc(p.s)}</small></li>`).join('')}</ul>${c.rows.length?'<p class="sub">A la piscina, busca el número de la sèrie i el carril: així sabràs quan neda i on mirar.</p>':'<p class="sub">Proves que ha assignat l’entrenador. La sèrie i el carril surten quan la federació els publica.</p>'}`:PEND)}
+ ${sec('Relleus',`<span class="cp-e ${{confirmat:'ok',pendent:'pend',no:''}[D.rel]}">${CONVOCATORIES.RELLEU[D.rel]}</span>${rl.length?`<ul class="cp-p">${rl.map(x=>`<li><strong>${esc(x.name)}</strong><small>Equip ${esc(x.e)} · Neda en posició ${+x.p+1}${rl.length>1?' · '+(x.ok?'Confirmat':'Pendent de confirmar'):''}</small></li>`).join('')}</ul>`:''}<p class="sub cp-n">${CONVOCATORIES.NOTA_RELLEUS}</p>`)}
+ ${sec('Què cal portar',(i.material||[]).length?`<ul class="cp-m">${i.material.map(m=>`<li>${esc(m)}</li>`).join('')}</ul>`:PEND)}
+ ${i.obs||c.notes?sec('L’entrenador diu',[c.notes,i.obs].filter(Boolean).map(t=>`<p class="cp-o">${esc(t)}</p>`).join('')):''}
+ ${sec('Programa oficial i documents',docs.length?`<div class="cp-dc">${docs.map(d=>`<a class="btn" href="${esc(d.u)}" target="_blank" rel="noopener">${esc(d.t)}</a>`).join('')}</div>`:PEND)}
+ ${no.length||si.length?sec('L’entrenament d’aquests dies',`<p class="sub">${no.length?`No cal venir a l’entrenament ${no.map(s=>`de ${diaSet(s.d)} ${+s.d.slice(8)}, ${s.t}`).join(' ni al ')}: competeix, i no compta com a falta.`:''}${si.length?` ${no.length?'Sí que hi ha':'Es manté l’'}entrenament ${si.map(s=>`de ${diaSet(s.d)} ${+s.d.slice(8)}, ${s.t}`).join(' i ')}.`:''}</p>`):''}`}
+// El que li toca cada dia: entrenament habitual o competició. Res més: ni què s'hi fa ni quin tipus de sessió és.
+function renderSetmana(){const el=$('setCard'),td=iso(new Date()),fi=ASSIST.addDays(td,13),by=new Map(),posa=(d,x)=>by.set(d,[...(by.get(d)||[]),x]);
+ for(const c of convocades()){const D=cpDades(c);for(const d of D.dies)if(d>=td&&d<=fi){const h=CONVOCATORIES.hores(D.info,d,D.fan).find(h=>h.k==='conv'&&h.h);posa(d,{c:1,t:c.title,h:h?.h||'',e:c.estat})}}
+ for(const s of cpEntrenos(td,fi))if(!s.comp)posa(s.d,{t:'Entrenament habitual',h:s.t});
+ const L=[...by].sort((a,b)=>a[0]<b[0]?-1:1),f=([d,x])=>`<div class="st-d${x.some(q=>q.c)?' c':''}"><div><b>${+d.slice(8)}</b>${d===td?'avui':['dg','dl','dt','dc','dj','dv','ds'][new Date(d+'T12:00').getDay()]}</div><div>${x.map(q=>`<p><strong>${q.c?'Competició: ':''}${esc(q.t)}</strong>${q.h?` <span>${esc(q.h)}</span>`:''}${q.c&&q.e==='prevista'?' <span class="cp-e pend">Prevista</span>':''}</p>`).join('')}</div></div>`,p=ASSIST.addDays(td,6),a=L.filter(x=>x[0]<=p),b=L.filter(x=>x[0]>p);
+ el.hidden=!L.length;if(L.length)el.innerHTML=`<h2>${S.kids?'Què et toca':'El que et toca'}</h2><p class="sub">L’horari habitual del teu grup i les teves competicions. Si competeixes, aquell entrenament no surt.</p>${a.map(f).join('')||'<p class="sub" style="margin-top:8px">Res els pròxims set dies.</p>'}${b.length?`<details class="cal-m"><summary>La setmana següent</summary>${b.map(f).join('')}</details>`:''}`}
+// La pròxima competició amb convocatòria, a dalt de tot d'Avui.
+function cpAvui(c,n){const D=cpDades(c),H=CONVOCATORIES.hores(D.info,c.date,D.fan),h0=H[0],P=cpProves(c),av=(D.info.avisos||[])[0];
+ return`<div class="cp-top"><p class="eye"><span>Pròxima competició</span><span>${n<=0?'Ara':n===1?'Demà':`D’aquí a ${n} dies`}</span></p><h2>${esc(c.title)}</h2><p>${diaSet(c.date)} ${dLlarg(c.date)}${c.end>c.date?` fins ${diaSet(c.end)} ${dLlarg(c.end)}`:''}</p><span class="pill ${c.estat==='confirmada'?'gold':''}">${c.estat==='confirmada'?'Convocatòria confirmada':'Convocatòria prevista, encara pot canviar'}</span></div>
+ ${av?`<div class="note"><b>Avís:</b> ${esc(av.t)}</div>`:''}
+ <dl class="cp-r"><div><dt>Quan</dt><dd>${h0.h?`<b>${h0.h}</b> ${cpTag(h0.estat)}<small>Hora de ser a la piscina</small>`:PEND}${c.hora?`<small><strong>${esc(c.hora)}</strong></small>`:''}<small>${H.slice(1,3).map(h=>h.h?`${h.k==='ini'?'Comença':'Escalfament'} ${h.h}${h.estat==='ori'?' (orientatiu)':''}`:'').filter(Boolean).join(' · ')}</small></dd></div>
+ <div><dt>On</dt><dd>${cpLloc(D)}</dd></div>
+ <div><dt>Què neda</dt><dd>${P.length?P.map(p=>`<strong>${esc(p.t)}</strong>${c.rows.length?`<small>${esc(p.s)}</small>`:''}`).join(''):PEND}</dd></div>
+ <div><dt>Relleus</dt><dd>${CONVOCATORIES.RELLEU[D.rel]}</dd></div></dl>`}
 // Avui: el que ajuda ara, en aquest ordre (criteri contrastat amb Nereu). Una targeta sense res a dir no surt.
 function renderInici(){renderNou();const td=iso(new Date()),P=S.prof||{},k=S.kids,dt=d=>d?` · ${dLlarg(d)}`:'';
  // Focus: el que l'entrenador ha validat que treballa ara (tècnica en procés o començant).
@@ -184,7 +224,9 @@ function renderInici(){renderNou();const td=iso(new Date()),P=S.prof||{},k=S.kid
  const c=convocades()[0]||general()[0];$('nextCard').hidden=!c;
  if(c){const n=Math.round((new Date(c.date+'T12:00')-new Date(td+'T12:00'))/864e5),ev=String(c.id).startsWith('fan-')?c.id:(FAN.find(e=>cvClau(e.id)===cvClau(c.id))||FAN.find(e=>e.start<=c.date&&(e.end||e.start)>=c.date&&e.program?.events?.length))?.id||null,ob=ev&&P.focus?.[ev],
    tria=FX&&!FX.coach?fxProximes(FX).find(({e})=>e.id===ev&&(!e.deadline?.close||e.deadline.close>=td)&&!Object.keys((P.prefs||{})[e.id]||{}).length):null,m1=+c.date.slice(5,7)-1;
-  $('nextCard').innerHTML=`<p class="eye"><span>Propera competició</span>${c.imp?'<span class="de">★ Important</span>':''}</p><div class="cal-c" style="border:0;padding:0"><div class="cal-d"><b>${+c.date.slice(8)}</b>${MESC[m1]}</div><div class="cal-t"><h3>${esc(c.title)}</h3>${c.estat?`<span class="pill${c.estat==='confirmada'?' ok':''}">${estatComp(c)}</span>`:''}<p class="sub">${[c.city&&esc(c.city),n<=0?'Ara':n===1?'Demà':`D’aquí a ${n} dies`].filter(Boolean).join(' · ')}</p></div></div>
+  // Amb convocatòria publicada, la primera; si no, al seu lloc de sempre.
+  const conv=!!c.estat;$(conv?'nouCard':'goalHome').after($('nextCard'));$('nextCard').classList.toggle('cp-av',conv);
+  $('nextCard').innerHTML=conv?`${cpAvui(c,n)}${ob?`<div class="note"><b>Objectiu de l’entrenador:</b> ${esc(ob)}</div>`:''}<div class="row" style="margin-top:12px"><button class="btn main" data-go="competicions" style="flex:1">Tota la informació</button>${tria?'<button class="btn goldb" data-go="competicions">Tria les proves</button>':''}</div>`:`<p class="eye"><span>Propera competició</span>${c.imp?'<span class="de">★ Important</span>':''}</p><div class="cal-c" style="border:0;padding:0"><div class="cal-d"><b>${+c.date.slice(8)}</b>${MESC[m1]}</div><div class="cal-t"><h3>${esc(c.title)}</h3>${c.estat?`<span class="pill${c.estat==='confirmada'?' ok':''}">${estatComp(c)}</span>`:''}<p class="sub">${[c.city&&esc(c.city),n<=0?'Ara':n===1?'Demà':`D’aquí a ${n} dies`].filter(Boolean).join(' · ')}</p></div></div>
   ${ob?`<div class="note" style="margin-top:8px"><b>Objectiu de l’entrenador:</b> ${esc(ob)}</div>`:''}<div class="row" style="margin-top:10px">${tria?'<button class="btn goldb" data-go="competicions">Tria les proves</button>':''}<button class="btn" data-go="competicions">Calendari</button></div>`}
  // Comentari de l'entrenador: l'últim que ha publicat.
  const nt=(P.notes||[])[0];$('noteCard').hidden=!nt;if(nt)$('noteCard').innerHTML=`<p class="eye"><span>${k?'L’entrenador et diu':'Comentari de l’entrenador'}</span><span class="de">${dLlarg(nt.d)}</span></p><p class="dv-q">${esc(nt.t)}</p>`;
@@ -714,8 +756,8 @@ const fxKm=F=>(F.prof.sessions||[]).filter(x=>x.done&&x.s==='p'&&x.m).reduce((a,
 function fxDia(F,ss,now){let c='-';for(const s of ss){const m=s.r?.l[F.k];const q=!s.r?(ASSIST.due(s.g,s.d).length&&ASSIST.started(s,now)?'q':'-'):!s.r.done||!m?'-':m.s==='p'?(m.x?'x':'p'):m.s;if('pxajq-'.indexOf(q)<'pxajq-'.indexOf(c))c=q}return c}
 function fxEntrenos(F){const now=new Date(),td=iso(now),dl=ASSIST.addDays(td,-ASSIST.wd(td)-21),ss=fxSessions(F,dl,td),by={};ss.forEach(s=>(by[s.d]=by[s.d]||[]).push(s));
  const tit=`<section class="card"><h2>Entrenaments</h2>`;if(!(F.prof.sessions||[]).length)return tit+`<p class="sub">Encara no s’ha passat cap llista. ${F.coach?'':'Quan els entrenadors la passin, '}${F.coach?'':'aquí veuràs els dies que has entrenat.'}</p></section>`;
- const cap=ss.some(s=>ASSIST.wd(s.d)>4)?7:5,ds=[];for(let d=dl;d<=ASSIST.addDays(dl,27);d=ASSIST.addDays(d,1))if(ASSIST.wd(d)<cap)ds.push([d,d>td?'f':fxDia(F,by[d]||[],now)]);
- const n=c=>ds.filter(x=>x[1]===c).length,pr=n('p'),to=pr+n('a')+(JUST_COMPTA?n('j'):0),x=n('x'),L={p:'✓',a:'Falta',j:'Justif.',x:'Extra',q:'Pendent','-':'',f:''},gran=F.coach;// el nedador, sense percentatge ni faltes
+ const cap=ss.some(s=>ASSIST.wd(s.d)>4)?7:5,ds=[];for(let d=dl;d<=ASSIST.addDays(dl,27);d=ASSIST.addDays(d,1))if(ASSIST.wd(d)<cap){const q=d>td?'f':fxDia(F,by[d]||[],now);ds.push([d,!F.coach&&'-aqj'.includes(q)&&(by[d]||[]).some(s=>CONVOCATORIES.competeix(S.conv,S.cinfo,F.k,s))?'c':q])}
+ const n=c=>ds.filter(x=>x[1]===c).length,pr=n('p'),to=pr+n('a')+(JUST_COMPTA?n('j'):0),x=n('x'),L={p:'✓',a:'Falta',j:'Justif.',x:'Extra',q:'Pendent',c:'Comp.','-':'',f:''},gran=F.coach;// el nedador, sense percentatge ni faltes
  return tit+`<p class="sub">Les últimes quatre setmanes</p>${gran?`<div class="stat"><div><b>${to?Math.round(pr/to*100)+' %':'—'}</b><span>dels dies que ${F.coach?'li':'et'} toquen</span></div><div><b>${pr}</b><span>${pr===1?'dia entrenat':'dies entrenats'}</span></div><div><b>${x}</b><span>${x===1?'dia extra':'dies extra'}</span></div></div>`:`<p style="margin:6px 0 0">Has vingut a nedar <strong>${pr+x} ${pr+x===1?'dia':'dies'}</strong> les últimes quatre setmanes.</p>`}
  <div class="fx-days" style="grid-template-columns:repeat(${cap},minmax(0,1fr))">${DIES.slice(0,cap).map(d=>`<u>${d}</u>`).join('')}${ds.map(([d,c])=>{const m=!gran&&(c==='a'||c==='j')?'-':c;return `<div class="${'-f'.includes(m)?'':m}"><b>${+d.slice(8)}</b>${L[m]}</div>`}).join('')}</div>${n('q')?'<p class="sub" style="margin-top:10px">Pendent vol dir que encara no s’ha passat llista. No compta com a falta.</p>':''}</section>`}
 
@@ -853,9 +895,9 @@ NOVETATS.versio();
 const petja=t=>{let h=7;for(const c of String(t))h=(h*31+c.charCodeAt(0))|0;return String(h)};
 function nouEstat(){const P=S.prof||{},o={};if(P.tecnica)o.tec=petja(JSON.stringify(P.tecnica));
  for(const a of P.assoliments||[])o['ass|'+petja(a.t+a.d)]='1';for(const[e,t]of Object.entries(P.focus||{}))o['fo|'+e]=petja(t);
- for(const m of P.resultats?.marks||[])o['res|'+m.c]=String(+(o['res|'+m.c]||0)+1);for(const d of P.series||[])o['ser|'+d.ev]=petja(JSON.stringify(d.rows));for(const c of S.conv||[])o['cv|'+c.ev]=petja(JSON.stringify(c));
+ for(const m of P.resultats?.marks||[])o['res|'+m.c]=String(+(o['res|'+m.c]||0)+1);for(const d of P.series||[])o['ser|'+d.ev]=petja(JSON.stringify(d.rows));for(const c of S.conv||[]){o['cv|'+c.ev]=petja([c.estat,c.date,c.end_date,c.title].join('|'));o['ci|'+c.ev]=petja(JSON.stringify([c.hora,c.notes,c.relleus||[],c.relleu||'',S.cinfo?.[c.ev]||{}]))}
  // Sense resposta del servidor, les convocatòries ja vistes es conserven: no han de tornar a sortir com a noves.
- if(S.convError)for(const[k,v]of Object.entries(NOVETATS.llegeix(nouClau())||{}))if(k.startsWith('cv|')&&!o[k])o[k]=v;
+ if(S.convError)for(const[k,v]of Object.entries(NOVETATS.llegeix(nouClau())||{}))if(/^c[vi]\|/.test(k)&&!o[k])o[k]=v;
  return o}
 const nouClau=()=>'cne-ned-vist-'+S.me.id;
 function renderNou(){const el=$('nouCard');if(!S.me||S.me.role!=='nedador'||!S.prof||S.profErr){el.hidden=true;return}const ara=nouEstat(),abans=NOVETATS.llegeix(nouClau());if(!abans){NOVETATS.desa(nouClau(),ara);el.hidden=true;return}
@@ -863,6 +905,7 @@ function renderNou(){const el=$('nouCard');if(!S.me||S.me.role!=='nedador'||!S.p
  for(const k of c){const[t,v]=k.split('|');if(t==='res')L.push(['resultats',`Ja hi ha els teus resultats: ${COMP[v]?.title||'última competició'}`]);
   else if(t==='ser'){const d=S.prof.series.find(x=>x.ev===v);if(d&&d.date>=td)L.push(['inici',`Ja saps la teva sèrie i el carril: ${nom(v)}`])}
   else if(t==='cv'){const cv=(S.conv||[]).find(x=>x.ev===v);if(cv&&cv.end_date>=td)L.push(['competicions',estatComp(cv)+': '+cv.title])}
+  else if(t==='ci'){const cv=(S.conv||[]).find(x=>x.ev===v);if(cv&&cv.estat!=='descartada'&&cv.end_date>=td&&!c.includes('cv|'+v))L.push(['competicions','Informació actualitzada: '+cv.title])}
   else if(t==='tec')L.push(['progres:tec',S.kids?'L’entrenador t’ha explicat què has de practicar ara':'L’entrenador ha valorat la teva tècnica']);
   else if(t==='fo')L.push(['competicions',`Tens un objectiu nou: ${nom(v)}`])}
  const na=c.filter(k=>k.startsWith('ass|')).length;if(na)L.unshift(['progres:ass',na===1?'Tens un assoliment nou!':`Tens ${na} assoliments nous!`]);

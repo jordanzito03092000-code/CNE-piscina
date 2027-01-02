@@ -22,7 +22,8 @@ function nsPayload(){const today=todayISO();const rows=new Map();
  const row=(key,name,year)=>{let r=rows.get(key);if(!r){r={swimmer_key:key,name:String(name||'').slice(0,80),year:Number(year)||null,manual:[],plan:[]};rows.set(key,r)}if(!r.year&&year)r.year=Number(year)||null;return r};
  for(const s of S.swimmers||[])row(nsKey(s),s.name,s.year);
  for(const m of S.manual||[]){if(!m.t)continue;row(m.s,m.name,m.year).manual.push({comp:m.compTitle||'',date:m.date||'',pool:m.pool||'25 m',st:m.st,d:m.d,t:m.t})}
- const evs=typeof fanEvents==='function'?fanEvents():[];
+ // També les del calendari anual que encara no són al web de la FAN però ja tenen programa (Lliga Base).
+ const evs=[...(typeof fanEvents==='function'?fanEvents():[]),...(FAN_SNAPSHOT.calendar?.rows||[]).filter(r=>r.program).map(r=>({id:r.id,title:r.t,start:r.d,end:r.e,city:r.place,program:r.program}))];
  for(const[evId,bySw]of Object.entries(S.plan||{})){const e=evs.find(x=>x.id===evId);if(!e||(e.end||e.start)<today)continue;
   for(const[swId,ns]of Object.entries(bySw||{})){const s=(S.swimmers||[]).find(x=>x.id===swId);if(!s||!ns?.length)continue;
    const names=ns.map(n=>(e.program?.events||[]).find(p=>p.n===n)).filter(Boolean).map(p=>({n:p.n,name:p.name}));
@@ -69,7 +70,7 @@ async function nsSurt(){const b=$('#nsOut');b.disabled=true;b.textContent='Envia
  const box=$('#nsBox');if(!box)return;nsPregunta=true;box.innerHTML=`<h3 style="margin-top:20px">Encara no pots sortir tranquil</h3><p>${n===1?'Hi ha <strong>1 canvi</strong> que només és':`Hi ha <strong>${n} canvis</strong> que només són`} en aquest mòbil. Si surts ara, es perden. Desa’n una còpia abans: la podràs recuperar des d’aquí mateix.</p><button id="nsC1" style="width:100%">1. Desa una còpia</button><button class="ghost" id="nsC2" disabled style="width:100%;margin-top:8px">2. Ja la tinc desada: surt i esborra</button><button class="ghost" id="nsC3" style="width:100%;margin-top:8px">Torna enrere</button>`;
  $('#nsC1').onclick=()=>{nsCopia();$('#nsC2').disabled=false};$('#nsC2').onclick=nsTanca;$('#nsC3').onclick=()=>{nsPregunta=false;nsPaint()}}
 async function nsTanca(){nsSortint=true;try{await(await nsGet()).auth.signOut({scope:'local'})}catch{}try{localStorage.removeItem('cne-entrenadors-auth')}catch{}nsSetState({on:false,at:null,n:null,name:null});await BOVEDA.esborra();BOVEDA.recarrega()}
-function nsCopia(){const dades={};for(const k of BOVEDA.CLAUS)if(!['cne-privat-v1','cne-piscina-vist'].includes(k)){const v=BOVEDA.get(k);if(v)dades[k]=v}
+function nsCopia(){const dades={};for(const k of BOVEDA.CLAUS)if(!['cne-privat-v1','cne-piscina-vist','cne-conv-v1'].includes(k)){const v=BOVEDA.get(k);if(v)dades[k]=v}
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({type:'cne-copia',v:1,de:BOVEDA.compte(),at:new Date().toISOString(),dades})],{type:'application/json'}));a.download=`cne-copia-${todayISO()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
 function nsRecupera(e){const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{let o;try{o=JSON.parse(rd.result)}catch{}
  if(o?.type!=='cne-copia'||!o.dades)return toast('Aquest fitxer no és una còpia de l’app.');if(o.de!==BOVEDA.compte())return toast('Aquesta còpia és d’un altre compte.');

@@ -22,7 +22,7 @@ const assert=require('assert'),{engega,mobil,chromium}=require('./servidor.cjs')
  assert.equal(await srv.sql(`select string_agg(swimmer_key||':'||estat||':'||versio,',') from public.comp_convocatories`),'man-ona-ficticia:confirmada:1');ok('Publica només la que ha triat');
  // Ona la veu a dalt, i no surt repetida a sota
  await ona.reload();await ona.waitForFunction(()=>!document.getElementById('calCard').hidden);await ona.waitForTimeout(300);
- assert(/Confirmada/.test(await ona.locator('#nextCard').innerText()));assert(/Confirmada: /.test(await ona.locator('#nouCard').innerText()),'no avisa');if(CAP){await tanca(ona);await cap(ona,'avui')}
+ assert(/confirmada/i.test(await ona.locator('#nextCard').innerText()));assert(/Confirmada: /.test(await ona.locator('#nouCard').innerText()),'no avisa');if(CAP){await tanca(ona);await cap(ona,'avui')}
  t=await comps(ona);assert(/8:15 a la porta/.test(t)&&!/Encara no tens/.test(t),t);assert(!(await ona.evaluate(()=>window.mal)),'el text de l\'entrenador s\'executa');
  const noms=await ona.$$eval('#nextComp .cal-t h3',l=>l.map(x=>x.textContent));assert.equal(noms.length,n0,'repetida o perduda: '+noms);assert.equal(noms[0],nom);await cap(ona,'competicions');ok('La família la veu, sense repetir-la al calendari');
  const pol=await nedador('pol@example.com',360);t=await comps(pol);assert(/Encara no tens cap convocatòria/.test(t)&&!/8:15/.test(t));await cap(pol,'competicions-360');ok('El company no la veu');
@@ -31,6 +31,6 @@ const assert=require('assert'),{engega,mobil,chromium}=require('./servidor.cjs')
  await e.evaluate(()=>document.querySelector('#sheet').close());await obre();await e.selectOption('#cvSt0','descartada');await e.click('#cvPub');await e.waitForFunction(()=>!document.querySelector('#sheet').open,null,{timeout:10000});
  await ona.evaluate(()=>document.querySelector('nav [data-v="inici"]').click());t=await comps(ona);assert(/Una convocatòria descartada/.test(t)&&/Encara no tens cap/.test(t),t);assert.equal(await ona.locator('#nextComp .cal-c').count(),n0-1,'la descartada torna a sortir al calendari');ok('Descartada: surt a part');
  // Sense la taula al servidor, com abans
- await srv.sql('drop function public.convocatories_publica(jsonb);drop table public.comp_convocatories');const q=await nedador('pol@example.com');t=await comps(q);assert(!/no es poden actualitzar/.test(t)&&/Calendari de competicions/.test(t),t);ok('Sense el SQL, l\'app va com abans');
+ await srv.sql('drop function public.convocatories_publica(jsonb);drop table public.comp_convocatories cascade');const q=await nedador('pol@example.com');t=await comps(q);assert(!/no es poden actualitzar/.test(t)&&/Calendari de competicions/.test(t),t);ok('Sense el SQL, l\'app va com abans');
  assert.deepEqual(errs,[],'errors a la pàgina');console.log('Convocatòries: tot correcte')}
  catch(x){console.error('HA FALLAT',x);process.exitCode=1}finally{await b.close();srv.para()}})();

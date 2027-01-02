@@ -28,7 +28,7 @@ const assert=require('assert'),{engega,mobil,chromium}=require('./servidor.cjs')
    assert.deepEqual(await p.locator('#navSw button').allInnerTexts(),['Avui','Progrés','Competicions','Com estàs','Exercicis']);
    // Avui: focus de l'entrenador, objectiu propi, propera competició, un progrés i «Com estàs» voluntari, en aquest ordre.
    const ids=await p.$$eval('#v-inici > .card:not([hidden])',l=>l.map(e=>e.id));
-   assert.deepEqual(ids.filter(x=>x!=='nouCard'),['focusCard','goalHome','nextCard','progCard','todayCard'],'ordre de les targetes: '+ids);
+   assert.deepEqual(ids.filter(x=>x!=='nouCard'),['nextCard','focusCard','goalHome','progCard','todayCard'],'ordre de les targetes: '+ids);
    const fo=await p.locator('#focusCard').innerText();assert(/Tombarella sense mirar la paret/.test(fo)&&/De l’entrenador/i.test(fo)&&!/Fletxa 5 m/.test(fo),'el focus és el que està en procés, i diu que ve de l\'entrenador');
    assert(/Te l’has posat tu/i.test(await p.locator('#goalHome').innerText()),'l\'objectiu propi diu que és seu');
    assert(/100 lliures: 1:08,41/.test(await p.locator('#progCard').innerText())&&/1,09 s menys/.test(await p.locator('#progCard').innerText()),'progrés descriptiu');
