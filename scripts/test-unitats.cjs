@@ -1,16 +1,16 @@
 // Metodologia CNE: contingut sencer, fonts que existeixen, res de números sense font a l'app dels nedadors i cap promesa, rànquing, diagnòstic ni dada desada.
-const a=require('assert'),fs=require('fs'),path=require('path'),R=path.join(__dirname,'..'),U=require('../shared/unitats-3.js'),C=require('../shared/biomecanica.js'),D=require('../shared/dosi.js'),S=require('../shared/sec-cataleg.js'),CR=require('../shared/criteris.js'),ll=f=>fs.readFileSync(path.join(R,f),'utf8');
-const IDS=['energia','forca','ment','aprendre','aigua'],F=U.FONTS;for(const l of[U.NED,U.FAM,C.UNITATS])a.deepEqual(l.map(x=>x.id),IDS);
+const a=require('assert'),fs=require('fs'),path=require('path'),R=path.join(__dirname,'..'),U=require('../shared/unitats-4.js'),C=require('../shared/unitats-entrenador-4.js'),D=require('../shared/dosi.js'),S=require('../shared/sec-cataleg.js'),CR=require('../shared/criteris.js'),ll=f=>fs.readFileSync(path.join(R,f),'utf8');
+const IDS=['energia','forca','ment','aprendre','aigua','pla'],F=U.FONTS;for(const l of[U.NED,U.FAM,C.UNITATS])a.deepEqual(l.map(x=>x.id),IDS);
 // Cada font diu què diu, fins on arriba i què se n'ha llegit, i es fa servir en algun lloc.
 for(const[k,f]of Object.entries(F)){a(/^https:\/\//.test(f.u)&&f.t&&f.d&&f.l.length>12,k);a(['text','resum','nereu'].includes(f.v),k);a(f.p?.length>3&&U.APLICA[f.a],k+': població i aplicabilitat')}
-const us=new Set();for(const x of[...C.ENERGIA,...C.MENT,...C.APRENDRE,...C.BIOMECANICA])for(const[t,f]of x.sap){a(t&&F[f],x.id+': resultat sense font');us.add(f)}
+const us=new Set();for(const x of[...C.ENERGIA,...C.MENT,...C.APRENDRE,...C.BIOMECANICA,...C.PLANIFICA])for(const[t,f]of x.sap){a(t&&F[f],x.id+': resultat sense font');us.add(f)}
 for(const x of C.CAPACITATS)for(const f of x.fo){a(F[f],x.id+' '+f);us.add(f)}for(const x of C.ENERGIA)for(const f of x.f2||[])us.add(f);for(const x of U.FAM)for(const f of x.f){a(F[f]);us.add(f)}for(const p of U.ENERGIA.proves){a(F[p.f]);us.add(p.f)}
 for(const f of C.PROTECCIO.f){a(F[f],f);us.add(f)}us.add('consens14').add('agarwal21').add('iannetta20').add('bogdanis95');a.deepEqual(Object.keys(F).filter(k=>!us.has(k)),[],'fonts que no es fan servir');
 // Nedadors: tres nivells, una idea, tres punts com a màxim, i cada pregunta amb resposta i explicació.
 for(const u of U.NED)for(const n of[1,2,3]){const x=u.n[n],q=u.id+n;a(x.idea&&x.p.length<=3&&x.fes.length===1&&x.prova.length>=2,q);a(n===1||x.mes,q);for(const p of x.prova){a.equal(p.o.filter(o=>o[1]).length,1,q);for(const o of p.o)a(o[2].length>10,q)}
  if(n===1)a(x.p.every(t=>t.split(' ').length<=14),q+': frase massa llarga per als petits')}
 // El nedador no hi veu mai zones, tipus de sessió ni quantitats; ningú no hi troba pes corporal, calories, rànquings ni apnea com a repte.
-const ned=JSON.stringify(U.NED)+JSON.stringify(U.MANERES)+JSON.stringify(U.PLA)+JSON.stringify(U.AIGUA);a(!/\bA[1-3]\b|AEL|AEM|AEI|sèrie principal|tipus de sessió|\d ?× ?\d/.test(ned));
+const ned=JSON.stringify(U.NED)+JSON.stringify(U.MANERES)+JSON.stringify(U.PLA)+JSON.stringify(U.AIGUA)+JSON.stringify([U.CAMI,U.DIES]);a(!/\bA[1-3]\b|AEL|AEM|AEI|sèrie principal|tipus de sessió|\d ?× ?\d/.test(ned));
 const tot=ned+JSON.stringify(U.FAM)+JSON.stringify(C);a(!/calori|greix|aprimar|rànquing|ratxa|\bIMC\b/i.test(tot));a(!/garanteix que|prevé lesions|evita lesions/i.test(tot));a(/No aguantis mai la respiració/.test(ned)&&/mai respiracions ràpides ni aguantar l'aire/.test(tot));
 a(!/virat/i.test(tot.replace(/viratge/gi,'')));
 // Demostrat, criteri i límits, separats a cada fitxa.
@@ -58,4 +58,13 @@ for(const i of IDS){a(C.PRACTICA[i].length>=3);a.equal(C.AVALUA[i].length,4)}
 a(!/unitats-entrenador|metodologia\.js/.test(ll('nedadors/index.html')+ll('nedadors/sw.js')));for(const f of['shared/unitats-visor.js','metodologia.js'])a(!/localStorage|fetch\(|supabase|\bsave\(/i.test(ll(f)),f);
 // Cada fitxa respon què, per què, com ho entrenem, com ho observem i com sabem si funciona; sense dosis ni mínims
 for(const f of C.BIOMECANICA){a(f.que&&f.per&&f.com.length&&f.cinc?.length===2&&f.cinc.every(x=>x.length>30),f.id);a(!/\d+ ?[×x] ?\d|mínim de|almenys \d/.test(f.cinc.join(' ')),f.id)}
+// Planificació: cada bloc té fitxes senceres; els casos segueixen les sis baules sense cap quantitat, i el nedador no hi llegeix mai què toca entrenar.
+{a.equal(C.PLANIFICA.length,15);for(const[k]of C.BLOCS4)a(C.PLANIFICA.some(x=>x.b===k),k);for(const f of C.PLANIFICA){a(f.que&&f.per&&f.com.length&&f.cr.length&&f.no.length&&f.cinc.every(x=>x.length>30)&&C.BLOCS4.some(b=>b[0]===f.b),f.id);a(f.sap.length||f.id==='revisar',f.id+': sense font')}
+ a.equal(C.CADENA_CNE.join(' → '),'Capacitat física → Moviment corporal → Habilitat aquàtica → Intervenció tècnica → Indicador observable → Contrast individual');for(const c of C.CASOS_PLA)a(c.ca.length===6&&c.pla&&c.alt&&c.rev&&c.q,c.id);
+ a(!/\d+ ?(x|×|sèries|repeticions|kg|metres)\b/.test(JSON.stringify(C.CASOS_PLA).replace('als 5 o als 10 metres','')));a.equal(C.GRAONS.passos.length,5);a.equal(C.GRAONS.exemple.length,5);a(/no és l'única/.test(C.GRAONS.exemple[1])&&/no assigna cap exercici/.test(C.GRAONS.avis));a(C.MAPA.every(x=>x.length===5&&!/\d+ anys/.test(x.join())));
+ const n=JSON.stringify([U.NED.find(x=>x.id==='pla'),U.DIES,U.CAMI]);a(!/afinament|cicle de|setmana de càrrega|microcicle|demà toca|sèrie/i.test(n),'el nedador no veu el pla');a(!/potencial/.test(n+JSON.stringify(U.FAM.at(-1))))}
+// Dues marques: per sota del que varia un nedador no es diu que millora, i a mà s'avisa.
+{const q=(x,y,c)=>U.canvi({a:x,b:y,com:c});a.equal(q(60,59.9).k,'igual');a.equal(q(60,58.5).k,'pot');a.equal(q(60,57).k,'clar');a.equal(q(60,61.5).t,'Pot ser un pas enrere');a.match(q(60,59.9,'m').p,/a mà/);a.equal(q(0,3),null);a(Math.abs(U.CANVI.marges[0]-.0198)<1e-4)}
+// El camí del dibuix: de lluny millora encara que entremig hi hagi curses pitjors, com diu el text.
+{const t=U.CAMI.temps;a.equal(t.filter((x,i)=>i&&x>t[i-1]).length,5);a(Math.abs((t[0]-t.at(-1))/t[0]-.03)<.005);for(const n of[1,2,3])for(const v of U.CAMI.vistes)a(U.CAMI.txt[n][v[0]]);a(t[5]>t[4])}
 console.log('unitats: proves correctes');

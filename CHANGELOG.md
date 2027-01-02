@@ -2,6 +2,18 @@
 
 Els canvis que veuen els usuaris també són a `shared/novetats.js`.
 
+## En branca, sense publicar · Metodologia CNE, quarta entrega
+
+Aplica el dictamen de Nereu sobre la tercera, que és favorable amb correccions i no autoritza el desplegament. Sense canvis a Supabase, als ritmes, a les zones ni als criteris.
+
+- Unitat nova, «Planificació» per a l'entrenador i «Com es progressa» per a nedadors i famílies: camí de molts anys, temporada, setmana i decisió. Quinze fitxes, cinc casos sencers, un mapa per etapes i vint-i-tres fonts.
+- «Ha canviat de debò?»: compara dues marques amb la variació publicada entre dues competicions. No desa res ni decideix res.
+- Els nedadors hi veuen com es progressa, mai cap sessió ni cap pla.
+- Estructura comuna: capacitat física, moviment corporal, habilitat aquàtica, intervenció tècnica, indicador observable i contrast individual.
+- «Ha funcionat la correcció?»: separa el que s'observa, les causes, el que es prova, la resposta del moment i el que es manté.
+- Laboratori en 3D: «Cap on empeny» passa a dir-se «Com es mou i s'orienta», amb capes independents de moviment, superfície, alineació i propulsió conceptual. Cap no és una mesura.
+- Matisos a les vint-i-quatre fitxes de biomecànica i indicadors prioritaris a les nou habilitats.
+
 ## En branca, sense publicar · Metodologia CNE, tercera entrega
 
 Pendent de Nereu i de l'entrenador responsable. Sense canvis a Supabase, als ritmes, a les zones ni als criteris.

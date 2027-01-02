@@ -32,3 +32,6 @@
 .un-seq{list-style:none;margin:8px 0;padding:0;display:grid;gap:6px}.un-seq li{display:grid;grid-template-columns:1fr auto;gap:2px 8px;background:var(--us);border-radius:12px;padding:10px 12px;border-left:4px solid var(--ul)}.un-seq li.E{border-left-color:#7a3fb5}.un-seq em{font-style:normal;font-size:14px;color:var(--muted)}.un-seq span{grid-column:1/-1}
 .un-cad.vuit li{font-weight:400}.un-cad.vuit ul{margin:4px 0;padding-left:0;list-style:none}.un-cad.vuit p{margin:4px 0}.un-cad.vuit li li{background:none;padding:2px 0 2px 18px;border-radius:0}.un-cad.vuit li li::after{content:none!important}.un-cad.vuit li li small{display:inline}
 .un-cad.vuit li li::before{content:"";position:absolute;left:3px;top:.75em;width:7px;height:7px;border-radius:50%;background:var(--al)}
+
+/* Fil de sis passos i gràfica del camí */
+.un-pas{list-style:none;margin:8px 0 16px;padding:0;display:grid;gap:4px;counter-reset:p}.un-pas li{counter-increment:p;display:flex;align-items:center;gap:10px;min-height:40px;padding:4px 12px;border-radius:12px;background:var(--us);font-weight:600}.un-pas li::before{content:counter(p);flex:none;width:26px;height:26px;border-radius:50%;background:#0b2a5b;color:#fff;font-size:14px;display:grid;place-items:center}
