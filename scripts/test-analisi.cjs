@@ -10,4 +10,5 @@ a.equal(o.fatiga.length,1);a.equal(o.trossos.length,1);a.deepEqual([o.tecnic.pri
 const b=A.munta({marques:[M('2026-10-01',144)]},k);a.deepEqual([b.parcials,b.ritme,b.tecnic,b.objectiu,b.fatiga,b.trossos,b.control],[null,null,null,null,[],[],[]]);a.equal(A.munta({},k).historic,null);
 // Cap clau ni cap text que soni a nota de potencial
 a(!/talent|potencial|eficiència|puntuaci|score|rànquing/i.test(JSON.stringify([Object.keys(o),o])));for(const[t,no,f]of Object.values(A.TXT))a(t&&no&&f);a(/no el puntua/.test(A.AVIS));
+{const c=(...x)=>A.conte(...x).map(t=>t.c.join(' + '));a.deepEqual(c(100,'Lliure','25 m',50),['sortida i part subaquàtica + nado + un viratge sencer + aproximació i gir','empenta i part subaquàtica + nado + un viratge sencer + arribada']);a.deepEqual(c(100,'Braça','50 m',50),['sortida i part subaquàtica + nado + aproximació fins al contacte','gir, empenta i part subaquàtica + nado + arribada']);a.deepEqual(c(50,'Lliure','50 m',25),['sortida i part subaquàtica + nado + acaba a mitja piscina','nado + arribada']);a.deepEqual(A.conte(200,'Estils','25 m',0),[])}
 console.log('analisi: proves correctes');

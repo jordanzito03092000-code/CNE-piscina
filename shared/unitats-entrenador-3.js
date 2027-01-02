@@ -71,7 +71,7 @@
   per:'És l\'estil on la velocitat puja i baixa més dins d\'un cicle. L\'ordre compta tant com la força.',
   com:['Els braços ja van endavant quan les cames empenyen?','Els peus miren enfora quan comença la puntada?','Quant s\'avancen les cuixes?'],
   sap:[['En esprint, nedadors d\'uns 15 anys més ràpids dedicaven més part del cicle a empènyer.','brasa13'],['Obligar a lliscar més, a la mateixa velocitat, va costar més energia.','brasa14']],
-  cr:['El lliscament s\'allarga o s\'escurça segons la prova. S\'acaba quan el cos comença a perdre velocitat.'],
+  cr:['Quant llisca depèn de la prova i de la persona. Enllaça el cicle següent mentre encara avança bé. No s\'allarga per comptar menys cicles.'],
   hi:['Que li falti lliscament. Pot ser que l\'empenta sigui fluixa i no hi hagi res per lliscar.'],no:['No forcem els genolls enfora ni els malucs oberts. Amb dolor de genoll, s\'atura la puntada.'],
   err:[['Braços i cames alhora','Va massa de pressa o no sap l\'ordre.','«Braços, aire, puntada, llarg», en veu baixa, a poc a poc.'],['Peus que s\'orienten tard','Mobilitat de turmell i maluc, o no ho nota.','Orientar els peus abans d\'empènyer i acabar ajuntant les cames, a poc a poc, i que digui quan nota l\'aigua.'],['Genolls molt oberts','Busca girar els peus sense mobilitat.','Recollida més estreta, talons cap al cul. Si no pot, no es força.']]},
  {id:'papallona',b:'estils',t:'Papallona',que:'Una ona endavant i els dos braços alhora. Com a referència, una batuda va amb l\'entrada i l\'altra amb el final de l\'empenta, i la respiració hi cap sense trencar el maluc.',d3:['papallona'],
