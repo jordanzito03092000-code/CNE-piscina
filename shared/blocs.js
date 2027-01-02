@@ -4,7 +4,7 @@
 (function(root){
  const nod=typeof module!=='undefined'&&module.exports,V=nod?require('./velocitat.js'):root.VELOCITAT;
  const sum=(a,f)=>a.reduce((s,x)=>s+f(x),0),met=n=>Math.round(n).toLocaleString('ca')+' m';
- const EFI='La freqüència o la distància per cicle, soles, no diuen si neda amb eficiència: mira-les amb el temps.';
+ const EFI='Mira junts el temps, les braçades i el descans que els queda. Cap d’ells, sol, no diu si neda bé.';
  // Per zona: el que val quan l'estructura no en té de propi. mira, ada, para: [frase…]. n: demanda neuromuscular, només si es pot justificar pel que demana la sèrie. t: demanda tècnica.
  const Z={
   AEL:{mira:['Ritme semblant de principi a final','Com la noten','Si la forma es manté'],ada:'Menys repeticions o una sortida més còmoda.',para:'Si la forma es desfà i no torna amb el descans previst.',n:'Baixa',t:'Mitjana: hi ha temps per pensar en el gest'},
@@ -47,10 +47,38 @@
   if(rp.length||q.cal){const m=x.marques;put('Marca de referència',m&&m.amb===m.tots&&m.tots?'Tots en tenen':'',!m||!m.tots?'No se sap qui la té':`En falta la de ${m.tots-m.amb} de ${m.tots}: aquests van per sensacions`);put('Ritme de cadascú',x.ritme,'Sense marca no es pot posar');put('Com comencen',{podi:'Des del podi',paret:'Des de la paret'}[x.sortida],'Falta dir si surten del podi o de la paret: canvia el temps')}
   put('Distància i repeticions',pr.filter(i=>i.k!=='suau').map(i=>`${i.r>1?i.r+'×':''}${i.d}`).join(', '),'Sense sèries');
   put('Intensitat que demanes',x.int);const ex=explosiu(s);if(ex.pr.tasca)put('Metres de velocitat',diuEx(ex.pr));
-  put('Recuperació',x.cd,'Sense sortida ni descans escrits');put('Material',x.mat||'Cap');put('Demanda neuromuscular, estimada',q.n);put('Demanda tècnica, estimada',q.t);
+  put('Recuperació',[x.cd,x.pausa].filter(Boolean).join('. '),'Sense sortida ni descans escrits');put('Material',x.mat||'Cap');put('Demanda neuromuscular, estimada',q.n);put('Demanda tècnica, estimada',q.t);
   for(const t of q.org||[])put('Com s’organitza',t);if(q.seg)put('Seguretat',q.seg);put('Consigna',x.consigna,'Sense consigna triada');
   put('Què mires',[x.ind,...q.mira].filter(Boolean).slice(0,5).join('. '));put('Com s’adapta',q.ada);put('Quan l’atures',q.para);
   put('Abans i després',[x.abans,x.despres].filter(Boolean).join('. '));for(const t of q.dec||[])put('Ho has de concretar tu',t);
+  return o}
+ // ——— Sis preguntes ———
+ // El mateix guió a la sessió, a la fitxa de traspàs i a l'Acadèmia (dictamen del LAB v2.5, 2/1/2027, punt 7). Les claus són fixes: qui ho llegeixi en un altre lloc fa servir PREG i no en copia els textos.
+ const PREG={vol:'Què volem aconseguir?',per:'Per què ho fem així?',obs:'Què hem d’observar?',err:'Quins errors podem corregir?',ada:'Com ho podem adaptar?',apr:'Què hem après?'};
+ // Estructures que treballen sempre la mateixa habilitat, encara que no s'hagi triat cap objectiu. Claus de MOTOR.TEC.
+ const HAB={'vel-viratges':'Viratges','vo2-viratges':'Viratges','vel-sortides':'Sortides','tec-braces':'Braçada'};
+ // Per zona: fitxa de l'Acadèmia que explica la metodologia i el que acostuma a anar malament, amb què provar. Són errors de la tasca; no diuen per què li passa a un nedador.
+ const ZP={
+  AEL:{a:'energia|aerobic',er:[['Van més de pressa del que demanes','Recorda la intenció o dona una sortida més còmoda.'],['Neden sense pensar en res','Una sola consigna, i canvia-la entre sèries.']]},
+  AEM:{a:'energia|aerobic',er:[['Surten ràpid i acaben lents','Que la primera sigui la més còmoda.'],['El ritme puja fins a ser intens','Baixa el ritme, no la distància.']]},
+  AEI:{a:'energia|llindars',er:[['Aguanten el temps a còpia de perdre la forma','Parteix la distància o dona més descans.'],['Cada repetició surt més lenta','Mira si el ritme era el seu abans de demanar més esforç.']]},
+  VO2:{a:'energia|vo2',er:[['La primera és la millor i després cauen','Que surtin a un ritme que puguin repetir.'],['Acaben la sèrie, però ja no neden bé','Atura-la abans o escurça la distància.']]},
+  RP:{a:'comp|ritme',er:[['Van més ràpid que el ritme de la prova','Dona el parcial de cadascú i comprova’l a la primera.'],['Surten amb el ritme del company','Separa les sortides o canvia l’ordre del carril.']]},
+  VEL:{a:'energia|neuromuscular',er:[['Retallen el descans','Surten quan tu ho dius, no quan arriben.'],['Hi posen més força i es desordenen','«Ràpid i net». Si no surt, menys metres.']]},
+  TEC:{a:'aprendre|repetir',er:[['Surt a l’exercici i no quan neden','Alterna l’exercici i nedar sencer en trams curts.'],['Massa consignes alhora','Queda’t amb una.']]},
+  REC:{a:'energia|recuperacio',er:[['Es converteix en una altra sèrie','Treu el rellotge.']]}};
+ const habDe=(s,h)=>h||HAB[s?.e]||'';
+ // x: el mateix que fitxa(), i {per: motiu, hab: {t, f: fitxa de l'Acadèmia amb err i d3}, ref: ref de la fitxa, rs:{i,t} d'avui, h:{i,d} última vegada, RS: noms de les respostes}.
+ // Torna sempre les sis, en ordre: [{k, q, l:[frases], f: falta, er:[[què es veu, què més pot ser, què provar]], aca:[[text, ref]]}].
+ function preguntes(s,x={}){const q=de(s.e||'',s.z),z=ZP[s.z==='MRP'?'RP':s.z]||ZP.AEM,F=x.hab?.f,net=l=>l.filter(Boolean),o=[],put=(k,l,falta,mes={})=>{l=net(l);o.push({k,q:PREG[k],l:l.length?l:falta?[falta]:[],...(l.length||!falta?{}:{f:1}),...mes})};
+  put('vol',[x.obj,x.consigna&&`Consigna: ${x.consigna}`],'Encara no té objectiu');
+  put('per',[x.per],'Encara no hi ha cap motiu escrit',{aca:net([z.a&&['Com funciona aquest treball',z.a]])});
+  put('obs',[...net([x.ind,...q.mira]).slice(0,5),EFI]);
+  const er=F?.err?.length?F.err:z.er.map(([a,b])=>[a,'',b]);
+  put('err',[],'',{er,aca:x.ref?[[F?.d3?.length?`${F.t}: com es fa, amb l’animació`:F?.t||x.hab?.t,x.ref]]:[]});
+  put('ada',[q.ada,`Atura: ${q.para.replace(/^./,a=>a.toLowerCase())}`,q.seg&&`Seguretat: ${q.seg.replace(/^./,a=>a.toLowerCase())}`]);
+  const R=x.RS||{},diu=r=>[R[r.i],r.t].filter(Boolean).join(': ');
+  put('apr',[x.rs&&(x.rs.i||x.rs.t)?`Avui: ${diu(x.rs)}`:'',x.h?.i?`L’última vegada, fa ${x.h.d} ${x.h.d===1?'dia':'dies'}: ${diu(x.h)}`:''],'S’omple després de la sessió');
   return o}
  // ——— Quatre progressions ———
  // Canvia una sola cosa i la resta queda igual: si no, no sabràs què ha fet la diferència. Cap número surt d'aquí.
@@ -62,5 +90,5 @@
  // x: {z, rs:'si'|'mig'|'no'|'', dies: des de l'última vegada}. Sense resposta apuntada no es diu que toqui progressar.
  function progressa(x){const l=PZ[x.z]||PZ._,quan=x.rs==='si'?'L’última vegada es va veure el que buscaves. Si vols progressar, tria’n una i deixa la resta igual.':x.rs?'L’última vegada no es va veure del tot. Repetir-la, o fer-la més fàcil, també és progressar.':'No hi ha cap resposta apuntada d’una sessió igual. Abans de progressar, mira com va aquesta.';
   return{quan,l:Object.keys(PRO).map((k,i)=>({k,t:PRO[k],d:l[i]}))}}
- const api={Z,B,EFI,PRO,de,principal,explosiu,diuEx,fitxa,progressa};if(nod)module.exports=api;else root.BLOCS=api;
+ const api={Z,B,EFI,PRO,PREG,HAB,ZP,habDe,preguntes,de,principal,explosiu,diuEx,fitxa,progressa};if(nod)module.exports=api;else root.BLOCS=api;
 })(typeof self!=='undefined'?self:this);

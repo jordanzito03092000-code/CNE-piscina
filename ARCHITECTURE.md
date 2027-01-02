@@ -51,7 +51,7 @@ Els mòduls de `shared/` funcionen igual al navegador i a Node. Per això es pro
 | `velocitat` | Metres al màxim, velocitat pura o sota fatiga, i descans parat i suau |
 | `desat` | Com es parteix, s'ajunta i es compara la planificació per desar-la |
 | `direccio`, `temporada` | El fil de la temporada, la prioritat de cada nedador i replanificar una setmana |
-| `etapes`, `blocs`, `pla-fisic` | Sis etapes per habilitat, el bloc principal explicat i el físic de cada cicle |
+| `etapes`, `blocs`, `pla-fisic` | Sis etapes per habilitat, el bloc principal explicat (sis preguntes, `BLOCS.PREG`, també per a la fitxa de traspàs) i el físic de cada cicle |
 | `motor` | Un objectiu tècnic o físic: fitxes, tasques i dies que hi van bé |
 | `models` | Sis maneres d'organitzar una temporada, comparades amb el pla que hi ha |
 | `descans` | Dies lliures, pauses de la temporada i sessions de primera hora |

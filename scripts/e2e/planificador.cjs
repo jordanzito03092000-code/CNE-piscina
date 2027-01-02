@@ -29,6 +29,10 @@ const assert=require('assert'),{engega,mobil,chromium}=require('./servidor.cjs')
   await prem('[data-tm="pro|"]');assert.equal(await p.locator('[data-tm^="fes|"]').count(),0);assert.match(await p.textContent('#main'),/no s’apunta/);await foto('professional');await prem('[data-tm="pro|"]');
   await p.locator('.tm-o',{hasText:'Deixa-ho pendent'}).locator('button').click();P=await pla();assert(P.ind[k].pd.length&&P.ind[k].no.length);assert(!/professional|pro"/.test(JSON.stringify(P.ind)));assert.equal(P.days['2027-01-18'],undefined,'la sessió del grup no es toca');
   await ves('#planificacio/nedador/'+encodeURIComponent(k),'[data-tm^="pdx|"]');await net();await foto('pendent');const n0=P.ind[k].pd.length;await prem('[data-tm^="pdx|"]');assert.equal(((await pla()).ind[k].pd||[]).length,n0-1);ok(`${w}px: una absència no es compensa i el que queda pendent es veu a la fitxa`);
+  // Sis preguntes del bloc: sempre les sis, i porten a l'Acadèmia
+  await p.evaluate(()=>{PLA.canvi('x',p=>{p.days['2027-01-12'].jor={1:{ot:{h:'Viratges',c:'Peus <b>junts</b>'}}}});PLA.U.mon='2027-01-11';PLA.U.d='2027-01-12'});await ves('#planificacio/dia/2027-01-12','[data-di-d="avui"]');await obre('[data-di-d="avui"]');await obre('[data-di-d="sis"]');
+  assert.deepEqual(await p.$$eval('[data-di-d="sis"] li',l=>l.map(e=>e.dataset.q)),['vol','per','obs','err','ada','apr']);assert.match(await p.textContent('[data-di-d="sis"]'),/Peus <b>junts<\/b>/);await net();await foto('sis','[data-di-d="sis"]');
+  await prem('[data-di-d="sis"] [data-metod="aigua|viratge"]');await p.waitForFunction(()=>[...document.querySelectorAll('dialog[open]')].some(d=>/Viratges/.test(d.textContent)));await p.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));ok(`${w}px: sis preguntes per bloc, amb els errors i l’Acadèmia`);
   // Per què surt cada proposta
   await ves('#planificacio/ajustos','#plV');await p.selectOption('#plV','21');assert.equal((await pla()).vrt,21);
   assert.deepEqual(await km(),km0,'cap metre no es mou sol');assert.deepEqual(errs,[]);await c.close()};

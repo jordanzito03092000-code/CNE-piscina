@@ -86,7 +86,7 @@
  // dies: [{d, l}] amb l buit si el dia encara no té res posat. Què diu la setmana que vol, a quins dies és el treball principal i a quins només surt de passada.
  function cobertura(v,dies){const posats=dies.filter(x=>x.l.length),f=(k,tipus)=>{const t=posats.map(x=>({d:x.d,t:toca(k,x.l)})).filter(x=>x.t),no=!!CAP[k].cap;return{k,t:CAP[k].t,tipus,no,dies:no?[]:t.filter(x=>!x.t.pas).map(x=>x.d),pas:no?[]:t.filter(x=>x.t.pas).map(x=>x.d)}};return{posats:posats.length,total:dies.length,l:ESTATS.flatMap(e=>(v[e]?.v||[]).map(k=>f(k,e)))}}
  // ——— L'Acadèmia ———
- const fitxa=r=>{const[u,id]=String(r).split('|'),C=coach();if(!C)return null;if(id?.startsWith('con-')){const x=C.CONNEXIO.find(y=>'con-'+y.id===id);return x?{u,id,t:x.h,mira:x.v||[],ok:''}:null}const x=C.UNITATS.find(y=>y.id===u)?.fitxes.find(y=>y.id===id);return x?{u,id,t:x.t,mira:x.com||x.ind||[],ok:x.cinc?.[1]||''}:null};
+ const fitxa=r=>{const[u,id]=String(r).split('|'),C=coach();if(!C)return null;if(id?.startsWith('con-')){const x=C.CONNEXIO.find(y=>'con-'+y.id===id);return x?{u,id,t:x.h,mira:x.v||[],ok:''}:null}const x=C.UNITATS.find(y=>y.id===u)?.fitxes.find(y=>y.id===id);return x?{u,id,t:x.t,mira:x.com||x.ind||[],ok:x.cinc?.[1]||'',err:x.err||[],d3:x.d3||[]}:null};
  // Quines fitxes expliquen un objectiu de sessió {de:'aigua'|'sec', k}.
  const acad=o=>!o?null:o.de==='sec'?FIS[o.k]&&{...FIS[o.k],ada:CAP[o.k==='pot'?'pot':'for'].ada,stop:CAP[o.k==='pot'?'pot':'for'].stop}:CAP[DE_OB[o.k]]||null; // SOR no diu si és la sortida o el viratge: ho afina perque() amb el text de les sèries.
  // ——— Les set preguntes d'una sessió (dictamen de Nereu del 2/1/2027) ———

@@ -60,6 +60,9 @@ Una peça cada vegada, amb el vistiplau de Nereu i de l'entrenador responsable a
 - [x] Previst, proposta, confirmat, fet, resposta i ajust, i replanificar una setmana. En branca
 - [x] Motor de l'Acadèmia a la tasca, el dia complet, comparar models de periodització i avisos de descans. En branca, pendent de Nereu
 - [x] Canvi de data, resposta del grup i criteris de cada proposta, amb cinc casos inventats per a Nereu. En branca
+- [x] Dictamen del planificador: set estats, ordre de les propostes, absències, etapes, sis dimensions, pla de físic i vuit perspectives, amb cinc planificacions inventades noves. En branca, pendent de Nereu
+- [x] Sis preguntes per bloc, les mateixes que la fitxa de traspàs. En branca
+- [ ] Provar-ho amb un grup real i en un iPhone
 - [ ] Acadèmia amb un sol índex: cerca, relacions entre fitxes i les àrees que falten
 - [ ] Nereu contrasta el fil amb el que hi ha posat, sense dades personals **(cal aprovació)**
 
