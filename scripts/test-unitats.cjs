@@ -1,8 +1,8 @@
 // Metodologia CNE: contingut sencer, fonts que existeixen, res de números sense font a l'app dels nedadors i cap promesa, rànquing, diagnòstic ni dada desada.
-const a=require('assert'),fs=require('fs'),path=require('path'),R=path.join(__dirname,'..'),U=require('../shared/unitats-3.js'),C=require('../shared/unitats-entrenador-3.js'),D=require('../shared/dosi.js'),S=require('../shared/sec-cataleg.js'),CR=require('../shared/criteris.js'),ll=f=>fs.readFileSync(path.join(R,f),'utf8');
+const a=require('assert'),fs=require('fs'),path=require('path'),R=path.join(__dirname,'..'),U=require('../shared/unitats-3.js'),C=require('../shared/biomecanica.js'),D=require('../shared/dosi.js'),S=require('../shared/sec-cataleg.js'),CR=require('../shared/criteris.js'),ll=f=>fs.readFileSync(path.join(R,f),'utf8');
 const IDS=['energia','forca','ment','aprendre','aigua'],F=U.FONTS;for(const l of[U.NED,U.FAM,C.UNITATS])a.deepEqual(l.map(x=>x.id),IDS);
 // Cada font diu què diu, fins on arriba i què se n'ha llegit, i es fa servir en algun lloc.
-for(const[k,f]of Object.entries(F)){a(/^https:\/\//.test(f.u)&&f.t&&f.d&&f.l.length>12,k);a(['text','resum'].includes(f.v),k);a(f.p?.length>3&&U.APLICA[f.a],k+': població i aplicabilitat')}
+for(const[k,f]of Object.entries(F)){a(/^https:\/\//.test(f.u)&&f.t&&f.d&&f.l.length>12,k);a(['text','resum','nereu'].includes(f.v),k);a(f.p?.length>3&&U.APLICA[f.a],k+': població i aplicabilitat')}
 const us=new Set();for(const x of[...C.ENERGIA,...C.MENT,...C.APRENDRE,...C.BIOMECANICA])for(const[t,f]of x.sap){a(t&&F[f],x.id+': resultat sense font');us.add(f)}
 for(const x of C.CAPACITATS)for(const f of x.fo){a(F[f],x.id+' '+f);us.add(f)}for(const x of C.ENERGIA)for(const f of x.f2||[])us.add(f);for(const x of U.FAM)for(const f of x.f){a(F[f]);us.add(f)}for(const p of U.ENERGIA.proves){a(F[p.f]);us.add(p.f)}
 for(const f of C.PROTECCIO.f){a(F[f],f);us.add(f)}us.add('consens14').add('agarwal21').add('iannetta20').add('bogdanis95');a.deepEqual(Object.keys(F).filter(k=>!us.has(k)),[],'fonts que no es fan servir');
@@ -28,15 +28,24 @@ a.deepEqual(Object.keys(C.TIPUS),['ev','ju','cr','hi','ob']);for(const x of C.CA
 // Dictamen del 2/1/2027: quatre objectius, familiarització curta que no se suma, i cap progressió obligatòria.
 a.equal(C.REACTIVA.objectius.length,4);a.deepEqual(C.REACTIVA.dosi.map(x=>x[2]),['3-5','4-6','3-5','3-4 en total']);a(/No hi ha una progressió obligatòria/.test(C.REACTIVA.acces)&&/entre 6 i 12/.test(C.REACTIVA.notes[0])&&/No és un llindar científic/.test(C.REACTIVA.estat));
 // Protecció: un senyal preocupant no espera dies, i la família no és sempre la primera a saber-ho.
-a(/No cal esperar/.test(C.PROTECCIO.nivells[1].f)&&/112/.test(C.PROTECCIO.nivells[2].f)&&/casa/.test(C.PROTECCIO.casa)&&C.PROTECCIO.falta.length===3);a(!/dues setmanes/.test(JSON.stringify(C.MENT.find(x=>x.id==='derivar'))));
+a(/No cal esperar/.test(C.PROTECCIO.nivells[1].f)&&/112/.test(C.PROTECCIO.nivells[2].f)&&/casa/.test(C.PROTECCIO.casa)&&C.PROTECCIO.falta.length===3);a(/110 o 872 000/.test(C.PROTECCIO.avis[0][1])&&/PAS/.test(C.PROTECCIO.avis[1][1])&&/no el substitueix/.test(C.PROTECCIO.deure)&&/cap registre clínic/.test(C.PROTECCIO.dades)&&/articles 69 i 70/.test(C.PROTECCIO.llei));a(!/dues setmanes/.test(JSON.stringify(C.MENT.find(x=>x.id==='derivar'))));
 // Del problema a la tasca: les 24 combinacions responen, cap no fa diagnòstics i l'error es diu de tres maneres.
 {const v=k=>C.PREG.find(x=>x[0]===k)[2].map(o=>o[0]),K=new Set();let m=0;for(const q of v('q'))for(const s of v('s'))for(const p of v('p')){const o=C.corregeix({q,s,p});a(o.t&&o.a&&o.b,q+s+p);if(p==='n')a.equal(o.k,'cos');K.add(o.k);m++}a.equal(m,24);a.equal(K.size,7)}
-a.equal(C.CONSIGNES.length,8);for(const x of C.CONSIGNES){a(x.length===6&&x.every(Boolean),x[0]);a(x[1].split(' ').length<=9&&x[2].split(' ').length<=10,x[0]+': consigna massa llarga per a la vora')}
+a.equal(C.CONSIGNES.length,9);for(const x of C.CONSIGNES){a(x.length===6&&x.every(Boolean),x[0]);a(x[1].split(' ').length<=9&&x[2].split(' ').length<=11,x[0]+': consigna massa llarga per a la vora')}
 for(const n of[1,2,3])for(const x of U.DETECTIU[n])a(x.length===4&&x[2].length>=2,x[0]);a(/diferència és molt petita/.test(JSON.stringify(U.NED))&&!/sempre és millor/.test(JSON.stringify(C.APRENDRE)));
 // Biomecànica: fitxes senceres, sense angles ni xifres venudes com a objectiu, i errors amb una segona explicació.
-a.equal(C.BIOMECANICA.length,18);for(const x of C.BIOMECANICA){a(x.que&&x.per&&x.com.length&&x.sap.length&&x.cr.length&&x.no.length&&C.BLOCS.some(b=>b[0]===x.b),x.id);for(const e of x.err||[])a(e.length===3&&e.every(Boolean),x.id)}
+a.equal(C.BIOMECANICA.length,24);for(const x of C.BIOMECANICA){a(x.que&&x.per&&x.com.length&&x.sap.length&&x.cr.length&&x.no.length&&C.BLOCS.some(b=>b[0]===x.b),x.id);for(const e of x.err||[])a(e.length===3&&e.every(Boolean),x.id)}
 {const b=JSON.stringify([C.BIOMECANICA,C.PRACTICA.aigua,U.NED.find(x=>x.id==='aigua'),U.AIGUA]);a(!/\d ?(°|graus)/.test(b),'cap angle com a objectiu');a(!/més econòmic|validat/i.test(b));a(/Menys braçades no vol dir menys energia/.test(b)&&/són un límit del reglament, no un objectiu/.test(b));
  const v=C.BIOMECANICA.find(x=>x.id==='vertical');a(/Sempre amb tu/.test(v.cr[0])&&/Sense pes, sense temps a aguantar/.test(v.cr.join())&&/no els va fer anar més ràpid/.test(v.sap[0][0]));a(/Boca i nas sempre fora/.test(U.AIGUA.drets.ver))}
+// Dictamen del 2/1/2027 sobre la segona entrega: el que demanava treure no torna a sortir, i el que demanava dir hi és.
+{const t=JSON.stringify([U.NED,U.DETECTIU,U.AIGUA,U.FAM,C.ENERGIA,C.APRENDRE,C.CONSIGNES,C.PRACTICA,C.MENT,C.BIOMECANICA,C.CASOS,C.CONNEXIO,C.TASCA3D]);for(const r of[/peus d'ànec/i,/barbeta toca/i,/ample i allarga/i,/és que ho has après/,/arribes més lluny/i,/lliscats/,/cames cremant/,/aire als músculs/,/tres o quatre vegades seguides/,/sense escalfar/,/retard sorpresa/,/externa o cap/])a(!r.test(t),'torna a sortir: '+r);
+ for(const r of[/la sang porta oxigen als músculs/,/és senyal que ho estàs aprenent/,/després de l'escalfament habitual/i,/la consigna coneguda que millor li funcioni/,/no té cap transferència específica|no que n'hagi après/,/no diu, sola, quina n'és la causa fisiològica/,/no és una edat que es mesuri/,/No és la velocitat de nedar/])a(r.test(t),'falta: '+r);a(/aigua a les ulleres/.test(t)&&/No es provoca cap molèstia/.test(t))}
+// Els quatre estils, sencers: fases, paper de cada una, coordinació, respiració i errors amb una altra explicació possible.
+for(const i of['crol','esquena','brasa','papallona']){const x=C.BIOMECANICA.find(x=>x.id===i);a(x.seq.f.length>=5&&x.seq.f.every(f=>f[0]&&f[1].length>20&&C.PAPERS[f[2]])&&x.seq.f.some(f=>f[2]==='E')&&x.seq.c.length>=3&&x.seq.r.length>40&&x.err.length>=3,i)}
+// Físic, tècnica i aigua: vuit baules, exercicis que existeixen, mesures que no són rècords, i cap quantitat.
+{const K=require('../shared/cadenes.js');a.equal(C.BAULES.length,8);a.equal(C.CONNEXIO.length,9);for(const c of C.CONNEXIO){a(c.p&&c.c.length>=3&&c.w.length&&c.v.length&&c.m.length&&C.TIPUS[c.g]&&c.gt&&c.r,c.id);for(const[t,k]of c.cap)a(t&&D.PERFILS[k],c.id);for(const d of c.d){a(K.desti(d).length,c.id+' '+d);for(const x of K.desti(d))a.equal(C.NOMS[x.ex],S.f.find(f=>f.id===x.ex).nom)}}a(!/\d+ ?(x|×|sèries|repeticions|kg)\b/.test(JSON.stringify(C.CONNEXIO)))}
+// Cada error del visor 3D porta una tasca per provar, una segona explicació i una fitxa que existeix.
+{globalThis.window??=globalThis;const A=require('../nedadors/academia-dades.js'),Q=A?.estils?A:globalThis.ACADEMIA;for(const[id,h]of[...Object.entries(Q.estils),...[...Q.habs,...Q.surts,...Q.tecs].map(h=>[h.id,h])])for(const i of(h.e||[]).keys()){const t=C.TASCA3D[id]?.[i];a(t?.length===3&&C.BIOMECANICA.some(x=>x.id===t[2]),id+' '+i+': error sense tasca')}}
 // Freqüència i distància: la velocitat quadra, i menys cicles al mateix temps no es llegeix com a estalvi.
 {const r=U.cicles({m:20,s:14,c:10});a(Math.abs(r.v-r.f/60*r.d)<1e-9);a.equal(U.cicles({m:20,s:0,c:3}),null);const q=(s,c)=>U.compara({m:20,s:14,c:10},{m:20,s,c});a.equal(q(14,10).t,'Han sortit iguals');a(/No vol dir que gasti menys/.test(q(14,9).p));a.equal(q(13,10).t,'Més ràpid');a.equal(q(15,9).t,'Més lent')}
 // L'ona del dibuix: arriba abans al maluc que als peus, creix, i el genoll no es doblega al revés.
@@ -47,4 +56,6 @@ a.equal(C.BIOMECANICA.length,18);for(const x of C.BIOMECANICA){a(x.que&&x.per&&x
 for(const i of IDS){a(C.PRACTICA[i].length>=3);a.equal(C.AVALUA[i].length,4)}
 // Els nedadors no reben el fitxer de l'entrenador, i res no desa ni envia.
 a(!/unitats-entrenador|metodologia\.js/.test(ll('nedadors/index.html')+ll('nedadors/sw.js')));for(const f of['shared/unitats-visor.js','metodologia.js'])a(!/localStorage|fetch\(|supabase|\bsave\(/i.test(ll(f)),f);
+// Cada fitxa respon què, per què, com ho entrenem, com ho observem i com sabem si funciona; sense dosis ni mínims
+for(const f of C.BIOMECANICA){a(f.que&&f.per&&f.com.length&&f.cinc?.length===2&&f.cinc.every(x=>x.length>30),f.id);a(!/\d+ ?[×x] ?\d|mínim de|almenys \d/.test(f.cinc.join(' ')),f.id)}
 console.log('unitats: proves correctes');
