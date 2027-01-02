@@ -50,6 +50,12 @@ Els mòduls de `shared/` funcionen igual al navegador i a Node. Per això es pro
 | `condicions` | Material, sortida, distribució del ritme i consigna: registrat, llegit del text o no registrat; previst i real; les tres recuperacions |
 | `velocitat` | Metres al màxim, velocitat pura o sota fatiga, i descans parat i suau |
 | `desat` | Com es parteix, s'ajunta i es compara la planificació per desar-la |
+| `direccio`, `temporada` | El fil de la temporada, la prioritat de cada nedador i replanificar una setmana |
+| `motor` | Un objectiu tècnic o físic: fitxes, tasques i dies que hi van bé |
+| `models` | Sis maneres d'organitzar una temporada, comparades amb el pla que hi ha |
+| `descans` | Dies lliures, pauses de la temporada i sessions de primera hora |
+| `cicles` | Canvi de data o resposta del grup: quins cicles es podrien moure i què es conserva |
+| `fonaments` | Quins criteris fa servir una proposta, signats o per validar |
 | `junta` | Unió de canvis de dos mòbils |
 
 `app.js` encara porta dues taules de referència, que són dades i no criteris: conversió entre distàncies per categoria (rànquings de la FCN) i la corba de World Aquatics.
@@ -61,7 +67,7 @@ Cada entrada de `shared/criteris.js` té nom, valor (`v`) o lloc on és (`a`), f
 - `nereu`: versió i document de la base de coneixement que l'ha contrastat.
 - `entrenador`: data en què l'entrenador responsable l'ha aprovat.
 
-Només és **validat** si hi són tots dos. `US` diu quins criteris hi ha darrere de cada recomanació, i `senseValidar()` escriu l'avís a la pantalla mentre en falti algun. Avui n'hi ha 30 i set de validats. **Validat vol dir contrastat i aprovat, no demostrat:** `CRITERIS.md`, que surt del registre, separa els aprovats pel club, els que tenen fonament científic (`cient`) i els que falta comprovar amb dades del CNE (`dades`; avui, tots).
+Només és **validat** si hi són tots dos. `US` diu quins criteris hi ha darrere de cada recomanació, i `senseValidar()` escriu l'avís a la pantalla mentre en falti algun. Avui n'hi ha 34 i set de validats. **Validat vol dir contrastat i aprovat, no demostrat:** `CRITERIS.md`, que surt del registre, separa els aprovats pel club, els que tenen fonament científic (`cient`) i els que falta comprovar amb dades del CNE (`dades`; avui, tots).
 
 **Temps, adaptació i demanda** (`shared/temps.js`). `temps` calcula la durada per al grup amb els carrils de `SESSIONS.graella`; `temps(...)` és l'únic lloc on es compta, també per a les propostes. A la sessió del pla s'hi desen, si l'entrenador ho toca: `tps` (valors i nivell), `i.pri` (1 essencial, 2 complementari, 3 opcional), `i.ex` (segons d'explicació), `aj` (tasques ajornades) i `dm` (demanda: `pre` i `post`, amb `met`, `neu`, `tec` i `men` d'1 a 3). `adapta` només proposa. Cap càlcul de càrrega llegeix `dm`.
 
@@ -119,7 +125,7 @@ L'**executat** no entra mai a l'ordre: amb 3 repeticions en 6 setmanes i totes l
 - Es desa dins del pla del grup: `marc.t` (temporada), `marc.m[índex]` (macrocicle), `m[].marc` (cicle; l'objectiu continua a `goal`), `marc.s[dilluns]` (setmana) i `dec` (decisions, que només creix). No cal cap taula nova. `test-direccio` comprova que una temporada plena cap a la fila.
 - `vigent` calcula què val per a una setmana: mana el nivell més concret. No es copia mai res avall, i per això un canvi a dalt es veu de seguida a baix.
 - `CAP`, `FIS` i `HAB` lliguen cada objectiu amb fitxes de Metodologia CNE, per identificador. Si se'n canvia un, `test-direccio` falla.
-- `perque` respon les nou preguntes. Cada frase porta l'origen: sessió, pla, comptat, motiu de la proposta, Acadèmia, orientació per validar o falta.
+- `perque` respon les set preguntes del dictamen de Nereu del 2 de gener de 2027: què volem provocar, per què avui, com s'executa, quina càrrega representa, com s'adapta, què observem i quan ho modifiquem o aturem. Cada frase porta l'origen: sessió, pla, comptat, motiu de la proposta, Acadèmia, orientació per validar o falta.
 - El motiu d'una sessió és a `days[dia].jor[n].pq`. Res d'això no va a CNE Nedadors ni a Nereu.
 - No canvia cap càrrega, no crea cap sessió i no fa dependre res del model de periodització.
 
@@ -130,6 +136,29 @@ L'**executat** no entra mai a l'ordre: amb 3 repeticions en 6 setmanes i totes l
 - `replanifica` rep la setmana i el canvi i torna opcions. `aplica` en fa una, només en dies pendents, i l'apunta a `p.dec` amb `tx` i `f`, la clau de `FONAMENT`.
 - `encaix` compta; no diu si l'estímul és prou. `pesEncaix` només ordena propostes.
 - `compsNedadors` envia `imp` segons la prioritat individual. Ni la lletra, ni l'objectiu, ni la disponibilitat surten d'aquí.
+
+`shared/motor.js`, `shared/models.js` i `shared/descans.js` (càlculs) i `motor.js` (pantalla). Del que es vol millorar a la tasca, i del pla a la manera d'organitzar-lo.
+
+| Nivell | On es desa |
+|---|---|
+| Temporada, macrocicle, cicle, setmana | `marc.t`, `marc.m[]`, `m[].marc`, `marc.s[]` |
+| Sessió, blocs i tasques | `days[dia].jor[n]` i `days[dia].ses` |
+| Adaptació de cada nedador | `p.ind[nedador]` i els grups i variants de la sessió |
+| Avaluació i revisió | `jor[n].rs`, els indicadors de cada nivell i `p.dec` |
+
+- `mirades` mira un objectiu des de set llocs: biomecànica, fisiologia, físic, aprenentatge, mental, rendiment i planificació. Cada un porta a la seva fitxa. El físic d'una habilitat és sempre opcional: **un error tècnic no demostra cap mancança física.**
+- `tasques` surt de la biblioteca de `sessions`. No hi ha cap biblioteca nova, i els metres i ritmes els calcula la sessió.
+- L'objectiu del dia és a `days[dia].jor[n].ot` = `{h, c, m, i}`: habilitat o capacitat, consigna, preparació mental dins de la sessió i què es controla. Posar-lo no crea ni canvia cap entrenament: només fa pujar les propostes que el treballen.
+- `compara` diu a favor, en contra i què falta saber de cada model. No els ordena. `esbos` només omple cicles buits, quan l'entrenador el tria, i ho apunta a `p.dec`. Mai toca metres, sessions ni afinament.
+- `descans` avisa i prou. L'hora de llevar-se es compta amb `p.mrg`, els minuts que l'entrenador diu que passen entre llevar-se i l'aigua; sense aquesta dada no es dona cap hora. No es pregunta a cap nedador quant dorm. Les setmanes sense natació organitzada es llisten, sense comptar-les contra cap objectiu anual.
+- `p.af[competició].j` és el motiu de l'afinament, escrit per l'entrenador.
+- `cicles.data` i `cicles.resposta` tornen opcions amb l'abans i el després. Una setmana que guanya un cicle la perd un altre, i la temporada acaba el mateix dia. Els objectius van amb el cicle; sessions, metres i setmanes escrites es queden a la seva data. Si es mou una pausa, s'avisa. Queda a `p.dec` amb la clau `cicles1`.
+- La data només es canvia a les competicions pròpies del grup (`p.own`). El calendari oficial no es toca des d'aquí: `mogudes` compara la data d'ara amb la que es va desar en posar-hi la prioritat i ho avisa.
+- `fonaments.de` llegeix l'estat de cada criteri al registre. Cap llista escrita a mà diu que una cosa està signada.
+- `fonaments.factors` repassa els nou punts que Nereu demana a cada proposta i diu si la dada hi és, si n'hi ha una part o si falta. No puntua res.
+- Sis tipus de sessió: aigua, físic i combinada (`fisTria`), tècnica (`ty: 'TEC'`, només si el dia és buit), control (porta als tests) i adaptada (`p.ind[nedador].ad`, que no toca la del grup).
+- `proves.opcions` fa servir la prioritat de cada nedador quan en té una de pròpia. Qui no hi va no compta per triar la prova del dia.
+- Res d'això no va a CNE Nedadors. `e2e/motor` ho comprova.
 
 ### Condicions de cada sèrie
 

@@ -32,6 +32,10 @@
   'sessio.temps':{n:'Temps que no és nedar (explicacions, canvis i sortides) i ajust dels temps estimats segons el domini del grup',v:{inici:60,blocs:30,explica:[60,60,45,30,30,30],entre:5,un:10,carrer:6,nivell:{solt:.9,mig:1,apren:1.2}},font:'proposta de l’app. Nereu l’accepta com a referència inicial editable (2/1/2027), no com a criteri validat: falta contrastar-la amb sessions reals del club'},
   'sessio.minuts':{n:'Durada de referència de la sessió segons l’edat',v:[60,60,75,105,105,105],font:'proposta de l’app'},
   'sessio.prova':{n:'Quines sessions van bé per a cada prova',a:['shared/propostes.js','PLA'],font:'proposta de l’app'},
+  'descans.son':{n:'Hores de son recomanades segons l’edat, per avisar de les sessions de primera hora. No bloqueja res i no es demana a ningú quant dorm',v:{fins:12,petits:[9,12],joves:[8,10]},font:'consens de l’American Academy of Sleep Medicine, citat per Nereu al dictamen de les Metodologies 5, 6 i 7 (2/1/2027) com a orientació general de salut'},
+  'descans.matinal':{n:'Hora abans de la qual una sessió es considera de primera hora i surt l’avís',v:'8:00',font:'proposta de l’app'},
+  'descans.vespre':{n:'Minuts entre acabar l’entrenament i haver d’estar dormint per sota dels quals l’avís diu que va just',v:120,font:'proposta de l’app'},
+  'models.setmanes':{n:'Setmanes d’un macrocicle per sota i per sobre de les quals la comparació de models ho diu',v:{curt:6,llarg:10},font:'proposta de l’app. Només ordena els arguments, no tria cap model'},
   'sec.competicio':{n:'Dies abans d’una competició A en què s’avisa del treball en sec exigent. Orientatiu: cada pla el pot canviar',v:2,font:'proposta de l’app. Només avisa: no canvia cap sessió. Nereu l’accepta com a orientatiu i configurable (setena entrega, 31/12/2026)'},
   // ——— Planificació ———
   'pla.progressio':{n:'Com puja i baixa la càrrega dins d’un cicle',v:{estable:[1],p21:[1,1.05,.7],p31:[.95,1,1.05,.7]},font:'proposta de l’app'},

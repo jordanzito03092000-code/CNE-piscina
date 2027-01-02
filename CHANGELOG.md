@@ -37,7 +37,7 @@ Primera peça del sistema de direcció esportiva. Només CNE Piscina. Sense canv
 
 - Temporada, macrocicle, cicle i setmana tenen objectiu, capacitats, estímuls que es mantenen, tècnica, físic, preparació mental, competicions, indicador i revisió. El que es deixa buit ve del nivell de dalt.
 - «Què busquem»: a quins dies de la setmana surt cada capacitat. Compta les zones i el text de les sèries, i no en treu cap conclusió.
-- «Per què avui»: nou respostes per sessió. Cada una diu d'on surt, i el que falta es diu. Porten a la fitxa de Metodologia CNE.
+- «Per què avui»: set respostes per sessió: què volem provocar, per què avui, com es fa, quina càrrega és, com s'adapta, què observem i quan ho canviem o aturem. Cada una diu d'on surt, i el que falta es diu. Porten a la fitxa de Metodologia CNE.
 - Registre de decisions: què deia abans, què diu ara i per què. Només creix.
 - Plantejament de la temporada, amb el motiu. Cap model és el recomanat i cap càrrega no en depèn.
 - Prioritat A, B o C de cada nedador a cada competició, amb què hi busca i com es veurà. Mana sobre la del grup. A CNE Nedadors només surt com a «Important».
@@ -46,6 +46,16 @@ Primera peça del sistema de direcció esportiva. Només CNE Piscina. Sense canv
 - «Per què avui» comença amb la cadena sencera, de la competició a l'adaptació. «Del previst a l'ajust» hi afegeix què s'ha vist i una orientació per a la tasca següent.
 - Cada proposta diu si desenvolupa, manté o treballa una cosa ajornada. Les que toquen alguna prioritat surten primer i les fetes fa poc, al darrere. Si la força s'ajorna, la proposta de físic no en porta.
 - Les decisions de replanificar guarden el fonament, la versió, l'estat de validació i els límits.
+- «Com treballar un objectiu»: viratges, sortides, velocitat i la resta, mirats des de set llocs, amb les fitxes, les tasques i els dies que hi van bé. Un error tècnic no es converteix mai en una mancança física.
+- «El dia complet»: aigua, físic, tècnica, el cap, control i descans. L'objectiu i la consigna són de la sessió; posar-los no canvia cap entrenament.
+- «Maneres d'organitzar-lo»: sis models de periodització comparats amb el pla. Cap és el recomanat. Triar-ne un només omple cicles buits i es pot desfer.
+- Replanificar per un canvi de data o segons com respon el grup: què queda afectat, què es conserva i quins cicles es podrien moure. Cap opció s'aplica sola. Si el calendari oficial canvia una data, surt un avís.
+- Sis tipus de sessió a triar: aigua, físic, combinada, tècnica, control o adaptada per a un nedador.
+- Cada proposta repassa nou punts, de l'objectiu a la interferència entre físic i aigua, i diu quina dada li falta.
+- La prova que es prepara cada dia té en compte la prioritat de cada nedador.
+- Cada proposta diu quins criteris signats fa servir i quins falten per validar.
+- Descans: dies lliures, pauses de la temporada i avís d'horari a les sessions de primera hora. No bloqueja res ni pregunta quant dorm ningú.
+- Afinament: freqüència, durada, densitat, força i potència, familiarització i recuperació, amb el motiu escrit. Sense percentatges ni durades de sèrie.
 - Fora la frase «S'hi arriba afinat» de les competicions A.
 
 ## Pendent de publicar · Consolidació: dades, permisos i publicació
@@ -57,6 +67,7 @@ Branca `consolidacio-p0`. **No publicada.** Necessita `nedadors/concurrencia.sql
 - Afinament: la lletra A ja no redueix cap metre ni canvia els dos dies d'abans. Fer-los suaus és una opció a cada competició, i no toca els metres. L'entrenador tria una estratègia, què redueix, què manté i com ho valorarà, i hi posa els seus percentatges si en vol. Surt `pla.afinament` dels criteris. Els plans que ja tenien la reducció de l'app la conserven, marcada com a heretada, fins que l'entrenador decideixi.
 - Temps: fora el 0,5 % que separava «estable» de «millora». Se separen millor marca, diferència amb l'anterior, tendència i canvi que supera la variació pròpia del nedador, aquesta última només amb vuit curses o més. `shared/diferencia.js`.
 - Referències per grup: el que hi cap per horari, a part del que l'entrenador recomana. Cap límit només per l'edat. `shared/referencies.js`.
+- Sortir del compte: si una baixada acabava just mentre s'esborraven les dades, les podia tornar a deixar al mòbil. Ja no.
 - Un mòbil d'entrenador sense connexió tanca les dades al cap de 7 dies, i no de 14.
 - Igual amb l'estat d'un objectiu, el nivell i les mínimes, les preferències de proves i l'esborrany de tècnica.
 - Un mòbil endarrerit baixa primer els canvis dels altres abans d'enviar res a CNE Nedadors.

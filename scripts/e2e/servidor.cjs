@@ -41,6 +41,6 @@ async function engega({fins='nuvol'}={}){
  await new Promise(ok=>web.listen(0,'127.0.0.1',ok));
  return{set talla(v){est.talla=v},sql,usuari,atén,crides,lit,url:`http://127.0.0.1:${web.address().port}/`,para(){web.closeAllConnections?.();web.close();try{pg('pg_ctl',['-D',D+'/db','-m','immediate','stop'])}catch{}fs.rmSync(D,{recursive:true,force:true})}}}
 let pw;try{pw=require('playwright')}catch{pw=require(path.join(execFileSync('npm',['root','-g'],{encoding:'utf8'}).trim(),'playwright'))}
-async function mobil(b,srv,{ample=390,sw=false}={}){const c=await b.newContext({viewport:{width:ample,height:800},serviceWorkers:sw?'allow':'block',acceptDownloads:true,isMobile:true,hasTouch:true,deviceScaleFactor:2});
+async function mobil(b,srv,{ample=390,sw=false}={}){const c=await b.newContext({viewport:{width:ample,height:800},serviceWorkers:sw?'allow':'block',acceptDownloads:true,isMobile:true,hasTouch:true,deviceScaleFactor:+process.env.DPR||2});
  await c.exposeFunction('__sb',async t=>JSON.stringify(await srv.atén(t)));await c.route(u=>!u.href.startsWith(srv.url),r=>r.abort());return c}
 module.exports={engega,mobil,chromium:pw.chromium};

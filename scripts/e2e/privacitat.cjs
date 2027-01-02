@@ -14,6 +14,8 @@ const NOMS=['Ona Fictícia','Biel Inventat','Carla Exemple'],H='00000000-0000-00
   const magatzem=p=>p.evaluate(()=>JSON.stringify(localStorage)+JSON.stringify(sessionStorage));
   const net=(t,q)=>{for(const n of NOMS)assert(!t.includes(n),`${q}: hi surt «${n}»`);for(const k of ['ona-f','biel-i','carla-e'])assert(!t.includes(k),`${q}: hi surt la clau ${k}`)};
   // Espera que arribi una dada al mòbil: en un ordinador lent, un temps fix no n'hi ha prou.
+  // En tornar la connexió, l'app es pot recarregar sola just quan ho fa la prova: val la que arribi.
+  const recarrega=p=>p.reload().catch(e=>{if(!/ERR_ABORTED/.test(e.message))throw e;return p.waitForLoadState('load')});
   const arriba=(p,k)=>p.waitForFunction(k=>(localStorage.getItem('cne-privat-v1')||'').includes(k)&&NUVOL.estat==='ok',k,{timeout:30000}).then(()=>p.waitForTimeout(300));
   const entra=async(p,m)=>{await p.evaluate(()=>{location.hash='#inici'});await p.click('#settingsBtn');await p.fill('#nsEmail',m);await p.fill('#nsPass','contrasenya1');await Promise.all([p.waitForNavigation(),p.click('#nsForm button')]);await p.waitForFunction(()=>typeof NUVOL!=='undefined');await p.waitForTimeout(3600)};
   // 1
@@ -24,24 +26,27 @@ const NOMS=['Ona Fictícia','Biel Inventat','Carla Exemple'],H='00000000-0000-00
   await entra(p,'coord@example.com');await arriba(p,'carla-e');let t=await text(p);for(const n of NOMS)assert(t.includes(n),'la coordinadora no veu '+n);assert.deepEqual(p.errs,[]);
   await p.context().setOffline(true);t=await text(p);assert(t.includes(NOMS[0]),'sense connexió no veu les fitxes');await p.context().setOffline(false);ok('amb compte: ho veu tot, també sense connexió');
   // 3 sortir ho esborra tot
-  await p.evaluate(()=>{location.hash='#inici'});await p.waitForTimeout(2500);await p.click('#settingsBtn');await Promise.all([p.waitForNavigation({timeout:20000}),p.click('#nsOut')]);await p.waitForTimeout(500);
+  await p.evaluate(()=>{location.hash='#inici'});await p.waitForTimeout(2500);await p.click('#settingsBtn');
+  // Una baixada que acaba just mentre s'esborra: no pot tornar a deixar dades al mòbil.
+  await p.evaluate(n=>{window.abans=1;const treu=caches.delete.bind(caches);caches.delete=async k=>{for(const c of BOVEDA.CLAUS)BOVEDA.set(c,[{name:n}]);return treu(k)}},NOMS[0]);
+  await p.click('#nsOut');await p.waitForFunction(()=>!window.abans&&typeof BOVEDA!=='undefined'&&document.readyState==='complete',null,{timeout:40000});await p.waitForTimeout(500);
   net(await text(p)+await magatzem(p),'després de sortir');assert.equal(await p.evaluate(()=>caches.has('cne-privat-pdf')),false);ok('en sortir no queda res, ni a la pantalla ni al mòbil');
   // 4 un altre compte al mateix mòbil
   await entra(p,'dos@example.com');net(await text(p),'entrenador sense grup');
   await srv.sql(`update public.coach_access set grups='{g1}' where user_id='${H}c2'`);if(!+await srv.sql(`select count(*) from public.coach_access where user_id='${H}c2'`))await srv.sql(`insert into public.coach_access(user_id,grups) values('${H}c2','{g1}')`);
-  await srv.sql(`update public.club_data set updated_at=now()`);await p.reload();await p.waitForTimeout(4200);await arriba(p,'ona-f');t=await text(p)+await magatzem(p);assert(t.includes(NOMS[0]));assert(!t.includes(NOMS[1])&&!t.includes(NOMS[2]),'veu nedadors d’un altre grup');ok('entrenador de grup: només els seus');
+  await srv.sql(`update public.club_data set updated_at=now()`);await recarrega(p);await p.waitForTimeout(4200);await arriba(p,'ona-f');t=await text(p)+await magatzem(p);assert(t.includes(NOMS[0]));assert(!t.includes(NOMS[1])&&!t.includes(NOMS[2]),'veu nedadors d’un altre grup');ok('entrenador de grup: només els seus');
   // 4b se li treu un grup dels dos: del mòbil marxen les dades d'aquell grup, també sense connexió, i les de l'altre es queden
   await srv.sql(`insert into public.train_plans(id,plan) values('g1','{}'),('g2','{"nota":"PLA-G2"}') on conflict(id) do nothing;insert into public.assist_sessions(id,group_id,day,time,minutes,done) values('s2','g2',current_date,'18:00',90,true);insert into public.assist_marks(session_id,swimmer_key,name,status,extra) values('s2','biel-i','${NOMS[1]}','a',false);update public.coach_access set grups='{g1,g2}' where user_id='${H}c2'`);
-  await p.reload();await arriba(p,'carla-e');await p.waitForFunction(()=>(localStorage.getItem('cne-plan-v1')||'').includes('PLA-G2')&&(localStorage.getItem('cne-assist-v1')||'').includes('biel-i'),null,{timeout:20000});assert((await text(p)).includes(NOMS[1]),'amb dos grups els veu tots dos');
-  await srv.sql(`update public.coach_access set grups='{g1}' where user_id='${H}c2'`);await p.reload();await p.waitForFunction(()=>!/biel-i|carla-e/.test(JSON.stringify(localStorage))&&NUVOL.estat==='ok',null,{timeout:20000}).catch(()=>{});await p.waitForTimeout(600);
+  await recarrega(p);await arriba(p,'carla-e');await p.waitForFunction(()=>(localStorage.getItem('cne-plan-v1')||'').includes('PLA-G2')&&(localStorage.getItem('cne-assist-v1')||'').includes('biel-i'),null,{timeout:20000});assert((await text(p)).includes(NOMS[1]),'amb dos grups els veu tots dos');
+  await srv.sql(`update public.coach_access set grups='{g1}' where user_id='${H}c2'`);await recarrega(p);await p.waitForFunction(()=>!/biel-i|carla-e/.test(JSON.stringify(localStorage))&&NUVOL.estat==='ok',null,{timeout:20000}).catch(()=>{});await p.waitForTimeout(600);
   await p.context().setOffline(true);t=await text(p)+await magatzem(p);for(const x of [NOMS[1],NOMS[2],'biel-i','carla-e','PLA-G2'])assert(!t.includes(x),'grup retirat: encara hi ha '+x+' a '+await p.evaluate(x=>Object.keys(localStorage).filter(k=>localStorage[k].includes(x)).join(),x));
   assert(t.includes(NOMS[0]),'ha tret el grup que encara porta');await p.context().setOffline(false);assert.equal(await srv.sql(`select count(*) from public.assist_marks where swimmer_key='biel-i'`),'1','al servidor no s\'esborra res');assert.deepEqual(p.errs,[]);ok('grup retirat: les seves dades marxen del mòbil, i les de l\'altre grup es queden');
   // 5 sessió tancada des del servidor: tancat però no perdut
-  await srv.sql(`delete from auth.sessions`);await p.reload();await p.waitForTimeout(3500);net(await text(p),'sessió caducada');assert((await magatzem(p)).includes('ona-f'));ok('sessió caducada: dades tancades, no perdudes');
+  await srv.sql(`delete from auth.sessions`);await recarrega(p);await p.waitForTimeout(3500);net(await text(p),'sessió caducada');assert((await magatzem(p)).includes('ona-f'));ok('sessió caducada: dades tancades, no perdudes');
   // 6 un altre compte amb dades de l'anterior pendents
   await entra(p,'coord@example.com');const pr=await p.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith('cne-apart|')));assert(pr.length>0&&pr.every(k=>k.includes('c2')));ok('canvi de compte: les de l’altre queden apartades');
   // 7 accés retirat
-  await srv.sql(`update public.profiles set role='nedador' where id='${H}f1'`);await p.reload();await p.waitForTimeout(4000);const m=JSON.parse((await magatzem(p)).split('}{')[0]+(((await magatzem(p)).includes('}{'))?'}':''));
+  await srv.sql(`update public.profiles set role='nedador' where id='${H}f1'`);await recarrega(p);await p.waitForTimeout(4000);const m=JSON.parse((await magatzem(p)).split('}{')[0]+(((await magatzem(p)).includes('}{'))?'}':''));
   net(await text(p),'accés retirat');assert(!Object.keys(m).some(k=>['cne-app-priv-v1','cne-privat-v1','cne-assist-v1','cne-plan-v1','cne-live-v1','cne-nuvol-v1'].includes(k)),'queden dades: '+Object.keys(m));ok('accés retirat: esborrat del mòbil');
   await srv.sql(`update public.profiles set role='entrenador' where id='${H}f1'`);await p.context().close();
   // 8 mòbil que venia de la versió 52, amb i sense sessió
