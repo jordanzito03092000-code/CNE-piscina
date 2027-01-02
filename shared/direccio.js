@@ -34,11 +34,11 @@
  const MOD={gradual:'De general a específic',inversa:'Inversa',blocs:'Per blocs',ondulant:'Ondulant',mixt:'Mixt',habilitats:'Per habilitats',altre:'Un altre'};
  // De l'objectiu d'una sessió (shared/fisic.js) a la capacitat.
  const DE_OB={AEL:'aer',AEM:'aer',AEI:'aer',VO2:'sos',MRP:'sos',RP:'rit',VEL:'vel',TEC:'efi',SOR:'svi',REC:'rec'};
- const NIV={t:'Temporada',m:'Macrocicle',c:'Cicle',s:'Setmana'},CAMPS={obj:'Objectiu principal',sec:'Objectius secundaris',cap:'Capacitats prioritàries',man:'Estímuls que es mantenen',hab:'Habilitats tècniques',fis:'Preparació física',men:'Preparació mental',comp:'Competicions',ind:'Indicador',rev:'Data de revisió',crit:'Criteri de revisió',mod:'Plantejament',modp:'Per què aquest plantejament'};
- const MAX={obj:120,sec:200,ind:160,crit:160,modp:200,per:160,nota:200},LLISTES=['cap','man','hab','fis','men','comp'];
- const val={cap:k=>!!CAP[k],man:k=>!!CAP[k],hab:k=>!!HAB[k],fis:k=>!!FIS[k],men:k=>!!MEN[k],comp:k=>typeof k==='string'},buit=v=>v==null||v===''||Array.isArray(v)&&!v.length;
+ const NIV={t:'Temporada',m:'Macrocicle',c:'Cicle',s:'Setmana'},CAMPS={obj:'Objectiu principal',sec:'Objectius secundaris',cap:'Capacitats prioritàries',man:'Estímuls que es mantenen',ajo:'S’ajorna',ajop:'Per què i fins quan s’ajorna',hab:'Habilitats tècniques',fis:'Preparació física',men:'Preparació mental',comp:'Competicions',ind:'Indicador',rev:'Data de revisió',crit:'Criteri de revisió',mod:'Plantejament',modp:'Per què aquest plantejament'};
+ const MAX={obj:120,sec:200,ind:160,crit:160,ajop:120,modp:200,per:160,nota:200},LLISTES=['cap','man','ajo','hab','fis','men','comp'];
+ const val={cap:k=>!!CAP[k],man:k=>!!CAP[k],ajo:k=>!!CAP[k],hab:k=>!!HAB[k],fis:k=>!!FIS[k],men:k=>!!MEN[k],comp:k=>typeof k==='string'},buit=v=>v==null||v===''||Array.isArray(v)&&!v.length;
  // Només camps coneguts, sense buits i amb la mida limitada: el pla sencer ha de cabre en una fila.
- const neteja=q=>{const o={};for(const k in CAMPS){let v=q?.[k];if(LLISTES.includes(k))v=Array.isArray(v)?[...new Set(v)].filter(val[k]):[];else if(k==='mod')v=MOD[v]?v:'';else if(k==='rev')v=/^\d{4}-\d\d-\d\d$/.test(v||'')?v:'';else v=String(v??'').trim().slice(0,MAX[k]);if(!buit(v))o[k]=v}if(o.man&&o.cap)o.man=o.man.filter(k=>!o.cap.includes(k));if(!o.man?.length)delete o.man;return o};
+ const neteja=q=>{const o={};for(const k in CAMPS){let v=q?.[k];if(LLISTES.includes(k))v=Array.isArray(v)?[...new Set(v)].filter(val[k]):[];else if(k==='mod')v=MOD[v]?v:'';else if(k==='rev')v=/^\d{4}-\d\d-\d\d$/.test(v||'')?v:'';else v=String(v??'').trim().slice(0,MAX[k]);if(!buit(v))o[k]=v}if(o.man&&o.cap)o.man=o.man.filter(k=>!o.cap.includes(k));if(!o.man?.length)delete o.man;if(o.ajo)o.ajo=o.ajo.filter(k=>!o.cap?.includes(k)&&!o.man?.includes(k));if(!o.ajo?.length)delete o.ajo;return o};
  // ——— Nivells. Claus: «t», «m0», «c:id», «s:dilluns» ———
  const clau=k=>{const s=String(k||''),r=s.match(/^m(\d+)$/);return s==='t'?{n:'t'}:r?{n:'m',id:+r[1]}:/^[cs]:./.test(s)?{n:s[0],id:s.slice(2)}:null};
  const cicle=(p,id)=>p.m.find(x=>x.id===id);
@@ -54,7 +54,9 @@
  // La cadena d'una setmana, de més general a més concret. W: PLAN.weeks.
  const cadena=(p,W,i)=>{const w=W[i];if(!w)return[];return[['t','Temporada'],['m'+w.m.mac,p.macs[w.m.mac]],['c:'+w.m.id,w.m.name],['s:'+w.mon,`Setmana ${w.j+1} de ${w.m.w}`]].map(([k,nom])=>({k,n:clau(k).n,nom,q:llegeix(p,k)}))};
  // El que val per a la setmana: a cada camp mana el nivell més concret que en diu alguna cosa. de: d'on surt. Mai es copia avall.
- const vigent=l=>{const o={};for(const f in CAMPS)for(const x of l)if(!buit(x.q[f]))o[f]={v:x.q[f],de:x.n,nom:x.nom,k:x.k};if(o.man&&o.cap){const v=o.man.v.filter(k=>!o.cap.v.includes(k));if(v.length)o.man={...o.man,v};else delete o.man}return o};
+ const vigent=l=>{const o={};for(const f in CAMPS)for(const x of l)if(!buit(x.q[f]))o[f]={v:x.q[f],de:x.n,nom:x.nom,k:x.k};return sol(o)};
+ // Una capacitat és en un sol lloc: desenvolupar, mantenir o ajornar. Mana el nivell més concret que en parla.
+ const ORD=['t','m','c','s'],TRES=['cap','man','ajo'],sol=o=>{const on={};for(const f of TRES)for(const k of o[f]?.v||[]){const n=ORD.indexOf(o[f].de);if(!on[k]||n>on[k].n)on[k]={f,n}}for(const f of TRES)if(o[f]){const v=o[f].v.filter(k=>on[k].f===f);if(v.length)o[f]={...o[f],v};else delete o[f]}return o};
  // Dates d'un nivell, per saber quines competicions hi cauen.
  const dates=(p,W,k)=>{const c=clau(k),l=!c?[]:c.n==='t'?W:c.n==='m'?W.filter(w=>w.m.mac===c.id):c.n==='c'?W.filter(w=>w.m.id===c.id):W.filter(w=>w.mon===c.id);return l.length?[l[0].mon,A.addDays(l.at(-1).mon,6)]:null};
  // ——— Què toca una sessió ———
@@ -63,7 +65,7 @@
   return m||min||h.size||mrp?{m,min,h:[...h],mrp}:null}
  const diuToca=(k,t)=>[t.m?`${t.m.toLocaleString('ca')} m en ${CAP[k].z.map(z=>z==='VO2'?'VO₂':z).join(', ')}`:'',t.mrp?'bloc de millor ritme mitjà':'',t.h.length?t.h.join(', ').toLowerCase():'',t.min?`${t.min} min de físic`:''].filter(Boolean).join(' · ');
  // dies: [{d, l}] amb l buit si el dia encara no té res posat. Què diu la setmana que vol i a quins dies surt.
- function cobertura(v,dies){const posats=dies.filter(x=>x.l.length),f=(k,tipus)=>{const t=posats.map(x=>({d:x.d,t:toca(k,x.l)})).filter(x=>x.t);return{k,t:CAP[k].t,tipus,no:!!CAP[k].cap,dies:CAP[k].cap?[]:t.map(x=>x.d)}};return{posats:posats.length,total:dies.length,l:[...(v.cap?.v||[]).map(k=>f(k,'cap')),...(v.man?.v||[]).map(k=>f(k,'man'))]}}
+ function cobertura(v,dies){const posats=dies.filter(x=>x.l.length),f=(k,tipus)=>{const t=posats.map(x=>({d:x.d,t:toca(k,x.l)})).filter(x=>x.t);return{k,t:CAP[k].t,tipus,no:!!CAP[k].cap,dies:CAP[k].cap?[]:t.map(x=>x.d)}};return{posats:posats.length,total:dies.length,l:[...(v.cap?.v||[]).map(k=>f(k,'cap')),...(v.man?.v||[]).map(k=>f(k,'man')),...(v.ajo?.v||[]).map(k=>f(k,'ajo'))]}}
  // ——— L'Acadèmia ———
  const fitxa=r=>{const[u,id]=String(r).split('|'),C=coach();if(!C)return null;if(id?.startsWith('con-')){const x=C.CONNEXIO.find(y=>'con-'+y.id===id);return x?{u,id,t:x.h,mira:x.v||[],ok:''}:null}const x=C.UNITATS.find(y=>y.id===u)?.fitxes.find(y=>y.id===id);return x?{u,id,t:x.t,mira:x.com||x.ind||[],ok:x.cinc?.[1]||''}:null};
  // Quines fitxes expliquen un objectiu de sessió {de:'aigua'|'sec', k}.

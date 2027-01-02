@@ -116,6 +116,14 @@ L'**executat** no entra mai a l'ordre: amb 3 repeticions en 6 setmanes i totes l
 - El motiu d'una sessió és a `days[dia].jor[n].pq`. Res d'això no va a CNE Nedadors ni a Nereu.
 - No canvia cap càrrega, no crea cap sessió i no fa dependre res del model de periodització.
 
+`shared/temporada.js` (càlculs) i `temporada.js` (pantalla). Del campionat a l'adaptació, per a cada nedador.
+
+- `p.ind[nedador]` = `{c:{competició:{p,o,i}}, no:[{de,fins,d}], ad:{dia:text}}`: prioritat, objectiu i indicador; dies que no pot venir, sense el motiu; i el que fa diferent un dia. Va a la fila del pla, que només llegeixen els entrenadors. Trenta nedadors amb sis competicions plenes fan uns 56 kB; una temporada amb tots els camps plens a tots els nivells en fa 266, i la fila en permet 300. Abans de publicar-ho cal decidir si `ind` va en una fila pròpia.
+- `days[dia].jor[n].rs` = `{i:'si'|'mig'|'no', t}`: què s'ha vist. És del grup i de la tasca.
+- `replanifica` rep la setmana i el canvi i torna opcions. `aplica` en fa una, només en dies pendents, i l'apunta a `p.dec` amb `tx` i `f`, la clau de `FONAMENT`.
+- `encaix` compta; no diu si l'estímul és prou. `pesEncaix` només ordena propostes.
+- `compsNedadors` envia `imp` segons la prioritat individual. Ni la lletra, ni l'objectiu, ni la disponibilitat surten d'aquí.
+
 ### Condicions de cada sèrie
 
 `shared/condicions.js`. Per a cada camp mana el que s'ha registrat a la piscina, després el que s'ha registrat a la planificació i, si no hi ha res, el que diu el text, sempre marcat com a «del text». Confirmar copia el previst i no omple el que faltava. A la biblioteca viatgen dins de la línia: `8x100 AEM crol {material: aletes + tub; sortida: podi; ritme: constant; consigna: màxim}`. Un valor que no s'entén queda sense registrar. Només es confirma quan la sèrie ja s'ha fet, cronometrada o no.

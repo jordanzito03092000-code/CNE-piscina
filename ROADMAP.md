@@ -46,9 +46,9 @@ Coneixement aplicable, amb el mateix contingut per a entrenadors, nedadors i fam
 Una peça cada vegada, amb el vistiplau de Nereu i de l'entrenador responsable abans de passar a la següent.
 
 - [x] Fil de la temporada, «Per què avui» i registre de decisions. En branca, sense publicar
-- [ ] Prioritat A, B o C per nedador i competició, amb les seves proves i el que en depèn
-- [ ] Propostes diàries que llegeixin el fil: aigua, físic i combinat, i contrast de cada proposta amb els objectius
-- [ ] Previst, proposta, confirmat, fet, resposta i ajust, amb els dies futurs que un canvi pot afectar
+- [x] Prioritat A, B o C per nedador i competició, amb objectiu i indicador. En branca. Falta llegir-hi les seves proves
+- [x] Propostes diàries que llegeixin el fil: aigua, físic i combinat. En branca. Falta que el volum del complement depengui de l'objectiu
+- [x] Previst, proposta, confirmat, fet, resposta i ajust, i replanificar una setmana. En branca
 - [ ] Acadèmia amb un sol índex: cerca, relacions entre fitxes i les àrees que falten
 - [ ] Nereu contrasta el fil amb el que hi ha posat, sense dades personals **(cal aprovació)**
 

@@ -1,0 +1,91 @@
+// Del campionat a l'adaptació: prioritat i disponibilitat de cada nedador, com encaixa una proposta amb el pla, la cadena sencera d'un dia i què convé mirar quan alguna cosa canvia. Càlculs purs, provats a scripts/test-temporada.cjs.
+// No canvia mai cap sessió confirmada, no redueix metres per una lletra i no proposa recuperar els que s'han perdut. Torna opcions; les aplica l'entrenador, una per una.
+// Es desa dins del pla: p.ind[nedador] = {c:{competició:{p:'A'|'B'|'C'|'X', o:objectiu, i:indicador}}, no:[{de,fins,d:[0..6]}], ad:{dia:text}}. Mai el motiu d'una absència.
+(function(root){
+ const nod=typeof module!=='undefined'&&module.exports,A=nod?require('./assist.js'):root.ASSIST,D=nod?require('./direccio.js'):root.DIRECCIO,P=nod?require('./plan.js'):root.PLAN,X=nod?require('./sessions.js'):root.SESSIONS;
+ const MAX={o:80,i:80,ad:160,rs:200},LL=['A','B','C','X'],curt=(t,n)=>String(t||'').trim().slice(0,n),CAPS=Object.keys(D.CAP);
+ // D'on surt cada orientació que queda al registre. El pla en desa la clau: la versió i els límits són aquí.
+ const FONAMENT={
+  replan1:{t:'Replanificar una setmana',v:'1, 2/1/2027',font:'Criteri de Claude a partir de les directrius de l’entrenador responsable i de Nereu del 2/1/2027',estat:'Pendent de Nereu i de l’entrenador responsable',lim:'Compta zones i text de les sèries. No sap com està cada nedador ni si l’estímul és prou.'},
+  ajust1:{t:'Ajustar la tasca següent',v:'1, 2/1/2027',font:'Criteri de Claude, lligat a les fitxes de Metodologia CNE',estat:'Pendent de Nereu i de l’entrenador responsable',lim:'Parteix d’una sola sessió. No demostra cap adaptació.'}};
+ // ——— Prioritat i disponibilitat de cada nedador ———
+ const prior=(p,id,k)=>{const q=k&&p.ind?.[k]?.c?.[id]?.p,g=p.pr?.[id]?.[0]||'';return q?{v:q,de:'n'}:{v:g,de:g?'g':''}};
+ const perComp=(p,id,ks)=>{const o={A:[],B:[],C:[],X:[],'':[]};for(const k of ks)o[prior(p,id,k).v].push(k);return o};
+ const neta=(p,k)=>{const q=p.ind?.[k];if(!q)return;for(const f of['c','ad'])if(q[f]&&!Object.keys(q[f]).length)delete q[f];if(!q.no?.length)delete q.no;if(!Object.keys(q).length)delete p.ind[k];if(!Object.keys(p.ind).length)delete p.ind};
+ const ind=(p,k)=>{p.ind={...p.ind};return p.ind[k]={...p.ind[k]}};
+ const diuL=v=>v==='X'?'no hi va':v||'sense prioritat';
+ function posaComp(p,k,id,q,{nom='',per='',at}={}){const a=p.ind?.[k]?.c?.[id]||{},n={...a,...q},net={...(LL.includes(n.p)?{p:n.p}:{}),...(curt(n.o,MAX.o)?{o:curt(n.o,MAX.o)}:{}),...(curt(n.i,MAX.i)?{i:curt(n.i,MAX.i)}:{})};if(JSON.stringify(a)===JSON.stringify(net))return false;
+  const abans=prior(p,id,k).v,y=ind(p,k);y.c={...y.c};if(Object.keys(net).length)y.c[id]=net;else delete y.c[id];neta(p,k);const ara=prior(p,id,k).v;if(abans!==ara)apunta(p,'n:'+k,`${nom||'Competició'}: de ${diuL(abans)} a ${diuL(ara)}`,{per,at});return true}
+ const absent=(p,k,d)=>!!p.ind?.[k]?.no?.some(x=>x.de<=d&&d<=x.fins&&(!x.d?.length||x.d.includes(A.wd(d))));
+ // Els dies d'una setmana que un nedador no pot venir. Substitueix els d'aquella setmana i no toca cap altra.
+ function posaNo(p,k,mon,dies){const y=ind(p,k),fi=A.addDays(mon,6),l=[];for(const x of y.no||[]){if(x.fins<mon||x.de>fi){l.push(x);continue}if(x.de<mon)l.push({...x,fins:A.addDays(mon,-1)});if(x.fins>fi)l.push({...x,de:A.addDays(fi,1)})}if(dies.length)l.push({de:mon,fins:fi,d:[...new Set(dies)].sort()});y.no=l.sort((a,b)=>a.de<b.de?-1:1);neta(p,k)}
+ const diesNo=(p,k,mon)=>[0,1,2,3,4,5,6].filter(n=>absent(p,k,A.addDays(mon,n)));
+ function posaAd(p,k,d,t){const y=ind(p,k);y.ad={...y.ad};if(curt(t,MAX.ad))y.ad[d]=curt(t,MAX.ad);else delete y.ad[d];neta(p,k)}
+ const adaptats=(p,d)=>Object.entries(p.ind||{}).filter(([,q])=>q.ad?.[d]).map(([k,q])=>({k,t:q.ad[d]}));
+ // Les competicions d'un nedador, amb els dies que hi ha fins a la següent. Dir quants dies hi ha no és dir si són prou.
+ const seves=(p,C,k,avui)=>{const l=C.filter(c=>c.e>=avui).map(c=>({c,pr:prior(p,c.id,k),o:p.ind?.[k]?.c?.[c.id]?.o||'',i:p.ind?.[k]?.c?.[c.id]?.i||'',dies:Math.max(0,P.diff(avui,c.d))})).filter(x=>x.pr.v!=='X');return l.map((x,n)=>({...x,seg:l[n+1]?P.diff(x.c.e,l[n+1].c.d):null}))};
+ // ——— Registre ———
+ function apunta(p,k,tx,{per='',f='',at=Date.now()}={}){p.dec=[...(p.dec||[]),{id:'d'+at.toString(36)+(p.dec?.length||0),at,k,tx:curt(tx,240),...(curt(per,160)?{per:curt(per,160)}:{}),...(FONAMENT[f]?{f}:{})}]}
+ // ——— Què toca un dia que encara no té entrenament: surt del tipus i del títol previstos ———
+ const ZC={AEL:['aer'],AEM:['aer'],AEI:['aer'],MIX:['aer'],VO2:['sos'],MRP:['sos'],RP:['rit'],VEL:['vel'],TEC:['efi'],REC:['rec'],FISIC:['for']},EXIG=['AEI','VO2','RP','MRP','VEL'];
+ const previst=x=>{const s=new Set(ZC[x.z]||[]),t=x.t||'';if(/sortid|viratg|subaqu/i.test(t))s.add('svi');if(/t[eè]cnica|posici/i.test(t))s.add('efi');if(/velocitat/i.test(t))s.add('vel');if(/for[cç]a|pot[eè]ncia|salts/i.test(x.dry||''))s.add('for');return CAPS.filter(k=>s.has(k))};
+ const capsDia=x=>['conf','fet'].includes(x.st)?x.l?.length?CAPS.filter(k=>{const t=D.toca(k,x.l);return t&&!t.no}):[]:x.st==='pend'?previst(x):[];
+ // ——— Encaix d'una proposta amb el que val per a aquell dia ———
+ function encaix(v,l){const f=q=>(v[q]?.v||[]).filter(k=>{const t=D.toca(k,l);return t&&!t.no});return{cap:f('cap'),man:f('man'),ajo:f('ajo'),te:!!(v.cap||v.man||v.ajo)}}
+ const nom=k=>D.CAP[k].t,llista=l=>l.map(nom).join(', ');
+ const diuEncaix=e=>!e.te?[['f','El pla no diu què es vol desenvolupar: no es pot dir si hi encaixa.']]:[e.cap.length&&['ok','Desenvolupa: '+llista(e.cap)],e.man.length&&['ok','Manté: '+llista(e.man)],e.ajo.length&&['av','Treballa una cosa que has ajornat: '+llista(e.ajo)],!e.cap.length&&!e.man.length&&!e.ajo.length&&['n','No toca cap prioritat de la setmana. Pot ser el que vols.']].filter(Boolean);
+ // Només per ordenar: primer les que toquen alguna prioritat i, entre iguals, les de sempre. Tocar-ne més no la fa millor.
+ const pesEncaix=e=>(e.cap.length?2:0)+(e.man.length?1:0)-(e.ajo.length?3:0);
+ // ——— Competició → objectiu individual → … → adaptació ———
+ // x: {comps:[{t,dies,pr}], ind:[{nom,t}], cad, v, ses:{t,st}, est:[{t,aca}], rs, dec}. Cada baula diu què hi ha o que falta. Cap no s'omple sola.
+ function cami(x){const{v,cad}=x,nv=n=>cad.find(c=>c.n===n),o=[],q=(n,t,falta,mes={})=>o.push({n,t:t||falta,f:!t,...mes}),c=x.comps.find(y=>y.pr&&y.pr!=='X')||x.comps[0];
+  const qd=n=>n===0?'avui':n===1?'demà':`d’aquí a ${n} dies`,ob=n=>{const y=nv(n);return y?.q.obj?`${y.nom}: ${y.q.obj}`:y?`${y.nom}, sense objectiu propi`:''};
+  q('Competició',c&&`${c.t}${c.pr?`, ${c.pr} del grup`:''}, ${qd(c.dies)}`,'Cap competició dins del pla');
+  q('Objectiu individual',x.ind.length?x.ind.slice(0,4).map(i=>`${i.nom}: ${i.t}`).join('. ')+(x.ind.length>4?`. I ${x.ind.length-4} més`:''):'','Cap nedador no en té per a aquesta competició',{k:'prio'});
+  for(const[n,t]of[['m','Macrocicle'],['c','Mesocicle'],['s','Microcicle']])q(t,ob(n),'Fora del pla',{k:nv(n)?.k,f:!nv(n)?.q.obj});
+  q('Sessió',x.ses?.t&&`${x.ses.t}${x.ses.st?` (${x.ses.st})`:''}`,'Encara sense entrenament');
+  q('Estímul',x.est?.length?x.est.map(e=>e.t).join(', '):'','Encara no es pot dir',{aca:x.est?.[0]?.aca});
+  q('Indicador',v.ind?.v,'Falta escriure què miraràs',{k:v.ind?.k||nv('s')?.k});
+  q('Adaptació',x.rs?`${RS[x.rs.i]?.t||'Resposta apuntada'}${x.rs.t?`: ${x.rs.t}`:''}`:'',x.ses?.fet?'Falta apuntar què has vist':'Se sabrà després, mirant l’indicador. Una sessió sola no la demostra');
+  return o}
+ // ——— Previst, proposta, confirmat, realitzat, resposta i ajust ———
+ const RS={si:{t:'S’ha vist',aj:'Pots mantenir la tasca o fer-la una mica més difícil. Mira si es repeteix un altre dia abans de donar-ho per après.'},mig:{t:'S’ha vist a mitges',aj:'Repeteix-la igual abans de pujar. Mira què es perd primer: velocitat, posició o atenció.'},no:{t:'No s’ha vist',aj:'Prova-la més fàcil: un tram més curt, més descans o una sola consigna. Comprova abans si era la tasca, el dia o com s’ha explicat.'}};
+ // x: {previst, prop, conf, fet:{no,m}, d, avui, rs, seg:[{d,t,st}]}
+ function etapes(x){const r=x.rs,pas=x.d<=x.avui;return[['Previst',x.previst||'',!!x.previst],['Proposta',x.conf?'Ja triada':x.prop||'Encara no n’has demanat cap',!!(x.conf||x.prop)],['Confirmat',x.conf||'Encara no',!!x.conf],['Realitzat',x.fet?.no?'No es va fer':x.fet?x.fet.m!=null?x.fet.m.toLocaleString('ca')+' m':'Llista passada, sense metres':pas?'Sense llista: no se sap':'Encara no',!!x.fet],['Resposta',r?`${RS[r.i]?.t||''}${r.t?`${RS[r.i]?': ':''}${r.t}`:''}`:pas?'Sense apuntar':'Després de la sessió',!!r],['Ajust',r&&RS[r.i]?RS[r.i].aj:'Surt de la resposta',!!(r&&RS[r.i])]].map(([n,t,ok])=>({n,t,ok}))}
+ // ——— Replanificar ———
+ // x: {v, dies:[{d,st:'fet'|'conf'|'mig'|'pend'|'desc'|'comp',z,t,dry,l}], no:[dies que no hi és], qui:'' o nom, prio:{t,de,a,dies}|null, avui}
+ // Torna {dies:[{…,caps,abs}], perd:[{k,tipus,d}], fora:[…], fix:[dies confirmats afectats], op:[{id,t,per,can:[{d,a,b}],…}], diu:[frases]}. Cap opció no s'aplica sola.
+ const ZDE={aer:['AEM','Aeròbic mitjà'],vel:['VEL','Velocitat curta'],sos:['VO2','VO₂, sèries de 100'],rit:['RP','Ritme de prova trencat'],efi:['TEC','Tècnica'],svi:['VEL','Sortides, viratges i arribades']};
+ function replanifica(x){const abs=new Set(x.no||[]),dies=x.dies.map(y=>({...y,caps:capsDia(y),abs:abs.has(y.d)})),v=x.v,pri=v.cap?.v||[],man=v.man?.v||[],ajo=v.ajo?.v||[],vol=[...pri,...man].filter(k=>!D.CAP[k].cap),on=(k,l)=>l.filter(y=>y.caps.includes(k)),op=[],diu=[],un=!!x.qui,lliure=y=>y.st==='pend'&&!y.abs&&!y.caps.some(k=>vol.includes(k));
+  const te=dies.filter(y=>!['desc','comp'].includes(y.st)),perd=vol.map(k=>({k,tipus:pri.includes(k)?'cap':'man',d:on(k,te).filter(y=>y.abs).map(y=>y.d),q:on(k,te).filter(y=>!y.abs).map(y=>y.d)})).filter(y=>y.d.length),buits=vol.filter(k=>!on(k,te).length),sol=perd.filter(y=>!y.q.length).map(y=>y.k);
+  const ex=(l,d)=>{const i=l.findIndex(y=>y.d===d),e=y=>y&&!['desc','comp'].includes(y.st)&&!y.abs&&EXIG.includes(y.z);return e(l[i])&&(e(l[i-1])&&P.diff(l[i-1].d,d)===1||e(l[i+1])&&P.diff(d,l[i+1].d)===1)},costat=(l,ds)=>ds.some(d=>ex(l,d)&&!ex(dies,d));
+  const canvia=(a,b)=>dies.map(y=>y.d===a.d?{...y,z:b.z,t:b.t,dry:b.dry}:y.d===b.d?{...y,z:a.z,t:a.t,dry:a.dry}:y);
+  // 1. El que es perd es pot canviar de dia, si cap dels dos dies no està confirmat i el canvi no fa perdre una altra prioritat.
+  for(const k of sol){if(op.some(o=>o.id==='canvia'&&o.caps.includes(k)))continue;const de=on(k,te).filter(y=>y.abs&&y.st==='pend')[0];if(!de)continue;const cap=te.filter(y=>y.st==='pend'&&!y.abs&&y.d>=x.avui&&!y.caps.some(q=>pri.includes(q)&&!on(q,te).some(w=>w!==y&&!w.abs)));const puntua=y=>(y.caps.some(q=>man.includes(q)&&!on(q,te).some(w=>w!==y&&!w.abs))?4:0)+(costat(canvia(de,y),[y.d,de.d])?2:0),b=cap.sort((a,c)=>puntua(a)-puntua(c)||(a.d<c.d?-1:1))[0];if(!b)continue;
+   op.push({id:'canvia',a:de.d,b:b.d,caps:de.caps.filter(q=>sol.includes(q)),t:'Canvia dos dies de lloc',grup:1,can:[{d:de.d,a:de.t,b:b.t},{d:b.d,a:b.t,b:de.t}],av:costat(canvia(de,b),[b.d,de.d])?'Quedaria un dia exigent al costat d’un altre. Mira si us va bé.':'',per:`${nom(k)} passa a un dia que ${un?x.qui+' hi és':'hi ha entrenament'}. ${un?'Els metres de la setmana no canvien. El canvi és per a tot el grup.':'Els metres del dia sense entrenament no es reparteixen entre els altres.'}`})}
+  // 2. Només per a ell: una adaptació escrita un dia que hi és.
+  if(un)for(const k of sol){const b=te.filter(y=>!y.abs&&y.d>=x.avui&&['pend','mig','conf'].includes(y.st)).sort((a,c)=>(a.caps.some(q=>pri.includes(q))-c.caps.some(q=>pri.includes(q)))||(a.d<c.d?-1:1))[0];if(b)op.push({id:'ind',b:b.d,caps:[k],t:`Una tasca només per a ${x.qui}`,can:[],text:`${nom(k)}: un tros curt, en lloc d’una part del que fa el grup`,per:'La sessió del grup no es toca. En lloc de, i no a més de: que no surti amb més feina que els altres.'})}
+  // 3. Una prioritat que no surt enlloc i un dia pendent que no en treballa cap.
+  const nova=x.prio?.a==='A'&&!x.qui&&!vol.includes('rit')&&!on('rit',te).length?['rit']:[],sobra=y=>y.st==='pend'&&!y.abs&&y.caps.filter(q=>vol.includes(q)).every(q=>on(q,te).some(w=>w!==y&&!w.abs));
+  for(const k of[...buits,...nova]){if(!ZDE[k])continue;const L=te.filter(y=>y.d>=x.avui&&!op.some(o=>o.can.some(c=>c.d===y.d))),[z,t]=ZDE[k],amb=b=>dies.map(y=>y===b?{...y,z,t}:y),b=L.filter(lliure)[0]||L.filter(sobra).sort((a,c)=>costat(amb(a),[a.d])-costat(amb(c),[c.d]))[0];if(!b)continue;const l=dies.map(y=>y===b?{...y,z,t}:y);op.push({id:'dia',b:b.d,z,nt:t,caps:[k],t:`Un dia per a ${nom(k).toLowerCase()}`,grup:1,repren:ajo.includes(k)?1:0,can:[{d:b.d,a:b.t,b:t}],av:costat(l,[b.d])?'Quedaria un dia exigent al costat d’un altre. Mira si us va bé.':'',per:[ajo.includes(k)?'El pla ho tenia ajornat: aquesta setmana deixa d’estar-ho.':nova.includes(k)?'La setmana no en té cap.':'És una prioritat i ara no surt cap dia.',lliure(b)?'Aquell dia no en treballa cap.':'El que es feia aquell dia surt també un altre dia.',nova.includes(k)?'És una possibilitat, no una conseqüència de la lletra.':''].filter(Boolean).join(' ')})}
+  // 4. Ajornar també és decidir.
+  if(!un)for(const k of sol.length?sol:buits)op.push({id:'ajorna',caps:[k],t:`Ajorna ${nom(k).toLowerCase()} aquesta setmana`,can:[],per:'Queda escrit que no hi és a posta. La setmana vinent torna a manar el cicle.'});
+  op.push({id:'res',caps:[],t:'Deixa la setmana com està',can:[],per:sol.length?`${un?x.qui+' es perdrà':'Es perdrà'} ${llista(sol).toLowerCase()} aquesta setmana. Una setmana sense un estímul no obliga a recuperar-lo.`:x.prio?'Canviar una lletra no obliga a canviar cap entrenament.':'El que busques ja surt algun dia.'});
+  // Què diuen les dades, sense treure'n conclusions.
+  if(x.prio){const q=x.prio;diu.push(`${q.t}: ${q.dies===0?'és avui':`falten ${q.dies} dies`}${q.setm>0?` i queden ${q.setm} ${q.setm===1?'setmana':'setmanes'} de pla abans`:''}.`);if(q.a==='A')diu.push('Cap metre no baixa per posar-hi una A. Si vols afinar, ho decideixes a la competició.');if(q.de==='A'&&q.afi)diu.push(`Hi ha ${q.afi===1?'1 setmana':q.afi+' setmanes'} d’afinament escrites per a aquesta competició. Si deixa de ser A no compten, i aquells metres tornen als del cicle.`);if(q.conf)diu.push(`${q.conf===1?'1 dia confirmat':q.conf+' dies confirmats'} d’aquí a la competició. No es toquen: mira si encara et serveixen.`)}
+  for(const y of perd)if(y.q.length)diu.push(`${nom(y.k)}: ${un?'se’n perd':'es perd'} ${y.d.length===1?'un dia':y.d.length+' dies'}, però encara surt ${y.q.length===1?'un altre dia':y.q.length+' dies més'}.`);
+  const fix=dies.filter(y=>y.abs&&['conf','mig'].includes(y.st)).map(y=>y.d);
+  return{dies,perd,sol,buits,fix,op:op.map((o,n)=>({...o,n})),diu,fets:dies.filter(y=>['conf','mig','fet'].includes(y.st)).length}}
+ // Aplica una opció. Torna fals si algun dels dies que tocaria ja no està pendent.
+ // ef: {dia:{t,z,dry,m,r,ty}} tal com es veuen ara. pend: dia → encara és pendent?
+ // v: el que val ara per a la setmana. Un camp escrit a la setmana tapa el del cicle sencer, i per això s'hi escriu la llista completa.
+ function aplica(p,o,{ef,pend,mon,v={},k='',per='',at}){const val=f=>v[f]?.v||[];const toc=o.can.map(c=>c.d);if(toc.some(d=>!pend(d)||p.days[d]?.ses))return false;
+  const posa=(d,q)=>{const y={...p.days[d]};for(const f of['t','z','dry','m','r'])if(q[f]!=null)y[f]=q[f];if(q.ty)y.ty=q.ty;else delete y.ty;delete y.lib;p.days[d]=y};
+  if(o.id==='canvia'){const a={...ef[o.a]},b={...ef[o.b]};posa(o.a,b);posa(o.b,a)}
+  else if(o.id==='dia'){const y={...p.days[o.b]};y.t=o.nt;y.z=o.z==='VEL'||o.z==='TEC'?({VEL:'RP',TEC:'AEL'})[o.z]:o.z;y.ty=o.z;delete y.r;delete y.lib;p.days[o.b]=y;if(o.repren){const c='s:'+mon,q=D.llegeix(p,c);D.posa(p,c,{...q,cap:[...new Set([...val('cap'),...(q.cap||[]),...o.caps])],ajo:val('ajo').filter(f=>!o.caps.includes(f))},per,at)}}
+  else if(o.id==='ind')posaAd(p,k,o.b,o.text);
+  else if(o.id==='ajorna'){const c='s:'+mon,q=D.llegeix(p,c),n={...q,ajo:[...new Set([...val('ajo'),...(q.ajo||[]),...o.caps])]};for(const f of['cap','man'])if(n[f])n[f]=n[f].filter(y=>!o.caps.includes(y));if(!D.posa(p,c,n,per,at).length)return false}
+  const ds=o.can.map(c=>`${c.d.split('-').reverse().slice(0,2).join('/')}: ${c.a} → ${c.b}`).join('. ');apunta(p,'s:'+mon,`${o.t}${ds?`. ${ds}`:o.id==='ind'?`. ${o.b.split('-').reverse().slice(0,2).join('/')}`:''}`,{per,f:'replan1',at});return true}
+ const api={MAX,FONAMENT,RS,prior,perComp,posaComp,absent,posaNo,diesNo,posaAd,adaptats,seves,apunta,previst,capsDia,encaix,diuEncaix,pesEncaix,cami,etapes,replanifica,aplica,nom};
+ if(nod)module.exports=api;else root.TEMPORADA=api;
+})(typeof self!=='undefined'?self:this);

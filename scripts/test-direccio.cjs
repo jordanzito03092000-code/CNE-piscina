@@ -30,7 +30,7 @@ const cl=X.classifica(VEL);assert.equal(D.toca('vel',[{c:cl,f:[]}]).m,200);asser
 // Cap text no promet millores, ni dona percentatges o dosis
 {const t=JSON.stringify([D.CAP,D.FIS,D.MOD]);assert(!/\d+ ?%|garanteix|segur que|diagn[oò]stic/i.test(t))}
 // Una temporada sencera ben plena cap a la fila del pla (el servidor no accepta 300 kB)
-{const{p,W}=pla(),pl={};for(const k in D.CAMPS)pl[k]=D.LLISTES.includes(k)?Object.keys({cap:D.CAP,man:D.CAP,hab:D.HAB,fis:D.FIS,men:D.MEN,comp:{a:1,b:1}}[k]).slice(0,4):k==='rev'?'2027-01-01':k==='mod'?'mixt':'x'.repeat(D.MAX[k]);
+{const{p,W}=pla(),pl={};for(const k in D.CAMPS)pl[k]=D.LLISTES.includes(k)?Object.keys({cap:D.CAP,man:D.CAP,ajo:D.CAP,hab:D.HAB,fis:D.FIS,men:D.MEN,comp:{a:1,b:1}}[k]).slice(0,4):k==='rev'?'2027-01-01':k==='mod'?'mixt':'x'.repeat(D.MAX[k]);
  for(const k of['t',...p.macs.map((_,i)=>'m'+i),...p.m.map(x=>'c:'+x.id),...W.map(w=>'s:'+w.mon)])D.posa(p,k,pl,'y'.repeat(D.MAX.per));for(let i=0;p.dec.length<150;i++)D.posa(p,'t',{...pl,obj:'z'.repeat(119)+i%10},'y'.repeat(160));
  for(let i=0;i<W.length*5;i++)p.days[DS.monday('2026-09-07')+i]={jor:{1:{pq:'x'.repeat(D.MAX.nota)}}};const kb=JSON.stringify(DS.separa(p).cos).length/1000;console.log('    pla ple: '+Math.round(kb)+' kB');assert(kb<270,'el pla no hi cap: '+kb);ok('una temporada plena cap al servidor')}
 {const{p,W}=pla();D.posa(p,'m0',{rev:'2027-01-01',crit:'x'});D.posa(p,'c:'+p.m[0].id,{rev:'2027-03-01'});assert.deepEqual(D.perRevisar(p,W,'2027-01-02').map(x=>x.k),['m0'])}

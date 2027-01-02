@@ -12,6 +12,13 @@ Primera peça del sistema de direcció esportiva. Només CNE Piscina. Sense canv
 - Registre de decisions: què deia abans, què diu ara i per què. Només creix.
 - Marcar una competició amb una A ja no posa dues setmanes d'afinament. Les setmanes les tria l'entrenador. Els plans que ja en tenien no canvien.
 - Plantejament de la temporada, amb el motiu. Cap model és el recomanat i cap càrrega no en depèn.
+- Prioritat A, B o C de cada nedador a cada competició, amb què hi busca i com es veurà. Mana sobre la del grup. A CNE Nedadors només surt com a «Important».
+- Cada capacitat es desenvolupa, es manté o s'ajorna, i el que s'ajorna porta escrit per què i fins quan. Mana el nivell més concret.
+- «Ha canviat alguna cosa»: quan canvia una prioritat o algú no pot venir, diu què queda afectat i què es pot fer, amb l'abans i el després. Cap opció s'aplica sola, el confirmat no es toca i els metres perduts no es recuperen.
+- «Per què avui» comença amb la cadena sencera, de la competició a l'adaptació. «Del previst a l'ajust» hi afegeix què s'ha vist i una orientació per a la tasca següent.
+- Cada proposta diu si desenvolupa, manté o treballa una cosa ajornada. Les que toquen alguna prioritat surten primer i les fetes fa poc, al darrere. Si la força s'ajorna, la proposta de físic no en porta.
+- Les decisions de replanificar guarden el fonament, la versió, l'estat de validació i els límits.
+- Fora la frase «S'hi arriba afinat» de les competicions A.
 
 ## En branca, sense publicar · Metodologia CNE, cinquena entrega
 
