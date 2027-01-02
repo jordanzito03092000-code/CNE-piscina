@@ -6,8 +6,8 @@
  const monday=s=>add(s,-wd(s));
  // Com es reparteix el volum dins d'un cicle. Res obliga a fer 3+1: es tria a cada cicle.
  const PT={estable:['Estable',PR.estable],prog:['Puja a poc a poc',null],p21:['2 de càrrega i 1 suau',PR.p21],p31:['3 de càrrega i 1 suau',PR.p31]};
- // Afinament: part del volum que queda cada setmana. La intensitat es manté.
- const FT=CR.v('pla.afinament');
+ // Afinament: només el que ha decidit l'entrenador a cada competició (afinament.js). La lletra A no redueix res.
+ const AF=typeof module!=='undefined'&&module.exports?require('./afinament.js'):root.AFINAMENT;
  // Percentatge de metres per zona (AEL, AEM, AEI, VO2, RP) segons el tipus principal de la sessió, i duresa prevista.
  const ZD=CR.v('pla.zones'),ZR=CR.v('pla.duresa');
  const SH=[.19,.21,.2,.21,.19,.2,.19];
@@ -20,16 +20,17 @@
  // comps: [{id,d,e,t}]. Retorna una fila per setmana amb els km ja afinats (auto) i els que mana l'entrenador (km).
  function weeks(p,comps){const o=[];
   p.m.forEach((m,mi)=>{for(let j=0;j<m.w;j++){const q=PT[m.pt]||PT.estable,f=q[1]?q[1][j%q[1].length]:m.w>1?.85+.2*j/(m.w-1):1;o.push({i:o.length,m,mi,j,f,t:1})}});
-  for(const c of comps){const x=p.pr[c.id];if(!x||x[0]!=='A')continue;const w=Math.floor(diff(p.start,c.d)/7),ft=FT[x[1]]||[];ft.forEach((f,k)=>{const y=o[w-ft.length+1+k];if(y&&y.m.k!=='transicio'&&f<y.t){y.t=f;y.a=c}})}
+  for(const c of comps){const x=p.pr[c.id];if(!x||x[0]==='X')continue;const w=Math.floor(diff(p.start,c.d)/7),ft=AF.de(p,c.id)?.f||[];ft.forEach((f,k)=>{const y=o[w-ft.length+1+k];if(y&&y.m.k!=='transicio'&&f<y.t){y.t=f;y.a=c}})}
   for(const y of o){y.mon=add(p.start,7*y.i);y.auto=Math.round(y.m.km*y.f*y.t*2)/2;y.km=p.over[y.mon]??y.auto}
   return o}
  // ctx.dies(d): dies de la setmana que s'entrena (0 = dilluns). ctx.min(d): minuts de l'horari, o null.
  function day(p,W,comps,d,ctx){const i=Math.floor(diff(p.start,d)/7),w=W[i],n=wd(d);if(!w)return null;
   const Q=comps.filter(c=>p.pr[c.id]?.[0]==='A'),cu=x=>Q.some(c=>c.d<=x&&c.e>=x),o=p.days[d]||{};
   if(cu(d))return null;const dies=ctx.dies(d);if(!dies.includes(n))return null;
-  // Dos dies abans d'una A, suau; el dia abans, activació curta.
-  const t=cu(add(d,1))?['Activació curta i sortides','RP','Mobilitat, 10 min']:cu(add(d,2))?['Recuperació i tècnica','AEL','']:TD[w.m.k][dies.length>4?n%5:Math.min(4,n)];
-  const pes=k=>{const x=add(w.mon,k);return SH[k]*(cu(x)?0:cu(add(x,1))?.65:cu(add(x,2))?.9:1)},T=dies.reduce((s,k)=>s+pes(k),0)||1,z=o.z||t[1];
+  // Dos dies abans, suau; el dia abans, activació curta. Només si l'entrenador ho ha triat (u), sigui quina sigui la lletra. Els metres no es toquen, tret dels plans antics.
+  const U=comps.filter(c=>'ABC'.includes(p.pr[c.id]?.[0]||'-')).map(c=>({d:c.d,a:AF.de(p,c.id)})).filter(c=>c.a?.u),ab=(x,k)=>U.find(c=>c.d===add(x,k));
+  const t=ab(d,1)?['Activació curta i sortides','RP','Mobilitat, 10 min']:ab(d,2)?['Recuperació i tècnica','AEL','']:TD[w.m.k][dies.length>4?n%5:Math.min(4,n)];
+  const pes=k=>{const x=add(w.mon,k);return SH[k]*(cu(x)?0:ab(x,1)?.a.heretat?.65:ab(x,2)?.a.heretat?.9:1)},T=dies.reduce((s,k)=>s+pes(k),0)||1,z=o.z||t[1];
   const base=ctx.min(d)||p.min||90;
   return{d,n,w,off:!!o.off,m:o.off?0:o.m??Math.round(w.km*10*pes(n)/T)*100,min:o.off?0:o.min??Math.round(base*Math.min(1,.62+.38*w.t)*(w.m.k==='transicio'?.6:1)/5)*5,z,r:o.r??ZR[z],t:o.t??t[0],dry:o.dry??t[2],lib:o.lib||null,ed:Object.keys(o).some(k=>!['ses','fo','jor'].includes(k))}}
  // Pla i fet. fets: {dia:{m,min,no}}; m null = llista sense metres. Els dies sense dades queden fora dels dos costats.
@@ -59,6 +60,6 @@
   A.forEach(([w,c],i)=>{const L=w-cur+1;if(L<1)return;macs.push(('Fins a '+c.t).slice(0,40));mac++;const k=Math.min(3,L);pre(L-k);put('competicio',k);cur=w+1;const seg=(A[i+1]?A[i+1][0]+1:N)-cur;if(seg>=4||(!A[i+1]&&seg>0)){put('transicio',1);cur++}});
   if(cur<N){macs.push(A.length?'Final de temporada':'Temporada');mac++;const r=N-cur;if(r<4)put('base',r);else{for(let q=r-1,k=0;q>0;k++){const w=q>=8?4:q>5?Math.ceil(q/2):q;put(k%2?'especific':'base',w,`${k%2?'Específic':'Base'} ${(k>>1)+1}`);q-=w}put('transicio',1)}}
   return{macs,m:out}}
- const api={diff,monday,PT,FT,ZD,ZR,weeks,day,compare,real,afegeix,zones,propose};
+ const api={diff,monday,PT,ZD,ZR,weeks,day,compare,real,afegeix,zones,propose};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.PLAN=api;
 })(typeof self!=='undefined'?self:this);

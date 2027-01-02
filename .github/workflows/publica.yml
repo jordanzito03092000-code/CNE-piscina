@@ -1,9 +1,15 @@
 name: Proves i publicació
-# Cada canvi a main passa totes les proves. Si a Settings → Pages la font és «GitHub Actions», només es publica el que les ha superat.
-# Si la font encara és «Deploy from a branch», GitHub publica pel seu compte i aquest workflow només prova.
+# Quatre passos separats: desenvolupament (qualsevol branca), proves, autorització i publicació.
+#  1. proves: a totes les branques. Si en falla una, no es publica res.
+#  2. porta: mira què canvia respecte al que hi ha publicat (scripts/porta.cjs).
+#     - Només dades de la FAN: es publica sol.
+#     - Codi: cal que a controls.json no quedi cap control crític pendent i que l'entrenador responsable ho autoritzi
+#       a l'entorn «autoritzacio» de GitHub. Si l'entorn no té revisor obligatori, no es publica.
+#  3. publica: exactament el commit que ha passat les proves.
+# Només té efecte si a Settings → Pages la font és «GitHub Actions». Amb «Deploy from a branch», GitHub publica pel seu compte sense esperar res.
 on:
   push:
-    branches: [main, consolidacio]
+    branches: ['**']
   pull_request:
   workflow_dispatch:
   workflow_call:
@@ -13,10 +19,15 @@ jobs:
   proves:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    outputs:
+      sha: ${{ steps.sha.outputs.sha }}
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event_name == 'pull_request' && github.sha || github.ref_name }}
+      - name: Quin commit es prova
+        id: sha
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -24,9 +35,41 @@ jobs:
         run: npm install --no-save --prefix /tmp/pw playwright@1.63.0 && cd /tmp/pw && npx playwright install --with-deps chromium
       - name: Proves (càlculs, permisos, privacitat, sincronització)
         run: NODE_PATH=/tmp/pw/node_modules scripts/proves.sh totes
-  publica:
+  porta:
     needs: proves
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+      pages: read
+    outputs:
+      tipus: ${{ steps.porta.outputs.tipus }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.proves.outputs.sha }}
+          fetch-depth: 0
+      - name: Què canvia i qui ho ha d'autoritzar
+        id: porta
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          R="repos/$GITHUB_REPOSITORY"; P=$(gh api "$R/pages")
+          export FONT=$(jq -r .build_type <<<"$P") WEB=$(jq -r .html_url <<<"$P")
+          export PUBLICAT=$(curl -fsS "${WEB%/}/versio.json?t=$GITHUB_RUN_ID" 2>/dev/null | jq -r '.commit // empty' || true)
+          export REVISORS=$(gh api "$R/environments/autoritzacio" --jq '[.protection_rules[]? | select(.type=="required_reviewers") | .reviewers[]?] | length' 2>/dev/null || echo 0)
+          node scripts/porta.cjs
+  autoritza:
+    needs: [proves, porta]
+    if: needs.porta.outputs.tipus == 'codi'
+    runs-on: ubuntu-latest
+    environment: autoritzacio
+    steps:
+      - run: echo "Publicació autoritzada per al commit ${{ needs.proves.outputs.sha }}"
+  publica:
+    needs: [proves, porta, autoritza]
+    if: ${{ !cancelled() && needs.proves.result == 'success' && needs.porta.result == 'success' && (needs.porta.outputs.tipus == 'dades' || (needs.porta.outputs.tipus == 'codi' && needs.autoritza.result == 'success')) }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -41,21 +84,26 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: main
-      - name: Comprova d'on publica GitHub Pages
-        id: font
-        run: echo "tipus=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type)" >> "$GITHUB_OUTPUT"
+          ref: ${{ needs.proves.outputs.sha }}
+          fetch-depth: 0
+      - name: No torna mai enrere
+        id: ordre
+        run: |
+          WEB=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .html_url)
+          P=$(curl -fsS "${WEB%/}/versio.json?t=$GITHUB_RUN_ID" 2>/dev/null | jq -r '.commit // empty' || true)
+          # Mentre aquesta esperava l'autorització se'n pot haver publicat una de més nova.
+          if [ -n "$P" ] && [ "$P" != "$(git rev-parse HEAD)" ] && git merge-base --is-ancestor HEAD "$P" 2>/dev/null; then echo "Ja n'hi ha una de més nova publicada."; else echo "fes=1" >> "$GITHUB_OUTPUT"; fi
         env:
           GH_TOKEN: ${{ github.token }}
       - name: Prepara la web amb la versió
-        if: steps.font.outputs.tipus == 'workflow'
+        if: steps.ordre.outputs.fes == '1'
         run: |
           mkdir -p /tmp/web && git archive HEAD | tar -x -C /tmp/web
-          rm -rf /tmp/web/*.md /tmp/web/.github /tmp/web/scripts /tmp/web/nedadors/*.sql /tmp/web/nedadors/functions
+          rm -rf /tmp/web/*.md /tmp/web/controls.json /tmp/web/.github /tmp/web/scripts /tmp/web/nedadors/*.sql /tmp/web/nedadors/functions
           printf '{"commit":"%s","at":"%s"}\n' "$(git rev-parse HEAD)" "$(date -u +%FT%TZ)" > /tmp/web/versio.json
       - uses: actions/upload-pages-artifact@v3
-        if: steps.font.outputs.tipus == 'workflow'
+        if: steps.ordre.outputs.fes == '1'
         with:
           path: /tmp/web
       - uses: actions/deploy-pages@v4
-        if: steps.font.outputs.tipus == 'workflow'
+        if: steps.ordre.outputs.fes == '1'

@@ -1,7 +1,7 @@
 // CNE Nedadors, fase 2: l'entrenador acorda objectius, publica comentaris i tria com es veu l'app; el nedador diu com veu cada pas.
 // Criteri contrastat amb Nereu el 29/12/2026. Nedadors i dades inventats. Els textos porten una etiqueta HTML per comprovar que no s'executa.
 const assert=require('assert'),{engega,mobil,chromium}=require('./servidor.cjs'),H='00000000-0000-0000-0000-0000000000',X=`"'><i data-inj>`;
-(async()=>{const srv=await engega({fins:'desenvolupament'}),b=await chromium.launch();const ok=t=>console.log('  ✓ '+t),errs=[];
+(async()=>{const srv=await engega({fins:'concurrencia'}),b=await chromium.launch();const ok=t=>console.log('  ✓ '+t),errs=[];
  try{
   await srv.usuari(H+'f1','COORD','coord@example.com','entrenador','Coordinadora Prova');await srv.sql(`insert into public.coach_access values('${H}f1',true)`);
   await srv.usuari(H+'a1','ONA','ona@example.com','nedador','Ona Fictícia','ona-f');

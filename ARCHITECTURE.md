@@ -35,6 +35,10 @@ Els mòduls de `shared/` funcionen igual al navegador i a Node. Per això es pro
 | `compliment` | Previst i fet, sèrie a sèrie i nedador a nedador, segons el carril |
 | `control` | Protocols de test i evolució, només entre tests fets en les mateixes condicions |
 | `calendari-tests` | Quin test i quin dia, segons els cicles i les competicions |
+| `afinament` | Estratègies d'afinament i què ha decidit l'entrenador a cada competició (`p.af`). Cap xifra |
+| `referencies` | Què hi cap per horari i què recomana l'entrenador al grup (`p.rf`) |
+| `diferencia` | Millor marca, diferència, tendència i variació pròpia |
+| `calendari-proves` | Competicions obertes i proves que accepta el servidor (`comp_calendari`) |
 | `plan` | Cicles, setmanes, afinament, metres i zones reals del dia, previst i fet |
 | `sessions`, `proves`, `propostes` | Munten i comproven sessions, per dia o per prova |
 | `valida` | Errors de càlcul i avisos d'un entrenament |
@@ -56,7 +60,9 @@ Cada entrada de `shared/criteris.js` té nom, valor (`v`) o lloc on és (`a`), f
 - `nereu`: versió i document de la base de coneixement que l'ha contrastat.
 - `entrenador`: data en què l'entrenador responsable l'ha aprovat.
 
-Només és **validat** si hi són tots dos. `US` diu quins criteris hi ha darrere de cada recomanació, i `senseValidar()` escriu l'avís a la pantalla mentre en falti algun. Avui n'hi ha 29 i set de validats. **Validat vol dir contrastat i aprovat, no demostrat:** `CRITERIS.md`, que surt del registre, separa els aprovats pel club, els que tenen fonament científic (`cient`) i els que falta comprovar amb dades del CNE (`dades`; avui, tots).
+Només és **validat** si hi són tots dos. `US` diu quins criteris hi ha darrere de cada recomanació, i `senseValidar()` escriu l'avís a la pantalla mentre en falti algun. Avui n'hi ha 30 i set de validats. **Validat vol dir contrastat i aprovat, no demostrat:** `CRITERIS.md`, que surt del registre, separa els aprovats pel club, els que tenen fonament científic (`cient`) i els que falta comprovar amb dades del CNE (`dades`; avui, tots).
+
+**Temps, adaptació i demanda** (`shared/temps.js`). `temps` calcula la durada per al grup amb els carrils de `SESSIONS.graella`; `temps(...)` és l'únic lloc on es compta, també per a les propostes. A la sessió del pla s'hi desen, si l'entrenador ho toca: `tps` (valors i nivell), `i.pri` (1 essencial, 2 complementari, 3 opcional), `i.ex` (segons d'explicació), `aj` (tasques ajornades) i `dm` (demanda: `pre` i `post`, amb `met`, `neu`, `tec` i `men` d'1 a 3). `adapta` només proposa. Cap càlcul de càrrega llegeix `dm`.
 
 **Velocitat** (`shared/velocitat.js`). `esprint` diu els metres al màxim i `tipus` si és pura, sota fatiga o per revisar (més de 50 m sense objectiu clar). L'interval de descans només s'aplica a la pura i compta el temps parat a la paret. El tram suau de dins de la repetició es registra a part: metres a la planificació i segons en directe, si es marca el final de l'esprint amb el parcial. Sota fatiga, `avalua` descriu la caiguda respecte de la millor repetició i la compara amb l'última sèrie idèntica. No posa nota: no hi ha llindar aprovat.
 
@@ -201,6 +207,14 @@ La duresa de «Com estàs» només arriba a la planificació com a mitjana de gr
 
 5. Si el servidor rebutja una fila, les altres s'envien igual. L'error es queda escrit a la capçalera, a Ajustos i a la planificació fins que s'arregla, i es torna a provar cada cop més espaiat.
 
+### Objectius: qui escriu què
+
+`swimmer_goals.steps` porta dues veus: la percepció del nedador (`n`) i la confirmació de l'entrenador (`e`). Cadascuna té la seva funció al servidor (`goal_percep`, `goal_confirma`), que bloqueja la fila i canvia només el seu camp. `goal_estat` només canvia l'estat si encara és el que l'entrenador veia. Ningú no pot fer un `update` directe de la taula. `swimmer_goal_log` guarda cada canvi, amb qui i quan; només el llegeixen els entrenadors del nedador.
+
+### Quan es retira l'accés a un grup
+
+`access_mine()` diu quins grups i nedadors porta ara l'entrenador. Si ha canviat, `privat.js` treu del mòbil les fitxes, les llistes, els plans i els resultats que ja no li toquen. Un mòbil sense connexió no ho sap fins que es connecta. Les sessions en directe que l'entrenador va dirigir es conserven: són les seves.
+
 ### Preparar una setmana
 
 `calculaPrep` a `sessions.js` demana una proposta per a cada dia i categoria sense entrenament, sobre una còpia dels dies del pla: cada proposta ja compta amb les anteriors. La còpia es llença i només `fesPrep('prd')` desa, en un sol canvi que es pot desfer.
@@ -239,11 +253,20 @@ El detall per nedador és a la sessió en directe, que només veu l'entrenador q
 
 El 28 de desembre es va comparar l'esquema de producció amb el que surt dels fitxers d'aquí: columnes, funcions, polítiques i disparadors de `public`. Coincideix, també després d'aplicar `acces` i `nuvol`. S'hi han afegit les polítiques d'exercicis, que només eren a producció.
 
-Ordre dels fitxers SQL: `supabase` → `exercicis-prod` → `assistencia` → `planificacio` → `perfil` → `acces` → `nuvol`. Tots estan aplicats. `setmanes` i `preparacio` són propostes i no ho estan.
+Ordre dels fitxers SQL: `supabase` → `exercicis-prod` → `assistencia` → `planificacio` → `perfil` → `acces` → `nuvol`. Tots estan aplicats. `desenvolupament`, `convocatories` i `competicions` van després, i també hi són. `setmanes`, `concurrencia` i `preparacio` són propostes i no hi són.
 
 ## Publicació
 
-`publica.yml` passa totes les proves. Si la font de GitHub Pages és «GitHub Actions», publica només el que les ha superat i en treu els SQL, els scripts i aquests documents. Si és «Deploy from a branch», com ara, GitHub publica pel seu compte i les proves només avisen.
+`publica.yml` separa quatre passos:
+
+1. **Desenvolupament i proves.** Cada branca passa totes les proves.
+2. **Porta** (`scripts/porta.cjs`). Compara amb el commit publicat (`versio.json`). Si només canvien dades de la FAN o l'estat de les normatives, es publica sol. Si canvia codi, cal que `controls.json` no tingui cap control crític pendent.
+3. **Autorització.** L'entrenador responsable aprova a l'entorn «autoritzacio» de GitHub. Si l'entorn no té revisor, no es publica.
+4. **Publicació.** Exactament el commit provat, sense SQL, scripts ni aquests documents.
+
+Només té efecte amb la font de GitHub Pages a «GitHub Actions». Amb «Deploy from a branch», com ara, GitHub publica pel seu compte sense esperar les proves. Mentre hi ha codi a `main` sense autoritzar, les dades de la FAN tampoc no s'actualitzen al web: no s'ha de fusionar res que no estigui a punt.
+
+La validació esportiva va a part: l'estat és a `shared/criteris.js` i a `DOSI_SIGNADA`, i la pantalla el diu.
 
 `update-fan.yml` actualitza calendari i resultats cada hora.
 

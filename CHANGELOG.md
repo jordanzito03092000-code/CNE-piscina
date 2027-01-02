@@ -10,7 +10,6 @@ Primera peça del sistema de direcció esportiva. Només CNE Piscina. Sense canv
 - «Què busquem»: a quins dies de la setmana surt cada capacitat. Compta les zones i el text de les sèries, i no en treu cap conclusió.
 - «Per què avui»: nou respostes per sessió. Cada una diu d'on surt, i el que falta es diu. Porten a la fitxa de Metodologia CNE.
 - Registre de decisions: què deia abans, què diu ara i per què. Només creix.
-- Marcar una competició amb una A ja no posa dues setmanes d'afinament. Les setmanes les tria l'entrenador. Els plans que ja en tenien no canvien.
 - Plantejament de la temporada, amb el motiu. Cap model és el recomanat i cap càrrega no en depèn.
 - Prioritat A, B o C de cada nedador a cada competició, amb què hi busca i com es veurà. Mana sobre la del grup. A CNE Nedadors només surt com a «Important».
 - Cada capacitat es desenvolupa, es manté o s'ajorna, i el que s'ajorna porta escrit per què i fins quan. Mana el nivell més concret.
@@ -19,6 +18,36 @@ Primera peça del sistema de direcció esportiva. Només CNE Piscina. Sense canv
 - Cada proposta diu si desenvolupa, manté o treballa una cosa ajornada. Les que toquen alguna prioritat surten primer i les fetes fa poc, al darrere. Si la força s'ajorna, la proposta de físic no en porta.
 - Les decisions de replanificar guarden el fonament, la versió, l'estat de validació i els límits.
 - Fora la frase «S'hi arriba afinat» de les competicions A.
+
+## Pendent de publicar · Consolidació: dades, permisos i publicació
+
+Branca `consolidacio-p0`. **No publicada.** Necessita `nedadors/concurrencia.sql` a Supabase abans del codi (marxa enrere: `concurrencia.down.sql`, que esborra l'històric dels objectius però cap objectiu).
+
+- Objectius: confirmar un pas mentre el nedador respon des d'un altre mòbil ja no esborra la seva resposta. L'app enviava tots els passos; ara només el que s'ha tocat, i el servidor ho uneix. Cada canvi queda a un històric que ningú no pot modificar des de l'app. Una versió antiga de l'app rep un error en lloc de trepitjar dades. Ho reprodueix `scripts/e2e/concurrencia.cjs`, que falla amb el codi anterior.
+- Migració revisada amb el dictamen de Nereu (LAB v2.3): rol d'entrenador exigit a cada funció, nuls, estats i transicions validats, passos amb identificador propi, històric que sobreviu a l'eliminació administrativa i desapareix quan se suprimeix el compte, i competició i prova comprovades a les preferències. Una app antiga continua funcionant i ja no pot esborrar el que ha dit el nedador; si la seva còpia és massa vella, el servidor ho rebutja. Procediment: `nedadors/CONCURRENCIA.md`.
+- Afinament: la lletra A ja no redueix cap metre ni canvia els dos dies d'abans. Fer-los suaus és una opció a cada competició, i no toca els metres. L'entrenador tria una estratègia, què redueix, què manté i com ho valorarà, i hi posa els seus percentatges si en vol. Surt `pla.afinament` dels criteris. Els plans que ja tenien la reducció de l'app la conserven, marcada com a heretada, fins que l'entrenador decideixi.
+- Temps: fora el 0,5 % que separava «estable» de «millora». Se separen millor marca, diferència amb l'anterior, tendència i canvi que supera la variació pròpia del nedador, aquesta última només amb vuit curses o més. `shared/diferencia.js`.
+- Referències per grup: el que hi cap per horari, a part del que l'entrenador recomana. Cap límit només per l'edat. `shared/referencies.js`.
+- Un mòbil d'entrenador sense connexió tanca les dades al cap de 7 dies, i no de 14.
+- Igual amb l'estat d'un objectiu, el nivell i les mínimes, les preferències de proves i l'esborrany de tècnica.
+- Un mòbil endarrerit baixa primer els canvis dels altres abans d'enviar res a CNE Nedadors.
+- Accés: quan a un entrenador se li treu un grup, les dades d'aquells nedadors marxen també del seu mòbil. Abans hi quedaven. Al servidor ja no les podia llegir. Permisos comprovats amb comptes ficticis a `scripts/test-concurrencia.sql`.
+- Objectius actius: es veuen tots, també a partir del tercer. El nedador se'n pot posar un en una prova que no ha nedat mai, sense cap marca inventada.
+- Preparar la setmana: si es canvia una proposta, les següents es tornen a calcular. Les que ha triat l'entrenador i els entrenaments ja posats no canvien.
+- Mínimes: cada normativa diu última consulta correcta, últim intent i resultat, versió del document i revisió humana. Un intent fallit no invalida les mínimes, però es veu.
+- Exercicis: sense la signatura de l'entrenador, el nedador hi llegeix «T'ho diu l'entrenador».
+- Tests: es diu la diferència mesurada, sense «millora» ni «empitjora».
+- Textos: les zones ja no s'expliquen com a llindars fisiològics, la velocitat crítica és una estimació i menys braçades no vol dir menys energia.
+- Publicació: qualsevol branca passa les proves. A `main`, el codi no es publica amb proves fallides, amb un control crític pendent a `controls.json` o sense autorització. Cal activar-ho a la configuració de GitHub.
+
+## Sense publicar · Hi cap en el temps i demanda de la sessió
+
+Dictamen de Nereu del 2/1/2027: d'acord amb condicions. Falta l'autorització de l'entrenador responsable. Sense canvis a Supabase.
+
+- «Hi cap en el temps?», a la biblioteca i a l'entrenament posat (Ajusta'l): diu d'on surt cada minut. Separa descans fix i cicle de sortida, no compta dos cops el descans que coincideix amb una explicació o una espera, i amb uns quants carrils compta el que acaba més tard. El nivell del grup només canvia els temps estimats, mai un ritme ja conegut ni un descans. Tots els valors es poden canviar. Criteri nou `sessio.temps`, estimació provisional.
+- Si no hi cap: cada sèrie és essencial, complementària o opcional, i l'entrenador ho canvia. Tres sortides (menys repeticions, bloc complementari més curt, ajornar una tasca), cadascuna amb els minuts i els metres. L'escalfament, la calma, els descansos i l'essencial no es toquen. Res no canvia sense un toc.
+- Demanda prevista i percebuda: registre voluntari de l'entrenador en quatre dimensions (metabòlica, neuromuscular, tècnica i coordinativa, mental i atencional). No se sumen, no donen cap nota i no canvien cap càrrega. No surt a CNE Nedadors.
+- La fitxa diu la demanda de cada sèrie i no diu «lleugera» pel tipus de sessió. Ja no es diu que uns metres són massa per a una categoria.
 
 ## En branca, sense publicar · Metodologia CNE, setena entrega
 

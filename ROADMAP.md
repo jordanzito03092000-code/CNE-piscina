@@ -11,7 +11,8 @@ Cada fase acaba amb proves i amb el vistiplau de l'entrenador responsable. No hi
 - [x] Criteris separats dels càlculs, amb estat de validació
 - [x] Fusionar a `main`
 - [x] Aplicar el SQL a producció i comprovar-ho
-- [ ] Font de Pages a «GitHub Actions», perquè una prova fallida aturi la publicació **(cal aprovació)**
+- [ ] Font de Pages a «GitHub Actions», i entorn «autoritzacio» amb l'entrenador responsable com a revisor. Fins llavors una prova fallida no atura la publicació **(cal aprovació)**
+- [ ] `nedadors/concurrencia.sql` i la branca `consolidacio-p0` **(cal aprovació)**
 - [ ] Protegir `main` **(cal aprovació)**
 - [ ] Activar la protecció de contrasenyes filtrades a Supabase, si el pla ho permet **(cal aprovació)**
 - [ ] Commits antics amb dades: resposta de GitHub Support
@@ -21,8 +22,8 @@ Cada fase acaba amb proves i amb el vistiplau de l'entrenador responsable. No hi
 Nereu contrasta i l'entrenador responsable aprova, en aquest ordre:
 
 1. Zones, marges i recuperacions, perquè tot el que es proposa en depèn. **Aprovat pel club el 28 de desembre.** Els estudis sostenen que cal distingir el descans parat del suau, no els minuts exactes: vegeu [CRITERIS.md](CRITERIS.md).
-2. Metres per edat i topalls d'intensitat, sobretot de benjamí a infantil.
-3. Afinament, cicles i calendari de tests.
+2. Referències de cada grup: les posa l'entrenador a «Dates i volum del pla». L'app ja no porta topalls per edat.
+3. Cicles i calendari de tests.
 4. Proves per competició i quines sessions van bé per a cada prova.
 
 També els 16 entrenaments de la biblioteca marcats «per validar».
@@ -78,6 +79,12 @@ Condició: prou setmanes de llistes, sessions en directe i tests. Sense dades no
 - Fase 7 (mateixa branca): validar amb Nereu els textos d'«Aprèn», les rutines curtes, la taula que lliga cada tipus d'aigua amb el físic i la proposta conjunta. Provar les animacions en un iPhone.
 - Fase 8 (mateixa branca): diverses sessions per dia, objectius, variants per nedador i acadèmia en 3D. Falta que Nereu miri els estils, les habilitats i els errors en moviment, que confirmi A10, A12, A13 i A14, i provar-ho tot, també la veu, en un iPhone.
 - Permís i prescripció individual dins de l'app, que necessiten SQL **(cal aprovació)**.
+
+**En estudi, quan els controls crítics estiguin tancats:**
+
+1. Traspàs d'un grup entre entrenadors: objectius, treball recent i decisions pendents, amb permís limitat en el temps i sense dades de benestar. Cal una data de caducitat a `coach_access` **(SQL, cal aprovació)**.
+2. Discrepàncies en resultats oficials: el resultat original, la font, el motiu i l'històric de revisió. No se sobreescriu mai el que diu la federació.
+3. Mapa d'experiència competitiva per estil, distància i piscina: què ha nedat i què no. Sense rànquings de potencial ni recomanacions d'especialització.
 
 ## 4. Nereu amb la base de coneixement
 

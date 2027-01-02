@@ -1,0 +1,26 @@
+// Afinament i referències del grup: els decideix l'entrenador, a 360, 390 i 430 px. Nedadors inventats. CAPTURES=carpeta desa imatges.
+const assert=require('assert'),{engega,mobil,chromium}=require('./servidor.cjs'),H='00000000-0000-0000-0000-0000000000',CAP=process.env.CAPTURES;
+(async()=>{const srv=await engega(),b=await chromium.launch();try{await srv.usuari(H+'f1','COORD','coord@example.com','entrenador','Coordinadora');await srv.sql(`insert into public.coach_access values('${H}f1',true)`);const ses=await srv.atén(JSON.stringify({login:{email:'coord@example.com',password:'contrasenya1'}}));
+ const va=async w=>{const c=await mobil(b,{url:srv.url,atén:async()=>({data:null,error:{message:'Failed to fetch'}})},{ample:w}),p=await c.newPage(),errs=[];p.on('pageerror',e=>errs.push(e.message));await p.goto(srv.url+'manifest.webmanifest');
+  await p.evaluate(s=>{localStorage.setItem('cne-entrenadors-auth',JSON.stringify(s));localStorage.setItem('cne-nedadors-sync','{"on":true,"name":"C"}')},ses.data);await p.clock.install({time:new Date('2027-01-12T18:40:00')});await p.goto(srv.url);
+  await p.waitForFunction(()=>typeof NUVOL!=='undefined'&&typeof NEREU!=='undefined');await p.evaluate(()=>{localStorage.setItem('cne-novetats-piscina',JSON.stringify(NOVETATS.LLISTA.map(x=>x.id)));document.querySelectorAll('dialog[open]').forEach(d=>d.close())});
+  await p.evaluate(()=>{S.pool='25 m';S.swimmers=[];S.manual=[];const g=assistNouGrup('Grup Inventat'),G=assistGrups().find(x=>x.id===g);for(const x of assistGrups())if(x.id!==g)x.deleted=true;G.sched=[{from:'2026-09-01',slots:[0,1,2].map(d=>({d,t:'18:15',min:75}))}];
+   ['Ona Fictícia','Pol Inventat'].forEach((n,i)=>{const s={id:'n'+i,name:n,year:2015,sex:'F',group:'Aleví',refs:{}};S.swimmers.push(s);G.members.push({k:nsKey(s),n,days:[0,1,2]})});save();let k=0;
+   const p={id:g,start:'2026-12-07',end:'2027-06-27',km:12,min:75,kind:'comp',pr:{'own-v':['A',2]},own:[{id:'own-c',t:'Trofeu Inventat',d:'2027-02-13',e:'2027-02-14'},{id:'own-v',t:'Copa Antiga',d:'2027-04-10',e:'2027-04-11'}],over:{},days:{},cats:{},deleted:false,v:0};Object.assign(p,PLAN.propose(p,[],()=>'c'+k++));PLA.plans()[g]=p;PLA.U.g=g;PLA.U.d='2027-01-12';PLA.U.mon='2027-01-11';PLA.canvi('x',()=>{});location.hash='#planificacio/comps'});
+  const P=f=>p.evaluate(f),ample=async(n,q)=>{const o=await P(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);if(CAP)await p.locator(q).screenshot({path:`${CAP}/${w}-${n}.png`});assert(o<=0,`${w}px ${n}: sobresurt ${o}px`)},km=()=>P(()=>PLA.M().W.map(x=>x.km));
+  await p.waitForSelector('[data-pr="own-c,A"]');const k0=await km();
+  // La lletra A no canvia cap metre. Una reducció heretada es diu que ho és, i continua igual.
+  await p.click('[data-pr="own-c,A"]');assert.deepEqual(await km(),k0,'la A ha canviat els metres');assert.match(await p.textContent('[data-afi="own-v"] summary'),/posat per l’app/);
+  await p.click('[data-afi="own-c"] summary');await p.click('[data-af="e~metres~own-c"]');assert.deepEqual(await km(),k0,'triar una estratègia ha canviat els metres');
+  assert.equal(await p.getAttribute('[data-af="r~0~own-c"]','aria-pressed'),'true');assert(!/\d+ %/.test(await p.textContent('[data-afi="own-c"]')),'no pot proposar cap percentatge');
+  // Els números els posa l'entrenador: dues setmanes al 100 %, i en baixa una.
+  await p.click('[data-af="n~2~own-c"]');assert.deepEqual(await km(),k0);for(let i=0;i<4;i++)await p.click('[data-st="af:1:own-c,-1"]');assert((await km()).filter((x,i)=>x<k0[i]).length===1);assert.match(await p.textContent('[data-afi="own-c"] summary'),/100 %, 80 %/);await ample('afinament','[data-afi="own-c"]');
+  await p.click('#toast button');assert.match(await p.textContent('[data-afi="own-c"] summary'),/100 %, 85 %/,'es pot desfer');
+  {const k=await km();await p.click('[data-af="u~~own-c"]');assert.equal(await p.getAttribute('[data-af="u~~own-c"]','aria-pressed'),'true');assert.deepEqual(await km(),k,'els dos últims dies no toquen metres');await p.click('[data-af="u~~own-c"]')}
+  await p.click('[data-af="x~~own-c"]');assert.deepEqual(await km(),k0);
+  // Referències: l'horari a part de la recomanació, i cap número fins que l'entrenador el posa.
+  await P(()=>{location.hash='#planificacio/ajustos'});await p.waitForSelector('#plRef');const t=await p.textContent('#main');assert(/Límit d’horari/.test(t)&&/Recomanació teva/.test(t));assert.equal(await p.locator('[data-rf^="posa~"]').count(),4);
+  await p.click('[data-st="mpm,1"]');assert.equal(await P(()=>PLA.M().p.rf.mpm),31);await p.click('[data-rf="tec~2"]');await p.click('[data-rf="posa~VO2"]');await p.click('[data-st="rf:VO2,1"]');assert.equal(await P(()=>PLA.M().p.rf.top.VO2),250);
+  await p.fill('#plRf','Tres dies d’aigua <b>x</b>');await p.press('#plRf','Tab');assert.equal(await P(()=>PLA.M().p.rf.per),'Tres dies d’aigua <b>x</b>');assert.equal(await p.locator('#main b:text-is("x")').count(),0);await ample('referencies','#plRef+.card');
+  await P(()=>{location.hash='#planificacio/set'});await p.waitForSelector('.ses');await ample('dia','.ses');assert.deepEqual(errs,[]);await c.close();console.log(`  ✓ ${w} px`)};
+ await Promise.all([360,390,430].map(va));console.log('Decisions de l’entrenador: tot correcte')}catch(e){console.error('HA FALLAT',e);process.exitCode=1}finally{await b.close();srv.para()}})();

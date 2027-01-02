@@ -37,10 +37,10 @@
  const zona=(T,D,d,f)=>bo(T)&&bo(D)&&bo(d)&&bo(f)?T*d/D/f:NaN;
  // Compara el ritme que surt amb la velocitat crítica i avisa si no quadra amb la zona.
  function contrast(z,d,t,vc){if(!vc||!bo(t)||!bo(d))return null;const r=d/t/vc.v,txt=Math.round(Math.abs(r-1)*100)+' %';
-  if(z==='AEI'&&r>VC.alt)return{r,n:`Surt un ${txt} més ràpid que la velocitat crítica: en repeticions de ${d} pot deixar de ser aeròbic intens`};
+  if(z==='AEI'&&r>VC.alt)return{r,n:`Surt un ${txt} més ràpid que la velocitat crítica: en repeticions de ${d} comprova que el pugui repetir estable. És una estimació`};
   if(['AEL','AEM'].includes(z)&&r>1)return{r,n:`Surt més ràpid que la velocitat crítica: pot no ser ${z==='AEL'?'lleuger':'mitjà'}`};
   if(z==='AEI'&&r<VC.baix)return{r,n:`Surt un ${txt} més lent que la velocitat crítica: pot quedar-se curt per ser intens`};
-  if(z==='VO2'&&r<1)return{r,n:'Surt per sota de la velocitat crítica: pot no arribar a VO₂màx'};return{r,n:''}}
+  if(z==='VO2'&&r<1)return{r,n:'Surt per sota de la velocitat crítica: comprova que sigui prou exigent. És una estimació'};return{r,n:''}}
  // Des d'on se surt: «podi» o «sortida de cursa» a la nota o a la descripció.
  const desDe=txt=>/podi|poyet|sortida (de|des del) (cursa|podi)/i.test(txt||'')?'podi':'paret';
  const api={PRIMER,trams,prova,pas50,repartiment,sortida,critica,marcaDe,zona,contrast,desDe,up5};

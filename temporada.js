@@ -28,7 +28,7 @@ window.tmBuits=m=>{const l=diesDe(m),{v}=window.dirDe(m,m.i),o=T.replanifica({v,
 let R={q:'prio',k:'',c:'',a:'',no:[],g:'',mon:''};
 const reset=m=>{if(R.g!==m.g.id||R.mon!==m.W[m.i].mon)R={q:R.q,k:ned(m).some(s=>s.k===R.k)?R.k:'',c:'',a:'',no:[],g:m.g.id,mon:m.W[m.i].mon};if(R.q==='disp'&&R.nk!==R.k){R.no=R.k?T.diesNo(m.p,R.k,R.mon):[];R.nk=R.k}};
 function calcula(m){const l=diesDe(m),{v}=window.dirDe(m,m.i),s=ned(m).find(x=>x.k===R.k),c=m.C.find(x=>x.id===R.c),w=m.W[m.i];let prio=null;
- if(R.q==='prio'&&c&&R.a){const de=T.prior(m.p,c.id,R.k).v;if(de===R.a)return null;prio={t:c.t,de,a:R.a,dies:Math.max(0,PLAN.diff(m.avui,c.d)),setm:Math.max(0,Math.floor(PLAN.diff(w.mon,c.d)/7)),afi:!R.k&&m.p.pr[c.id]?.[1]||0,conf:Object.entries(m.p.days).filter(([d,o])=>d>=m.avui&&d<c.d&&Object.keys(o.ses||{}).length).length}}
+ if(R.q==='prio'&&c&&R.a){const de=T.prior(m.p,c.id,R.k).v;if(de===R.a)return null;prio={t:c.t,de,a:R.a,dies:Math.max(0,PLAN.diff(m.avui,c.d)),setm:Math.max(0,Math.floor(PLAN.diff(w.mon,c.d)/7)),afi:R.k?0:(a=>a?a.heretat?'heretat':1:0)(AFINAMENT.de(m.p,c.id)),conf:Object.entries(m.p.days).filter(([d,o])=>d>=m.avui&&d<c.d&&Object.keys(o.ses||{}).length).length}}
  else if(R.q==='prio'||R.q==='disp'&&!R.no.length)return null;
  return{l,v,s,c,prio,r:T.replanifica({v,dies:l,no:R.q==='disp'?l.filter(y=>R.no.includes(ASSIST.wd(y.d))).map(y=>y.d):[],qui:s?curt(s):'',prio,avui:m.avui})}}
 window.tmRep=m=>{reset(m);const w=m.W[m.i],L=ned(m),cs=m.C.filter(c=>c.e>=m.avui&&(c.auto||m.p.pr[c.id])),K=Q.esFora(m.g.id,w.mon)?null:calcula(m),seg=[['prio','Una prioritat'],['disp','Qui pot venir'],['obj','Res, repassa-la']];
@@ -64,7 +64,7 @@ main.addEventListener('click',e=>{const a=e.target.closest('[data-tmr]');if(a){c
  else if(f==='rs')return posaRs(q=>({...q,i:q.i===v?'':v}));
  else if(f==='fes'){const K=calcula(m),o=K?.r.op[+v];if(!o)return;const per=$('#tmPer')?.value||'',ef=efDe(m,K.l),pend=d=>K.l.find(y=>y.d===d)?.st==='pend',mon=R.mon;let be=true;
   if(o.can.some(c=>!pend(c.d)))return toast('Aquell dia ja està confirmat. No s’ha canviat res.');
-  Q.canvi(o.id==='res'?'Canvi desat':'Setmana replanificada',p=>{if(R.q==='prio'){if(R.k)T.posaComp(p,R.k,K.c.id,{p:R.a},{nom:K.c.t,per});else{p.pr={...p.pr,[K.c.id]:[R.a,p.pr[K.c.id]?.[1]||0,{t:K.c.t,d:K.c.d,e:K.c.e}]};T.apunta(p,'t',`${K.c.t}: de ${diuP(K.prio.de)} a ${diuP(R.a)}`,{per})}}
+  Q.canvi(o.id==='res'?'Canvi desat':'Setmana replanificada',p=>{if(R.q==='prio'){if(R.k)T.posaComp(p,R.k,K.c.id,{p:R.a},{nom:K.c.t,per});else{p.pr={...p.pr,[K.c.id]:[R.a,0,{t:K.c.t,d:K.c.d,e:K.c.e}]};T.apunta(p,'t',`${K.c.t}: de ${diuP(K.prio.de)} a ${diuP(R.a)}`,{per})}}
    if(o.id!=='res')be=T.aplica(p,o,{ef,pend,mon,v:K.v,k:R.k,per});else if(R.q==='disp')T.apunta(p,'s:'+mon,`${K.s?'Un nedador no hi és':'Sense entrenament'} ${R.no.length===1?'1 dia':R.no.length+' dies'}. La setmana es queda com està`,{per,f:'replan1'});
    if(R.q==='disp'){if(R.k)T.posaNo(p,R.k,mon,R.no);else for(const n of R.no){const d=ASSIST.addDays(mon,n);if(pend(d))p.days[d]={...p.days[d],off:1}}}});
   if(!be)toast('No s’ha pogut fer aquest canvi.');R={...R,a:'',c:'',per:'',nk:null,no:[]};location.hash=Q.href('set').slice(1);return scrollTo(0,0)}

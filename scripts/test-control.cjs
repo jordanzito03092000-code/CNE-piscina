@@ -5,8 +5,8 @@ r=T.resum(t('x',[60]));as.equal(r.complet,false);as(Number.isNaN(r.sd)&&Number.i
 // Qualsevol condició diferent separa els tests
 for(const o of[{pool:'50 m'},{cd:170},{st:'Esquena'},{des:'podi'},{mat:['aletes']},{r:5},{d:50},{p:'altre'}]){as(!T.comparables(t('a',[60]),t('b',[60],o)),JSON.stringify(o));as.equal(T.difer(c,{...c,...o}).length,1)}as(T.comparables(t('a',[],{mat:['pull','aletes']}),t('b',[],{mat:['aletes','pull']})));
 let e=T.evolucio([t('2026-11-01',[59,60,61,61,62,62]),t('2026-10-01',[61,62,63,63,64,65]),t('2026-11-15',[50,50,50,50,50,50],{pool:'50 m'}),t('2026-12-01',[58,58])]);
-as.equal(e.length,2);const g=e.find(x=>x.c.pool==='25 m');as.equal(g.tests.length,3);as.equal(g.complets,2);a(g.canvi,(365/6)/63-1);as(g.segur);as.equal(e.find(x=>x.c.pool==='50 m').canvi,null);
-as(!T.evolucio([t('a',[60,61,62,63,64,65]),t('b',[60,61,62,63,64,64.5])])[0].segur);as.equal(new Set(T.PROTOCOLS.map(p=>p.id)).size,6);for(const p of T.PROTOCOLS)as(p.d%25===0&&(p.r===1||p.cd>0)&&p.nota);
+as.equal(e.length,2);const g=e.find(x=>x.c.pool==='25 m');as.equal(g.tests.length,3);as.equal(g.complets,2);a(g.canvi,(365/6)/63-1);as(!('segur' in g));as.equal(e.find(x=>x.c.pool==='50 m').canvi,null);
+as.equal(new Set(T.PROTOCOLS.map(p=>p.id)).size,6);for(const p of T.PROTOCOLS)as(p.d%25===0&&(p.r===1||p.cd>0)&&p.nota);
 // Validesa: sense confirmar, vàlid, incomplet o amb desviacions. Val l'última anotació i les anteriors es conserven
 const pr=(d,ts,...prots)=>({...t(d,ts),...(prots.length?{prots}:{})}),six=[60,61,62,63,64,65],sis=[58,59,60,61,62,63];
 as.deepEqual([pr('a',six),pr('a',six,{ok:1}),pr('a',[60],{ok:1}),pr('a',six,{ok:0,des:['mat']}),pr('a',six,{ok:0},{ok:1})].map(T.validesa),['pendent','valid','incomplet','desviat','valid']);

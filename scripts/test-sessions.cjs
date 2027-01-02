@@ -10,7 +10,7 @@ for(let nv=0;nv<6;nv++)for(const z of['AEL','AEM','AEI','VO2','RP','VEL','TEC','
  if(P.length<3)pocs.push(id);as(P.length<=5,id);as.equal(new Set(P.map(p=>p.s.e)).size,P.length,'repetides '+id);
  for(const{s,G:g,v}of P){n++;as(s.why&&s.b.some(b=>b.p),id);as(g.dur<=min*60,'durada '+id+s.e);for(const i of s.b.flatMap(b=>b.i)){as(i.r>=1&&i.d>=25&&Number.isInteger(i.r)&&i.d%25===0,id+s.e+JSON.stringify(i));if(nv<2)as(!['AEI','VO2','RP'].includes(i.z),id+s.e);if(nv===2)as(i.z!=='VO2',id+s.e)}
   for(const[i,x]of g.it)for(const f of x.fila){if(i.r>1)for(const q of f.q)as(q.rec>=4.9,`sortida ${id} ${s.e} ${i.r}x${i.d} ${q.rec}`);as(f.r<=i.r&&f.r*f.cd<=x.dur+.1)}
-  for(const q of v)if(['Durada','Sortides','Categoria','Seguretat'].includes(q.n))as(q.ok,id+s.e+q.t);if(sw.length)as.equal(g.C.flat().length,sw.length,id)}}
+  for(const q of v)if(['Durada','Sortides','Referència','Seguretat'].includes(q.n))as(q.ok,id+s.e+q.t);if(sw.length)as.equal(g.C.flat().length,sw.length,id)}}
 as(pocs.length===0,'menys de 3 propostes: '+pocs.length+' '+pocs.slice(0,6).join(' | '));
 // Variació del volum
 {const c={z:'AEM',nv:3,st:'Lliure',ref:200,ph:1,m:4000,min:105,mat:new Set()},gr=motor(G[3],3),P=S.proposa(c,gr),s=P[0].s;let r;
@@ -59,7 +59,7 @@ for(const nv of[0,1,2,3,4,5])for(const[d,max]of[[25],[50],[25,15],[50,25],[75]])
 // Proposta conjunta, d'aleví a absolut: mateixa estructura, estil i consigna; metres i ritmes de cada categoria.
 {const NM=[0,0,3200,4200,4800,5200];let fetes=0;for(const[z,st]of['AEL','AEM','AEI','VO2','RP','VEL','TEC','REC','MIX'].flatMap(z=>['Lliure','Braça','Papallona'].map(s=>[z,s]))){const L=[2,3,4,5].map(nv=>({id:'c'+nv,gr:motor(G[nv]||G0(nv),nv),c:{cat:'c'+nv,z,nv,st,ref:200,fam:'m',ph:1,m:z==='REC'?NM[nv]/2:NM[nv],min:105,mat:new Set(['pull','planxa'])}}));
   const J=S.conjunta(L,{z,quantes:3});as(J.length,z+': cap proposta conjunta');for(const j of J){fetes++;as.equal(j.per.length,4);as(j.per.every(p=>p.s.e===j.per[0].s.e),z);as(j.per.every(p=>p.s.b.length>=3&&JSON.stringify(p.s.b.find(b=>b.p).i.map(i=>[i.st]).slice(0,1))===JSON.stringify(j.per[0].s.b.find(b=>b.p).i.map(i=>[i.st]).slice(0,1))));as(j.per[0].m<=j.per[3].m,`${z} ${j.e}: aleví ${j.per[0].m} m i absolut ${j.per[3].m} m`);
-   as(j.per[0].s.b.flatMap(b=>b.i).every(i=>i.z!=='VO2'),'VO₂ a aleví');for(const p of j.per)as(p.v.every(q=>q.ok||!['Durada','Sortides','Categoria','Seguretat'].includes(q.n)),z)}
+   as(j.per[0].s.b.flatMap(b=>b.i).every(i=>i.z!=='VO2'),'VO₂ a aleví');for(const p of j.per)as(p.v.every(q=>q.ok||!['Durada','Sortides','Referència','Seguretat'].includes(q.n)),z)}
   as.notEqual(S.conjunta(L,{z,quantes:1,llavor:1})[0].e,z==='REC'||J.length<2?'':J[0].e,z+': «una altra» torna la mateixa')}
  as.deepEqual(S.conjunta([{id:'b',c:{nv:1}}],{z:'AEL'}),[]);as.deepEqual(S.conjunta([],{z:'AEL'}),[]);console.log(fetes+' propostes conjuntes')}
 console.log('OK',n,'sessions');

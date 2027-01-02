@@ -38,6 +38,8 @@ const senseMetres=(l,dir)=>Object.entries(l).filter(([k,x])=>x.s==='p'&&dir.l[k]
 const tocaAvui=s=>window.planDia?.(s.g.id,s.d)||null,previst=s=>tocaAvui(s)?.m??s.g.m;
 // Per a la planificació: grups, i metres fets per dia (m null = hi ha llista però algun dia sense metres).
 window.assistGrups=grups;
+// Accés retirat (privat.js): fora els grups que ja no porta i les seves llistes. Un grup que encara no ha sortit del mòbil es conserva.
+window.assistNomes=ids=>{const G=new Set(ids);for(const g of Object.values(D.groups))if(g.v>0&&!G.has(g.id)){delete D.groups[g.id];for(const s of Object.values(D.sess))if(s.g===g.id)delete D.sess[s.id]}desa()};
 // Recompte d'un nedador: vingudes, faltes, justificades i dies extra, de les llistes ja passades.
 window.assistDe=(k,des,fins)=>{const c={p:0,a:0,j:0},r={ex:0};for(const s of Object.values(D.sess)){const x=s.done&&(!des||s.d>=des&&s.d<=(fins||des))&&s.l?.[k];if(!x||x.s!=='p'&&comp(k,s))continue;if(x.x)r.ex++;else if(x.s in c)c[x.s]++}return{...c,...r,n:c.p+c.a+c.j,pc:ASSIST.pct(c,JUST_BAIXA)}};
 window.assistNouGrup=name=>{const id='g-'+uid();D.groups[id]={id,name,sched:[],m:null,members:[],deleted:false,v:0,dirty:Date.now()};canvia();return id};

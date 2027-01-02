@@ -2,8 +2,8 @@
 const N=require('../shared/nereu.js'),as=require('assert'),avui='2026-12-28',m=(date,t,sp)=>({d:200,st:'Lliure',pool:'25 m',nom:'200 lliures',date,t,sp});
 let r=N.nedador({nom:'Ona',avui});as.equal(r.fets.length,0);as.equal(r.inferencies.length,0);as.equal(r.hipotesis.length,0);as(r.falta.length>=4&&!r.prou);
 r=N.nedador({nom:'Ona',avui,marques:[m('2026-10-01',130),m('2026-11-01',129)]});as.equal(r.inferencies.length,0);as(r.falta.some(x=>/tres curses/.test(x)));
-const lib=[{id:'a',type:'RP',name:'A',ok:0},{id:'b',type:'RP',name:'B',ok:1},{id:'c',type:'TEC',name:'C',ok:0}],marques=[m('2026-02-01',130),m('2026-10-01',130.2),m('2026-11-01',130.1),m('2026-12-01',130,[28,60,94.5,130])];
-r=N.nedador({nom:'Ona',avui,marques,assist:{p:5,a:5,j:0,n:10,pc:50},lib});as(r.inferencies.some(x=>/estables/.test(x))&&r.inferencies.some(x=>/perd/.test(x)));as(r.hipotesis.every(x=>/pot|potser/i.test(x))&&r.hipotesis.length===2,r.hipotesis.join());as.deepEqual(r.propostes[0].lib.map(x=>x.id),['b']);
+const lib=[{id:'a',type:'RP',name:'A',ok:0},{id:'b',type:'RP',name:'B',ok:1},{id:'c',type:'TEC',name:'C',ok:0}],marques=[m('2026-02-01',130),m('2026-10-01',130.2),m('2026-11-01',130.4),m('2026-12-01',130,[28,60,94.5,130])];
+r=N.nedador({nom:'Ona',avui,marques,assist:{p:5,a:5,j:0,n:10,pc:50},lib});as(r.fets.some(x=>/les últimes curses són 0,10 s més lentes/.test(x)),r.fets.join());as(!/estable|millora|estanca/i.test(JSON.stringify([r.fets,r.inferencies,r.hipotesis])),'cap judici amb diferències petites');as(r.falta.some(x=>/no demostra sol una adaptació/.test(x))&&r.inferencies.some(x=>/perd/.test(x)));as(r.hipotesis.every(x=>/pot|potser/i.test(x))&&r.hipotesis.length===2,r.hipotesis.join());as.deepEqual(r.propostes[0].lib.map(x=>x.id),['b']);
 // Marques de fa més d'un any o del futur no compten
 as.equal(N.nedador({avui,marques:[m('2024-01-01',130),m('2027-01-01',120)]}).fets.length,0);
 // Debriefing: una vegada és un fet, dues ja és una inferència. Sense entrenament validat, es diu.
