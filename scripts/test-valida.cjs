@@ -3,6 +3,8 @@ const fs=require('fs'),as=require('assert'),p=f=>fs.readFileSync(__dirname+'/../
 const{L,N,parse}=new Function(p('library-data.js')+a.slice(i,a.indexOf('const metres=blocks'))+';return{L:[...NEW_LIBRARY,...BASE_LIBRARY,...CLUB_LIBRARY],N:NEW_LIBRARY,parse:parseTraining}')();
 const R=(text,o={})=>{const l={id:'x',name:'Prova',type:'AEM',cats:['Júnior'],text,...o};return V.revisa(l,parse(text))},E=r=>r.errors.map(x=>x.t).join(' | '),A=r=>r.avisos.map(x=>x.t).join(' | ');
 const base=x=>`# Escalfament\n600 crol suau\n# Principal\n${x}\n# Calma\n200 crol suau`;
+// Seguretat: cap entrenament de la biblioteca per a prebenjamí o benjamí demana no respirar, un mínim de batecs ni més de 5 m sota l'aigua.
+for(const l of L.filter(l=>(l.cats||[]).some(c=>/enjamí/.test(c)))){as(!/sense respirar|no respir|mínim \d+ ondul/i.test(l.text),l.id);for(const x of l.text.matchAll(/(\d+(?:,\d+)?) m (?:sota|subaqu|d'ondul|ondul|lliscament)/g))as(parseFloat(x[1].replace(',','.'))<=5,l.id+': '+x[0])}
 let r=R(base('10x100 AEM crol r15"'));as.equal(E(r),'');as.equal(r.dades.m,1800);as.deepEqual(r.dades.blocs.map(b=>b.m),[600,1000,200]);as.equal(r.dades.zones.AEM,1000);
 // Errors objectius
 as(/8×200/.test(E(R(base('6x200 AEM crol r20"'),{name:'8×200 mitjà'}))));as(/suma/.test(E(R(base('10x100 AEM crol r15"'),{name:'Total 2.000 m'}))));as(/3 blocs de 5/.test(E(R(base('12x50 AEM crol r15" | en 3 blocs de 5')))));

@@ -2,6 +2,13 @@
 
 Els canvis que veuen els usuaris també són a `shared/novetats.js`.
 
+## Sense publicar · Lliga Base amb respiració lliure
+
+Pendent de l'autorització de l'entrenador responsable. Sense canvis a Supabase.
+
+- Biblioteca, prebenjamí i benjamí: cap sèrie «sense respirar», cap mínim d'ondulacions i 5 m com a màxim sota l'aigua. Les sèries de sortida i de velocitat de la Lliga Base passen de 8 a 6 repeticions i de 40-45 s a 1 minut de descans.
+- Les sessions que l'app proposa per a aquestes categories segueixen la mateixa regla. `test-valida` i `test-proves` ho comproven.
+
 ## 2027-01-02 · Competicions, relleus i famílies
 
 Publicat amb l'autorització de l'entrenador responsable. `nedadors/competicions.sql` ja és a Supabase (marxa enrere: `competicions.down.sql`, que esborra horaris, informació i relleus però no les convocatòries).
