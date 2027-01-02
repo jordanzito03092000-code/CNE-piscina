@@ -9,10 +9,10 @@ for t in scripts/test-*.cjs; do va "$(basename "$t" .cjs)" node "$t"; done
 va test-minimes-check python3 scripts/test-minimes-check.py
 # Les que dibuixen en 3D sense targeta gràfica ocupen tots els nuclis: van al final i de dues en dues. L'acadèmia, a trossos.
 if [ "$q" = totes ]; then va test-sql scripts/test-sql.sh
-  for t in scripts/e2e/*.cjs; do n=$(basename "$t" .cjs); case $n in servidor|academia|aprendre|exercicis|laboratori) ;; *) va "e2e-$n" node "$t";; esac; done
+  for t in scripts/e2e/*.cjs; do n=$(basename "$t" .cjs); case $n in servidor|academia|aprendre|exercicis|fisic|laboratori) ;; *) va "e2e-$n" node "$t";; esac; done
   wait; MAX=${MAX3D:-2}; A="node scripts/e2e/academia.cjs"
   va e2e-academia-crol env AMPLE=390 PART=estils NOMES='crol|esquena' $A; va e2e-academia-bra env AMPLE=390 PART=estils NOMES='bra|papa' $A
   va e2e-academia-habs env AMPLE=390 PART=habs $A; va e2e-academia-vores env AMPLE=360,430 $A
-  for n in aprendre exercicis laboratori; do va "e2e-$n" node "scripts/e2e/$n.cjs"; done
+  for n in aprendre exercicis fisic laboratori; do va "e2e-$n" node "scripts/e2e/$n.cjs"; done
 fi
 wait; f=0; for r in "$D"/*.r; do n=$(basename "$r" .r); if [ "$(cat "$r")" = ok ]; then echo "✓ $n"; else f=1; echo "✗ $n"; cat "$D/$n"; fi; done; exit $f
