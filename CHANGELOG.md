@@ -7,7 +7,8 @@ Els canvis que veuen els usuaris també són a `shared/novetats.js`.
 Aplica el dictamen de Nereu sobre la tercera, que és favorable amb correccions i no autoritza el desplegament. Sense canvis a Supabase, als ritmes, a les zones ni als criteris.
 
 - Unitat nova, «Planificació» per a l'entrenador i «Com es progressa» per a nedadors i famílies: camí de molts anys, temporada, setmana i decisió. Quinze fitxes, cinc casos sencers, un mapa per etapes i vint-i-tres fonts.
-- «Ha canviat de debò?»: compara dues marques amb la variació publicada entre dues competicions. No desa res ni decideix res.
+- «Dues marques, una diferència»: només la diferència observada, en segons i en percentatge, i què cal mirar abans de dir-ne millora. Sense llindars.
+- Correccions del dictamen sobre aquesta entrega: fora els marges del 2 % i del 3,9 %, els percentatges d'afinament i «sense fatiga no hi ha estímul». Vacances, malaltia i lesió, separades. Cap model de periodització es dona per millor.
 - Els nedadors hi veuen com es progressa, mai cap sessió ni cap pla.
 - Estructura comuna: capacitat física, moviment corporal, habilitat aquàtica, intervenció tècnica, indicador observable i contrast individual.
 - «Ha funcionat la correcció?»: separa el que s'observa, les causes, el que es prova, la resposta del moment i el que es manté.
