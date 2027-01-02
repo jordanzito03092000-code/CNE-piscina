@@ -93,6 +93,9 @@ function copiaBona(){const c=copia();if(!c)return null;if(c.me?.id!==compteLocal
 function copia(o){try{if(o===undefined)return JSON.parse(localStorage.getItem(COPIA));o?localStorage.setItem(COPIA,JSON.stringify(o)):localStorage.removeItem(COPIA)}catch(e){return null}}
 const senseXarxa=e=>!!e&&(!navigator.onLine||/Failed to fetch|NetworkError|Load failed|fetch/i.test(e.message||'')||e.name==='AuthRetryableFetchError');
 
+// Una lectura que es perd pel camí es torna a demanar abans de rendir-se, només si no hi ha cap còpia per ensenyar mentrestant. Mai per escriure.
+async function insisteix(llegeix,copia){let r;for(const t of copia?[0]:[0,600,1500,3000]){if(t)await new Promise(f=>setTimeout(f,t));r=await llegeix();if(!senseXarxa(r.error)||!navigator.onLine)break}return r}
+
 // ── Navegació ──
 // Les adreces antigues (novetats, avisos) porten on és ara cada cosa. «progres:tec» obre un apartat de Progrés.
 const ALIES={perfil:'progres',marques:'progres',resultats:'progres'};
@@ -113,8 +116,8 @@ async function start(){
  const cp=copiaBona();if(!navigator.onLine&&cp)return obreCopia(cp);
  const{data:{session},error:se}=await sb.auth.getSession();
  if(!session){if(senseXarxa(se)&&cp)return obreCopia(cp);show('auth');return}
- const{data:p,error}=await sb.from('profiles').select('*').eq('id',session.user.id).maybeSingle();
- if(error&&senseXarxa(error)){if(cp&&cp.me.id===session.user.id)return obreCopia(cp);show('auth');toast('No hi ha connexió. Torna-ho a provar quan en tinguis.');return}
+ const{data:p,error}=await insisteix(()=>sb.from('profiles').select('*').eq('id',session.user.id).maybeSingle(),cp?.me?.id===session.user.id);
+ if(error&&senseXarxa(error)){if(cp&&cp.me.id===session.user.id)return obreCopia(cp);show('auth');S.torna=true;toast('No hi ha connexió. Entraràs sol quan en tinguis.');return}
  if(error||!p){toast(error?errMsg(error):'Aquest compte no té perfil.');neteja();sortint=true;await sb.auth.signOut({scope:'local'});sortint=false;show('auth');return}
  S.me=p;show('app');
  if(p.role==='entrenador'){$('introAgain').hidden=true;$('navSw').hidden=true;$('navCo').hidden=false;$('cat').textContent='Entrenador';$('hi').textContent='Hola, '+p.name+'!';await loadCoach();go('cAvui');avisa()}
@@ -122,7 +125,7 @@ async function start(){
 }
 
 function obreCopia(c){S.me=c.me;S.sense=true;show('app');$('navSw').hidden=false;$('navCo').hidden=true;S.conv=c.conv||[];S.cinfo=c.cinfo||{};S.convError=!Array.isArray(c.conv);posaNedador(c.sync,c.prof);S.goals=c.goals||{};S.fb=[];Exercicis.nedador({petits:S.petits});renderSwimmer();go('inici');toast('Sense connexió: veus l\'última còpia de la teva fitxa.')}
-addEventListener('online',()=>{if(S.sense){S.sense=false;start()}});
+addEventListener('online',()=>{if(S.sense||S.torna&&!S.me){S.sense=S.torna=false;start()}});
 
 // ══ NEDADOR ══
 // Si la taula encara no existeix al servidor, és com no tenir-ne cap: no és cap error de connexió.
@@ -130,7 +133,7 @@ const cvFalta=e=>/^(PGRST205|42P01)$/.test(e?.code||'');
 // Horaris, lloc i documents de les competicions on està convocat (comp_info). Si no arriben, null: val la còpia. Si la taula encara no hi és, no n'hi ha cap.
 async function cvInfo(p){if(!p.swimmer_id)return{};const{data,error}=await sb.from('comp_info').select('*');return error?cvFalta(error)?{}:null:Object.fromEntries((data||[]).map(x=>[x.ev,x.info||{}]))}
 async function loadSwimmer(){const p=S.me;
- const[sy,pr,cv,ci,pm,cl]=await Promise.all([p.swimmer_id?sb.from('coach_sync').select('name,year,manual,plan').eq('swimmer_key',p.swimmer_id).maybeSingle():{data:null},sb.rpc('my_profile'),p.swimmer_id?sb.from('comp_convocatories').select('*').eq('swimmer_key',p.swimmer_id):{data:[]},cvInfo(p),p.swimmer_id?sb.rpc('prefs_meves'):{data:null},p.swimmer_id?sb.rpc('calendari_veu'):{data:null}]);
+ const[sy,pr,cv,ci,pm,cl]=await Promise.all([p.swimmer_id?sb.from('coach_sync').select('name,year,manual,plan').eq('swimmer_key',p.swimmer_id).maybeSingle():{data:null},insisteix(()=>sb.rpc('my_profile'),copia()?.me?.id===p.id),p.swimmer_id?sb.from('comp_convocatories').select('*').eq('swimmer_key',p.swimmer_id):{data:[]},cvInfo(p),p.swimmer_id?sb.rpc('prefs_meves'):{data:null},p.swimmer_id?sb.rpc('calendari_veu'):{data:null}]);
  if(pr.data&&pm.data){pr.data.pf=pm.data;pr.data.prefs=Object.fromEntries(Object.entries(pm.data).map(([ev,x])=>[ev,x.prefs]))}
  if(pr.data&&cl.data)pr.data.cal=cl.data;
  if(pr.error)toast('Ara no es poden carregar les teves marques. Torna-ho a provar d\'aquí a una estona.');
