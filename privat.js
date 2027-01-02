@@ -28,9 +28,10 @@ const PRIVAT=(()=>{
  // Torna 'entra' (cal el compte), 'nou' o 'igual'. Si no hi ha connexió, falla.
  async function actualitza(){
   const sb=await client();if(!sb)return 'entra';if(!await comprovaAcces(sb))return 'entra';await ajustaAcces(sb);
-  const[v,p,g,q]=await Promise.all([dadesClub(sb),sb.from('event_prefs').select('swimmer_key,ev,prefs'),sb.from('goals').select('user_id,event,time'),sb.from('profiles').select('id,swimmer_id').eq('role','nedador')]);if(v.error)throw v.error;
+  const[v,p,g,q,cl]=await Promise.all([dadesClub(sb),sb.from('event_prefs').select('*'),sb.from('goals').select('user_id,event,time'),sb.from('profiles').select('id,swimmer_id').eq('role','nedador'),sb.rpc('calendari_veu')]);if(v.error)throw v.error;
   let nou=false;for(const x of v.data){d[x.id]=x.data;(d.at=d.at||{})[x.id]=x.updated_at;nou=true}
   if(!p.error&&JSON.stringify(p.data)!==JSON.stringify(d.prefs||[])){d.prefs=p.data;nou=true}
+  if(!cl.error&&JSON.stringify(cl.data)!==JSON.stringify(d.cal||{})){d.cal=cl.data;nou=true}
   // Objectius que s'han posat els nedadors a CNE Nedadors, per a Classificacions.
   if(!g.error&&!q.error){const m=new Map(q.data.map(x=>[x.id,x.swimmer_id])),l=g.data.filter(x=>m.get(x.user_id)).map(x=>({k:m.get(x.user_id),ev:x.event,t:+x.time}));if(JSON.stringify(l)!==JSON.stringify(d.objectius||[])){d.objectius=l;nou=true}}
   if(!connectat())return 'entra';
@@ -45,7 +46,9 @@ const PRIVAT=(()=>{
   return data}
  // Preferències que ha marcat el nedador per a una competició: {'100|Lliure':'v'|'i'|'n'}
  const prefs=(ev,key)=>d.prefs?.find(x=>x.ev===ev&&x.swimmer_key===key)?.prefs||{};
+ // Les que la família encara no ha tornat a mirar des que va canviar el programa. L'entrenador ho ha de saber abans de comptar-hi.
+ const pendents=(ev,key)=>{const c=d.cal?.[ev],x=d.prefs?.find(x=>x.ev===ev&&x.swimmer_key===key);return c&&x?Object.keys(x.prefs).filter(k=>!c.proves.includes(k)||(x.revs?.[k]?.v??1)<c.versio):[]};
  const OBJ={Lliure:'lliures',Esquena:'esquena','Braça':'braça',Papallona:'papallona',Estils:'estils'};
  const objectiu=(key,dist,st,pool)=>d.objectius?.find(x=>x.k===key&&x.ev===`${dist} ${OBJ[st]||st}${String(pool).startsWith('50')?' (P50)':''}`)?.t||null;
- return{actualitza,pdf,prefs,objectiu,connectat,get acces(){return d.acc?JSON.parse(d.acc):null},get resultats(){return d.resultats},get preferencies(){return d.prefs||[]},get series(){return d.series}}})();
+ return{actualitza,pdf,prefs,pendents,objectiu,connectat,get acces(){return d.acc?JSON.parse(d.acc):null},get resultats(){return d.resultats},get preferencies(){return d.prefs||[]},get series(){return d.series}}})();
 const prefKey=ev=>ev.dist+'|'+(ev.stroke||ev.name);

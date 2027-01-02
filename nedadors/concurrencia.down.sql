@@ -9,7 +9,7 @@ do $$ begin if current_setting('cne.reobre_escriptures', true) is distinct from 
 lock table public.swimmer_goals, public.event_prefs in share row exclusive mode;
 drop trigger goal_guarda on public.swimmer_goals;
 drop function public.goal_guarda(), public.goal_crea(uuid, text, text, text, text, numeric, jsonb, date), public.goal_confirma(bigint, text, boolean, int), public.goal_estat(bigint, text, int), public.goal_percep(bigint, text, text, int),
-  public.pref_posa(text, text, text, int), public.prefs_meves(), public.calendari_posa(timestamptz, jsonb), public.calendari_estat(text, text, int), public.access_mine();
+  public.pref_posa(text, text, text, int, int), public.pref_mante(text, text, text, int, int), public.pref_resposta(text, text, text), public.calendari_veu(), public.compte_ferm(), public.prefs_meves(), public.calendari_posa(timestamptz, jsonb), public.calendari_estat(text, text, int), public.access_mine();
 grant insert, update, delete on public.swimmer_goals, public.event_prefs to authenticated;
 revoke select on public.swimmer_goal_log from authenticated;              -- cap app antiga no el llegeix; només l'administració
 -- Com a desenvolupament.sql. profile_cleanup() es queda com està: també esborra l'històric quan marxa l'últim compte.
