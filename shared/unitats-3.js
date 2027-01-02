@@ -74,12 +74,12 @@
   model:'És un dibuix per entendre la idea. No és la mesura de cap nedador ni la forma que has de copiar.'};
  // Un tram nedat, sense empenta ni viratge: metres, segons i cicles sencers.
  const cicles=({m,s,c})=>m>0&&s>0&&c>0?{v:m/s,f:60*c/s,d:m/c}:null;
- // Dues repeticions: què ha canviat i què no se'n pot dir. Marge de l'1,5 % en velocitat i del 3 % en la resta, perquè es compta a mà. És un criteri nostre, per no llegir soroll.
- function compara(a,b){const A=cicles(a),B=cicles(b);if(!A||!B)return null;const q=(x,y,e)=>y>x*(1+e)?1:y<x*(1-e)?-1:0,v=q(A.v,B.v,.015),f=q(A.f,B.f,.03),d=q(A.d,B.d,.03);
-  const R=(t,p)=>({A,B,v,f,d,t,p}),f1=d>0?'Avança més a cada cicle':d<0?'Avança menys a cada cicle':'Avança el mateix a cada cicle',f2=f>0?'fa més cicles per minut':f<0?'fa menys cicles per minut':'porta la mateixa freqüència';
-  if(!v&&!f&&!d)return R('Han sortit iguals','La diferència és massa petita per dir res comptant a mà. Repeteix-ho un altre dia.');
+ // Dues repeticions: què és diferent, sense cap llindar que digui si és una millora (dictamen del 2/1/2027, CNE LAB). dins: la diferència de velocitat hi cabria amb un error de 0,2 s a cada temps.
+ function compara(a,b){const A=cicles(a),B=cicles(b);if(!A||!B)return null;const q=(x,y,n)=>Math.sign(+y.toFixed(n)-+x.toFixed(n)),v=q(A.v,B.v,2),f=q(A.f,B.f,1),d=q(A.d,B.d,2),E=.2,dins=v!==0&&a.s>E&&b.s>E&&(v>0?b.m/(b.s+E)<=a.m/(a.s-E):b.m/(b.s-E)>=a.m/(a.s+E));
+  const R=(t,p)=>({A,B,v,f,d,dins,t,p}),f1=d>0?'Avança més a cada cicle':d<0?'Avança menys a cada cicle':'Avança el mateix a cada cicle',f2=f>0?'fa més cicles per minut':f<0?'fa menys cicles per minut':'porta la mateixa freqüència';
+  if(!v&&!f&&!d)return R('Han sortit iguals','Una vegada no diu gaire. Repeteix-ho un altre dia.');
   if(!v)return R('Mateixa velocitat, feta d\'una altra manera',`${f1} i ${f2}. No vol dir que gasti menys: mira també com acaba, què en diu i si ho aguanta en una sèrie.`);
-  return R(v>0?'Més ràpid':'Més lent',`${f1} i ${f2}. ${v>0?'Mira si ho pot repetir i si la postura aguanta.':'Pot ser el gest, el cansament o que el gest és nou. Repeteix-ho descansat abans de decidir.'}`)}
+  return R(v>0?'La segona, més ràpida':'La segona, més lenta',`${f1} i ${f2}. Descriu aquestes dues repeticions, no diu per què. ${dins?'Comptant a mà, un error de dues dècimes ja ho explicaria. ':''}Repeteix-ho abans de decidir res.`)}
  U.NED.push({id:'aigua',t:'L\'aigua et frena i t\'empeny',s:'Passar per un forat petit i empènyer bé l\'aigua.',ico:'ona',vis:'aigua',
   n:{1:{idea:'L\'aigua pesa. Si passes per un forat petit, et frena menys.',
     p:['Fes-te llarg com un llapis.','Mans i avantbraços empenyen l\'aigua cap als peus.','Mira el fons: si puges el cap, les cames baixen.'],

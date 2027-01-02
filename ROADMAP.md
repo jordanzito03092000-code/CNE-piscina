@@ -46,6 +46,9 @@ Coneixement aplicable, amb el mateix contingut per a entrenadors, nedadors i fam
 - [ ] Model 3D de les arribades
 - [ ] Decidir si es desen els cicles comptats: és una dada nova de menors
 - [ ] El club ha de dir qui és el referent de protecció dels menors, el circuit i la confidencialitat
+- [x] Correccions del dictamen del CNE LAB sobre les metodologies 5, 6 i 7 (2/1/2027); pendents de dictamen
+- [ ] Provar a la piscina els protocols nous: viratge, sortida i saber si ha après el gest
+- [ ] Metodologies 8 a 15: arquitectura proposada. Només són noves la 13 (vídeo i tecnologia) i la part d'entrenadors de la 15; la resta és ordenar i completar el que ja hi ha
 
 ## 2c. Direcció esportiva
 

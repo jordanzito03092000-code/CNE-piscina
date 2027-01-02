@@ -2,6 +2,21 @@
 
 Els canvis que veuen els usuaris també són a `shared/novetats.js`.
 
+## En branca, sense publicar · Dictamen del CNE LAB sobre les metodologies 5, 6 i 7 (`metodologia-dictamen-567`)
+
+Mateixa branca que l'apartat següent. Sense canvis a Supabase ni als identificadors. Res no queda validat.
+
+- Comparar dues repeticions ja no té cap marge automàtic (1,5 % i 3 %). Diu la diferència i si un error de dues dècimes la podria explicar.
+- Sis conceptes de mesura separats. Comparar marques demana el mateix estil, distància, piscina i context, i separar individual de relleu.
+- Set protocols amb objectiu, material, càmera, variants, intents escrits abans i quan s'atura. Un intent mal nedat es conserva: només es descarta el que està mal mesurat.
+- Parcials: què hi ha dins de cada tram, segons estil, piscina i tall (`ANALISI.conte`). També a la fitxa del nedador.
+- El cicle, definit per a cada estil. A braça, el lliscament del cicle hi compta.
+- Cada estil en onze punts, sense angles ni freqüències (`UNITATS_COACH.onze`).
+- «Laboratori de transferència»: cada habilitat diu com s'interpreta i porta al seu protocol.
+- Visor tècnic: el cos es queda a la vista mentre es miren els carrils, el nom d'un carril n'ensenya el recorregut, es pot moure als cicles que has comptat i hi ha consignes curtes.
+- Salut: el descans dels pediatres i el criteri propi del CNE, separats. Qui no està format en rescat no entra a l'aigua.
+- Preparació mental: expectatives i passar-s'ho bé.
+
 ## En branca, sense publicar · Dictàmens de les metodologies 5, 6 i 7 i del LAB v2.4 (`metodologia-dictamen-567`)
 
 Surt de `direccio-esportiva`. Sense canvis a Supabase ni als identificadors de les fitxes. Pendent de Nereu, de l'entrenador responsable i, la part de salut, dels professionals que toqui.
