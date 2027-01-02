@@ -42,9 +42,13 @@ const nivell=c=>PROVES.CATS.indexOf(c);
 const motor=(g,abs=[],carr=0)=>{const sws=g.qui.filter(s=>!abs.includes(s.k)).map(s=>Object.assign(s,{n:Q.curtNom(s)}));return s=>X.graella(s,sws,{ritme:ritmeDe(g.cat),base:baseDe(g.cat),nv:nivell(g.cat),carrers:carr})};
 
 // ——— El context del dia per a una categoria ———
+// L'estil del dia: primer el que ha triat l'entrenador (la prova del dia, l'objectiu de la sessió o el títol) i després els estils que treballa el cicle. Si no n'hi ha cap, el de la prova que li toca.
+const ESTR=[['Lliure',/\bcrol/i,'Crol'],['Esquena',/\besquena/i,'Esquena'],['Braça',/\bbraça(?!d)/i,'Braça'],['Papallona',/\bpapallona/i,'Papallona']];
+function estilDia(m,x,g,st){if(m.p.days[x.d]?.fo?.[g.cat])return st;const h=x.jor?.ot?.h||m.p.days[x.d]?.jor?.[x.ss||1]?.ot?.h,a=ESTR.find(e=>e[2]===h);if(a)return a[0];const t=x.t||'',d=ESTR.map(e=>[t.search(e[1]),e[0]]).filter(e=>e[0]>=0).sort((p,q)=>p[0]-q[0])[0];if(d)return d[1];if(/estil/i.test(t))return st;
+ const l=ESTR.filter(e=>window.dirDe?.(m,Math.floor(PLAN.diff(m.p.start,x.d)/7))?.v.hab?.v.includes(e[2])).map(e=>e[0]);return!l.length||l.includes(st)?st:l[ASSIST.wd(x.d)%l.length]}
 function context(m,x,g,W){const base=g.base||g.id,s2=x.ss>1,p=m.p,f=g.o?.f,mt=material(p,m.g),INT=X.INT,z=d=>{const y=m.dia(d);if(!y||y.off)return null;const s=posada(p,d,base),f=s&&X.classifica(s);return{z:s?.z||tipus(p,y),...(f?{st:f.est,sig:f.sig}:{})}};
  const mon=PLAN.monday(x.d),fetes=[];let intensos=0;for(let k=0;k<7;k++){const d=ASSIST.addDays(mon,k),s=posada(p,d,base);if((d!==x.d||s2)&&s)fetes.push({e:s.e,dia:Q.DL[k].toLowerCase()});if(INT.includes(z(d)?.z))intensos++}
- const cp=m.C.find(c=>['A','B'].includes(p.pr[c.id]?.[0])&&c.d>x.d),st=f?.st||'Lliure',nv=nivell(g.cat);
+ const cp=m.C.find(c=>['A','B'].includes(p.pr[c.id]?.[0])&&c.d>x.d),st=estilDia(m,x,g,f?.st||'Lliure'),nv=nivell(g.cat);
  return{cat:g.cat,nv,rf:p.rf||null,z:tipus(p,x),st,ref:!f||f.fam==='hab'?50:st==='Estils'?Math.max(100,f.d):f.d,fam:f?.fam||'',ph:g.o?PROVES.fase(x.d,g.o.c.d):0,m:s2&&x.m0==null?Math.round(x.min*X.RIT[Math.max(0,nv)]/100)*100:Math.round((x.m0??x.m)*(p.cats?.[g.cat]??100)/100),min:x.min,dry:x.dry,mat:new Set(Object.keys(mt).filter(k=>mt[k]&&!(k==='pales'&&nv<3&&!p?.rf?.pales))),alguns:new Set(Object.keys(mt).filter(k=>mt[k]===1)),ahir:z(ASSIST.addDays(x.d,-1)),dema:z(ASSIST.addDays(x.d,1)),intensos,comp:cp?{dies:PLAN.diff(x.d,cp.d),t:cp.t}:null,fetes}}
 // Tota la biblioteca compatible amb el dia; l'ordre i la viabilitat els decideix X.proposa. Les descartades pels entrenadors no surten.
 const ALT={0:{RP:['VEL'],VO2:['VEL'],AEI:['AEM','AEL'],MRP:['AEM','AEL'],REC:['TEC'],MIX:['AEL','TEC']},2:{VO2:['AEI']}},LT=new Map();

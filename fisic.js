@@ -110,7 +110,10 @@ window.fisHTML=(m,x)=>{const t=tipusS(m.p,x);if(t==='aigua'||!t)return'';const m
 const txO=window.fisTxO=o=>!o?'per escriure':o.de==='aigua'?`${F.OB_AIGUA[o.k]||window.sesNT(o.k)} a l’aigua`:`${o.t} en sec`;
 // ——— Proposta de la sessió sencera: aigua i físic junts. Es mira, es canvia i no es desa fins que es confirma. ———
 let PJ=null;const compA=(m,d)=>{const c=m.C.filter(c=>m.p.pr[c.id]?.[0]==='A'&&c.d>d)[0];return c?PLAN.diff(d,c.d):null};
-const proposaFis=(m,x,z,fora=[],objs=[],in_={})=>F.conjunta(z,{comp:compA(m,x.d),fora,objs,...(!objs.length&&!in_.intent&&window.dirDe?.(m,Math.floor(PLAN.diff(m.p.start,x.d)/7)).v.ajo?.v.includes('for')?{sense:DIRECCIO.CAP.for.f}:{}),...in_},L,inv());
+// Si el cicle té pla de físic propi (la força màxima no es proposa mai sola), el tipus i el lloc d'aquell dia surten d'allà. El que l'entrenador tria al dia mana.
+const fpDia=(m,x)=>{const c=m.W[Math.floor(PLAN.diff(m.p.start,x.d)/7)]?.m,q=m.p.m.find(y=>y.id===c?.id)?.fp?.d?.[ASSIST.wd(x.d)];return q?{fm:q.t==='fm',objs:q.t==='fm'?['act']:PLA_FISIC.T[q.t].f.filter(k=>k!=='flex'&&(q.t!=='comb'||!F.EXIGENTS.includes(k))),abans:q.l==='abans'}:null};
+const proposaFis=(m,x,z,fora=[],objs=[],in_={})=>{const cp=compA(m,x.d),pf=!objs.length&&!in_.intent&&!(cp!=null&&cp<=2)?fpDia(m,x):null;if(pf)objs=pf.objs;const r=proposaF(m,x,z,fora,objs,in_,pf?.abans);if(pf?.fm)r.perque=['El pla demana força màxima. Els exercicis i la resistència els prescrius tu, un per un: l’app només hi posa l’activació.'];return r};
+const proposaF=(m,x,z,fora,objs,in_,abans)=>F.conjunta(z,{comp:compA(m,x.d),fora,objs,abans,...(!objs.length&&!in_.intent&&window.dirDe?.(m,Math.floor(PLAN.diff(m.p.start,x.d)/7)).v.ajo?.v.includes('for')?{sense:DIRECCIO.CAP.for.f}:{}),...in_},L,inv());
 window.fisCurt=bl=>bl.map(b=>`${b.n}: ${b.items.map(i=>nomI(i).toLowerCase()).join(', ')}`).join('. ');
 // Espera el catàleg i torna a cridar. Si no es pot baixar, es prepara la setmana només amb l'aigua.
 window.fisEspera=fn=>{if(K)return false;if(falla)return false;toast('Un moment…');carrega();carrega.p?.then(()=>fn());return true};

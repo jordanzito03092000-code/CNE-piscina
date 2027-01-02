@@ -51,6 +51,7 @@ Els mòduls de `shared/` funcionen igual al navegador i a Node. Per això es pro
 | `velocitat` | Metres al màxim, velocitat pura o sota fatiga, i descans parat i suau |
 | `desat` | Com es parteix, s'ajunta i es compara la planificació per desar-la |
 | `direccio`, `temporada` | El fil de la temporada, la prioritat de cada nedador i replanificar una setmana |
+| `etapes`, `blocs`, `pla-fisic` | Sis etapes per habilitat, el bloc principal explicat i el físic de cada cicle |
 | `motor` | Un objectiu tècnic o físic: fitxes, tasques i dies que hi van bé |
 | `models` | Sis maneres d'organitzar una temporada, comparades amb el pla que hi ha |
 | `descans` | Dies lliures, pauses de la temporada i sessions de primera hora |
@@ -117,6 +118,14 @@ L'**executat** no entra mai a l'ordre: amb 3 repeticions en 6 setmanes i totes l
 - `nedadors/candidats/origens.js`: d'on surt cada fitxa. Cap no s'atribueix a un autor si no se n'ha comprovat la font.
 - `shared/transfer-sec.js`: de cada capacitat, quina variable es podria mirar a l'aigua, amb quina prova i amb quins límits. Cap està connectada a dades reals ni en treu conclusions.
 - No desa res, no crida Supabase i no toca el pla. La taula `exercises` ja no es fa servir.
+
+### Estats, ordre i perspectives
+
+- Una capacitat té un sol estat per nivell (`DIRECCIO.ESTATS`). `contradiu` compara un nivell amb el de dalt; `marc.*.jus` en guarda el motiu. `marc.*.eta` guarda l'etapa de cada habilitat.
+- `TEMPORADA.jerarquia` ordena les propostes en set nivells. Cada un només desempata el de dalt. Cap número no es mostra: només el motiu.
+- Es desa dins del pla: `p.cmp[competició]` (objectius i anàlisi), `p.m[].fp` (físic del cicle), `p.ind[nedador].pd` (el que espera ocasió) i `p.vrt` (dies que es mira enrere). Mai el motiu d'una absència.
+- `perspectives.js` només llegeix el pla. El color diu la zona prescrita, no la resposta.
+- Un pla del tot ple fa uns 290 kB i el servidor n'accepta 300. Abans de fer servir el registre de decisions durant anys convé posar-lo en una taula pròpia, amb permís.
 
 ### El fil de la temporada
 

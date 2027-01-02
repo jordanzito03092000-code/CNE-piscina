@@ -2,6 +2,22 @@
 
 Els canvis que veuen els usuaris també són a `shared/novetats.js`.
 
+## En branca, sense publicar · Dictamen de Nereu sobre el planificador integral (`direccio-esportiva`)
+
+Sense canvis a Supabase. Pendent de Nereu i de l'entrenador responsable. Cap text, ordre ni estructura no queda validat.
+
+- Set estats per a cada capacitat: desenvolupar, consolidar, mantenir, avaluar, reduir, ajornar o sense definir. Si una setmana contradiu el cicle, s'avisa i cal escriure per què.
+- Força i potència, sortides i viratges, i posició i ondulació, separats.
+- L'ordre de les propostes segueix set nivells: seguretat, objectiu, progressió, dies del costat, prova, recursos i varietat. Repetir una estructura ja no la descarta. «Per què surt aquí» ho explica. Els catorze dies només informen i es poden canviar.
+- El bloc principal es compta a part: metres de tasca i metres explosius, què cal concretar, què s'hi mira, com s'adapta i quan s'atura. Quatre maneres de progressar.
+- Sis etapes per habilitat (`shared/etapes.js`), compartides amb l'Acadèmia. No són setmanes i es pot tornar enrere.
+- Absències: res no es recupera. Canviar el dia, adaptar una altra sessió, un primer dia més fàcil o deixar-ho pendent. Una tornada que ha de valorar un professional no proposa res ni s'apunta.
+- Cada competició té objectius abans i anàlisi després. El pla avisa si una data no lliga amb els cicles.
+- La temporada es mira des de vuit perspectives, i una setmana, des de sis dimensions. Sense puntuacions.
+- El físic té pla propi a cada cicle. L'exercici no decideix si és força o potència. La força màxima no es proposa mai sola.
+- L'estil d'una proposta surt del que ha escrit l'entrenador o del que treballa el cicle.
+- El que s'observa en una sessió ja no surt com a adaptació.
+
 ## En branca, sense publicar · Dictamen del CNE LAB sobre les metodologies 5, 6 i 7 (`metodologia-dictamen-567`)
 
 Mateixa branca que l'apartat següent. Sense canvis a Supabase ni als identificadors. Res no queda validat.

@@ -21,7 +21,7 @@ window.tmNed=(m,k)=>{const s=ned(m).find(x=>x.k===k);if(!s)return['Nedador','<se
 const diesX=(m,no,at)=>`<div class="chips wrap tm-d" role="group" aria-label="Dies que no hi és">${m.dies(m.i).map(x=>{const n=ASSIST.wd(x.d);return`<button type="button" class="chip" data-tm="${esc(at)}|${n}" aria-pressed="${no.includes(n)}">${dd(x.d)}</button>`}).join('')}</div>`;
 // ——— La setmana, tal com la llegeix el càlcul ———
 const STM={fet:'Fet',conf:'Confirmat',mig:'A mitges',pend:'Pendent',desc:'Descans'};
-function diesDe(m){const F=Q.focusSetmana(m,m.i);return m.dies(m.i).map(x=>{const e=Q.estat(m,x,F.W[x.d]||[])[0],te=Object.keys(m.p.days[x.d]?.ses||{}).length,st=x.off?'desc':['fet','no'].includes(e)?'fet':e==='posat'||te&&e!=='mig'?'conf':e==='mig'?'mig':x.d<m.avui?'fet':'pend';return{d:x.d,st,z:window.sesZ(m.p,x),t:m.p.days[x.d]?.ty==='FISIC'?'Treball físic':x.t,dry:x.dry,l:window.dirSes(m.p,x.d),x}})}
+function diesDe(m){const F=Q.focusSetmana(m,m.i);return m.dies(m.i).map(x=>{const e=Q.estat(m,x,F.W[x.d]||[])[0],te=Object.keys(m.p.days[x.d]?.ses||{}).length,sec=m.p.days[x.d]?.ty==='FISIC'&&!te,st=x.off?'desc':sec&&x.d>=m.avui&&e==='posat'?'pend':['fet','no'].includes(e)?'fet':e==='posat'||te&&e!=='mig'?'conf':e==='mig'?'mig':x.d<m.avui?'fet':'pend';return{d:x.d,st,z:window.sesZ(m.p,x),t:m.p.days[x.d]?.ty==='FISIC'?'Treball físic':x.t,dry:x.dry,l:window.dirSes(m.p,x.d),x}})}
 window.tmDies=diesDe;
 const efDe=(m,l)=>Object.fromEntries(l.map(y=>[y.d,{t:y.x.t,z:y.x.z,dry:y.x.dry,m:y.x.m0??y.x.m,r:y.x.r,ty:m.p.days[y.d]?.ty||''}]));
 // A «Què busquem»: si una prioritat no surt enlloc i hi ha un dia pendent que no en treballa cap, es diu.

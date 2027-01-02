@@ -107,7 +107,7 @@
   if(I){const lloc=o.lloc||I.pos;perque.splice(0,perque.length,I.que,I[lloc],I.aigua,...(I.exigent||I.objs.some(k=>EXIGENTS.includes(k))?[CURA]:[]),...(o.comp!=null&&o.comp<=2?[`Falten ${o.comp===1?'1 dia':o.comp+' dies'} per a una competició A: pensa si avui toca.`]:[]));if(lloc!=='abans'||I.objs[0]!=='mob')munta('Activació',0,['act'],6);munta(I.t,lloc==='abans'?0:null,I.objs,I.objs[0]==='fg'?25:14);return{blocs,perque}}
   munta('Activació',0,c.abans,c.t[0]);
   // Amb objectius triats: la potència va primer, en fresc, i la resta al lloc de sempre.
-  if(O.length){const pot=O.filter(k=>k==='pot'),alt=O.filter(k=>k!=='pot'&&!(c.abans.includes(k)&&nets(k)));if(pot.length)munta('Potència',z==='FISIC'?null:0,pot,12);if(alt.length)munta(alt.length===1?D.PERFILS[alt[0]].t:'Força',null,alt,c.t[2]||Math.max(c.t[1],15));if(z==='FISIC'&&!O.includes('mob'))munta('Mobilitat',null,['mob'],c.t[1])}
+  if(O.length){const pot=O.filter(k=>k==='pot'),alt=O.filter(k=>k!=='pot'&&!(c.abans.includes(k)&&nets(k)));if(pot.length)munta('Potència',z==='FISIC'?null:0,pot,12);if(alt.length)munta(alt.length===1?D.PERFILS[alt[0]].t:'Força',o.abans?0:null,alt,c.t[2]||Math.max(c.t[1],15));if(z==='FISIC'&&!O.includes('mob'))munta('Mobilitat',null,['mob'],c.t[1])}
   else{if(c.mig)munta('Força i tronc',null,c.mig,c.t[2]);munta(nom(c.despres),null,c.despres,c.t[1])}
   return{blocs,perque}}
  const api={MAXS,clauS,nSes,ordre,mou,resum,OB_AIGUA,deClau,EXIGENTS,CONJUNT,INTENCIONS,conjunta,SUF,clau,esFis,cat,TIPUS,FMT,nou,teFis,tipus,sequencia,temps,durada,minuts,estimuls,aigua,avisos,objectius,per,pendent,dosi,capBloc,text,estacions};
