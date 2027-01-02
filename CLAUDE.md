@@ -38,6 +38,7 @@ Cal Node 22, Postgres i Playwright amb Chromium. Les proves no toquen Supabase: 
 - `controls.json` té els controls que aturen la publicació. Només es marquen com a fets quan ho estan de veritat.
 - Text que ve d'una persona o d'un altre web: sempre amb `esc()` abans d'anar a la pantalla. `e2e/injeccio.cjs` ho comprova.
 - `fan-data.js`, `fan-estat.js`, `inscripcions.ics` i `minimes-estat.js` els genera el workflow. No s'editen a mà.
+- Els passos d'un objectiu (`swimmer_goals.steps`) s'identifiquen per `id`, mai pel text ni per la posició.
 - Taula nova a Supabase: amb RLS, sense permisos per a `anon`, amb la seva prova SQL i el fitxer per desfer-la.
 - No es fa push de cap clon o branca anterior a la neteja de l'historial del 26 de desembre de 2026.
 

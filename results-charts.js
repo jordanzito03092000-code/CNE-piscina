@@ -46,7 +46,7 @@ function moreHTML(id,ms,cur){
   return `<div class="mrow col"><span>${esc(name(m))} · ${fmtC(m.t)}<small>${esc(m.comp.title)}</small></span><div class="laps">${laps.map(v=>`<i style="width:${(v/w*100).toFixed(0)}%"><em>${fmtC(v)}</em></i>`).join('')}</div><small class="${dl>4?'down':''}">${dl>4?'Baixa molt el ritme al final':dl>2.5?'Baixa una mica el ritme':'Ritme regular'} (+${fmtC(Math.max(0,dl))} s l’últim tram)</small></div>`}).join('')]);
  // Constància: de les marques de la temporada, quantes són MMP i quantes per sobre de la seva millor anterior.
  const cmp=cur.filter(m=>m.t&&!m.first);const worse=cmp.filter(m=>!m.pb).length;
- if(cur.length)out.push(['Constància',`<div class="tiles"><div><b>${cur.filter(m=>m.pb).length}</b><span>MMP</span></div><div><b>${worse}</b><span>no millora</span></div><div><b>${cur.filter(m=>m.first).length}</b><span>1a vegada</span></div></div>`]);
+ if(cur.length)out.push(['Constància',`<div class="tiles"><div><b>${cur.filter(m=>m.pb).length}</b><span>MMP</span></div><div><b>${worse}</b><span>sense rebaixar</span></div><div><b>${cur.filter(m=>m.first).length}</b><span>1a vegada</span></div></div>`]);
  return out.map(([t,h])=>`<details class="more"><summary>${t}</summary><div class="more-body">${h}</div></details>`).join('');
 }
 function evolutionHTML(id){

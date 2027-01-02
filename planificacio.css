@@ -96,3 +96,8 @@
 .pr-i summary{list-style:none;cursor:pointer;min-height:44px}.pr-i summary::-webkit-details-marker{display:none}.pr-i summary>*{display:block}.pr-i small{color:var(--muted);font-size:14px}.pr-i details[open]{grid-column:1/-1;grid-row:2}.pr-i details[open]~.pr-a{grid-column:3;grid-row:1}.pr-v{grid-column:1/-1}.pr-v .ses-v{margin:4px 0}
 .gw-mes>summary{list-style:none}.gw-mes>summary::-webkit-details-marker{display:none}.gw-mes>summary::after{content:"›";margin-left:auto;font-size:22px;transition:transform .15s}.gw-mes[open]>summary::after{transform:rotate(90deg)}
 .ses-viu+.as-w{margin-top:10px}
+/* Afinament i referències: decisions de l'entrenador */
+.pl-afi{margin-top:12px}.pl-afi>summary{display:flex;justify-content:space-between;gap:10px;align-items:center;min-height:44px;font-weight:600;cursor:pointer}.pl-afi>summary span{font-weight:400;text-align:right}
+.pl-est{display:block;text-align:left;height:auto;padding:10px 12px;margin-top:8px;white-space:normal}.pl-est b,.pl-est span{display:block}.pl-est span{font-weight:400;font-size:14px;color:var(--muted);margin-top:2px}.pl-est[aria-pressed=true]{border-color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok)}
+.pl-afi .lbl,#plRef~.card .lbl{margin-top:12px}.ses-vh{margin:10px 0 2px;font-size:14px;color:var(--muted)}
+.pl-afi .chip{white-space:normal;height:auto;min-height:44px;max-width:100%;text-align:left}

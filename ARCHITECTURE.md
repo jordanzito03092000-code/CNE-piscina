@@ -35,6 +35,10 @@ Els mòduls de `shared/` funcionen igual al navegador i a Node. Per això es pro
 | `compliment` | Previst i fet, sèrie a sèrie i nedador a nedador, segons el carril |
 | `control` | Protocols de test i evolució, només entre tests fets en les mateixes condicions |
 | `calendari-tests` | Quin test i quin dia, segons els cicles i les competicions |
+| `afinament` | Estratègies d'afinament i què ha decidit l'entrenador a cada competició (`p.af`). Cap xifra |
+| `referencies` | Què hi cap per horari i què recomana l'entrenador al grup (`p.rf`) |
+| `diferencia` | Millor marca, diferència, tendència i variació pròpia |
+| `calendari-proves` | Competicions obertes i proves que accepta el servidor (`comp_calendari`) |
 | `plan` | Cicles, setmanes, afinament, metres i zones reals del dia, previst i fet |
 | `sessions`, `proves`, `propostes` | Munten i comproven sessions, per dia o per prova |
 | `valida` | Errors de càlcul i avisos d'un entrenament |

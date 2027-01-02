@@ -23,7 +23,7 @@ q prod nedadors/convocatories.sql; prova scripts/test-convocatories.sql
 # Informació de la competició i relleus: aplicar, desfer i tornar a aplicar sense perdre les convocatòries.
 q prod nedadors/competicions.sql; prova scripts/test-competicions.sql; prova scripts/test-convocatories.sql; q prod nedadors/competicions.down.sql; prova scripts/test-convocatories.sql; q prod nedadors/competicions.sql; prova scripts/test-competicions.sql; q prod nedadors/competicions.down.sql
 # Dos mòbils alhora i permisos amb comptes ficticis: aplicar, desfer i tornar a aplicar.
-q prod nedadors/concurrencia.sql; prova scripts/test-concurrencia.sql; prova scripts/test-acces.sql; q prod nedadors/concurrencia.down.sql; prova scripts/test-desenvolupament.sql; prova scripts/test-acces.sql; q prod nedadors/concurrencia.sql; prova scripts/test-concurrencia.sql; q prod nedadors/concurrencia.down.sql
+q prod scripts/sql/abans-concurrencia.sql; q prod nedadors/concurrencia.sql; q prod scripts/sql/despres-concurrencia.sql; prova scripts/test-concurrencia.sql; prova scripts/test-acces.sql; q prod nedadors/concurrencia.down.sql; q prod scripts/sql/despres-concurrencia.sql; q prod scripts/sql/treu-concurrencia.sql; prova scripts/test-desenvolupament.sql; prova scripts/test-acces.sql; q prod nedadors/concurrencia.sql; prova scripts/test-concurrencia.sql; q prod nedadors/concurrencia.down.sql
 q prod nedadors/convocatories.down.sql
 # Proposta encara no aplicada: les files de setmana, i la marxa enrere.
 q prod nedadors/setmanes.sql; prova scripts/test-setmanes.sql; prova scripts/test-acces.sql; q prod nedadors/setmanes.down.sql; prova scripts/test-acces.sql

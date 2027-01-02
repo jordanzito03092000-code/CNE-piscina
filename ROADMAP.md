@@ -22,8 +22,8 @@ Cada fase acaba amb proves i amb el vistiplau de l'entrenador responsable. No hi
 Nereu contrasta i l'entrenador responsable aprova, en aquest ordre:
 
 1. Zones, marges i recuperacions, perquè tot el que es proposa en depèn. **Aprovat pel club el 28 de desembre.** Els estudis sostenen que cal distingir el descans parat del suau, no els minuts exactes: vegeu [CRITERIS.md](CRITERIS.md).
-2. Metres per edat i topalls d'intensitat, sobretot de benjamí a infantil.
-3. Afinament, cicles i calendari de tests.
+2. Referències de cada grup: les posa l'entrenador a «Dates i volum del pla». L'app ja no porta topalls per edat.
+3. Cicles i calendari de tests.
 4. Proves per competició i quines sessions van bé per a cada prova.
 
 També els 16 entrenaments de la biblioteca marcats «per validar».

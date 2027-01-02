@@ -47,5 +47,12 @@ const assert=require('assert'),{engega,mobil,chromium}=require('./servidor.cjs')
   for(const w of [360,390,430]){await p.setViewportSize({width:w,height:800});assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'surt de la pantalla a '+w)}
   if(process.env.FOTO)await p.locator('#goalHome').screenshot({path:process.env.FOTO+'/objectius.png'});
   ok('tots els objectius actius a la vista, i objectiu sense marca inventada');
+  // Preferències: el servidor només accepta competicions i proves que existeixen, i quaranta tocs alhora des de dos mòbils no se'n trepitgen cap.
+  const F=new Function(require('fs').readFileSync(require('path').join(__dirname,'../../fan-data.js'),'utf8')+';return FAN_SNAPSHOT')(),E=require('../../shared/calendari-proves.js').files(F,avui),rpc=(ses,rpc,a)=>srv.atén(JSON.stringify({ses,rpc,a}));
+  const nena=(await ses('ona@example.com')).access_token,casa=(await ses('ona@example.com')).access_token,coord=(await ses('coord@example.com')).access_token;
+  if(E.length){const x=E.sort((a,b)=>b.proves.length-a.proves.length)[0];assert.match((await rpc(nena,'pref_posa',{p_ev:x.ev,p_prova:x.proves[0],p_val:'v'})).error.message,/COMPETICIO/);
+   assert.equal((await rpc(coord,'calendari_posa',{p_rows:E})).data,E.length);assert.equal((await rpc(coord,'calendari_posa',{p_rows:E})).data,0);
+   const l=x.proves.slice(0,20),r2=await Promise.all(l.map((v,i)=>rpc(i%2?nena:casa,'pref_posa',{p_ev:x.ev,p_prova:v,p_val:'v'})));assert(r2.every(r=>!r.error),JSON.stringify(r2.find(r=>r.error)));
+   assert.equal(await srv.sql(`select count(*) from public.event_prefs,jsonb_object_keys(prefs) where ev=${srv.lit(x.ev)}`),String(l.length));ok('preferències des de dos mòbils alhora: hi són totes')}
   assert.deepEqual(errs,[],'errors a la pàgina');console.log('Concurrència: tot correcte')}
  catch(e){console.error('HA FALLAT',e,errs);process.exitCode=1}finally{await b.close();srv.para()}})();

@@ -8,7 +8,7 @@
  const MRPS=['aem-mrp','aei-control','vo2-cents','rp-mrp50'];
  const MAT={planxa:'Planxa',pull:'Pull',pales:'Pales',aletes:'Aletes',tub:'Tub frontal',elastic:'Elàstic'};
  // Metres per minut de sessió amb pauses i explicacions (0 prebenjamí ... 5 absolut). Sostre orientatiu del club.
- const CR=typeof module!=='undefined'&&module.exports?require('./criteris.js'):root.CRITERIS,RIT=CR.v('sessio.metres_minut'),TL=CR.v('zones.tolerancia');
+ const CR=typeof module!=='undefined'&&module.exports?require('./criteris.js'):root.CRITERIS,RIT=CR.v('sessio.metres_minut'),RF=typeof module!=='undefined'&&module.exports?require('./referencies.js'):root.REFERENCIES,caben=RF.caben,TL=CR.v('zones.tolerancia');
  const metres=s=>sum(s.b,b=>sum(b.i,i=>i.r*i.d));
 
  // ——— Estructures del bloc principal ———
@@ -68,7 +68,7 @@
  function pir(c,M,z,L){const t=sum(L,x=>x),v=n(M,t,1,3),k=M<t*.75?2:1;return Array.from({length:v},()=>L.map(d=>I(1,d/k,z,curt(c)||d/k>200?'Lliure':c.st,{nota:d===300?'La part alta: no perdis llargada':''}))).flat()}
  // Material que Jordan ha dit que té cada grup (2 = per a tothom, 1 = només alguns).
  const matGrup=nom=>/compet/i.test(nom)?{aletes:2,pull:2,pales:2,planxa:2,tub:2}:/tecnif/i.test(nom)?{planxa:2,pull:2,aletes:1}:{};
- const TROS={AEL:.45,AEM:.5,AEI:.42,MRP:.42,VO2:.24,RP:.18,VEL:.12,TEC:.4,REC:.45,MIX:.45},TOPE=CR.v('sessio.topalls');
+ const TROS={AEL:.45,AEM:.5,AEI:.42,MRP:.42,VO2:.24,RP:.18,VEL:.12,TEC:.4,REC:.45,MIX:.45};
 
  // ——— Muntatge ———
  const esc3=[(c,g)=>[I(1,g?c.nv>2?400:300:200,'',"Lliure",{k:'suau',t:'i esquena'}),I(4,50,'','Lliure',{t:'progressius',nota:'Cada 50, una mica més ràpid'})],
@@ -76,9 +76,9 @@
   (c,g)=>[I(g?3:2,100,'','Lliure',{k:'suau',nota:'50 crol i 50 esquena'}),I(4,50,'',c.st,{k:'peus',t:'i nedar',nota:'25 peus i 25 nedar'})]];
  const CON={Lliure:['Colze alt i girar el cap sense aixecar-lo','Punt mort: una mà espera l’altra al davant','Puny tancat i mà oberta, un 25 de cada'],Esquena:['Maluc alt i rotació d’espatlles','Un sol braç, l’altre al costat','Doble braçada amb pausa a dalt'],Braça:['Dues cames per cada braçada','Lliscar comptant fins a dos','Braços de braça amb batec de papallona'],Papallona:['Un braç, un braç i complet','Batecs de costat, amb un braç estirat','Tres batecs i una braçada'],Estils:['L’estil que més costa','Canvis d’estil a la paret sense pausa','Braços d’un estil i cames d’un altre']};
  const potencia=t=>/pot[eè]ncia|salts|pliom|for[cç]a/i.test(t||'');
- function munta(c,e,v=0){const pet=c.nv<2,M=Math.max(600,Math.round(Math.min(c.m,c.min*RIT[c.nv])/50)*50),g=M>=2600,B=[];
+ function munta(c,e,v=0){const pet=c.nv<2,M=Math.max(600,Math.round(Math.min(c.m,caben(c))/50)*50),g=M>=2600,B=[];
   // Dia de força o potència: menys metres intensos i una activació per passar la força a l'aigua.
-  const pot=potencia(c.dry),share=(pet?.42:TROS[e.z]||.45)*(pot&&INT.includes(e.z)?.85:1),sost=(TOPE[e.z]||[])[c.nv]||1e9,P=Math.min(M*share,sost);
+  const pot=potencia(c.dry),share=(pet?.42:TROS[e.z]||.45)*(pot&&INT.includes(e.z)?.85:1),sost=RF.sostre(c,e.z)||1e9,P=Math.min(M*share,sost);
   const cs=CON[c.st]||CON.Lliure;
   B.push({n:'Escalfament',i:pet?[I(1,c.nv&&M>=1200?200:100,'','Lliure',{k:'suau',t:'i esquena'}),I(4,25,'',v%2?'Esquena':'Lliure',{k:'peus',nota:'Peus relaxats'})]:esc3[v%3](c,g)});
   const te=[I(cl(Math.round(M*.1/(pet||curt(c)?25:50)),4,8),pet||curt(c)?25:50,'TEC',c.st,{k:'tècnica',nota:cs[v%3]})];
@@ -124,17 +124,18 @@
 
  // ——— Comprovacions ———
  function comprova(s,c,G){const o=[],put=(ok,n,t)=>o.push({ok,n,t}),m=metres(s),its=s.b.flatMap(b=>b.i),pet=c.nv<2,z=k=>sum(its.filter(i=>i.z===k&&(!i.k||i.k==='nedar')),i=>i.r*i.d);
-  const max=Math.round(c.min*RIT[c.nv]/50)*50,obj=Math.min(c.m,max);put(Math.abs(m-obj)<=Math.max(150,obj*.1),'Volum',`${m.toLocaleString('ca')} m, amb un objectiu de ${obj.toLocaleString('ca')}${c.m>max?' (limitat per edat i minuts)':''}`);
+  const max=Math.round(caben(c)/50)*50,obj=Math.min(c.m,max);put(Math.abs(m-obj)<=Math.max(150,obj*.1),'Volum',`${m.toLocaleString('ca')} m, amb un objectiu de ${obj.toLocaleString('ca')}${c.m>max?` (és el que hi cap en ${c.min} minuts)`:''}`);
   const mi=Math.round(G.dur/60);put(G.dur<=c.min*60,'Durada',`${mi} de ${c.min} minuts${c.min-mi>=10?`: en queden ${c.min-mi} de marge`:''}${G.estimada?', estimada sense marques':''}`);
   const curtes=[],llargues=[],inv=[];for(const[i,g]of G.it){if(i.r<2)continue;const L=LIM[i.z];for(const f of g.fila.length?g.fila:[{cd:g.cd,t:g.t0,q:[]}]){const ra=(f.cd-f.t)/f.t;if(f.cd-f.t<4.9){const q=f.q.filter(x=>x.rec<4.9);inv.push(q.length?`${q.map(x=>x.x.n).join(', ')} a ${i.r}×${i.d}`:`${i.r}×${i.d}`)}else if(L&&(!i.k||i.k==='nedar')&&!(i.rest)&&ra<L[0]&&f.cd-f.t<9.9)curtes.push(`${i.r}×${i.d} ${i.z}`);else if(L&&(!i.k||i.k==='nedar')&&ra>L[1]&&f.cd-f.t>25)llargues.push(`${i.r}×${i.d} ${i.z}`)}
     if(i.z==='VEL'&&V.tipus(i)==='pura'){const F=g.fila.length?g.fila:[{cd:g.cd,t:g.t0}],q=`${i.r}×${i.d} velocitat`;if(F.some(f=>f.cd-f.t<V.interval(i,f.t)[0]-.01))curtes.push(q);else if(F.some(f=>f.cd-f.t>V.interval(i,f.t)[1]+5))llargues.push(q)}}
   const rv=its.filter(i=>i.z==='VEL'&&V.tipus(i)==='revisar');if(rv.length)put(false,'Objectiu',`${rv[0].r}×${rv[0].d} al màxim passa de 50 m: digues si és velocitat pura o sota fatiga, o canvia’n la zona`);
   const u=l=>[...new Set(l)].slice(0,2).join(' i ');put(!inv.length,'Sortides',inv.length?`No hi ha temps per descansar: ${u(inv)}`:'Tothom arriba amb temps de sortir');
   put(!curtes.length&&!llargues.length,'Recuperació',curtes.length?`Més curta que el marge orientatiu: ${u(curtes)}`:llargues.length?`Més llarga que el marge orientatiu: ${u(llargues)}`:'Dins dels marges orientatius');
-  const cat=[];if(pet&&(z('AEI')||z('VO2')||z('RP')))cat.push('hi ha intensitat alta per a prebenjamí o benjamí');if(c.nv===2&&z('VO2'))cat.push('el VO₂ encara no toca a aleví');for(const k of['RP','VO2','AEI'])if(TOPE[k][c.nv]&&z(k)>TOPE[k][c.nv]*1.15)cat.push(`massa metres de ${k}: ${z(k)}`);if(c.nv<4&&its.some(i=>i.st==='Papallona'&&i.d>(pet?25:50)&&i.k!=='peus'&&i.z!=='RP'))cat.push('papallona massa llarga');put(!cat.length,'Categoria',cat.length?cat.join('; '):'Adequada a l’edat');
+  const ref=RF.mira(c,Object.fromEntries(RF.Z.map(k=>[k,z(k)])));put(ref.ok,'Referència',ref.t);
+  const cat=[];if(!(c.rf?.tec>2)&&c.nv<4&&its.some(i=>i.st==='Papallona'&&i.d>(pet?25:50)&&i.k!=='peus'&&i.z!=='RP'))cat.push('papallona en repeticions llargues: mira que no es perdi la tècnica');put(!cat.length,'Tècnica',cat.join('; ')||'Distàncies que permeten mantenir la tècnica');
   const w=[];if(INT.includes(s.z)){if(INT.includes(c.ahir?.z))w.push(`ahir ja era intens (${c.ahir.z})`);if(INT.includes(c.dema?.z))w.push(`demà també és intens (${c.dema.z})`);if(c.intensos>3)w.push(`${c.intensos} dies intensos aquesta setmana`);if(potencia(c.dry)&&s.z==='VO2')w.push('coincideix amb força o potència')}if(c.comp?.dies<=2&&['VO2','AEI'].includes(s.z))w.push('la competició és massa a prop');put(!w.length,'Setmana',w.length?w.join('; '):'Encaixa amb els dies del voltant');
   const re=(c.fetes||[]).find(x=>x.e===s.e);const di=new Set(its.map(i=>i.k+i.st+i.z)).size;put(!re&&di>=3,'Varietat',re?`Mateixa estructura que ${re.dia}`:di<3?'Poques tasques diferents':'Estructura nova aquesta setmana');
-  const sg=[],fa=[...new Set(its.flatMap(mats).filter(k=>k&&!c.mat?.has(k)))];if(fa.length)sg.push('falta material: '+fa.map(k=>MAT[k]||k).join(', ').toLowerCase());if(c.nv<3&&its.some(i=>mats(i).includes('pales')))sg.push('pales només a partir d’infantil');if(its.some(i=>/apnea|sense respirar/i.test(i.t+i.nota)&&i.d>25))sg.push('treball sense respirar massa llarg');if(its.some(i=>/subaqu/i.test(i.t)&&i.d>25))sg.push('subaquàtic massa llarg');put(!sg.length,'Seguretat',sg.length?sg.join('; '):'Material i exercicis adequats');
+  const sg=[],fa=[...new Set(its.flatMap(mats).filter(k=>k&&!c.mat?.has(k)))];if(fa.length)sg.push('falta material: '+fa.map(k=>MAT[k]||k).join(', ').toLowerCase());if(c.nv<3&&!c.rf?.pales&&its.some(i=>mats(i).includes('pales')))sg.push('pales: confirma a les referències del grup que ja hi poden treballar');if(its.some(i=>/apnea|sense respirar/i.test(i.t+i.nota)&&i.d>25))sg.push('treball sense respirar massa llarg');if(its.some(i=>/subaqu/i.test(i.t)&&i.d>25))sg.push('subaquàtic massa llarg');put(!sg.length,'Seguretat',sg.length?sg.join('; '):'Material i exercicis adequats');
   return o}
 
  // Ajusta a l'horari: retalla primer el complement i després el principal.
@@ -153,7 +154,7 @@
  const MENYS={RP:.6,VEL:.6,VO2:.7,TEC:.7,REC:.35};
  // ——— Fins a quin punt encaixa amb el dia ———
  // o: {font:'own'|'club'|'base'|'nou'|'', val, cats, dry}. Torna {q,r}: puntuació i motius, o null si no és adequada.
- function valora(s,f,c,o={}){let q=0;const r=[],D=c.ref>=400?400:c.ref>=150?200:100,obj=Math.min(c.m,Math.round(c.min*RIT[c.nv]/50)*50),pot=potencia(c.dry);
+ function valora(s,f,c,o={}){let q=0;const r=[],D=c.ref>=400?400:c.ref>=150?200:100,obj=Math.min(c.m,Math.round(caben(c)/50)*50),pot=potencia(c.dry);
   if(s.z==='RP'&&(f.est!==c.st||f.refs.some(x=>x!==D)||!f.refs.length))return null;
   if(o.dry&&!pot)return null;
   if(o.dry)q+=2,r.push('Pensat per a dies amb força');else if(pot&&['VO2','VEL'].includes(s.z))q-=1;
@@ -172,7 +173,7 @@
  // Entre 3 i 5 propostes diferents. gr(s) calcula la graella. extra: sessions de la biblioteca ja convertides, amb s.o (origen).
  // Primer la biblioteca, si encaixa; Nereu només omple el que falta.
  function proposa(c,gr,{llavor=0,quantes=4,extra=[]}={}){const pet=c.nv<2,fetes=new Set((c.fetes||[]).map(x=>x.e)),es=c.z==='MRP'?e=>MRPS.includes(e.id):e=>e.z===c.z;
-  const cand=[];for(const x of extra){if(fetes.has(x.e))continue;const s=copia(x),o=s.o||{};delete s.o;const pm=()=>JSON.stringify(s.b.filter(b=>b.p)),abans=pm(),G=ajusta(s,c,gr);if(pm()!==abans)continue;const v=comprova(s,c,G);const f=classifica(s),obj=Math.min(c.m,c.min*RIT[c.nv]),curta=MENYS[s.z]&&f.m<obj&&f.m>=obj*MENYS[s.z];if(v.some(q=>!q.ok&&(q.n==='Volum'?!curta:['Durada','Sortides','Categoria','Seguretat'].includes(q.n))))continue;const w=valora(s,f,c,o);if(w&&!v.find(q=>q.n==='Volum').ok)w.q-=.5;if(w&&w.q>-1.5)cand.push({s,G,v,f,q:w.q,r:w.r,o})}
+  const cand=[];for(const x of extra){if(fetes.has(x.e))continue;const s=copia(x),o=s.o||{};delete s.o;const pm=()=>JSON.stringify(s.b.filter(b=>b.p)),abans=pm(),G=ajusta(s,c,gr);if(pm()!==abans)continue;const v=comprova(s,c,G);const f=classifica(s),obj=Math.min(c.m,caben(c)),curta=MENYS[s.z]&&f.m<obj&&f.m>=obj*MENYS[s.z];if(v.some(q=>!q.ok&&(q.n==='Volum'?!curta:['Durada','Sortides','Referència','Tècnica','Seguretat'].includes(q.n))))continue;const w=valora(s,f,c,o);if(w&&!v.find(q=>q.n==='Volum').ok)w.q-=.5;if(w&&w.q>-1.5)cand.push({s,G,v,f,q:w.q,r:w.r,o})}
   // Es trien d'una en una, i baixa la que s'assembla massa a una ja triada.
   const bib=[];while(cand.length){const q=x=>x.q-sum(bib.slice(-(quantes-1)),y=>y.f.sig===x.f.sig?3:y.f.est===x.f.est?.4:0);cand.sort((a,b)=>q(b)-q(a));bib.push(cand.shift())}
   const out=bib.slice(llavor*quantes,(llavor+1)*quantes);if(out.length>=quantes)return out;
@@ -180,7 +181,7 @@
   // Si l'edat no admet aquesta intensitat (p. ex. VO₂ a aleví), es fa servir la més propera que sí.
   const propis=new Set(P);if(!pet&&P.length<=quantes){const alt={VO2:['AEI','VEL'],RP:['VEL'],MRP:['AEI','AEM'],MIX:['AEM'],VEL:['RP'],REC:['TEC','AEL'],TEC:['AEL']}[c.z]||['AEM'];for(const z of alt)if(P.length<=quantes+1)P=P.concat(E.filter(e=>e.z===z&&!P.includes(e)&&(e.nv||0)<=c.nv&&(!e.mat||c.mat?.has(e.mat))))}
   const ord=P.map((e,k)=>({e,q:(fetes.has(e.id)?-5:0)+(pet||propis.has(e)?0:-4)+(c.ph===2&&/trencat|contrast|sortides/.test(e.id)?1.5:0)+(c.ph===0&&/control|mrp|tec|frigolino/.test(e.id)?1:0)+(c.st==='Estils'&&/canvis|estils|frigolino/.test(e.id)?1.5:0)+(c.fam==='l'&&/negativa|control|piramide/.test(e.id)?1:0)-((k-llavor*3)%P.length+P.length)%P.length*.45})).sort((a,b)=>b.q-a.q).map(x=>x.e),iguals=[];
-  while(ord.length&&out.length<quantes){const e=ord.shift(),s=munta(c,e,out.length+llavor),G=ajusta(s,c,gr),v=comprova(s,c,G);if(v.some(x=>!x.ok&&['Durada','Sortides','Categoria','Seguretat'].includes(x.n)))continue;const f=classifica(s),y={s,G,v,f,r:valora({...s,z:s.z==='RP'?'AEI':s.z},f,c)?.r||[],o:{}};if(out.some(q=>q.f.sig===f.sig&&q.f.z===f.z)){iguals.push(y);continue}out.push(y)}
+  while(ord.length&&out.length<quantes){const e=ord.shift(),s=munta(c,e,out.length+llavor),G=ajusta(s,c,gr),v=comprova(s,c,G);if(v.some(x=>!x.ok&&['Durada','Sortides','Referència','Tècnica','Seguretat'].includes(x.n)))continue;const f=classifica(s),y={s,G,v,f,r:valora({...s,z:s.z==='RP'?'AEI':s.z},f,c)?.r||[],o:{}};if(out.some(q=>q.f.sig===f.sig&&q.f.z===f.z)){iguals.push(y);continue}out.push(y)}
   while(iguals.length&&out.length<Math.min(3,quantes))out.push(iguals.shift());
   return out}
 
@@ -250,6 +251,6 @@
   if(st&&/canvi|cambia|passa|pasa|fes|haz/.test(t)){const q=copia(s);for(const i of q.b.filter(b=>b.p).flatMap(b=>b.i))if(i.k!=='suau'){if(i.txt){i.t='';delete i.txt}i.st=curt({st,nv:c.nv})&&i.d>50?'Lliure':st}return{s:q,msg:`Bloc principal de ${NOM[st]}${curt({st,nv:c.nv})?', amb les sèries llargues a crol':''}`}}
   if(z||/entren|propost/.test(t))return{vull:{z,dia,n:4,m:M}};
   return{no:'No ho he entès. Prova «Redueix el volum a 3.500 metres» o «Canvia les sèries de 100 per 150».'}}
- const api={LIM,ritDe,ritT,TOPE,classifica,valora,desc,OBJ,INTEN,volta,matGrup,escala,afegeix,ambForca,treuMat,posaCnd,mats,ordena,copia,E,PET,NOM,ZN,MAT,RIT,INT,BASE,metres,munta,graella,comprova,proposa,ajusta,text,deText,descans,reparteix,ambRitme,potencia,rel,up5,I};
+ const api={LIM,ritDe,ritT,RF,caben,classifica,valora,desc,OBJ,INTEN,volta,matGrup,escala,afegeix,ambForca,treuMat,posaCnd,mats,ordena,copia,E,PET,NOM,ZN,MAT,RIT,INT,BASE,metres,munta,graella,comprova,proposa,ajusta,text,deText,descans,reparteix,ambRitme,potencia,rel,up5,I};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.SESSIONS=api;
 })(typeof self!=='undefined'?self:this);

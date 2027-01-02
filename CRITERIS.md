@@ -89,14 +89,13 @@ Propostes de l'app. La pantalla diu que no estan validades.
 | Criteri | Valor | D'on surt |
 |---|---|---|
 | Marge respecte a la velocitat crítica | `{alt:1.05,baix:0.9}` | proposta de l’app |
-| Metres per minut segons l’edat | `[16,22,30,38,42,42]` | proposta de l’app |
+| Límit d’horari: metres per minut que s’estimen per categoria quan el grup no diu els seus | `[16,22,30,38,42,42]` | proposta de l’app |
 | Repeticions mínimes per descriure la caiguda en velocitat sota fatiga | `{reps:3}` | proposta de l’app. No hi ha cap llindar de caiguda: falten dades del club |
-| Metres intensos màxims per sessió i edat | `{RP:[0,0,500,800,1000,1000],VO2:[0,0,0,900,1200,1200],VEL:[250,300,400,500,500,500],AEI:[0,0,900,1500,2000,2000]}` | proposta de l’app |
+| Metres intensos per sessió: números de partida per omplir les referències d’un grup. No limiten res si l’entrenador no els agafa (0 = cap número) | `{RP:[0,0,500,800,1000,1000],VO2:[0,0,0,900,1200,1200],VEL:[250,300,400,500,500,500],AEI:[0,0,900,1500,2000,2000]}` | proposta de l’app |
 | Diferència de ritme màxima dins d’un carril | `1.07` | proposta de l’app |
 | Durada de referència de la sessió segons l’edat | `[60,60,75,105,105,105]` | proposta de l’app |
 | Quines sessions van bé per a cada prova | `shared/propostes.js`, `PLA` | proposta de l’app |
 | Com puja i baixa la càrrega dins d’un cicle | `{estable:[1],p21:[1,1.05,0.7],p31:[0.95,1,1.05,0.7]}` | proposta de l’app |
-| Part del volum que queda a l’afinament | `{0:[],1:[0.6],2:[0.75,0.5],3:[0.8,0.65,0.5]}` | proposta de l’app |
 | Repartiment de metres per zona segons el tipus de sessió | `{AEL:[85,15,0,0,0],AEM:[48,45,7,0,0],AEI:[45,20,35,0,0],VO2:[60,15,5,20,0],RP:[72,14,4,0,10]}` | proposta de l’app |
 | Duresa prevista de cada tipus de sessió | `{AEL:3,AEM:4,AEI:6,VO2:8,RP:7}` | proposta de l’app |
 | Ordre i durada dels cicles | `shared/plan.js`, `propose` | proposta de l’app |
@@ -107,4 +106,5 @@ Propostes de l'app. La pantalla diu que no estan validades.
 | Quan una marca és a prop de la mínima | `1.03` | proposta de l’app |
 | Fins on es mira una mínima per proposar una prova | `1.06` | proposta de l’app |
 | Proves per nedador si la normativa no posa límit | `3` | proposta de l’app |
-| Quan Nereu parla de millora, estabilitat o caiguda al final | `{estable:0.005,caiguda:0.04,sortida:0.88}` | proposta de l’app |
+| Curses de la mateixa prova i piscina que calen per parlar de tendència, i per estimar la variació pròpia del nedador | `{tendencia:3,variacio:8}` | proposta de l’app |
+| Quan Nereu parla de caiguda al final o de sortida massa ràpida | `{caiguda:0.04,sortida:0.88}` | proposta de l’app |

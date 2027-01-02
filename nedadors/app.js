@@ -40,6 +40,9 @@ function errMsg(e){const m=(e&&(e.message||e.error_description))||String(e);
  if(/Password should|at least/i.test(m))return'La contrasenya ha de tenir com a mínim 8 caràcters.';
  if(/Email not confirmed/i.test(m))return'Cal confirmar el correu (l\'entrenador ha de desactivar «Confirm email» a Supabase).';
  if(/Failed to fetch|NetworkError/i.test(m))return'No hi ha connexió. Torna-ho a provar.';
+ if(/^(PAS|ESTAT|TRANSICIO|CONFLICTE|NO_TROBAT)$/.test(m))return'Això ha canviat des que ho has obert, o ja no hi tens accés. Torna a obrir la pantalla.';
+ if(/^(COMPETICIO|PROVA)$/.test(m))return'Aquesta competició encara no està a punt per triar proves. Torna-ho a provar demà.';
+ if(/^TANCADA$/.test(m))return'El termini ja ha passat. Parla-ho amb l’entrenador.';
  return m}
 
 // ── Accés ──
@@ -809,7 +812,7 @@ function dvTarja(F,o){const k=S.kids,ro=S.sense?' disabled':'';
  <p class="sub" style="margin-top:6px">Acordat amb l’entrenador el ${dLlarg(o.agreed)}${o.review?` · ho revisareu el ${dLlarg(o.review)}`:''}</p></div>`}
 $('v-inici').addEventListener('click',async e=>{const b=e.target.closest('[data-gp]');if(!b||b.disabled)return;const[id,i,v]=b.dataset.gp.split(','),o=(S.prof.objectius||[]).find(x=>x.id===+id);if(!o)return;
  const vell=o.steps[i].n??null,nou=vell===v?null:v;o.steps[i]={...o.steps[i],n:nou};renderInici();
- const{data,error}=await sb.rpc('goal_percep',{p_id:+id,p_step:+i,p_val:nou});if(error){o.steps[i]={...o.steps[i],n:vell};renderInici();return toast(senseXarxa(error)?'Sense connexió: no s’ha desat.':errMsg(error))}o.steps=data;desaCopia()});
+ const{data,error}=await sb.rpc('goal_percep',{p_id:+id,...(o.steps[i].id?{p_pas:o.steps[i].id}:{p_step:+i}),p_val:nou});if(error){o.steps[i]={...o.steps[i],n:vell};renderInici();return toast(senseXarxa(error)?'Sense connexió: no s’ha desat.':errMsg(error))}o.steps=data;desaCopia()});
 // Fitxa de l'entrenador: nivell de l'app, objectius i comentaris.
 function fxDesenv(F){const v=F.prof.vista||{},cat=category(F.any),def=NIVELLS[cat]||3,obs=(F.prof.objectius||[]).filter(o=>o.status!=='arxivat'),nt=F.prof.notesAll||[],E=fxTotes(F);
  return `<section class="card" id="fxDv"><h2>Desenvolupament</h2>
@@ -840,7 +843,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
   b.disabled=true;const{data,error}=await sb.from('swimmer_goals').insert(rec).select().single();b.disabled=false;if(error)return toast(errMsg(error));P.objectius.push(dvObj(data));fxPinta();toast('Objectiu desat');return}
  if(d.dvconf){const[id,i]=d.dvconf.split(','),o=O(id),p=o.steps[+i];b.disabled=true;
   // Només viatja el que ha tocat l'entrenador. El que ha dit el nedador el posa el servidor, i la resposta ja porta l'últim.
-  const{data,error}=await sb.rpc('goal_confirma',{p_id:o.id,p_step:+i,p_pas:p.t,p_val:!p.e});b.disabled=false;if(error)return toast(/PAS/.test(error.message||'')?'L’objectiu ha canviat. Torna a obrir la fitxa.':errMsg(error));Object.assign(o,dvObj(data));fxPinta();return}
+  const{data,error}=await sb.rpc('goal_confirma',{p_id:o.id,p_pas:p.id,p_val:!p.e});b.disabled=false;if(error)return toast(errMsg(error));Object.assign(o,dvObj(data));fxPinta();return}
  if(d.dvst){const[id,st]=d.dvst.split(','),o=O(id);if(st==='arxivat'&&!confirm('Arxivar l’objectiu? El nedador ja no el veurà.'))return;
   const{data,error}=await sb.rpc('goal_estat',{p_id:o.id,p_de:o.status,p_a:st});if(error)return toast(errMsg(error));Object.assign(o,dvObj(data.goal));fxPinta();if(data.result==='conflicte')toast('Un altre entrenador l’acabava de canviar. Et mostro com ha quedat.');return}
  if(d.dvnote){const txt=$('dvNo').value.trim();if(!txt)return $('dvNo').focus();b.disabled=true;const{data,error}=await sb.from('coach_notes').insert({swimmer_key:F.k,txt,published_at:d.dvnote==='pub'?new Date().toISOString():null}).select('id,txt,published_at,created_at').single();b.disabled=false;

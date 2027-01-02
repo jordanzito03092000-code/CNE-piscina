@@ -41,7 +41,7 @@
   'aem-progressiva':(p)=>`Ensenya a canviar de ritme amb control.`,
   'ael-control':(p)=>`Mateix ritme amb menys braçades, en còmode.`};
  const PERZ={RP:'Treballa el ritme de la prova.',VO2:'Repeticions molt exigents, a alta intensitat.',AEI:'Puja el ritme que es pot aguantar.',AEM:'Fa la base aeròbica.',AEL:'Nedar còmode, per fer base i recuperar.',VEL:'Treballa la velocitat, curta i ben descansada.',TEC:'Millora el gest abans de demanar més ritme.'};
- const DUR=['Durada','Sortides','Categoria','Seguretat'];
+ const DUR=['Durada','Sortides','Referència','Tècnica','Seguretat'];
 
  // o: {n, prova:{d,st}, zona, aspecte, cat, nv, m, min, mat:Set, alguns:Set, lib:[sessions amb s.o={font,val,id}], gr(s), comp:{dies,t}, llavor}
  // → {l:[{s,G,f,z,per,o}], D, st, petits, prop, demanats}
