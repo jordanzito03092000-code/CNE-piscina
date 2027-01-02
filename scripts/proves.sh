@@ -7,5 +7,5 @@ va(){ local n=$1; shift; while [ "$(jobs -rp | wc -l)" -ge "$MAX" ]; do wait -n;
 for f in *.js shared/*.js nedadors/*.js scripts/*.js; do node --check "$f" || exit 1; done
 for t in scripts/test-*.cjs; do va "$(basename "$t" .cjs)" node "$t"; done
 va test-minimes-check python3 scripts/test-minimes-check.py
-if [ "$q" = totes ]; then va test-sql scripts/test-sql.sh; va test-copia scripts/test-copia.sh; for t in scripts/e2e/*.cjs; do [ "$(basename "$t")" = servidor.cjs ] || va "e2e-$(basename "$t" .cjs)" node "$t"; done; fi
+if [ "$q" = totes ]; then va test-sql scripts/test-sql.sh; va test-copia scripts/test-copia.sh; va prova-alhora node scripts/prova-alhora.cjs; for t in scripts/e2e/*.cjs; do [ "$(basename "$t")" = servidor.cjs ] || va "e2e-$(basename "$t" .cjs)" node "$t"; done; fi
 wait; f=0; for r in "$D"/*.r; do n=$(basename "$r" .r); if [ "$(cat "$r")" = ok ]; then echo "✓ $n"; else f=1; echo "✗ $n"; cat "$D/$n"; fi; done; exit $f

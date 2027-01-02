@@ -17,5 +17,5 @@ p -f "$D/copia.sql" >/dev/null; p -f scripts/sql/empremta.sql >"$D/e3"; diff "$D
 p -f "$D/copia.sql" >/dev/null; p -f scripts/sql/empremta.sql | diff "$D/e1" - || { echo 'HA FALLAT: restaurar dues vegades canvia alguna cosa'; exit 1; }
 # I es pot tornar a aplicar sobre el que s'ha restaurat.
 p -f nedadors/concurrencia.sql >/dev/null; p -f scripts/sql/despres-concurrencia.sql; p -F ' | ' -f scripts/sql/permisos.sql >"${PERMISOS:-$D/perm}"
-{ echo "set cne.clau='previ';"; cat scripts/sql/inventari-nedador.sql; } >"$D/inv.sql"; p -f "$D/inv.sql" | grep -v '|0$' | sort | tr '\n' ' ' | grep -qx 'event_prefs|1 swimmer_goal_log|[0-9]* swimmer_goals|2 ' || { echo "HA FALLAT: l'inventari"; p -f "$D/inv.sql"; exit 1; }
+{ echo "set cne.clau='previ';"; cat scripts/sql/inventari-nedador.sql; } >"$D/inv.sql"; p -f "$D/inv.sql" | grep -v '|0$' | sort | tr '\n' ' ' | grep -qx 'event_prefs|1 swimmer_goal_log|[0-9]* swimmer_goals|3 ' || { echo "HA FALLAT: l'inventari"; p -f "$D/inv.sql"; exit 1; }
 echo 'Còpia, marxa enrere i restauració: correctes'
