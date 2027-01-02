@@ -6,7 +6,8 @@ as.equal(R.caben({nv:3,min:90}),90*C.v('sessio.metres_minut')[3]);as.equal(R.cab
 for(let nv=0;nv<6;nv++)for(const z of R.Z)as.equal(R.sostre({nv},z),0);
 as(R.mira({nv:4},{VO2:5000}).ok);as(/Decideix/.test(R.mira({nv:2},{VO2:300}).t)&&!/no toca|edat/.test(R.mira({nv:2},{VO2:300}).t));
 as(R.mira({nv:2,rf:{top:{VO2:400}}},{VO2:300}).ok,'un grup d’alevins amb referència pròpia hi pot treballar');const q=R.mira({nv:5,rf:{top:{RP:500}}},{RP:600});as(!q.ok&&/la teva referència/.test(q.t));
-as.deepEqual(R.partida(0),{VEL:250});
+// L'app no ofereix cap número per acceptar.
+as(!('partida' in R));as.throws(()=>C.v('sessio.partida'));as.throws(()=>C.v('nereu.lectura'));
 // A la sessió, la mateixa separació.
 const c={nv:3,cat:'Infantil',z:'RP',st:'Lliure',ref:100,ph:1,m:3000,min:90,dry:'',mat:new Set,intensos:0,fetes:[]},m=(rf)=>{const s=X.munta({...c,rf},X.E.find(e=>e.z==='RP'&&!e.nv&&!e.mat)||X.E.find(e=>e.z==='RP'));return s.b.flatMap(b=>b.i).filter(i=>i.z==='RP').reduce((n,i)=>n+i.r*i.d,0)};
 as(m({top:{RP:200}})<m(null),'la proposta respecta la referència del grup');
@@ -16,6 +17,8 @@ for(const l of['A','B','C'])as.deepEqual(km(pla({pr:{c:[l,0]}})),km(pla({})),l+'
 as(km(pla({pr:{c:['B',0]},af:{c:{f:[.9,.7]}}}))[4]<km(pla({}))[4]);as.deepEqual(km(pla({pr:{c:['X',0]},af:{c:{f:[.5]}}})),km(pla({})));
 // Plans que ja tenien la reducció de l'app: no canvien sols en actualitzar, i es diu que és heretada.
 as.deepEqual(F.de({pr:{c:['A',2]}},'c').f,[.75,.5]);as(F.de({pr:{c:['A',2]}},'c').heretat);as.equal(F.de({pr:{c:['B',2]}},'c'),null);as(!F.de({pr:{c:['A',2]},af:{c:{f:[]}}},'c').heretat,'mana el que ha decidit l’entrenador');
+// Heretada vol dir per revisar, encara que l'entrenador n'hagi tocat una altra part (h). Revisada, els metres són els mateixos i deixa de ser-ho.
+as(F.de({pr:{c:['A',0]},af:{c:{f:[.75,.5],e:'metres',u:1,w:1,h:1}}},'c').heretat);as(!('h' in F.de({pr:{},af:{c:{f:[],h:1}}},'c')));as.deepEqual(km(pla({pr:{c:['A',2]}})),km(pla({pr:{c:['A',0]},af:{c:{f:[.75,.5],u:1,w:1}}})));
 // Els dos dies abans: la lletra sola no els toca. Si l'entrenador ho tria, canvia el tipus de sessió i cap metre, amb qualsevol lletra.
 {const ctx={dies:()=>[0,1,2,3,4],min:()=>90},dies=o=>{const p=pla({days:{},...o}),q=P.weeks(p,W);return[0,1,2,3,4].map(n=>P.day(p,q,W,'2026-10-0'+(5+n),ctx))},r0=dies({pr:{c:['C',0]}}),t=l=>l.map(x=>x.t),mt=l=>l.map(x=>x.m);
  const a=dies({pr:{c:['A',0]}});as.deepEqual([t(a),mt(a)],[t(r0),mt(r0)],'la A sola ha canviat els dies');

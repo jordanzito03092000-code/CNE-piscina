@@ -23,7 +23,7 @@ const assert=require('assert'),{engega,mobil,chromium}=require('./servidor.cjs')
   const q=await obre('coord@example.com');await fitxa(q);
   const p=await obre('ona@example.com');await toca(p,`[data-gp="${id},0,si"]`);await espera(pas,'si,-');
   await toca(q,`[data-dvconf="${id},0"]`);await espera(pas,'si,true','la resposta de la nedadora s\'ha perdut');
-  assert(/Diu: Sí/.test(await q.locator('#fxDv').innerText()),'la pantalla de l\'entrenadora ja porta la resposta');
+  assert(/Des del seu compte: Sí/.test(await q.locator('#fxDv').innerText()),'la pantalla de l\'entrenadora ja porta la resposta');
   // I al revés: la nedadora, amb la pantalla vella, canvia la resposta. La confirmació es queda.
   await toca(p,`[data-gp="${id},0,mig"]`);await espera(pas,'mig,true','la confirmació de l\'entrenadora s\'ha perdut');
   // Les dues alhora, en passos diferents.
@@ -48,11 +48,27 @@ const assert=require('assert'),{engega,mobil,chromium}=require('./servidor.cjs')
   if(process.env.FOTO)await p.locator('#goalHome').screenshot({path:process.env.FOTO+'/objectius.png'});
   ok('tots els objectius actius a la vista, i objectiu sense marca inventada');
   // Preferències: el servidor només accepta competicions i proves que existeixen, i quaranta tocs alhora des de dos mòbils no se'n trepitgen cap.
-  const F=new Function(require('fs').readFileSync(require('path').join(__dirname,'../../fan-data.js'),'utf8')+';return FAN_SNAPSHOT')(),E=require('../../shared/calendari-proves.js').files(F,avui),rpc=(ses,rpc,a)=>srv.atén(JSON.stringify({ses,rpc,a}));
+  const F=new Function(require('fs').readFileSync(require('path').join(__dirname,'../../fan-data.js'),'utf8')+';return FAN_SNAPSHOT')(),E=require('../../shared/calendari-proves.js').files(F,avui),AT=await srv.sql(`select now()-interval '1 hour'`),rpc=(ses,rpc,a)=>srv.atén(JSON.stringify({ses,rpc,a}));
   const nena=(await ses('ona@example.com')).access_token,casa=(await ses('ona@example.com')).access_token,coord=(await ses('coord@example.com')).access_token;
-  if(E.length){const x=E.sort((a,b)=>b.proves.length-a.proves.length)[0];assert.match((await rpc(nena,'pref_posa',{p_ev:x.ev,p_prova:x.proves[0],p_val:'v'})).error.message,/COMPETICIO/);
-   assert.equal((await rpc(coord,'calendari_posa',{p_rows:E})).data,E.length);assert.equal((await rpc(coord,'calendari_posa',{p_rows:E})).data,0);
-   const l=x.proves.slice(0,20),r2=await Promise.all(l.map((v,i)=>rpc(i%2?nena:casa,'pref_posa',{p_ev:x.ev,p_prova:v,p_val:'v'})));assert(r2.every(r=>!r.error),JSON.stringify(r2.find(r=>r.error)));
+  if(E.length){const x=E.sort((a,b)=>b.proves.length-a.proves.length)[0];assert.match((await rpc(nena,'pref_posa',{p_ev:x.ev,p_prova:x.proves[0],p_val:'v',p_rev:0})).error.message,/COMPETICIO/);
+   assert.equal((await rpc(coord,'calendari_posa',{p_at:AT,p_rows:E})).data,E.length);assert.equal((await rpc(coord,'calendari_posa',{p_at:AT,p_rows:E})).data,0);
+   const l=x.proves.slice(0,20),r2=await Promise.all(l.map((v,i)=>rpc(i%2?nena:casa,'pref_posa',{p_ev:x.ev,p_prova:v,p_val:'v',p_rev:0})));assert(r2.every(r=>!r.error),JSON.stringify(r2.find(r=>r.error)));
    assert.equal(await srv.sql(`select count(*) from public.event_prefs,jsonb_object_keys(prefs) where ev=${srv.lit(x.ev)}`),String(l.length));ok('preferències des de dos mòbils alhora: hi són totes')}
+  // Dos mòbils de la família: el segon, amb la pantalla vella, toca. No trepitja, ho diu i ensenya com ha quedat. Tres tocs seguits acaben en l'últim.
+  const p2=await obre('ona@example.com'),id3=await srv.sql(`select id from public.swimmer_goals where title='Tercer'`),n3=`select coalesce(steps->0->>'n','-')||','||(steps->0->>'nr') from public.swimmer_goals where id=${id3}`;
+  await p.evaluate(s=>{for(const v of ['si','mig','no'])document.querySelector(`[data-gp="${s},0,${v}"]`).click()},id3);await espera(n3,'no,3','tres tocs seguits');
+  await toca(p2,`[data-gp="${id3},0,mig"]`);await p2.waitForFunction(()=>/altre mòbil/.test(document.querySelector('#toast')?.innerText||''),null,{timeout:8000});assert.equal(await srv.sql(n3),'no,3');assert.equal(await p2.getAttribute(`[data-gp="${id3},0,no"]`,'aria-pressed'),'true');
+  // Sense connexió: no es desa, es diu, i la pantalla torna al que hi havia.
+  srv.talla=true;await toca(p2,`[data-gp="${id3},0,si"]`);await p2.waitForFunction(()=>/no s’ha desat/.test(document.querySelector('#toast')?.innerText||''),null,{timeout:8000});srv.talla=false;assert.equal(await p2.getAttribute(`[data-gp="${id3},0,no"]`,'aria-pressed'),'true');ok('mòbil endarrerit i sense connexió: es diu i no es trepitja');
+  // Canvia el programa: la preferència es conserva i es demana de repassar-la. Ajornada: es diu i no se'n poden marcar.
+  {const ev='fan-nova',F2={id:ev,title:'Trofeu Nou',start:avui.slice(0,4)+'-12-30',city:'Lloc',program:{events:[['100','Lliure'],['50','Esquena']].map(([d,s],i)=>({n:i+1,name:d+' '+s,dist:+d,stroke:s,sex:'X',years:[[null,2030]]}))}};
+   await srv.sql(`insert into public.comp_calendari(ev,fins,proves,font_at) values('${ev}',current_date+20,'{100|Lliure,50|Esquena}',now()-interval '2 days')`);for(const v of ['100|Lliure','50|Esquena'])assert.equal((await rpc(nena,'pref_posa',{p_ev:ev,p_prova:v,p_val:'v',p_rev:0})).data.result,'ok');
+   await srv.sql(`update public.comp_calendari set proves='{100|Lliure,200|Estils}' where ev='${ev}'`);
+   await p2.route('**/fan-data.js*',async r=>{const x=await r.fetch();r.fulfill({response:x,body:await x.text()+`;FAN_SNAPSHOT.events.splice(0,1e4,${JSON.stringify(F2)})`})});
+   const veu=async()=>{await p2.reload();await p2.waitForFunction(()=>!document.getElementById('calCard').hidden);await toca(p2,'nav [data-v="competicions"]');await p2.waitForSelector('#fxComp .fx-dr',{state:'attached'});return p2.locator('#fxComp').innerText()};
+   let t=await veu();assert(/El programa ha canviat/.test(t)&&/Ja no surt al programa/.test(t)&&/Ho mantinc/.test(t),t);for(const w of [360,390,430]){await p2.setViewportSize({width:w,height:800});assert(await p2.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))}
+   if(process.env.FOTO){await p2.setViewportSize({width:360,height:800});await p2.locator('#fxComp').screenshot({path:process.env.FOTO+'/programa.png'})}
+   await toca(p2,'[data-fxpm]');await espera(`select revs->'100|Lliure'->>'v' from public.event_prefs where ev='${ev}'`,'2');await p2.waitForFunction(()=>!document.querySelector('[data-fxpm]'));await toca(p2,'#fxComp .fx-dr [data-fxp]');await espera(`select prefs::text from public.event_prefs where ev='${ev}'`,'{"100|Lliure": "v"}');await p2.waitForFunction(()=>!document.querySelector('#fxComp .fx-dr'));
+   await srv.sql(`update public.comp_calendari set estat='ajornada' where ev='${ev}'`);t=await veu();assert(/ajornada/.test(t));assert(await p2.locator('#fxComp [data-fxp]').evaluateAll(l=>l.length&&l.every(x=>x.disabled)));if(process.env.FOTO)await p2.locator('#fxComp').screenshot({path:process.env.FOTO+'/ajornada.png'});ok('programa canviat i competició ajornada: es diu, i la preferència no es reinterpreta')}
   assert.deepEqual(errs,[],'errors a la pàgina');console.log('Concurrència: tot correcte')}
  catch(e){console.error('HA FALLAT',e,errs);process.exitCode=1}finally{await b.close();srv.para()}})();

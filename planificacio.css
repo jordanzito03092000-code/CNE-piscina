@@ -105,3 +105,4 @@
 .pl-est{display:block;text-align:left;height:auto;padding:10px 12px;margin-top:8px;white-space:normal}.pl-est b,.pl-est span{display:block}.pl-est span{font-weight:400;font-size:14px;color:var(--muted);margin-top:2px}.pl-est[aria-pressed=true]{border-color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok)}
 .pl-afi .lbl,#plRef~.card .lbl{margin-top:12px}.ses-vh{margin:10px 0 2px;font-size:14px;color:var(--muted)}
 .pl-afi .chip{white-space:normal;height:auto;min-height:44px;max-width:100%;text-align:left}
+.pl-ct input{width:132px;flex:none;text-align:right}

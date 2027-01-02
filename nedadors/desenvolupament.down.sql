@@ -1,6 +1,8 @@
 -- Desfà desenvolupament.sql. Esborra objectius, comentaris i nivells: fes-ne una còpia abans.
 -- Torna my_profile() i profile_cleanup() a com eren a perfil.sql.
 begin;
+-- L'històric d'objectius (concurrencia.sql) no es perd per descuit: primer se'n desa una còpia i s'esborra expressament, amb l'autorització que calgui.
+do $$ begin if to_regclass('public.swimmer_goal_log') is not null then raise exception 'HISTORIC'; end if; end $$;
 create or replace function public.my_profile() returns jsonb language plpgsql stable security definer set search_path = '' as $$
 declare k text := public.my_swimmer_id(); r jsonb; s jsonb;
 begin
