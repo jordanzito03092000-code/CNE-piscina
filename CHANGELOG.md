@@ -2,6 +2,14 @@
 
 Els canvis que veuen els usuaris també són a `shared/novetats.js`.
 
+## En branca, sense publicar · Metodologia CNE, sisena entrega
+
+Pendent de Nereu, de l'entrenador responsable i del professional sanitari que toqui. Sense canvis a Supabase, a «Com estàs» ni als criteris. No es recull cap dada de salut.
+
+- Unitat nova, «Salut» per a l'entrenador i «Cuidar-me per nedar i per viure» per a nedadors i famílies: son, aigua, menjar, malaltia, creixement, regla, dolor, benestar i intimitat. Quinze fitxes, cinc casos i vint-i-sis fonts. Cada fitxa diu quin professional l'ha de revisar.
+- «Què faig si…»: dotze senyals, cadascun amb una sola resposta. Diu què fer, no què té. Els greus porten al 112.
+- «Quan hauria d'apagar el llum?»: resta les hores de son recomanades de l'hora de llevar-se. No pregunta quant s'ha dormit.
+
 ## En branca, sense publicar · Metodologia CNE, cinquena entrega
 
 Pendent de Nereu i de l'entrenador responsable. Sense canvis a Supabase, als ritmes, a les zones ni als criteris.

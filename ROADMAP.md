@@ -38,7 +38,9 @@ Coneixement aplicable, amb el mateix contingut per a entrenadors, nedadors i fam
 - [x] Unitat de biomecànica i hidrodinàmica, ampliada amb el dictamen sobre la segona entrega; pendent de dictamen
 - [x] Correccions del dictamen sobre la tercera entrega (2/1/2027) i unitat de planificació; pendents de dictamen
 - [x] Correccions del dictamen sobre la quarta entrega (2/1/2027) i unitat de rendiment; pendent de dictamen
-- [ ] Unitats següents, en aquest ordre: salut, recuperació i desenvolupament integral, i especificitat competitiva
+- [x] Unitat de salut, recuperació i desenvolupament integral (2/1/2027); pendent de dictamen
+- [ ] Revisió de la unitat de salut per professionals: metge, nutricionista, psicòleg i fisioterapeuta
+- [ ] Unitat següent: especificitat competitiva
 - [ ] El club ha de dir qui és el referent de protecció dels menors, el circuit i la confidencialitat
 
 ## 3. Unir la feina i el rendiment
