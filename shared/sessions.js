@@ -96,7 +96,7 @@
   return{n:e.nom,z:pet?c.z:c.z==='MRP'&&MRPS.includes(e.id)?'MRP':e.z,e:e.id,why:e.why+(pot&&!pet?' Hi ha treball de força avui: menys metres intensos i una activació curta per transferir-lo.':''),b:B}}
 
  // ——— Ritmes, recuperació i sortides ———
- const LIM=CR.v('sessio.recuperacio'),V=typeof module!=='undefined'&&module.exports?require('./velocitat.js'):root.VELOCITAT,CD=typeof module!=='undefined'&&module.exports?require('./condicions.js'):root.CONDICIONS;
+ const LIM=CR.v('sessio.recuperacio'),V=typeof module!=='undefined'&&module.exports?require('./velocitat.js'):root.VELOCITAT,CD=typeof module!=='undefined'&&module.exports?require('./condicions.js'):root.CONDICIONS,T=typeof module!=='undefined'&&module.exports?require('./temps.js'):root.TEMPS;
  function descans(i,t){if(i.rest)return i.rest;if(i.z==='VEL'){const q=V.interval({...i,fat:0},t);return Math.max(45,q[0])}if(i.k==='peus'||i.k==='tècnica'||i.z==='TEC')return i.d<=25?20:15;
   switch(i.z){case'AEL':return cl(t*.12,10,30);case'AEM':return cl(t*.15,10,40);case'AEI':return cl(t*.18,10,45);case'VO2':return cl(t*.6,25,120);case'RP':return i.ref<=50?Math.max(45,t*3.5):i.ref<=100?Math.max(30,t*1.2):i.ref<=200?Math.max(15,t*.5):Math.max(10,t*.25)}
   return i.r>1?15:0}
@@ -111,12 +111,6 @@
  function reparteix(L,k){const N=L.length;k=Math.min(k,N);if(!k)return[];const c=(a,b)=>(L[b].t-L[a].t)**2+((b-a+1)-N/k)**2*.15*(L[N-1].t-L[0].t+.5)/N,D=[],Q=[];
   for(let q=0;q<k;q++){D[q]=[];Q[q]=[];for(let b=0;b<N;b++){if(!q){D[q][b]=c(0,b);Q[q][b]=0;continue}D[q][b]=Infinity;for(let a=q;a<=b;a++){const v=D[q-1][a-1]+c(a,b);if(v<D[q][b]){D[q][b]=v;Q[q][b]=a}}}}
   const o=[];let b=N-1;for(let q=k-1;q>=0;q--){const a=Q[q][b];o.unshift(L.slice(a,b+1));b=a-1}return o}
- // D'on surt el temps d'una sessió. Per caixa: nedar, descansar, explicar i corregir, i esperar per sortir. k: quant més a poc a poc va el grup. Els descansos escrits no s'escurcen mai.
- const TP=CR.v('sessio.temps'),D1=/d.un en un/i;
- function temps(s,it,nv,per=TP.carrer,k=1){const o={neda:0,descans:0,explica:60+s.b.length*30,espera:0,series:[]};for(const b of s.b)for(const i of b.i){const g=it.get(i),f=g.fila.slice().sort((a,b)=>b.r*b.cd-a.r*a.cd)[0],t0=f?f.t:g.t0,r=f?f.r:i.r,cd=f?f.cd:g.cd,t=t0*k,rep=i.cdL?Math.max(cd,t+5):cd-t0+t,ex=b.p&&i.k!=='suau'?TP.explica[nv]*k:0,es=i.r>1?(per-1)*(D1.test(i.nota)?TP.un:TP.entre):0;o.neda+=r*t;o.descans+=r*(rep-t);o.explica+=ex;o.espera+=es;o.series.push({i,b,seg:r*rep+ex+es})}
-  o.total=o.neda+o.descans+o.explica+o.espera;return o}
- // Si no hi cap: què es pot deixar sense tocar els descansos ni l'objectiu. Primer el que no és de l'objectiu, de més temps a menys. Torna {treu,falta}.
- function prioritza(s,T,seg){let falta=T.total-seg;const treu=[];for(const x of T.series.filter(x=>x.b.p&&x.i.z!==s.z&&!(s.z==='TEC'&&x.i.z==='VEL')).sort((a,b)=>b.seg-a.seg)){if(falta<=0)break;treu.push(x);falta-=x.seg}return{treu,falta:Math.max(0,falta)}}
  // sws: [{k,n}]. ritme(s,i) → {t,mmp,dm,est,font} o null. base(s) → segons per 100 aeròbic lleuger (o null).
  function graella(s,sws,o){const {ritme,base,nv}=o,bs=sws.map(x=>base(x)).filter(Boolean),B0=bs.length?Math.max(...bs):BASE[nv],pr=s.b.filter(b=>b.p).flatMap(b=>b.i),clau=[...pr].filter(ambRitme).sort((a,b)=>b.r*b.d-a.r*a.d)[0];
   // Qui no té marca a l'estil del dia va al carrer que li toca pel seu crol, però no se li posa cap ritme.
@@ -126,7 +120,7 @@
    // Tots els carrers acaben alhora: els més lents fan menys repeticions.
    if(fila.length>1&&i.r>=4){const caixa=i.r*fila[0].cd;for(const f of fila)f.r=Math.max(2,Math.min(i.r,Math.round(caixa/f.cd)))}else for(const f of fila)f.r=i.r;
    const t0=aprox(i,B0),cd=fila.length?fila[0].cd:Math.max(5,(i.cdL?.slice().sort((a,b)=>a-b).find(q=>q-t0>=5)||up5(t0+descans(i,t0)))+(i.dcd||0)),dur=fila.length?Math.max(...fila.map(f=>f.r*f.cd)):i.r*cd;it.set(i,{fila,cd,dur,t0:fila.length?fila[0].t:t0})}
-  const dur=temps(s,it,nv,C.length?Math.max(...C.map(g=>g.length)):TP.carrer).total;return{it,dur,C:C.map(g=>g.map(y=>y.x)),sense,estimada:!bs.length}}
+  const dur=T.temps(s,it,nv,{mostra:o.mostra,per:Math.max(0,...C.map(g=>g.length))}).total;return{it,dur,C:C.map(g=>g.map(y=>y.x)),sense,estimada:!bs.length}}
 
  // ——— Comprovacions ———
  function comprova(s,c,G){const o=[],put=(ok,n,t)=>o.push({ok,n,t}),m=metres(s),its=s.b.flatMap(b=>b.i),pet=c.nv<2,z=k=>sum(its.filter(i=>i.z===k&&(!i.k||i.k==='nedar')),i=>i.r*i.d);
@@ -260,6 +254,6 @@
   if(st&&/canvi|cambia|passa|pasa|fes|haz/.test(t)){const q=copia(s);for(const i of q.b.filter(b=>b.p).flatMap(b=>b.i))if(i.k!=='suau'){if(i.txt){i.t='';delete i.txt}i.st=curt({st,nv:c.nv})&&i.d>50?'Lliure':st}return{s:q,msg:`Bloc principal de ${NOM[st]}${curt({st,nv:c.nv})?', amb les sèries llargues a crol':''}`}}
   if(z||/entren|propost/.test(t))return{vull:{z,dia,n:4,m:M}};
   return{no:'No ho he entès. Prova «Redueix el volum a 3.500 metres» o «Canvia les sèries de 100 per 150».'}}
- const api={temps,prioritza,TP,LIM,ritDe,ritT,TOPE,classifica,valora,desc,OBJ,INTEN,volta,matGrup,escala,afegeix,ambForca,treuMat,posaCnd,mats,ordena,copia,E,PET,NOM,ZN,MAT,RIT,INT,BASE,metres,munta,graella,comprova,proposa,ajusta,text,deText,descans,reparteix,ambRitme,potencia,rel,up5,I};
+ const api={LIM,ritDe,ritT,TOPE,classifica,valora,desc,OBJ,INTEN,volta,matGrup,escala,afegeix,ambForca,treuMat,posaCnd,mats,ordena,copia,E,PET,NOM,ZN,MAT,RIT,INT,BASE,metres,munta,graella,comprova,proposa,ajusta,text,deText,descans,reparteix,ambRitme,potencia,rel,up5,I};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.SESSIONS=api;
 })(typeof self!=='undefined'?self:this);

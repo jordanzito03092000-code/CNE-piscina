@@ -2,12 +2,14 @@
 
 Els canvis que veuen els usuaris també són a `shared/novetats.js`.
 
-## Sense publicar · Hi cap en el temps i demanda per sèries
+## Sense publicar · Hi cap en el temps i demanda de la sessió
 
-Falta que Nereu contrasti `sessio.temps` i l'autorització de l'entrenador responsable. Sense canvis a Supabase.
+Dictamen de Nereu del 2/1/2027: d'acord amb condicions. Falta l'autorització de l'entrenador responsable. Sense canvis a Supabase.
 
-- «Hi cap en el temps?»: estima nedar, descansar, explicar i esperar segons el nivell del grup. Si no hi cap, diu què deixar sense tocar l'objectiu ni els descansos. Ja no es diu que uns metres són massa per a una categoria. Criteri nou `sessio.temps`, sense validar. Les sessions proposades compten el mateix temps.
-- La fitxa separa la demanda global de la de cada sèrie i no diu «lleugera» pel tipus de sessió.
+- «Hi cap en el temps?», a la biblioteca i a l'entrenament posat (Ajusta'l): diu d'on surt cada minut. Separa descans fix i cicle de sortida, no compta dos cops el descans que coincideix amb una explicació o una espera, i amb uns quants carrils compta el que acaba més tard. El nivell del grup només canvia els temps estimats, mai un ritme ja conegut ni un descans. Tots els valors es poden canviar. Criteri nou `sessio.temps`, estimació provisional.
+- Si no hi cap: cada sèrie és essencial, complementària o opcional, i l'entrenador ho canvia. Tres sortides (menys repeticions, bloc complementari més curt, ajornar una tasca), cadascuna amb els minuts i els metres. L'escalfament, la calma, els descansos i l'essencial no es toquen. Res no canvia sense un toc.
+- Demanda prevista i percebuda: registre voluntari de l'entrenador en quatre dimensions (metabòlica, neuromuscular, tècnica i coordinativa, mental i atencional). No se sumen, no donen cap nota i no canvien cap càrrega. No surt a CNE Nedadors.
+- La fitxa diu la demanda de cada sèrie i no diu «lleugera» pel tipus de sessió. Ja no es diu que uns metres són massa per a una categoria.
 
 ## 2027-01-02 · Condicions de Nereu sobre la Lliga Base
 

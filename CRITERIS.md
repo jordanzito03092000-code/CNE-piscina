@@ -93,7 +93,7 @@ Propostes de l'app. La pantalla diu que no estan validades.
 | Repeticions mínimes per descriure la caiguda en velocitat sota fatiga | `{reps:3}` | proposta de l’app. No hi ha cap llindar de caiguda: falten dades del club |
 | Metres intensos màxims per sessió i edat | `{RP:[0,0,500,800,1000,1000],VO2:[0,0,0,900,1200,1200],VEL:[250,300,400,500,500,500],AEI:[0,0,900,1500,2000,2000]}` | proposta de l’app |
 | Diferència de ritme màxima dins d’un carril | `1.07` | proposta de l’app |
-| Temps que no és nedar: explicacions, correccions i sortides, i quant hi afegeix el nivell del grup | `{explica:[60,60,45,30,30,30],entre:5,un:10,carrer:6,nivell:{solt:0.9,mig:1,apren:1.2}}` | proposta de l’app |
+| Temps que no és nedar (explicacions, canvis i sortides) i ajust dels temps estimats segons el domini del grup | `{inici:60,blocs:30,explica:[60,60,45,30,30,30],entre:5,un:10,carrer:6,nivell:{solt:0.9,mig:1,apren:1.2}}` | proposta de l’app. Nereu l’accepta com a referència inicial editable (2/1/2027), no com a criteri validat: falta contrastar-la amb sessions reals del club |
 | Durada de referència de la sessió segons l’edat | `[60,60,75,105,105,105]` | proposta de l’app |
 | Quines sessions van bé per a cada prova | `shared/propostes.js`, `PLA` | proposta de l’app |
 | Com puja i baixa la càrrega dins d’un cicle | `{estable:[1],p21:[1,1.05,0.7],p31:[0.95,1,1.05,0.7]}` | proposta de l’app |

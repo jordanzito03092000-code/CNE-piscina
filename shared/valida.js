@@ -2,7 +2,7 @@
 // i «avisos» (criteri esportiu, ho decideix l'entrenador). «notes» són recordatoris de piscina i material. Mai aprova res. Provat a scripts/test-valida.cjs.
 (function(root){
  const CR=typeof module!=='undefined'&&module.exports?require('./criteris.js'):root.CRITERIS,ZF=CR.v('zones.factors');
- const R=typeof module!=='undefined'&&module.exports?require('./ritmes.js'):root.RITMES,X=typeof module!=='undefined'&&module.exports?require('./sessions.js'):root.SESSIONS,V=typeof module!=='undefined'&&module.exports?require('./velocitat.js'):root.VELOCITAT,CAT=['Prebenjamí','Benjamí','Aleví','Infantil','Júnior','Absolut'],nom=z=>X.ZN[z]||z,de=z=>(/^[aeiou]/i.test(nom(z))?'d’':'de ')+nom(z),m=v=>v.toLocaleString('ca')+' m';
+ const TM=typeof module!=='undefined'&&module.exports?require('./temps.js'):root.TEMPS,R=typeof module!=='undefined'&&module.exports?require('./ritmes.js'):root.RITMES,X=typeof module!=='undefined'&&module.exports?require('./sessions.js'):root.SESSIONS,V=typeof module!=='undefined'&&module.exports?require('./velocitat.js'):root.VELOCITAT,CAT=['Prebenjamí','Benjamí','Aleví','Infantil','Júnior','Absolut'],nom=z=>X.ZN[z]||z,de=z=>(/^[aeiou]/i.test(nom(z))?'d’':'de ')+nom(z),m=v=>v.toLocaleString('ca')+' m';
  const PROVA={Lliure:[50,100,200,400,800,1500],Esquena:[50,100,200],Braça:[50,100,200],Papallona:[50,100,200],Estils:[100,200,400]};
  // Marques de mostra per edat (100 crol, segons): només per calcular durades i si una sortida és possible. No són de cap nedador.
  const MOSTRA=[130,110,88,72,64,60];
@@ -40,7 +40,7 @@
    if(/sense respirar|apnea/i.test(t)&&i.d>=25)a('Seguretat',`${i.r}×${i.d}: contenir la respiració, només amb vigilància i mai fins al límit`);const su=t.match(/(\d+)(?:\s*[-a]\s*(\d+))?\s*m\s+(?:sota|subaqu)/i);if(su&&+(su[2]||su[1])>=15)a('Seguretat',`${i.r}×${i.d}: ${su[2]||su[1]} m subaquàtics repetits demanen descans complet i vigilància`)}
   // ——— Per edat: durada, sortides, descans, topalls i material ———
   const per=new Map(),posa=(k,t,c)=>{const x=k+'|'+t;(per.get(x)||per.set(x,[]).get(x)).push(c)};let dades=null;
-  for(const nv of cats){const B=MOSTRA[nv],ritme=(x,i)=>{const D=i.ref||R.marcaDe(i.z,i.d),T=B*({Lliure:1,Esquena:1.1,Braça:1.28,Papallona:1.15,Estils:1.14})[i.st]*Math.pow(D/100,1.09);return{t:i.ref?T*i.d/D*1.02:R.zona(T,D,i.d,ZF[i.z]),mmp:T,dm:D}},G=X.graella(s,[{k:'x',n:'mostra'}],{nv,base:()=>B/ZF.AEL,ritme,carrers:1}),min=o.min?.[CAT[nv]]||MIN[nv],mi=Math.round(X.temps(s,G.it,nv,X.TP.carrer,X.TP.nivell[o.nivell]||1).total/60),c=CAT[nv];
+  for(const nv of cats){const{G,T}=mostra(s,nv),min=o.min?.[CAT[nv]]||MIN[nv],mi=Math.round(T.total/60),c=CAT[nv];
    dades={m:tot,min:mi,...(dades?{min:Math.max(dades.min,mi),min0:Math.min(dades.min0??dades.min,mi)}:{})};
    if(mi>min)posa('Durada',`pot passar de ${min} minuts. Mira «Hi cap en el temps?»`,`${c} (uns ${mi})`);
    for(const[i,g]of G.it){if(i.r<2)continue;const t=g.t0,q=`${i.r}×${i.d}${i.z?' '+nom(i.z):''}`,L=X.LIM[i.z],ned=!i.k||i.k==='nedar';
@@ -53,7 +53,8 @@
   const no50=its.filter(i=>i.d%50&&i.d%25===0);if(no50.length)notes.push('En piscina de 50 m cal adaptar '+[...new Set(no50.map(i=>i.r+'×'+i.d))].join(', '));
   const mt=f.mat.filter(k=>['pales','tub'].includes(k)),al=f.mat.includes('aletes');if(mt.length)notes.push(`Tecnificació no té ${mt.map(k=>X.MAT[k].toLowerCase()).join(' ni ')}`);if(al)notes.push('A Tecnificació només alguns tenen aletes: per torns');
   return{errors,avisos,notes,dades:{...dades,zones:f.zones,pm,pct:Math.round(pm/tot*100),blocs:s.b.map(b=>({n:b.n,m:b.i.reduce((n,i)=>n+i.r*i.d,0)}))}}}
- // Hi cap en el temps? nv: categoria. nivell: 'solt', 'mig' o 'apren'. min: minuts d'aigua. Els metres no decideixen res.
- function cap(l,blocs,{nv,nivell='mig',min}){const s=X.deText(blocs,l),B=MOSTRA[nv],ritme=(x,i)=>{const D=i.ref||R.marcaDe(i.z,i.d),T=B*({Lliure:1,Esquena:1.1,Braça:1.28,Papallona:1.15,Estils:1.14})[i.st]*Math.pow(D/100,1.09);return{t:i.ref?T*i.d/D*1.02:R.zona(T,D,i.d,ZF[i.z]),mmp:T,dm:D}},G=X.graella(s,[{k:'x',n:'mostra'}],{nv,base:()=>B/ZF.AEL,ritme,carrers:1}),T=X.temps(s,G.it,nv,X.TP.carrer,X.TP.nivell[nivell]||1);return{...T,sobra:min*60-T.total,...X.prioritza(s,T,min*60)}}
- const api={revisa,cap,CAT,MIN};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.VALIDA=api;
+ // Quant duraria un entrenament de la biblioteca, sense nedadors: ritmes de mostra de la categoria i carrils de la mida que es digui. Els metres no decideixen res.
+ function mostra(s,nv){const B=MOSTRA[nv],ritme=(x,i)=>{const t0=i.rit||X.ritDe(i.t);if(t0)return{t:t0};const D=i.ref||R.marcaDe(i.z,i.d),T=B*({Lliure:1,Esquena:1.1,Braça:1.28,Papallona:1.15,Estils:1.14})[i.st]*Math.pow(D/100,1.09);return{mostra:1,t:i.ref?T*i.d/D*1.02:R.zona(T,D,i.d,ZF[i.z]),mmp:T,dm:D}},G=X.graella(s,[{k:'x',n:'mostra'}],{nv,base:()=>B/ZF.AEL,ritme,carrers:1,mostra:1});return{G,T:TM.temps(s,G.it,nv,{mostra:1})}}
+ const durada=(s,nv)=>mostra(s,nv).T;
+ const api={revisa,durada,CAT,MIN};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.VALIDA=api;
 })(typeof self!=='undefined'?self:this);

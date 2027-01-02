@@ -58,6 +58,8 @@ Cada entrada de `shared/criteris.js` té nom, valor (`v`) o lloc on és (`a`), f
 
 Només és **validat** si hi són tots dos. `US` diu quins criteris hi ha darrere de cada recomanació, i `senseValidar()` escriu l'avís a la pantalla mentre en falti algun. Avui n'hi ha 29 i set de validats. **Validat vol dir contrastat i aprovat, no demostrat:** `CRITERIS.md`, que surt del registre, separa els aprovats pel club, els que tenen fonament científic (`cient`) i els que falta comprovar amb dades del CNE (`dades`; avui, tots).
 
+**Temps, adaptació i demanda** (`shared/temps.js`). `temps` calcula la durada per al grup amb els carrils de `SESSIONS.graella`; `temps(...)` és l'únic lloc on es compta, també per a les propostes. A la sessió del pla s'hi desen, si l'entrenador ho toca: `tps` (valors i nivell), `i.pri` (1 essencial, 2 complementari, 3 opcional), `i.ex` (segons d'explicació), `aj` (tasques ajornades) i `dm` (demanda: `pre` i `post`, amb `met`, `neu`, `tec` i `men` d'1 a 3). `adapta` només proposa. Cap càlcul de càrrega llegeix `dm`.
+
 **Velocitat** (`shared/velocitat.js`). `esprint` diu els metres al màxim i `tipus` si és pura, sota fatiga o per revisar (més de 50 m sense objectiu clar). L'interval de descans només s'aplica a la pura i compta el temps parat a la paret. El tram suau de dins de la repetició es registra a part: metres a la planificació i segons en directe, si es marca el final de l'esprint amb el parcial. Sota fatiga, `avalua` descriu la caiguda respecte de la millor repetició i la compara amb l'última sèrie idèntica. No posa nota: no hi ha llindar aprovat.
 
 **Ritmes.** Un sol camí, `resolRitme` a `sessions.js`, per a la planificació, el directe, la biblioteca i la llista de Ritmes. L'ordre és a `CALIBRA.resol`:

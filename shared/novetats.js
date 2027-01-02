@@ -3,7 +3,7 @@
 // per: 'piscina' (entrenadors, CNE Piscina), 'coach' (entrenadors, app dels nedadors), 'gran', 'petit'.
 (function(root){
  const LLISTA=[
-  {id:'2027-01-02-hi-cap',d:'2027-01-02',per:['piscina'],t:'Hi cap en el temps?',x:'A cada entrenament de la biblioteca, digues el nivell del grup i els minuts. L’app estima el temps de nedar, descansar i explicar, i diu què pots deixar sense perdre l’objectiu.',v:'#entrenaments',b:'Obre els entrenaments'},
+  {id:'2027-01-02-hi-cap',d:'2027-01-02',per:['piscina'],t:'Hi cap en el temps?',x:'A «Ajusta’l» veus d’on surt la durada i tres maneres de fer-la cabre, sense tocar l’essencial. També hi pots apuntar la demanda prevista i la percebuda.',v:'#planificacio',b:'Obre la planificació'},
   {id:'2027-01-02-lliga-base-condicions',d:'2027-01-02',per:['piscina'],t:'Lliga Base: condicions de seguretat',x:'Els entrenaments de sortides, viratges i subaquàtic per a prebenjamí i benjamí porten escrites les condicions per fer-los amb seguretat.',v:'#entrenaments',b:'Obre els entrenaments'},
   {id:'2027-01-02-lliga-base',d:'2027-01-02',per:['piscina'],t:'Lliga Base, amb respiració lliure',x:'Els entrenaments per a prebenjamí i benjamí ja no demanen nedar sense respirar. Sota l’aigua, 5 metres com a màxim, menys repeticions i més descans.',v:'#entrenaments',b:'Obre els entrenaments'},
   {id:'2027-01-02-llicencia',d:'2027-01-02',per:['piscina'],t:'Convoca per llicència catalana',x:'A les competicions de la Federació Catalana, la convocatòria mostra primer qui té la llicència tramitada, sigui de la categoria que sigui. La marques allà mateix, amb un toc.',v:'#competicions',b:'Mira-ho'},
