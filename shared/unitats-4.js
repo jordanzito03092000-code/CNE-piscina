@@ -31,7 +31,7 @@
  const CAMI={temps:[78.4,79.1,77.9,78.6,77.2,78.3,77.6,76.9,77.8,76.4,77.1,75.9],
   vistes:[['dia','Un dia',5,6],['mes','Tres curses',4,7],['any','Tota la temporada',0,12]],
   txt:{1:{dia:'Avui ha anat més lenta que l\'altra vegada. Sembla que va malament.',mes:'Ui! Amunt i avall. Encara no se sap.',any:'Mira-ho de lluny: a poc a poc, va millorant.'},
-   2:{dia:'Un sol temps, més lent que l\'anterior. Amb això no saps res.',mes:'Tres curses: una de pitjor i una de millor. És normal que balli.',any:'Dotze curses. Hi ha dies dolents fins al final i, tot i això, el camí baixa.'},
+   2:{dia:'Un sol temps, més lent que l\'anterior. Amb això no saps res.',mes:'Tres curses: una de pitjor i una de millor. És normal que balli.',any:'Dotze curses. Hi ha dies dolents fins al final i, tot i això, va més de pressa que al setembre.'},
    3:{dia:'Un punt. No hi ha tendència possible.',mes:'Tres punts seguits pugen i baixen dins del que varia qualsevol nedador.',any:'De la primera a l\'última cursa ha baixat prop d\'un 3 %. Entre cursa i cursa, cinc vegades ha empitjorat.'}},
   nota:'És una nedadora inventada. El teu dibuix serà diferent.'};
  // Situacions de cada dia. [què passa, què hi pots fer, a qui ho dius]
