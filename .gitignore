@@ -3,3 +3,4 @@
 resultats-data.*
 series-data.js
 series/
+__pycache__/
