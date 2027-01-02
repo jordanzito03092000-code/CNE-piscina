@@ -21,7 +21,7 @@ const mon='2027-01-11',d=n=>A.addDays(mon,n),dia=(n,st,z,t,l=[],dry='')=>({d:d(n
  const p=pla(),ef={[o.a]:{t:'Velocitat curta',z:'RP',dry:'Salts',m:3000,r:8},[o.b]:{t:'Aeròbic',z:'AEM',dry:'',m:4000,r:6,ty:''}};p.days[d(0)]={ses:{Infantil:S('RP')}};const s0=JSON.stringify(p.days[d(0)]);assert(T.aplica(p,o,{ef,pend:()=>true,mon,per:'Viatge de l’escola'}));assert.deepEqual([p.days[o.a].t,p.days[o.b].t,p.days[o.a].m+p.days[o.b].m],['Aeròbic','Velocitat curta',7000]);assert.equal(JSON.stringify(p.days[d(0)]),s0);assert.equal(p.dec.at(-1).f,'replan1');
  p.days[o.b].ses={Infantil:S('VEL')};const t0=JSON.stringify(p);assert.equal(T.aplica(p,o,{ef,pend:()=>true,mon}),false);assert.equal(JSON.stringify(p),t0);ok('una absència: què es perd, què es pot moure i res del confirmat')}
 // Una lletra no canvia res: només s'ofereix, i mai es baixen metres
-{const r=T.replanifica({v:{man:{v:['aer']}},dies:base().slice(1),no:[],qui:'',prio:{t:'Campionat',de:'B',a:'A',dies:40,setm:5,afi:0,conf:2},avui:mon});assert(r.diu.some(t=>/Cap metre no baixa/.test(t))&&r.diu.some(t=>/2 dies confirmats/.test(t)));const o=r.op.find(x=>x.id==='dia');assert.deepEqual(o.caps,['rit']);assert.equal(o.b,d(2));assert(!JSON.stringify(r).match(/\d+ ?%/));
+{const r=T.replanifica({v:{man:{v:['aer']}},dies:base().slice(1),no:[],qui:'',prio:{t:'Campionat',de:'B',a:'A',dies:40,setm:5,afi:0,conf:2},avui:mon});assert(r.diu.some(t=>/no baixa els quilòmetres/.test(t))&&r.diu.some(t=>/2 dies confirmats/.test(t)));const o=r.op.find(x=>x.id==='dia');assert.deepEqual(o.caps,['rit']);assert.equal(o.b,d(2));assert(!JSON.stringify(r).match(/\d+ ?%/));
  const u=T.replanifica({v,dies:base(),no:[],qui:'Ona',prio:{t:'Campionat',de:'B',a:'A',dies:40,setm:5},avui:mon});assert.deepEqual(u.op.map(x=>x.id),['res'],'la lletra d’un nedador no mou el grup');
  const p=pla(),k0=km(p);assert(T.aplica(p,o,{ef:{},pend:()=>true,mon}));assert.deepEqual([p.days[d(2)].ty,p.days[d(2)].m],['RP',undefined]);assert.deepEqual(km(p),k0);ok('canviar una prioritat no aplica res ni baixa cap metre')}
 // El que estava ajornat es reprèn només si l'entrenador ho tria
@@ -35,4 +35,6 @@ const mon='2027-01-11',d=n=>A.addDays(mon,n),dia=(n,st,z,t,l=[],dry='')=>({d:d(n
 // Mides: un grup gran amb moltes competicions
 {const p=pla();for(let n=0;n<30;n++)for(let c=0;c<6;c++)T.posaComp(p,'fan-'+n,'comp-'+c,{p:'B',o:'x'.repeat(200),i:'y'.repeat(200)},{nom:'Competició de mostra'});const kb=JSON.stringify(p).length/1000;console.log('    30 nedadors i 6 competicions: '+Math.round(kb)+' kB');assert(kb<80)}
 for(const f of Object.values(T.FONAMENT))assert(f.v&&f.font&&f.lim&&/Pendent/.test(f.estat));
+// L'ordre de les propostes: si el dia era de viratges, primer les que en tenen. Una cosa ajornada, al final.
+{const e=(cap,man=[],ajo=[])=>({cap,man,ajo}),w=T.pesEncaix;assert(w(e(['svi']),['svi','vel'])>w(e(['aer']),['svi','vel']));assert(w(e(['svi','aer']))===w(e(['aer'])));assert(w(e(['aer'],[],['rit']))<w(e([])))}
 console.log('Temporada: proves correctes');

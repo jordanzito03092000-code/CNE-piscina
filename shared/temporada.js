@@ -35,7 +35,8 @@
  const nom=k=>D.CAP[k].t,llista=l=>l.map(nom).join(', ');
  const diuEncaix=e=>!e.te?[['f','El pla no diu què es vol desenvolupar: no es pot dir si hi encaixa.']]:[e.cap.length&&['ok','Desenvolupa: '+llista(e.cap)],e.man.length&&['ok','Manté: '+llista(e.man)],e.ajo.length&&['av','Treballa una cosa que has ajornat: '+llista(e.ajo)],!e.cap.length&&!e.man.length&&!e.ajo.length&&['n','No toca cap prioritat de la setmana. Pot ser el que vols.']].filter(Boolean);
  // Només per ordenar: primer les que toquen alguna prioritat i, entre iguals, les de sempre. Tocar-ne més no la fa millor.
- const pesEncaix=e=>(e.cap.length?2:0)+(e.man.length?1:0)-(e.ajo.length?3:0);
+ // dia: el que ja deia el pla per a aquell dia. Si el dia era de viratges, primer les que en tenen.
+ const pesEncaix=(e,dia=[])=>(e.cap.length?2:0)+(e.man.length?1:0)-(e.ajo.length?3:0)+(e.cap.some(k=>dia.includes(k))?3:0);
  // ——— Competició → objectiu individual → … → adaptació ———
  // x: {comps:[{t,dies,pr}], ind:[{nom,t}], cad, v, ses:{t,st}, est:[{t,aca}], rs, dec}. Cada baula diu què hi ha o que falta. Cap no s'omple sola.
  function cami(x){const{v,cad}=x,nv=n=>cad.find(c=>c.n===n),o=[],q=(n,t,falta,mes={})=>o.push({n,t:t||falta,f:!t,...mes}),c=x.comps.find(y=>y.pr&&y.pr!=='X')||x.comps[0];
@@ -72,7 +73,7 @@
   if(!un)for(const k of sol.length?sol:buits)op.push({id:'ajorna',caps:[k],t:`Ajorna ${nom(k).toLowerCase()} aquesta setmana`,can:[],per:'Queda escrit que no hi és a posta. La setmana vinent torna a manar el cicle.'});
   op.push({id:'res',caps:[],t:'Deixa la setmana com està',can:[],per:sol.length?`${un?x.qui+' es perdrà':'Es perdrà'} ${llista(sol).toLowerCase()} aquesta setmana. Una setmana sense un estímul no obliga a recuperar-lo.`:x.prio?'Canviar una lletra no obliga a canviar cap entrenament.':'El que busques ja surt algun dia.'});
   // Què diuen les dades, sense treure'n conclusions.
-  if(x.prio){const q=x.prio;diu.push(`${q.t}: ${q.dies===0?'és avui':`falten ${q.dies} dies`}${q.setm>0?` i queden ${q.setm} ${q.setm===1?'setmana':'setmanes'} de pla abans`:''}.`);if(q.a==='A')diu.push('Cap metre no baixa per posar-hi una A. Si vols afinar, ho decideixes a la competició.');if(q.de==='A'&&q.afi)diu.push(`Hi ha ${q.afi===1?'1 setmana':q.afi+' setmanes'} d’afinament escrites per a aquesta competició. Si deixa de ser A no compten, i aquells metres tornen als del cicle.`);if(q.conf)diu.push(`${q.conf===1?'1 dia confirmat':q.conf+' dies confirmats'} d’aquí a la competició. No es toquen: mira si encara et serveixen.`)}
+  if(x.prio){const q=x.prio;diu.push(`${q.t}: ${q.dies===0?'és avui':`falten ${q.dies} dies`}${q.setm>0?` i queden ${q.setm} ${q.setm===1?'setmana':'setmanes'} de pla abans`:''}.`);if(q.a==='A')diu.push('Posar-hi una A no baixa els quilòmetres de cap setmana. Si vols afinar, ho decideixes a la competició.','Els dos dies d’abans, el generador encara proposa sessions més suaus. Està pendent de validar i ho pots canviar al dia.');if(q.de==='A'&&q.afi)diu.push(`Hi ha ${q.afi===1?'1 setmana':q.afi+' setmanes'} d’afinament escrites per a aquesta competició. Si deixa de ser A no compten, i aquells metres tornen als del cicle.`);if(q.conf)diu.push(`${q.conf===1?'1 dia confirmat':q.conf+' dies confirmats'} d’aquí a la competició. No es toquen: mira si encara et serveixen.`)}
   for(const y of perd)if(y.q.length)diu.push(`${nom(y.k)}: ${un?'se’n perd':'es perd'} ${y.d.length===1?'un dia':y.d.length+' dies'}, però encara surt ${y.q.length===1?'un altre dia':y.q.length+' dies més'}.`);
   const fix=dies.filter(y=>y.abs&&['conf','mig'].includes(y.st)).map(y=>y.d);
   return{dies,perd,sol,buits,fix,op:op.map((o,n)=>({...o,n})),diu,fets:dies.filter(y=>['conf','mig','fet'].includes(y.st)).length}}
