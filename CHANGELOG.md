@@ -23,6 +23,15 @@ Branca `consolidacio-p0`. **No publicada.** Necessita `nedadors/concurrencia.sql
 - Textos: les zones ja no s'expliquen com a llindars fisiològics, la velocitat crítica és una estimació i menys braçades no vol dir menys energia.
 - Publicació: qualsevol branca passa les proves. A `main`, el codi no es publica amb proves fallides, amb un control crític pendent a `controls.json` o sense autorització. Cal activar-ho a la configuració de GitHub.
 
+## Sense publicar · Hi cap en el temps i demanda de la sessió
+
+Dictamen de Nereu del 2/1/2027: d'acord amb condicions. Falta l'autorització de l'entrenador responsable. Sense canvis a Supabase.
+
+- «Hi cap en el temps?», a la biblioteca i a l'entrenament posat (Ajusta'l): diu d'on surt cada minut. Separa descans fix i cicle de sortida, no compta dos cops el descans que coincideix amb una explicació o una espera, i amb uns quants carrils compta el que acaba més tard. El nivell del grup només canvia els temps estimats, mai un ritme ja conegut ni un descans. Tots els valors es poden canviar. Criteri nou `sessio.temps`, estimació provisional.
+- Si no hi cap: cada sèrie és essencial, complementària o opcional, i l'entrenador ho canvia. Tres sortides (menys repeticions, bloc complementari més curt, ajornar una tasca), cadascuna amb els minuts i els metres. L'escalfament, la calma, els descansos i l'essencial no es toquen. Res no canvia sense un toc.
+- Demanda prevista i percebuda: registre voluntari de l'entrenador en quatre dimensions (metabòlica, neuromuscular, tècnica i coordinativa, mental i atencional). No se sumen, no donen cap nota i no canvien cap càrrega. No surt a CNE Nedadors.
+- La fitxa diu la demanda de cada sèrie i no diu «lleugera» pel tipus de sessió. Ja no es diu que uns metres són massa per a una categoria.
+
 ## 2027-01-02 · Condicions de Nereu sobre la Lliga Base
 
 Dictamen favorable amb condicions. Publicat amb l'autorització de l'entrenador responsable. Sense canvis a Supabase.

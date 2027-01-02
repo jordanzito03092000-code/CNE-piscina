@@ -96,7 +96,7 @@
   return{n:e.nom,z:pet?c.z:c.z==='MRP'&&MRPS.includes(e.id)?'MRP':e.z,e:e.id,why:e.why+(pot&&!pet?' Hi ha treball de força avui: menys metres intensos i una activació curta per transferir-lo.':''),b:B}}
 
  // ——— Ritmes, recuperació i sortides ———
- const LIM=CR.v('sessio.recuperacio'),V=typeof module!=='undefined'&&module.exports?require('./velocitat.js'):root.VELOCITAT,CD=typeof module!=='undefined'&&module.exports?require('./condicions.js'):root.CONDICIONS;
+ const LIM=CR.v('sessio.recuperacio'),V=typeof module!=='undefined'&&module.exports?require('./velocitat.js'):root.VELOCITAT,CD=typeof module!=='undefined'&&module.exports?require('./condicions.js'):root.CONDICIONS,T=typeof module!=='undefined'&&module.exports?require('./temps.js'):root.TEMPS;
  function descans(i,t){if(i.rest)return i.rest;if(i.z==='VEL'){const q=V.interval({...i,fat:0},t);return Math.max(45,q[0])}if(i.k==='peus'||i.k==='tècnica'||i.z==='TEC')return i.d<=25?20:15;
   switch(i.z){case'AEL':return cl(t*.12,10,30);case'AEM':return cl(t*.15,10,40);case'AEI':return cl(t*.18,10,45);case'VO2':return cl(t*.6,25,120);case'RP':return i.ref<=50?Math.max(45,t*3.5):i.ref<=100?Math.max(30,t*1.2):i.ref<=200?Math.max(15,t*.5):Math.max(10,t*.25)}
   return i.r>1?15:0}
@@ -120,7 +120,7 @@
    // Tots els carrers acaben alhora: els més lents fan menys repeticions.
    if(fila.length>1&&i.r>=4){const caixa=i.r*fila[0].cd;for(const f of fila)f.r=Math.max(2,Math.min(i.r,Math.round(caixa/f.cd)))}else for(const f of fila)f.r=i.r;
    const t0=aprox(i,B0),cd=fila.length?fila[0].cd:Math.max(5,(i.cdL?.slice().sort((a,b)=>a-b).find(q=>q-t0>=5)||up5(t0+descans(i,t0)))+(i.dcd||0)),dur=fila.length?Math.max(...fila.map(f=>f.r*f.cd)):i.r*cd;it.set(i,{fila,cd,dur,t0:fila.length?fila[0].t:t0})}
-  const dur=sum([...it.values()],x=>x.dur)+s.b.length*30+pr.length*15+60;return{it,dur,C:C.map(g=>g.map(y=>y.x)),sense,estimada:!bs.length}}
+  const dur=T.temps(s,it,nv,{mostra:o.mostra,per:Math.max(0,...C.map(g=>g.length))}).total;return{it,dur,C:C.map(g=>g.map(y=>y.x)),sense,estimada:!bs.length}}
 
  // ——— Comprovacions ———
  function comprova(s,c,G){const o=[],put=(ok,n,t)=>o.push({ok,n,t}),m=metres(s),its=s.b.flatMap(b=>b.i),pet=c.nv<2,z=k=>sum(its.filter(i=>i.z===k&&(!i.k||i.k==='nedar')),i=>i.r*i.d);
@@ -143,13 +143,17 @@
  // ——— Fitxa de cada entrenament ———
  // Es calcula sempre del text: així la biblioteca no s'ha d'omplir a mà ni pot quedar desactualitzada.
  const OBJ={AEL:'Base aeròbica còmoda: metres ben nedats sense acumular cansament.',AEM:'Fa créixer la base sostenint un ritme mitjà i igualat.',AEI:'Puja el ritme que es pot mantenir, amb descans curt.',VO2:'Exigeix el cor i els pulmons gairebé al màxim, amb prou descans per nedar bé.',RP:'El cos aprèn el ritme exacte de la cursa.',MRP:'Bloc de control: la mitjana de les repeticions diu com avança el nedador.',VEL:'Velocitat pura: poques repeticions, molt descans i tècnica neta.',TEC:'Consolida la tècnica sense càrrega.',REC:'Assimilar la feina sense afegir cansament.',MIX:'Combina dos estímuls en blocs separats.'};
- const INTEN={REC:'Molt suau',AEL:'Lleugera',TEC:'Lleugera',AEM:'Mitjana',MIX:'Mitjana',AEI:'Alta',MRP:'Alta',VO2:'Molt alta',RP:'Ritme de prova',VEL:'Màxima i curta'};
+ const INTEN={REC:'Molt suau',AEL:'Lleugera',TEC:'Tècnica',AEM:'Mitjana',MIX:'Mitjana',AEI:'Alta',MRP:'Alta',VO2:'Molt alta',RP:'Ritme de prova',VEL:'Màxima i curta'};
+ // Demanda: el tipus de sessió no la decideix. Es diu per sèries i què és el més exigent; la global la valora l'entrenador.
+ const PIC=['REC','AEL','TEC','AEM','AEI','RP','VO2','VEL'],DEM={REC:'molt suau',AEL:'suau i sostinguda',TEC:'atenció i control tècnic',AEM:'mitjana',AEI:'alta',RP:'ritme de prova',VO2:'molt alta',VEL:'màxima i curta'};
+ function demanda(pr){const S=pr.map(i=>({i,z:i.z&&(!i.k||i.k==='nedar'||i.z==='TEC')?i.z:'',t:i.z&&DEM[i.z]?DEM[i.z]:'segons l’esforç que demanis'})),a=S.map(x=>PIC.indexOf(x.z)),p=PIC[Math.max(...a,-1)]||'',m=sum(pr.filter((i,k)=>a[k]===PIC.indexOf(p)),i=>i.r*i.d);
+  return{series:S,pic:p,m,t:!p?'Segons l’esforç que demanis.':PIC.indexOf(p)>2?`El més exigent: ${m.toLocaleString('ca')} m ${/^[aeiou]/i.test(ZN[p])?'d’':'de '}${ZN[p]}. Els metres suaus no fan lleugera la sessió.`:'Cap tram d’alta intensitat escrit. També compten la tècnica, la durada i el grup.'}}
  const HAB=[['Viratges',/viratge|banderes|transici|sortida de paret/i],['Sortides',/podi|sortida (i|de cursa)|sortides/i],['Subaquàtic',/subaqu|ondula|batecs|batud[ae]s? d'esquena|lliscament|fletxa/i],['Arribades',/arribada|tocar/i],['Braçada',/braçad|colze|agafada|punt mort|llarg/i],['Respiració',/respir|girar el cap/i],['Posició del cos',/posició|maluc|cos llarg|tronc/i],['Control del ritme',/rellotge|igual|parcial|mateix temps|ritme|negativa/i],['Coordinació',/coordina|frigolino|un braç|mixt/i]];
  function classifica(s){const its=s.b.flatMap(b=>b.i),m=metres(s),z={},st={},pr=s.b.filter(b=>b.p).flatMap(b=>b.i).filter(i=>i.k!=='suau'),add=(o,k,v)=>o[k]=(o[k]||0)+v;
   for(const i of its){const v=i.r*i.d;add(z,i.z&&i.k!=='suau'?i.z:i.k==='peus'?'Cames':'Suau',v);add(st,i.st,v)}
   const mrp=pr.some(i=>i.mrp),PE={VEL:4,RP:3,VO2:3,AEI:1.5,TEC:1.5,Cames:1,AEM:1,AEL:.5},sec=Object.entries(z).filter(([k,v])=>k!==s.z&&PE[k]&&v>=(k==='VEL'?75:150)).sort((a,b)=>b[1]*PE[b[0]]-a[1]*PE[a[0]])[0]?.[0]||'';
   const ps={};for(const i of pr)add(ps,i.st,i.r*i.d);const est=Object.entries(ps).sort((a,b)=>b[1]-a[1])[0]?.[0]||'Lliure',tx=its.map(i=>i.t+' '+i.nota).join(' | ');
-  return{z:mrp&&s.z!=='RP'?'MRP':s.z,tipus:s.z,mrp:mrp?1:0,sec,int:INTEN[s.z]||'',m,pm:sum(pr,i=>i.r*i.d),zones:z,estils:st,est,refs:[...new Set(pr.map(i=>i.ref).filter(Boolean))],mat:[...new Set(its.flatMap(mats))],hab:HAB.filter(([,re])=>re.test(tx)).map(x=>x[0]).concat(z.Cames?['Cames']:[]),sig:[...new Set(pr.map(i=>i.d+i.st))].sort().join()}}
+  return{z:mrp&&s.z!=='RP'?'MRP':s.z,tipus:s.z,mrp:mrp?1:0,sec,int:INTEN[s.z]||'',dem:demanda(pr),m,pm:sum(pr,i=>i.r*i.d),zones:z,estils:st,est,refs:[...new Set(pr.map(i=>i.ref).filter(Boolean))],mat:[...new Set(its.flatMap(mats))],hab:HAB.filter(([,re])=>re.test(tx)).map(x=>x[0]).concat(z.Cames?['Cames']:[]),sig:[...new Set(pr.map(i=>i.d+i.st))].sort().join()}}
  // Dies de qualitat o de recuperació: fer menys metres que els del pla és normal, i l'avís de volum ho explica.
  const MENYS={RP:.6,VEL:.6,VO2:.7,TEC:.7,REC:.35};
  // ——— Fins a quin punt encaixa amb el dia ———
