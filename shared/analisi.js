@@ -26,7 +26,7 @@
  // [apartat, què no demostra, què es pot fer si falta]
  const TXT={
   historic:['Històric','Una millor marca nova no demostra una adaptació ni diu la causa.','Encara no hi ha marques amb data d\'aquesta prova.'],
-  parcials:['Parcials','El primer parcial inclou la sortida: descriu el repartiment, però no són les mateixes condicions de nado. Els parcials diuen on, no per què.','No hi ha parcials d\'aquesta prova..'],
+  parcials:['Parcials','El primer parcial inclou la sortida: descriu el repartiment, però no són les mateixes condicions de nado. Els parcials diuen on, no per què.','No hi ha parcials d\'aquesta prova.'],
   ritme:['Evolució del ritme','Porta viratges a dins: no és velocitat de nado net.','Calen dues curses amb els mateixos parcials.'],
   fatiga:['Velocitat sota fatiga','Que caigui no diu quin sistema el limita, i no hi ha cap llindar.','No hi ha cap sèrie de velocitat amb fatiga cronometrada en aquest estil i piscina.'],
   cicle:['Freqüència i distància per cicle','Menys cicles no vol dir més eficiència.','L\'app no en desa cap mesura. Es pot comparar al moment amb l\'eina de la Metodologia: cal un tram net, sense paret, i els cicles comptats.'],
