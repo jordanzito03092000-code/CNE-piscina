@@ -2,6 +2,15 @@
 
 Els canvis que veuen els usuaris també són a `shared/novetats.js`.
 
+## En branca, sense publicar · Metodologia CNE, setena entrega
+
+Pendent de Nereu i de l'entrenador responsable. Sense canvis a Supabase, als ritmes, a les zones ni als criteris.
+
+- Unitat nova, «Competició» per a l'entrenador i «Cada prova és diferent» per a nedadors i famílies: distància, estil, repartiment de l'esforç, energia de cada prova, preparació, entre proves, individualització i anàlisi. Disset fitxes, cinc casos i vint-i-una fonts.
+- «Una prova, per dins»: tria distància i estil i diu què la decideix, on s'escapa i què preguntar després. No diu cap ritme ni afegeix cap tasca al pla.
+- Ajustos pel dictamen del LAB v2.3: a Rendiment, millor marca, diferència, tendència i canvi més gran del que balla són quatre coses separades; a Planificació, maneres d'afinar per triar, i la prioritat A, B o C només orienta; una referència de càrrega diu si és per logística o per criteri.
+- «El meu pla de cursa» per als nedadors: una idea per a cada tros. Sense temps i sense desar-ho.
+
 ## En branca, sense publicar · Metodologia CNE, sisena entrega
 
 Pendent de Nereu, de l'entrenador responsable i del professional sanitari que toqui. Sense canvis a Supabase, a «Com estàs» ni als criteris. No es recull cap dada de salut.
