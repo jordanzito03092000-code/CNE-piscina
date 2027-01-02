@@ -2,6 +2,16 @@
 
 Els canvis que veuen els usuaris també són a `shared/novetats.js`.
 
+## En branca, sense publicar · Metodologia CNE, tercera entrega
+
+Pendent de Nereu i de l'entrenador responsable. Sense canvis a Supabase, als ritmes, a les zones ni als criteris.
+
+- Unitat nova, «Biomecànica», a les dues apps: resistència, propulsió, coordinació, freqüència i distància per cicle, els quatre estils, sortida, viratge, arribada, ondulació i diferències entre nedadors. Divuit fitxes per a l'entrenador, tres nivells per als nedadors i una pàgina per a les famílies.
+- Visualitzacions noves: el forat que obre el cos, les tres maneres de frenar, la velocitat al quadrat, freqüència per distància i l'ona del tronc als peus, estirat i dret, amb cinc errors.
+- «Comptar sense enganyar-se»: dos trams comparats amb metres, segons i cicles. No desa res.
+- Textos que donaven a entendre que menys braçades és més eficiència, corregits a les propostes d'entrenament i al model tècnic.
+- Força reactiva: quatre objectius i dosi de familiarització segons el dictamen de Nereu sobre la segona entrega. Falta aplicar-ne la part de les fitxes.
+
 ## En branca, sense publicar · Metodologia CNE, segona entrega
 
 Aplica el dictamen de Nereu sobre la primera, que és conceptual i condicionat. Sense canvis a Supabase, als ritmes, a les zones ni als criteris. Res no està validat.

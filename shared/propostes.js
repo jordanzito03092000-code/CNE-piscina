@@ -39,7 +39,7 @@
   'aem-blocs':(p)=>`Base aeròbica sense perdre velocitat: cada bloc acaba amb 25 ràpids.`,
   'aem-mrp':(p)=>`Deixa una mitjana per comparar i ensenya a nedar regular.`,
   'aem-progressiva':(p)=>`Ensenya a canviar de ritme amb control.`,
-  'ael-control':(p)=>`Mateix ritme amb menys braçades, en còmode.`};
+  'ael-control':(p)=>`Mateix ritme, en còmode, comptant braçades i temps.`};
  const PERZ={RP:'Treballa el ritme de la prova.',VO2:'Treballa la potència aeròbica a alta intensitat.',AEI:'Puja el ritme que es pot aguantar.',AEM:'Fa la base aeròbica.',AEL:'Nedar còmode, per fer base i recuperar.',VEL:'Treballa la velocitat, curta i ben descansada.',TEC:'Millora el gest abans de demanar més ritme.'};
  const DUR=['Durada','Sortides','Categoria','Seguretat'];
 
