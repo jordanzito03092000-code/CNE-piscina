@@ -32,9 +32,10 @@ function nsPayload(){const today=todayISO();const rows=new Map();
  if(window.compsNedadors)for(const[k,l]of compsNedadors()){const r=rows.get(k);if(!r)continue;for(const c of l){const x=r.plan.find(p=>p.ev===c.ev);if(x){const{events,title,city,...q}=c;Object.assign(x,q)}else r.plan.push(c)}}
  const gone=new Set((typeof RD!=='undefined'&&RD.gone)||[]);
  return[...rows.values()].filter(r=>r.name&&!gone.has(r.swimmer_key))}
-// Competicions obertes i el seu programa, perquè el servidor sàpiga quines preferències són possibles. Si falla, es torna a provar a la propera.
-async function nsCalendari(){const r=CALPROVES.files(FAN_SNAPSHOT,todayISO()),sig=JSON.stringify(r);if(!r.length||nsState().cal===sig)return;
- try{const sb=await nsGet(),{error}=await sb.rpc('calendari_posa',{p_rows:r});if(!error)nsSetState({cal:sig})}catch(e){console.warn(e)}}
+// Competicions obertes i el seu programa, perquè el servidor sàpiga quines preferències són possibles. Només ho accepta de la coordinació: és el calendari oficial, no el pla del grup.
+// Hi va el dia de la lectura de la federació: una app antiga no pot tornar a posar un programa obsolet.
+async function nsCalendari(){if(PRIVAT.acces&&!PRIVAT.acces.tot)return;const r=CALPROVES.files(FAN_SNAPSHOT,todayISO()),at=calEst().consulta,sig=at+JSON.stringify(r);if(!r.length||nsState().cal===sig)return;
+ try{const sb=await nsGet(),{error}=await sb.rpc('calendari_posa',{p_at:at,p_rows:r});if(!error||error.message==='NOMES_COORDINADOR')nsSetState({cal:sig})}catch(e){console.warn(e)}}
 async function nsSync(force){const st=nsState();if(!st.on||!BOVEDA.obert())return;if(force)NUVOL.tot();const btn=document.getElementById('nsNow'),msg=document.getElementById('nsMsg');if(force&&btn){btn.disabled=true;btn.textContent='Enviant…'}
  // Primer es baixa el que han canviat els altres: un mòbil que ha estat dies apagat no pot tornar a publicar proves o marques antigues.
  if(NUVOL.estat!=='ok'&&NUVOL.estat!=='local'){await NUVOL.sincronitza();if(NUVOL.estat!=='ok'&&NUVOL.estat!=='local'){if(force)nsPaint('No s’ha pogut enviar. Revisa la connexió i torna-ho a provar.',true);else if(navigator.onLine)nsSoon();return}}

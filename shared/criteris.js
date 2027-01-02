@@ -26,7 +26,6 @@
   // `pura`: per sobre d'aquests metres cal revisar l'objectiu abans de dir-ne velocitat pura. `llarg`: si l'entrenador ho confirma, en proporció al temps nedat.
   'sessio.velocitat':{n:'Descans a la paret en velocitat pura, segons els metres al màxim',v:{trams:[[15,30,60],[25,60,180],[50,120,300]],pura:50,llarg:[4,14]},font:'criteri operatiu del CNE',nereu:'v1.1, dictamen i fonts del 28/12/2026',entrenador:'2026-12-28',cient:['toubekis2005','toubekis2011','maglischo2012']},
   'velocitat.fatiga':{n:'Repeticions mínimes per descriure la caiguda en velocitat sota fatiga',v:{reps:3},font:'proposta de l’app. No hi ha cap llindar de caiguda: falten dades del club'},
-  'sessio.partida':{n:'Metres intensos per sessió: números de partida per omplir les referències d’un grup. No limiten res si l’entrenador no els agafa (0 = cap número)',v:{RP:[0,0,500,800,1000,1000],VO2:[0,0,0,900,1200,1200],VEL:[250,300,400,500,500,500],AEI:[0,0,900,1500,2000,2000]},font:'proposta de l’app'},
   'sessio.carrils':{n:'Diferència de ritme màxima dins d’un carril',v:1.07,font:'proposta de l’app'},
   // Segons. inici: abans de començar. blocs: canvi de bloc. explica: cada sèrie principal, per categoria. entre: entre nedadors d'un carril; un: quan surten d'un en un. carrer: nedadors per carril si no se sap. nivell: només multiplica temps estimats.
   'sessio.temps':{n:'Temps que no és nedar (explicacions, canvis i sortides) i ajust dels temps estimats segons el domini del grup',v:{inici:60,blocs:30,explica:[60,60,45,30,30,30],entre:5,un:10,carrer:6,nivell:{solt:.9,mig:1,apren:1.2}},font:'proposta de l’app. Nereu l’accepta com a referència inicial editable (2/1/2027), no com a criteri validat: falta contrastar-la amb sessions reals del club'},
@@ -52,8 +51,7 @@
   'comp.cami':{n:'Fins on es mira una mínima per proposar una prova',v:1.06,font:'proposta de l’app'},
   'comp.proves':{n:'Proves per nedador si la normativa no posa límit',v:3,font:'proposta de l’app'},
   // ——— Seguiment ———
-  'marques.curses':{n:'Curses de la mateixa prova i piscina que calen per descriure la direcció de les últimes (no és cap tendència consolidada), i per mostrar-ne la dispersió (exploratori)',v:{direccio:3,dispersio:8},font:'proposta de l’app'},
-  'nereu.lectura':{n:'Quan Nereu parla de caiguda al final o de sortida massa ràpida',v:{caiguda:.04,sortida:.88},font:'proposta de l’app'}};
+  'marques.curses':{n:'Curses de la mateixa prova i piscina que calen per descriure la direcció de les últimes (no és cap tendència consolidada), i per mostrar-ne la dispersió (exploratori)',v:{direccio:3,dispersio:8},font:'proposta de l’app'}};
  // Com es registra i es compara el que s'ha nedat. No són llindars: són regles de qualitat de les dades. `nereu` i `entrenador` volen dir el mateix que a dalt.
  const REGISTRE={nereu:'vistiplau del 29/12/2026',entrenador:'2026-12-29',l:[
   'L’execució té tres dimensions independents. Estructura: contínua o fraccionada; surt de les repeticions i no es pregunta, i només es marca si hi ha parades dins de la repetició. Distribució del ritme: constant, progressiva, regressiva o variable. Consigna: ritme prescrit, esforç màxim o lliure; la prevista surt de la zona.',
@@ -84,8 +82,8 @@
   {n:'Propostes de reajustament',t:'Han de dir els fets i d’on surten, l’objectiu afectat, la interpretació, el que falta, l’alternativa si es justifica, les conseqüències i els límits. Decideix l’entrenador. Si falten dades, no són compatibles o no hi ha criteri aprovat, no es proposa res. Cap compensació automàtica de volum ni diagnòstic de fatiga.'}],
  fonts:['ravé-2021','bergeron-2015']};
  // Quins criteris hi ha darrere de cada recomanació que surt a la pantalla.
- const US={sessio:['zones.factors','zones.curtes','sessio.metres_minut','sessio.temps','sessio.recuperacio','sessio.velocitat','velocitat.fatiga','sessio.partida','sessio.carrils','sessio.prova'],pla:['pla.progressio','pla.zones','pla.duresa','pla.cicles'],
-  tests:['tests.marge','tests.repeticio','tests.cicle','tests.sortides'],proves:['comp.aprop','comp.cami','comp.proves'],nereu:['marques.curses','nereu.lectura','sessio.prova']};
+ const US={sessio:['zones.factors','zones.curtes','sessio.metres_minut','sessio.temps','sessio.recuperacio','sessio.velocitat','velocitat.fatiga','sessio.carrils','sessio.prova'],pla:['pla.progressio','pla.zones','pla.duresa','pla.cicles'],
+  tests:['tests.marge','tests.repeticio','tests.cicle','tests.sortides'],proves:['comp.aprop','comp.cami','comp.proves'],nereu:['marques.curses','sessio.prova']};
  const fixa=o=>{if(o&&typeof o==='object'){Object.values(o).forEach(fixa);Object.freeze(o)}return o};fixa(L);fixa(US);fixa(REGISTRE);fixa(PLANIFICACIO);fixa(FONTS);
  const cal=id=>{if(!Object.hasOwn(L,id))throw new Error('criteri desconegut: '+id);return L[id]};
  const v=id=>cal(id).v;
