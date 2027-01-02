@@ -2,6 +2,16 @@
 
 Els canvis que veuen els usuaris també són a `shared/novetats.js`.
 
+## En branca, sense publicar · El fil de la temporada (`direccio-esportiva`)
+
+Primera peça del sistema de direcció esportiva. Només CNE Piscina. Sense canvis a Supabase, als ritmes, a les zones, a les càrregues ni als criteris. Pendent de Nereu i de l'entrenador responsable.
+
+- Temporada, macrocicle, cicle i setmana tenen objectiu, capacitats, estímuls que es mantenen, tècnica, físic, preparació mental, competicions, indicador i revisió. El que es deixa buit ve del nivell de dalt.
+- «Què busquem»: a quins dies de la setmana surt cada capacitat. Compta les zones i el text de les sèries, i no en treu cap conclusió.
+- «Per què avui»: nou respostes per sessió. Cada una diu d'on surt, i el que falta es diu. Porten a la fitxa de Metodologia CNE.
+- Registre de decisions: què deia abans, què diu ara i per què. Només creix.
+- Plantejament de la temporada, amb el motiu. Cap model és el recomanat i cap càrrega no en depèn.
+
 ## En branca, sense publicar · Metodologia CNE, quarta entrega
 
 Aplica el dictamen de Nereu sobre la tercera, que és favorable amb correccions i no autoritza el desplegament. Sense canvis a Supabase, als ritmes, a les zones ni als criteris.

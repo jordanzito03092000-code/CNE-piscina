@@ -105,6 +105,17 @@ L'**executat** no entra mai a l'ordre: amb 3 repeticions en 6 setmanes i totes l
 - `shared/transfer-sec.js`: de cada capacitat, quina variable es podria mirar a l'aigua, amb quina prova i amb quins límits. Cap està connectada a dades reals ni en treu conclusions.
 - No desa res, no crida Supabase i no toca el pla. La taula `exercises` ja no es fa servir.
 
+### El fil de la temporada
+
+`shared/direccio.js` (càlculs) i `direccio.js` (pantalla). Lliga els nivells del pla, la sessió i Metodologia CNE.
+
+- Es desa dins del pla del grup: `marc.t` (temporada), `marc.m[índex]` (macrocicle), `m[].marc` (cicle; l'objectiu continua a `goal`), `marc.s[dilluns]` (setmana) i `dec` (decisions, que només creix). No cal cap taula nova. `test-direccio` comprova que una temporada plena cap a la fila.
+- `vigent` calcula què val per a una setmana: mana el nivell més concret. No es copia mai res avall, i per això un canvi a dalt es veu de seguida a baix.
+- `CAP`, `FIS` i `HAB` lliguen cada objectiu amb fitxes de Metodologia CNE, per identificador. Si se'n canvia un, `test-direccio` falla.
+- `perque` respon les nou preguntes. Cada frase porta l'origen: sessió, pla, comptat, motiu de la proposta, Acadèmia, orientació per validar o falta.
+- El motiu d'una sessió és a `days[dia].jor[n].pq`. Res d'això no va a CNE Nedadors ni a Nereu.
+- No canvia cap càrrega, no crea cap sessió i no fa dependre res del model de periodització.
+
 ### Condicions de cada sèrie
 
 `shared/condicions.js`. Per a cada camp mana el que s'ha registrat a la piscina, després el que s'ha registrat a la planificació i, si no hi ha res, el que diu el text, sempre marcat com a «del text». Confirmar copia el previst i no omple el que faltava. A la biblioteca viatgen dins de la línia: `8x100 AEM crol {material: aletes + tub; sortida: podi; ritme: constant; consigna: màxim}`. Un valor que no s'entén queda sense registrar. Només es confirma quan la sèrie ja s'ha fet, cronometrada o no.

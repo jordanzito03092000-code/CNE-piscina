@@ -40,6 +40,17 @@ Coneixement aplicable, amb el mateix contingut per a entrenadors, nedadors i fam
 - [ ] Unitats següents, en aquest ordre: salut i anàlisi del rendiment
 - [ ] El club ha de dir qui és el referent de protecció dels menors, el circuit i la confidencialitat
 
+## 2c. Direcció esportiva
+
+Una peça cada vegada, amb el vistiplau de Nereu i de l'entrenador responsable abans de passar a la següent.
+
+- [x] Fil de la temporada, «Per què avui» i registre de decisions. En branca, sense publicar
+- [ ] Prioritat A, B o C per nedador i competició, amb les seves proves i el que en depèn
+- [ ] Propostes diàries que llegeixin el fil: aigua, físic i combinat, i contrast de cada proposta amb els objectius
+- [ ] Previst, proposta, confirmat, fet, resposta i ajust, amb els dies futurs que un canvi pot afectar
+- [ ] Acadèmia amb un sol índex: cerca, relacions entre fitxes i les àrees que falten
+- [ ] Nereu contrasta el fil amb el que hi ha posat, sense dades personals **(cal aprovació)**
+
 ## 3. Unir la feina i el rendiment
 
 - Validació amb dades reals: relacionar prescrit, executat, descans, condicions i calibratge (vegeu «Dades per validar els criteris» a [ARCHITECTURE.md](ARCHITECTURE.md)). Cap llindar fisiològic nou sense contrast previ amb Nereu.
