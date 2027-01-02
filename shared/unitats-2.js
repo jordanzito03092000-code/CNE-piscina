@@ -22,7 +22,7 @@
  // ——— Detectiu ——— Un problema, una pista i dues coses per provar. Cap de les dues no és «la bona»: es prova i es mira.
  const DETECTIU={1:[
   ['M\'enfonso de cames','On mires quan nedes?',['Mira el fons amb el coll relaxat.','Fes escuma petita amb els peus, sense parar.'],'Notes els peus a prop de l\'aire.'],
-  ['La fletxa se\'m trenca','Les mans estan juntes abans d\'empènyer?',['Primer la fletxa, després empeny.','Posa una mà damunt de l\'altra i fes-te llarg fins on vagis còmode.'],'Notes que l\'aigua fa menys soroll i et frena menys.'],
+  ['La fletxa se\'m trenca','Quan els peus deixen la paret, ja vas llarg?',['Busca la fletxa abans que els peus deixin la paret.','Posa una mà damunt de l\'altra i fes-te llarg fins on vagis còmode.'],'Notes que l\'aigua fa menys soroll i et frena menys.'],
   ['Em falta aire','Treus l\'aire dins l\'aigua?',['Fes bombolles tota l\'estona que tens la cara a dins.','Gira amb el cos, no aixequis el cap.'],'Agafes aire sense pressa. Si et mareges, para i digues-ho.']],
  2:[
   ['A mitja sèrie faig més braçades','Quan comença? A la primera o quan ja estàs cansat?',['Fes un llarg pensant a empènyer fins a la cuixa.','Surt una mica més a poc a poc i mira si aguantes el mateix nombre.'],'Les braçades del primer i de l\'últim llarg s\'assemblen, al mateix temps.'],

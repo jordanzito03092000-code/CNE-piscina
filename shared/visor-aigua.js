@@ -34,4 +34,4 @@ function clic(e){const b=e.target.closest('[data-va]');if(!b)return;const[k,v,z]
  else if(k==='mans'){b.setAttribute('aria-pressed',o);d.querySelector('.ap-col').hidden=!o;g.fasesMans(o?TECNICA.fasesMans(de(d.dataset.h)):null);rec=rec.filter(x=>x!=='mans');if(o)rec.push('mans');g.recorreguts(rec);g.capa('r',rec.length>0)}
  else if(k==='err'){g.detall(null);d.classList.remove('det');un('det',null);nocmp();cmp=o;un(k,o?b:null);tasca(o?+v:null);const pila=o&&g.compara(true,+v);if(o)amunt();d.classList.toggle('pila',!!pila);if(!o)g.mira(d.querySelector('[data-va^="ang|"][aria-pressed=true]').dataset.va.split('|')[1]);pausa(false)}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-aigua]');if(b){const[id,ex,nom,va]=b.dataset.aigua.split('|');obre(id,ex,nom,va)}});
-return{obre,motor:()=>g}})();
+return{obre,carrega,motor:()=>g}})();

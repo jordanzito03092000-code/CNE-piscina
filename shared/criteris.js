@@ -52,7 +52,7 @@
   'comp.cami':{n:'Fins on es mira una mínima per proposar una prova',v:1.06,font:'proposta de l’app'},
   'comp.proves':{n:'Proves per nedador si la normativa no posa límit',v:3,font:'proposta de l’app'},
   // ——— Seguiment ———
-  'marques.curses':{n:'Curses de la mateixa prova i piscina que calen per descriure la direcció de les últimes (no és cap tendència consolidada), i per mostrar-ne la dispersió (exploratori)',v:{direccio:3,dispersio:8},font:'proposta de l’app'},
+  'marques.curses':{n:'Curses de la mateixa prova i piscina que calen per descriure la seqüència de les últimes (no és cap tendència consolidada), i per mostrar-ne la dispersió (exploratori)',v:{direccio:3,dispersio:8},font:'proposta de l’app'},
   'nereu.lectura':{n:'Quan Nereu parla de caiguda al final o de sortida massa ràpida',v:{caiguda:.04,sortida:.88},font:'proposta de l’app'}};
  // Com es registra i es compara el que s'ha nedat. No són llindars: són regles de qualitat de les dades. `nereu` i `entrenador` volen dir el mateix que a dalt.
  const REGISTRE={nereu:'vistiplau del 29/12/2026',entrenador:'2026-12-29',l:[

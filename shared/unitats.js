@@ -124,7 +124,7 @@
  // Les tres maneres de fer el mateix esquat, per entendre què canvia. Sense pes i sense quantitats.
  const MANERES=[['poc','A poc a poc','Aprens el gest. Tens temps de notar els genolls, l\'esquena i els peus.','Control i tècnica'],['rapid','Pujant de pressa','Entrenes a fer força ràpid. Només té sentit si estàs descansat i el gest ja surt bé.','Rapidesa'],['moltes','Moltes i amb poc descans','Entrenes a aguantar. Quan el gest es desmunta, s\'ha acabat.','Resistència de força']];
  // El pla de la cursa. Una consigna tècnica i una acció que depèn d'un mateix. No es desa.
- const PLA={cons:{1:['Fletxa alineada','Cap quiet','Peus que fan escuma'],2:['Llarg i fort','Fletxa abans d\'empènyer','Surto de la paret i ondulo','El maluc gira'],3:['Agafo aigua lluny','Empeny fins al final','Primers 50, lleugers','Peus ràpids a l\'últim 25']},
+ const PLA={cons:{1:['Fletxa alineada','Cap tranquil','Peus que fan escuma'],2:['Llarg i fort','Fletxa abans d\'empènyer','Surto de la paret i ondulo','El maluc gira'],3:['Agafo aigua lluny','Empeny fins al final','Primers 50, lleugers','Peus ràpids a l\'últim 25']},
   acc:{1:['Respiro tranquil darrere el poiet','Somric i saludo el company','Escolto el xiulet'],2:['Trec l\'aire a poc a poc abans de pujar','Moc els braços com he practicat','Em dic la paraula i pujo'],3:['Repasso la cursa amb els ulls tancats','Faig la mateixa activació que als tests','Miro el meu carril, no els altres']},
   tres:['Què he fet bé?','Què he après?','Què puc millorar al pròxim entrenament?'],nota:'No es desa enlloc. Si el vols recordar, apunta\'l en un paper.'};
  // ——— Famílies ———

@@ -2,6 +2,20 @@
 
 Els canvis que veuen els usuaris també són a `shared/novetats.js`.
 
+## En branca, sense publicar · Metodologies 13 i 15, i dictamen del 2 de gener a les 13:55 (`metodologia-13-15`)
+
+Surt de `direccio-esportiva` amb `metodologia-dictamen-567` a dins. Sense canvis a Supabase ni als identificadors. Res no queda validat.
+
+- Laboratori de vídeo (`video-lab.js`): imatge a imatge, dos vídeos des del mateix moment, un vídeo i el model en 3D al mateix pas, moments, temps, punts, angles i recorreguts marcats a mà. El vídeo no surt del mòbil i no es desa. Ara, només amb la mostra dibuixada o amb adults voluntaris.
+- Metodologia 13, «Vídeo i tecnologia»: nou fitxes, part de nedadors i de famílies.
+- Metodologia 15, «Acadèmia d'entrenadors»: nou unitats amb les mateixes sis preguntes. Porta a les fitxes que ja hi havia. Les famílies troben les lectures per moments.
+- Laboratori de transferència en vuit passos, del que es veu a la decisió de l'entrenador. Es pot copiar la tasca, sense quantitats, per enganxar-la a una sessió.
+- Dibuixos (`dibuixos.js`): tres patrons de coordinació a crol, i el camí del peu, la força i la reacció a l'ondulació, estirat i dret.
+- Estils: fora angles, seqüències i moments obligatoris. Arribades i canvis d'estil segons el reglament del novembre del 2026.
+- Protocols: cada intent és comparable, vàlid però no comparable, o no vàlid.
+- Cada enllaç entre fitxes diu per què hi és.
+- Salut: descans dels pediatres, rescat i coll corregits. Preparació mental, sempre voluntària.
+
 ## En branca, sense publicar · Dictamen del CNE LAB sobre les metodologies 5, 6 i 7 (`metodologia-dictamen-567`)
 
 Mateixa branca que l'apartat següent. Sense canvis a Supabase ni als identificadors. Res no queda validat.
@@ -21,7 +35,7 @@ Mateixa branca que l'apartat següent. Sense canvis a Supabase ni als identifica
 
 Surt de `direccio-esportiva`. Sense canvis a Supabase ni als identificadors de les fitxes. Pendent de Nereu, de l'entrenador responsable i, la part de salut, dels professionals que toqui.
 
-- Mesures: quatre conceptes separats. L'app ja no diu que un canvi supera la variabilitat del nedador. Ensenya les marques, la direcció de les tres últimes i, amb vuit, la dispersió, sense classificar ningú. També a les respostes de Nereu. `shared/diferencia.js`.
+- Mesures: quatre conceptes separats. L'app ja no diu que un canvi supera la variabilitat del nedador. Ensenya les marques, la seqüència de les tres últimes i, amb vuit, la dispersió, sense classificar ningú. També a les respostes de Nereu. `shared/diferencia.js`.
 - Set protocols amb variable, prerequisits, condicions, mètode, invalidació, repeticions, lectura i decisió. Quatre porten als tests que l'app ja tenia i els altres tres són nous, pendents de provar a la piscina.
 - Cada enllaç entre fitxes diu quina mena de relació és, i els delicats porten un matís. Cap no és causal.
 - Parcials, transferència del sec a l'aigua, velocitat crítica, sortides i viratges, corregits.

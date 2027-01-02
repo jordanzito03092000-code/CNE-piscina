@@ -23,9 +23,9 @@
  });
  // ——— La cursa a trossos ——— [id, nom, què hi passa, què hi pots mirar, pregunta]
  const TROSSOS=[
-  ['sortida','Sortida','Del bloc fins que comences a nedar.','Mans, cap i peus entren pel mateix lloc?','He sortit ja nedant o he parat abans?'],
+  ['sortida','Sortida','Del bloc fins que comences a nedar.','He entrat net, mans primer?','He sortit ja nedant o he parat abans?'],
   ['nedar','Nedar','La part de sempre: braços, cames i respirar.','Les teves braçades del final s\'assemblen a les del principi?','On se m\'ha fet difícil mantenir-me llarg?'],
-  ['viratge','Viratge','Arribar a la paret, girar i sortir-ne.','Has arribat sense frenar i has sortit en fletxa?','Quin dels viratges m\'ha sortit millor? Per què?'],
+  ['viratge','Viratge','Arribar a la paret, girar i sortir-ne.','Has ajustat l\'arribada i has sortit en fletxa?','Quin dels viratges m\'ha sortit millor? Per què?'],
   ['arribada','Arribada','Els últims metres, fins a tocar.','Has nedat fins a la paret o has parat una mica abans?','He mantingut el que feia fins a tocar?']];
  // Dues curses inventades de 100 metres, en piscina de 25, amb el mateix temps final. Parcials de 25, en segons.
  const CURSES=[['a','Cursa A',[14.4,16.2,17.1,17.5],'Surt molt ràpida i cada tros li costa més.'],['b','Cursa B',[15.1,16.5,16.9,16.7],'Surt una mica més tranquil·la i l\'últim tros encara el manté.']];

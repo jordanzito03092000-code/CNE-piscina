@@ -1,5 +1,5 @@
 // Com es llegeixen els temps d'una prova (dictàmens de Nereu del 2/1/2027: LAB v2.3 i v2.4). Coses diferents que no s'han de barrejar:
-//  1. millor marca registrada   2. diferència amb la marca anterior   3. direcció de les tres últimes   4. dispersió de les marques observades.
+//  1. millor marca registrada   2. diferència amb la marca anterior   3. seqüència de les tres últimes   4. dispersió de les marques observades.
 // Cap no demostra una adaptació. No es classifica el nedador (estable, en progressió, en regressió), no es preveu la marca següent
 // i no es diu si un canvi supera la seva variabilitat: vuit marques al llarg de mesos no són l'error de mesura, i durant el creixement encara menys.
 (function(root){
@@ -16,7 +16,7 @@
   return o}
  const n1=v=>(Math.round(Math.abs(v)*1000)/10).toFixed(1).replace('.',',')+' %',s2=v=>Math.abs(v).toFixed(2).replace('.',',')+' s',igual=s=>Math.abs(s)<.005;
  const TXT={
-  ultimes:x=>x.dir?`en les últimes tres curses comparables s’observen temps progressivament més ${x.dir<0?'baixos':'alts'} (${s2(x.s)}, ${n1(x.p)})`:'en les últimes tres curses comparables els temps no van en una sola direcció',
+  ultimes:x=>x.dir?`en les últimes tres curses comparables s’observen temps progressivament més ${x.dir<0?'baixos':'alts'} (${s2(x.s)}, ${n1(x.p)})`:'en les últimes tres curses comparables els temps pugen i baixen',
   anterior:x=>igual(x.s)?'la mateixa marca que l’anterior':`${s2(x.s)} més ${x.s<0?'ràpida':'lenta'} que l’anterior (${n1(x.p)})`,
   dispersio:x=>`Entre la més ràpida i la més lenta de ${x.n} curses hi ha ${s2(x.max-x.min)}. Descriu les marques observades: no és l’error de mesura ni diu si l’últim canvi surt del que és normal en ell`,
   poques:'Encara no hi ha prou informació per establir si reflecteixen una adaptació sostinguda',

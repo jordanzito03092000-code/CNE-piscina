@@ -50,7 +50,7 @@ function parella(id){const p=D.parelles.find(x=>x.id===id),f=per(p.sec);torna=()
 // Les unitats de la metodologia: el mateix contingut que veu l'entrenador a CNE Piscina, al nivell de cadascú.
 function unitat(id,k){if(k)niv=k;if(petits&&niv==='3')niv='2';torna=()=>unitat(id);pagina(esc(UNITATS.NED.find(u=>u.id===id).t),`<div class="ap-nv" role="group" aria-label="Com ho vols mirar">${UNITATS.NIVELLS.filter(([k])=>!petits||k!=='3').map(([k,t])=>`<button data-ap="univ|${id}|${k}" aria-pressed="${niv===k}">${t}</button>`).join('')}</div>${UnitatsVisor.nedador(id,+niv)}`)}
 const famUni=id=>pagina(esc(UNITATS.FAM.find(u=>u.id===id).t),UnitatsVisor.familia(id),'<button class="gris" data-ap="fam">Enrere</button>');
-const familia=()=>pagina('Per a la família',`<div class="ap-l">${UNITATS.FAM.map(u=>`<button class="ap-t" data-ap="famu|${u.id}"><b>${esc(u.t)}</b></button>`).join('')}</div>`+D.familia.map(([t,l])=>`<section><h3>${esc(t)}</h3>${llis(l)}</section>`).join('')+semafor());
+const familia=()=>pagina('Per a la família',`${UnitatsVisor.moments((i,t)=>`<button type="button" data-ap="famu|${i}">${t}</button>`)}<h2>Tots els temes</h2><div class="ap-l">${UNITATS.FAM.map(u=>`<button class="ap-t" data-ap="famu|${u.id}"><b>${esc(u.t)}</b></button>`).join('')}</div>`+D.familia.map(([t,l])=>`<section><h3>${esc(t)}</h3>${llis(l)}</section>`).join('')+semafor());
 // ——— Escoltar: llegeix en veu alta el text de la pàgina, amb la veu catalana del mateix mòbil. No grava ni envia res. ———
 const calla=()=>{try{speechSynthesis.cancel()}catch{}const b=$('.veu');if(b)b.setAttribute('aria-pressed','false')};
 function llegeix(b){if(b.getAttribute('aria-pressed')==='true')return calla();const v=speechSynthesis.getVoices().find(v=>/^ca\b/i.test(v.lang));

@@ -51,7 +51,7 @@
    ['El braç torna per fora de l\'aigua, sense creuar el mig en entrar.','Creuar pot desviar el cos.','F',['manual:taula 8']],
    ['La batuda surt del maluc i té un ritme seguit.','Equilibra el cos i acompanya el gir.','F',['manual:taula 8']],
    ['Dues, quatre i sis batudes per cicle són patrons possibles.','Cap no és un error, i la distància no en tria cap per si sola. Depèn del nedador.','R',['batudes11']]],
-  v:['Quan puja la velocitat, l\'espera entre braços s\'escurça i el gir baixa. No tothom arriba a superposar les empentes.','R',['seifert07','gonjo']],
+  v:['Quan puja la velocitat, l\'espera entre braços sol escurçar-se. En un estudi amb deu nois el gir baixava, però no és cap norma. No tothom arriba a superposar les empentes.','R',['seifert07','gonjo']],
   f:['A ritme més tranquil hi ha una mica més d\'espera davant i més gir. El nombre de batudes no es dedueix de la distància.','R',['seifert07','gonjo','batudes11']],
   mus:[
    ['Dorsal ample i pectoral','estiren i empenyen el braç enrere','I',['muscrol23']],
@@ -67,14 +67,14 @@
    ['Respiració','De cara: gira el cap o l\'aixeca?','C',[]]],
   mod:'Sis batudes i una petita espera davant: un ritme mitjà. Hi ha també la variant de dues. Les espatlles giren uns 38 graus i el maluc uns 29, al dibuix.'},
  esquena:{ang:['dreta','cara'],
-  clau:'Cap quiet, maluc amunt i el cos que gira.',
+  clau:'Cap estable, maluc amunt i el cos que gira.',
   p:[
-   ['El cap quiet és una bona referència mentre el cos gira.','Ajuda a ordenar el moviment. Que el cap es mogui una mica no vol dir que el cos faci ziga-zaga.','C',[]],
+   ['El cap estable és una bona consigna mentre el cos gira.','Ajuda a ordenar el moviment. Que el cap es mogui una mica no vol dir que el cos faci ziga-zaga.','C',[]],
    ['El tronc gira a cada braçada.','Posa la mà a prou fondària per agafar aigua i deixa sortir l\'altra espatlla.','I',['gonjo']],
    ['El colze es doblega i la mà empeny cap als peus.','Amb el braç recte, és més fàcil empènyer cap als costats i avall. No és l\'únic que compta.','F',['manual:taula 9','ma17']],
    ['Els braços van oposats, però no cal que s\'encadenin sense cap espera.','En 114 nedadors d\'11 a 13 anys hi havia una petita espera entre l\'empenta d\'un braç i la de l\'altre.','R',['esq13']],
    ['La batuda surt del maluc i no s\'atura.','Ajuda a tenir el maluc a prop de la superfície i equilibra el gir.','F',['manual:taula 9']]],
-  v:['En anar més de pressa, el gir es manté força igual.','R',['gonjo']],
+  v:['En un estudi amb deu nois, el gir es mantenia força igual. No és cap norma.','R',['gonjo']],
   f:['S\'hi acostumen a veure braçades més llargues. La batuda depèn de cada nedador.','I',[]],
   mus:[
    ['Dorsal ample i pectoral','estiren el braç cap als peus','I',[]],
@@ -153,7 +153,7 @@
    ['Quàdriceps i isquiotibials','passen l\'ona a les cames','I',['musond20']]],
   ctrl:[
    ['Primera batuda','De costat: és a prop de l\'entrada de les mans? No s\'espera una coincidència exacta.','F',['manual:taula 11','papa17']],
-   ['Maluc','De costat: puja quan baixa el pit?','F',['manual:taula 11']],
+   ['Maluc','De costat: es mou coordinat amb el pit?','F',['manual:taula 11']],
    ['Respiració','De costat: la barbeta va endavant o amunt?','F',['manual:taula 11']],
    ['Batudes per cicle','Es veuen totes dues?','F',['manual:taula 11']]],
   mod:'Respira a cada cicle, a un ritme mitjà.'},
@@ -193,11 +193,11 @@
    ['Primera braçada','S\'atura el cos o continua?','I',[]]],
   mod:'L\'última ondulació i la primera braçada s\'encavalquen: el cos no s\'atura entremig.'},
  sortida:{ang:['dreta','diagonal'],
-  clau:'Empeny fort i entra per un sol lloc.',
+  clau:'Empeny fort i entra net.',
   'clauF':['manual:taula 12'],
   p:[
    ['Empenyen les cames i els braços acompanyen.','Els nedadors experts feien més impuls cap endavant que els altres.','R',['sortida14']],
-   ['El cos s\'allarga a l\'aire.','Així pot entrar tot per un sol lloc.','F',['manual:taula 12']],
+   ['El cos s\'allarga a l\'aire.','Així mans, cap i maluc poden entrar per una zona semblant. És una referència visual.','F',['manual:taula 12']],
    ['Mans, cap i maluc entren seguits.','Una entrada neta perd menys velocitat.','F',['manual:taula 12']],
    ['No hi ha una única entrada millor.','Les més planes i les més verticals tenen avantatges diferents.','R',['sortida14']],
    ['El que passa sota l\'aigua compta molt.','És on hi ha més diferència entre sortides. Amb joves s\'entrena sempre amb l\'entrenador i mai com un repte d\'aguantar.','R',['sortida14']]],
@@ -207,7 +207,7 @@
    ['Tronc i omòplat','fan la fletxa','I',[]]],
   ctrl:[
    ['Temps fins a un tram igual per a tothom','Sempre la mateixa distància i la mateixa manera de cronometrar.','I',['sortida14']],
-   ['Entrada','De costat: un forat o una panxada?','F',['manual:taula 12']]],
+   ['Entrada','De costat: entra net o pla?','F',['manual:taula 12']]],
   mod:'Un peu enrere. Amb els dos peus davant també és correcte. Les set parts van seguides i la fondària és del dibuix, no un objectiu.'},
  'sortida-esquena':{ang:['dreta','diagonal'],
   clau:'Empeny enrere, fes l\'arc i entren les mans.',
