@@ -160,9 +160,12 @@ window.sesPosades=(p,d)=>Object.entries(p.days[d]?.ses||{});
 // ——— Preparar la setmana: una proposta per a cada dia i categoria que falta. No es desa res fins que l'entrenador ho confirma. ———
 // Cada dia té en compte els que ja s'han proposat abans, com si fossin posats: mateixos criteris que en fer-ho d'un en un.
 // Els entrenaments nous «per validar» no hi entren: aquests els valida l'entrenador d'un en un.
-function calculaPrep(m){const p=m.p,dies=p.days,vell=P,L=[];P=null;p.days={...dies};
+// Si es canvia una proposta, les següents es tornen a calcular amb el que ha triat l'entrenador. Les que ha tocat ell no canvien: només se'n refan els avisos.
+function calculaPrep(m,ant,fins=-1){const p=m.p,dies=p.days,vell=P,L=[];P=null;p.days={...dies};
  try{for(const x of m.dies(m.i)){if(x.d<m.avui||x.off||m.F[x.d]||sesNom(p,x)==='FISIC')continue;for(const g of Q.focusSetmana(m,m.i).W[x.d]||[]){if(posada(p,x.d,g.id))continue;
-   const c=context(m,x,g),l=propostes(m,x,g,c).l.filter(q=>orig(q.o)[1]!=='pv').sort((a,b)=>a.v.some(v=>!v.ok)-b.v.some(v=>!v.ok)),it={d:x.d,id:g.id,cat:g.cat,f:g.o?.f?.nom||'',n:0,si:l.length>0,l,min:x.min};L.push(it);
+   const c=context(m,x,g),i=ant?ant.findIndex(q=>q.d===x.d&&q.id===g.id):-1,q=ant?.[i];
+   if(q&&(q.toc||i<=fins)){const e=q.l[q.n];if(e&&i>fins)e.v=X.comprova(e.s,{...c,z:e.s.z},e.G);L.push(q);if(e&&q.si)p.days[x.d]={...p.days[x.d],ses:{...p.days[x.d]?.ses,[g.id]:e.s}};continue}
+   const l=propostes(m,x,g,c).l.filter(q=>orig(q.o)[1]!=='pv').sort((a,b)=>a.v.some(v=>!v.ok)-b.v.some(v=>!v.ok)),it={d:x.d,id:g.id,cat:g.cat,f:g.o?.f?.nom||'',n:0,si:l.length>0,l,min:x.min};L.push(it);
    if(l[0])p.days[x.d]={...p.days[x.d],ses:{...p.days[x.d]?.ses,[g.id]:l[0].s}}}}}
  finally{p.days=dies;P=vell}
  return L}
@@ -174,7 +177,8 @@ window.sesPrepara=m=>{const n=Pr.L.filter(q=>q.si).length;let d='';return`<secti
   return h+(e?`<div class="pr-i${q.si?'':' no'}"><button type="button" class="ghost pr-c" role="checkbox" aria-checked="${q.si}" data-ses="prs|${i}" aria-label="${esc(q.cat)}, ${esc(e.s.n)}">${q.si?'✓':''}</button><details><summary><small>${nom}</small><strong>${esc(e.s.n)}</strong><span class="ses-l">${esc(curtP(e.s))}</span><small>${Q.met(X.metres(e.s))} · ${mins(e.G.dur)} de ${q.min}</small></summary>${cos(e.s,e.G,false,false)}<p class="ses-w">${esc(e.s.why)}</p></details>${q.l.length>1?`<button type="button" class="ghost pr-a" data-ses="pra|${i}" aria-label="Una altra proposta per a ${esc(q.cat)}">Un altre</button>`:''}${e.v.some(v=>!v.ok)?`<div class="pr-v">${avisos(e.v)}</div>`:''}</div>`:`<div class="pr-i no"><p class="muted small" style="margin:0;grid-column:1/-1">${nom}. Cap proposta que hi encaixi: <a href="${Q.href('dia',q.d)}">tria’l tu</a>.</p></div>`)}).join('')}
  <button type="button" class="as-w" data-ses="prd|"${n?'':' disabled'}>${n===1?'Posa l’entrenament':`Posa els ${n} entrenaments`}</button><button type="button" class="ghost as-w" style="margin-top:10px" data-ses="prx|">Deixa-ho estar</button></section>`};
 function fesPrep(k,v){if(!Pr)return;const q=Pr.L[+v];
- if(k==='prs')q.si=!q.si;else if(k==='pra'){q.n=(q.n+1)%q.l.length;q.si=true}else if(k==='prx')Pr=null;
+ if(k==='prs'||k==='pra'){if(k==='prs')q.si=!q.si;else{q.n=(q.n+1)%q.l.length;q.si=true}q.toc=1;
+  const m=Q.M(),abans=Pr.L.map(q=>q.l[q.n]?.s.n);if(m){Pr.L=calculaPrep(m,Pr.L,+v);const n=Pr.L.filter((q,i)=>i>+v&&q.l[q.n]?.s.n!==abans[i]).length;if(n)toast(n===1?'1 proposta posterior recalculada':`${n} propostes posteriors recalculades`)}}else if(k==='prx')Pr=null;
  else if(k==='prd'){const L=Pr.L.filter(q=>q.si);Pr=null;let n=0;
   // Si mentrestant un altre entrenador n'ha posat algun, no es toca.
   const lliure=q=>!Q.pla(Q.G())?.days[q.d]?.ses?.[q.id],F=L.filter(lliure);n=F.length;if(!n){toast('Ja hi havia entrenament a tots aquests dies.');return Q.pinta()}

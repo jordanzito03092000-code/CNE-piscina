@@ -19,7 +19,8 @@ const PERMIS={autoritza:'Cal el permís de l\'entrenador',prescriu:'Només si te
 const etiq=f=>PERMIS[f.aut]&&!(f.grup==='club'&&f.aut==='autoritza')?PERMIS[f.aut]:f.grup==='club'?'Amb l\'entrenador al costat':'Un cop après';
 const imatges=f=>[...f.com.map((c,n)=>[`${f.id}-f${n+1}`,`${n+1}. ${c}`]),...(f.senseNo?[]:[[`${f.id}-no`,`Evita: ${f.no}`]])];
 const foto=(f,n,alt)=>`<button class="amp" data-el="${n}" aria-label="Amplia la imatge ${n<3?n+1:'de l\'error'}"><img src="${img(imatges(f)[n][0])}" alt="${esc(alt)}" loading="lazy">${ICO.lupa}</button>`;
-const signa=f=>f.dosi.startsWith('La posa')?'Sense dosi general: la decideix l\'entrenador':DOSI_SIGNADA[f.id]?'Quantitat validada per l\'entrenador':rol==='entrenador'?'Referència inicial orientativa, acceptada per Nereu. Falta la teva signatura':'Quantitat orientativa. Encara falta la validació final de l\'entrenador';
+// Una quantitat que l'entrenador no ha signat no s'ensenya al nedador ni a la família: la diu l'entrenador. Ell sí que veu la referència.
+const quant=f=>rol==='entrenador'||DOSI_SIGNADA[f.id]?f.dosi:'Te la diu l’entrenador',signa=f=>rol!=='entrenador'&&!DOSI_SIGNADA[f.id]?'Depèn de tu i del dia. Si no te l’ha dit, pregunta-l’hi abans de començar':f.dosi.startsWith('La posa')?'Sense dosi general: la decideix l\'entrenador':DOSI_SIGNADA[f.id]?'Quantitat validada per l\'entrenador':'Referència inicial orientativa, acceptada per Nereu. Falta la teva signatura. El nedador no la veu';
 // Què surt a cadascú: el repertori de l'entrenador no arriba al nedador, i als petits tampoc el que es prescriu o no és per a la seva edat.
 const veu=f=>rol==='entrenador'||(f.grup!=='club'&&(!petits||(f.petits&&f.aut!=='prescriu')));
 function condicions(f){const r=[];r.push(AVIS);
@@ -30,7 +31,7 @@ function obre(x){const f=per(x);if(!f||!veu(f))return;id=x;const i=llista.indexO
  <div class="visor"><div class="marc"><div class="demo"><img src="${img(x+'-0')}" alt="">${[0,1].map(a=>`<video data-evi="${a}" muted loop playsinline preload="auto" aria-label="Demostració de ${esc(f.nom)}, ${esc(f.angles[a].toLowerCase())}"></video>`).join('')}</div>
  <button class="gr" data-egran aria-label="Pantalla completa">${ICO.gran}</button></div>
  <div class="ctl"><div class="seg2" role="group" aria-label="Angle">${f.angles.map((t,a)=>`<button data-ea="${a}">${esc(t)}</button>`).join('')}</div><div class="seg2 rep" role="group" aria-label="Reproducció"><button class="pau" data-epau></button><button data-evel="0.5">0,5×</button><button data-evel="1">1×</button></div></div></div>
- <div class="dosi"><small>Quant</small><strong>${esc(f.dosi)}</strong>${f.det?`<span>${esc(f.det)}</span>`:''}<em>${esc(signa(f))}</em></div>
+ <div class="dosi"><small>Quant</small><strong>${esc(quant(f))}</strong>${f.det&&quant(f)===f.dosi?`<span>${esc(f.det)}</span>`:''}<em>${esc(signa(f))}</em></div>
  <p class="vis">La velocitat del vídeo és per mirar el moviment. No marca el ritme de l'exercici.</p>
  <div class="cosf"><p class="obj">${esc(f.obj)}</p>
  <h3>Com es fa</h3><ol class="passos">${f.com.map((c,n)=>`<li>${foto(f,n,'')}<div><b>${n+1}</b>${esc(c)}</div></li>`).join('')}</ol>
@@ -44,7 +45,7 @@ function obre(x){const f=per(x);if(!f||!veu(f))return;id=x;const i=llista.indexO
 function pausa(){parat=!parat;pinta2();const v=actiu();if(parat)v.pause();else mou(v)}
 function gran(s){const v=$('.visor');if(!v)return;s??=!v.classList.contains('gran');v.classList.toggle('gran',s);const b=$('[data-egran]');b.innerHTML=s?'✕':ICO.gran;b.setAttribute('aria-label',s?'Tanca la pantalla completa':'Pantalla completa')}
 function lupa(n){const f=per(id),I=imatges(f);lup=(n+I.length)%I.length;const d=$('#lupa');d.innerHTML=`<button class="tanca" data-elt aria-label="Tanca">✕</button><img src="${img(I[lup][0])}" alt="${esc(I[lup][1])}"><p>${esc(I[lup][1])}</p><div class="nav"><button data-eln="-1" aria-label="Imatge anterior">‹</button><button data-eln="1" aria-label="Imatge següent">›</button></div>`;if(!d.open)d.showModal()}
-const carta=f=>`<button class="carta" data-ex="${f.id}"><img src="${img(f.id+'-0')}" alt="" loading="lazy"><b>${esc(f.nom)}</b><span>${esc(f.dosi)}</span><em class="${f.aut&&f.grup!=='club'?'perm':''}">${esc(etiq(f))}</em></button>`;
+const carta=f=>`<button class="carta" data-ex="${f.id}"><img src="${img(f.id+'-0')}" alt="" loading="lazy"><b>${esc(f.nom)}</b><span>${esc(quant(f))}</span><em class="${f.aut&&f.grup!=='club'?'perm':''}">${esc(etiq(f))}</em></button>`;
 function cataleg(){const tots=FITXES.filter(f=>veu(f)&&(pest==='club'?f.grup==='club':f.grup!=='club')),te=TEMES.map(([k,t])=>[k,t,tots.filter(f=>f.temes.includes(k)).length]).filter(x=>x[2]);if(tema&&!te.some(x=>x[0]===tema))tema='';llista=tots.filter(f=>!tema||f.temes.includes(tema));
  const g=(t,s,l)=>l.length?`<h2>${t}</h2><p class="nota">${s}</p><div class="graella">${l.map(carta).join('')}</div>`:'';
  return `${pest==='casa'?`<p class="avis">${esc(AVIS)}</p>`:'<p class="nota dalt">Els nedadors no veuen aquest repertori. Es fa amb tu al costat.</p>'}<div class="filtres" role="group" aria-label="Objectiu"><button data-ef="" aria-pressed="${!tema}">Tots</button>${te.map(([k,t,n])=>`<button data-ef="${k}" aria-pressed="${tema===k}">${t} <i>${n}</i></button>`).join('')}</div>

@@ -285,6 +285,8 @@ function rebPla(id,plan,v){const{cos,ses}=DS.separa(plan),l=D.plans[id],meu=l?DS
 function adopta(p,ses){for(const[k,x]of Object.entries(ses)){const[d,c]=DS.parteix(k),sid=DS.idS(p.id,DS.monday(d)),s=estS(sid),ara=p.days?.[d]?.ses?.[c];if(s.fora){if(!s.h[k]){delete s.fora;delete s.res;DS.posa(p,k,x)}}else if(!ara&&!s.h[k])DS.posa(p,k,x);else if(ara&&DS.empremta(ara)!==DS.empremta(x)&&s.h[k]!==DS.empremta(x))(s.srv??={})[k]=x}}
 const anotaErr=(id,e)=>{D.err[id]={t:DS.motiu(e),at:Date.now()};console.warn('Planificació, '+id,e?.message||e)};
 let falla='';
+// Accés retirat (privat.js): fora els plans dels grups que ja no porta.
+window.planNomes=ids=>{const G=new Set([...ids,LIC]);for(const[k,p]of Object.entries(D.plans))if(p.v>0&&!G.has(k)){delete D.plans[k];delete D.err[k];for(const id of Object.keys(D.set))if(DS.llegeixId(id)?.g===k)delete D.set[id]}desa()};
 async function sincronitza(){if(typeof nsState!=='function'||!nsState().on||!BOVEDA.obert())return;if(busy){again=true;return}busy=true;let nou=false;
  try{const sb=await nsGet();const{data:{session}}=await sb.auth.getSession();if(!session)return;
   // 1. Què ha canviat: només les versions, no tots els plans cada vegada.

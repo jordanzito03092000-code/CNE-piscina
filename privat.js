@@ -20,9 +20,14 @@ const PRIVAT=(()=>{
   if(u.data.user.id!==BOVEDA.compte())return false;
   const r=await sb.from('profiles').select('role').eq('id',u.data.user.id).maybeSingle();if(r.error)throw r.error;
   if(r.data?.role!=='entrenador'){await BOVEDA.revoca();return false}BOVEDA.confirma();return true}
+ // Si a un entrenador se li treu un grup, el servidor ja no li dona res d'aquells nedadors. Aquí se'n treuen també les còpies del mòbil.
+ async function ajustaAcces(sb){const r=await sb.rpc('access_mine');if(r.error){if(r.error.code==='PGRST202')return;throw r.error}
+  const a=r.data,sig=JSON.stringify(a);if(sig===d.acc)return;
+  if(!a.tot){const n=NUVOL.nomes(a.qui);window.assistNomes?.(a.grups);window.planNomes?.(a.grups);if(n)toast(`Ja no portes ${n===1?'un nedador':n+' nedadors'}. S’han tret les seves dades d’aquest mòbil.`)}
+  if(d.acc||!a.tot)d.at={};d.acc=sig;desa()}
  // Torna 'entra' (cal el compte), 'nou' o 'igual'. Si no hi ha connexió, falla.
  async function actualitza(){
-  const sb=await client();if(!sb)return 'entra';if(!await comprovaAcces(sb))return 'entra';
+  const sb=await client();if(!sb)return 'entra';if(!await comprovaAcces(sb))return 'entra';await ajustaAcces(sb);
   const[v,p,g,q]=await Promise.all([dadesClub(sb),sb.from('event_prefs').select('swimmer_key,ev,prefs'),sb.from('goals').select('user_id,event,time'),sb.from('profiles').select('id,swimmer_id').eq('role','nedador')]);if(v.error)throw v.error;
   let nou=false;for(const x of v.data){d[x.id]=x.data;(d.at=d.at||{})[x.id]=x.updated_at;nou=true}
   if(!p.error&&JSON.stringify(p.data)!==JSON.stringify(d.prefs||[])){d.prefs=p.data;nou=true}

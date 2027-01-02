@@ -22,13 +22,13 @@
   'rp-contrast':(p)=>`Ajuda a no sortir massa ràpid: es nota la diferència entre el ritme de 50 i el del ${p}.`,
   'vo2-viratges':(p)=>`Viratges forts amb cansament i alta intensitat, com arriben al ${p}.`,
   'vo2-cinquantes':(p)=>`Molta estona a alta intensitat en repeticions curtes, sense que es trenqui la tècnica.`,
-  'vo2-cents':(p)=>`Puja la potència aeròbica, que sosté el ritme a la part central del ${p}.`,
+  'vo2-cents':(p)=>`Repeticions molt exigents, per sostenir el ritme a la part central del ${p}.`,
   'vo2-regressiva':(p)=>`Cada repetició és més ràpida: s’aprèn a pujar el ritme quan ja hi ha cansament.`,
   'aei-fraccionada':(p)=>`Puja el ritme que es pot aguantar. Partir el 200 deixa nedar-lo més ràpid que si fos seguit.`,
   'aei-negativa':(p)=>`Ensenya a acabar fort, que és el que decideix el ${p}.`,
   'aei-control':(p)=>`Puja el ritme que es pot aguantar estable, amb descans curt.`,
-  'aei-piramide':(p)=>`Resistència a prop del llindar i control del ritme en distàncies diferents.`,
-  'tec-braces':(p)=>`Menys braçades amb el mateix temps: cada braçada arriba més lluny i el ${p} costa menys.`,
+  'aei-piramide':(p)=>`Resistència a ritme exigent i control del ritme en distàncies diferents.`,
+  'tec-braces':(p)=>`Menys braçades amb el mateix temps: cada braçada arriba més lluny. Cal veure si es manté al ritme del ${p}.`,
   'tec-contrast':(p)=>`Exercici i nedar seguits, perquè el canvi tècnic passi a l’estil.`,
   'tec-transicions':(p)=>`Sortir bé de cada paret és velocitat de franc.`,
   'vel-sortides':(p)=>`La sortida i els primers 15 metres, a la velocitat de la cursa i ben descansats.`,
@@ -40,7 +40,7 @@
   'aem-mrp':(p)=>`Deixa una mitjana per comparar i ensenya a nedar regular.`,
   'aem-progressiva':(p)=>`Ensenya a canviar de ritme amb control.`,
   'ael-control':(p)=>`Mateix ritme amb menys braçades, en còmode.`};
- const PERZ={RP:'Treballa el ritme de la prova.',VO2:'Treballa la potència aeròbica a alta intensitat.',AEI:'Puja el ritme que es pot aguantar.',AEM:'Fa la base aeròbica.',AEL:'Nedar còmode, per fer base i recuperar.',VEL:'Treballa la velocitat, curta i ben descansada.',TEC:'Millora el gest abans de demanar més ritme.'};
+ const PERZ={RP:'Treballa el ritme de la prova.',VO2:'Repeticions molt exigents, a alta intensitat.',AEI:'Puja el ritme que es pot aguantar.',AEM:'Fa la base aeròbica.',AEL:'Nedar còmode, per fer base i recuperar.',VEL:'Treballa la velocitat, curta i ben descansada.',TEC:'Millora el gest abans de demanar més ritme.'};
  const DUR=['Durada','Sortides','Categoria','Seguretat'];
 
  // o: {n, prova:{d,st}, zona, aspecte, cat, nv, m, min, mat:Set, alguns:Set, lib:[sessions amb s.o={font,val,id}], gr(s), comp:{dies,t}, llavor}

@@ -40,6 +40,10 @@ const NUVOL=(()=>{
   const lid=s?.id||idNed(id);S.plan=S.plan||{};S.relayOut=S.relayOut||{};
   for(const ev of new Set([...Object.keys(S.plan),...Object.keys(d?.plan||{})])){const l=s&&d?.plan?.[ev];if(l?.length)(S.plan[ev]??={})[lid]=[...l];else if(S.plan[ev])delete S.plan[ev][lid]}
   for(const ev of new Set([...Object.keys(S.relayOut),...(d?.out||[])])){const l=new Set(S.relayOut[ev]||[]);s&&d?.out?.includes(ev)?l.add(lid):l.delete(lid);if(l.size)S.relayOut[ev]=[...l];else delete S.relayOut[ev]}}
+ // Deixa només els nedadors que aquest entrenador porta ara. Una fitxa feta a mà que encara no ha sortit mai d'aquest mòbil no es toca.
+ function nomes(qui){const Q=new Set(qui),fora=[...docs().keys()].filter(k=>k.startsWith('ned|')).map(k=>k.slice(4)).filter(k=>!Q.has(k)&&(!k.startsWith('man-')||N.base['ned|'+k]?.v>0&&!N.base['ned|'+k].no));
+  for(const k of fora){posa('ned',k,null);S.fanSeen=(S.fanSeen||[]).filter(x=>x!==k)}for(const k of Object.keys(N.base))if(k.startsWith('ned|')&&!Q.has(k.slice(4)))delete N.base[k];for(const k of fora)delete N.morts['ned|'+k];
+  N.conf=N.conf.filter(c=>c.kind!=='ned'||Q.has(c.id));N.des=null;save();desaN();return fora.length}
  const pendents=()=>{let n=Object.keys(N.morts).length;for(const[k,d]of docs())if(!mateix(k.split('|')[0],N.base[k]?.b,d))n++;return n};
  // Altres mòduls amb cua pròpia: assistència i planificació.
  const cues=()=>(window.CUES||[]);
@@ -104,5 +108,5 @@ const NUVOL=(()=>{
   addEventListener('online',()=>{intents=0;tot()});addEventListener('offline',pinta);document.addEventListener('visibilitychange',()=>{if(!document.hidden)aviat(300)});
   setTimeout(sincronitza,2000)}
  setTimeout(pinta,0);
- return{docs,pendents,totalPendents,sincronitza,tot,aviat,treu,pinta,html,reintenta:torna,lliga,get estat(){return estat}}})();
+ return{docs,nomes,pendents,totalPendents,sincronitza,tot,aviat,treu,pinta,html,reintenta:torna,lliga,get estat(){return estat}}})();
 $('#sync').onclick=()=>$('#settingsBtn').click();

@@ -11,7 +11,8 @@ Cada fase acaba amb proves i amb el vistiplau de l'entrenador responsable. No hi
 - [x] Criteris separats dels càlculs, amb estat de validació
 - [x] Fusionar a `main`
 - [x] Aplicar el SQL a producció i comprovar-ho
-- [ ] Font de Pages a «GitHub Actions», perquè una prova fallida aturi la publicació **(cal aprovació)**
+- [ ] Font de Pages a «GitHub Actions», i entorn «autoritzacio» amb l'entrenador responsable com a revisor. Fins llavors una prova fallida no atura la publicació **(cal aprovació)**
+- [ ] `nedadors/concurrencia.sql` i la branca `consolidacio-p0` **(cal aprovació)**
 - [ ] Protegir `main` **(cal aprovació)**
 - [ ] Activar la protecció de contrasenyes filtrades a Supabase, si el pla ho permet **(cal aprovació)**
 - [ ] Commits antics amb dades: resposta de GitHub Support
@@ -47,6 +48,12 @@ Condició: prou setmanes de llistes, sessions en directe i tests. Sense dades no
 - Prova de comprensió amb nedadors de diferents categories i repàs de les animacions per part de Nereu.
 - Signatura de les quantitats per l'entrenador responsable (`DOSI_SIGNADA`).
 - Rutines, tria i permís individual dins de l'app, que necessiten SQL **(cal aprovació)**.
+
+**En estudi, quan els controls crítics estiguin tancats:**
+
+1. Traspàs d'un grup entre entrenadors: objectius, treball recent i decisions pendents, amb permís limitat en el temps i sense dades de benestar. Cal una data de caducitat a `coach_access` **(SQL, cal aprovació)**.
+2. Discrepàncies en resultats oficials: el resultat original, la font, el motiu i l'històric de revisió. No se sobreescriu mai el que diu la federació.
+3. Mapa d'experiència competitiva per estil, distància i piscina: què ha nedat i què no. Sense rànquings de potencial ni recomanacions d'especialització.
 
 ## 4. Nereu amb la base de coneixement
 

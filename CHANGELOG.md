@@ -2,6 +2,22 @@
 
 Els canvis que veuen els usuaris també són a `shared/novetats.js`.
 
+## Pendent de publicar · Consolidació: dades, permisos i publicació
+
+Branca `consolidacio-p0`. **No publicada.** Necessita `nedadors/concurrencia.sql` a Supabase abans del codi (marxa enrere: `concurrencia.down.sql`, que esborra l'històric dels objectius però cap objectiu).
+
+- Objectius: confirmar un pas mentre el nedador respon des d'un altre mòbil ja no esborra la seva resposta. L'app enviava tots els passos; ara només el que s'ha tocat, i el servidor ho uneix. Cada canvi queda a un històric que ningú no pot modificar des de l'app. Una versió antiga de l'app rep un error en lloc de trepitjar dades. Ho reprodueix `scripts/e2e/concurrencia.cjs`, que falla amb el codi anterior.
+- Igual amb l'estat d'un objectiu, el nivell i les mínimes, les preferències de proves i l'esborrany de tècnica.
+- Un mòbil endarrerit baixa primer els canvis dels altres abans d'enviar res a CNE Nedadors.
+- Accés: quan a un entrenador se li treu un grup, les dades d'aquells nedadors marxen també del seu mòbil. Abans hi quedaven. Al servidor ja no les podia llegir. Permisos comprovats amb comptes ficticis a `scripts/test-concurrencia.sql`.
+- Objectius actius: es veuen tots, també a partir del tercer. El nedador se'n pot posar un en una prova que no ha nedat mai, sense cap marca inventada.
+- Preparar la setmana: si es canvia una proposta, les següents es tornen a calcular. Les que ha triat l'entrenador i els entrenaments ja posats no canvien.
+- Mínimes: cada normativa diu última consulta correcta, últim intent i resultat, versió del document i revisió humana. Un intent fallit no invalida les mínimes, però es veu.
+- Exercicis: sense la signatura de l'entrenador, el nedador hi llegeix «Te la diu l'entrenador».
+- Tests: es diu la diferència mesurada, sense «millora» ni «empitjora».
+- Textos: les zones ja no s'expliquen com a llindars fisiològics, la velocitat crítica és una estimació i menys braçades no vol dir menys energia.
+- Publicació: qualsevol branca passa les proves. A `main`, el codi no es publica amb proves fallides, amb un control crític pendent a `controls.json` o sense autorització. Cal activar-ho a la configuració de GitHub.
+
 ## 2027-01-02 · Condicions de Nereu sobre la Lliga Base
 
 Dictamen favorable amb condicions. Publicat amb l'autorització de l'entrenador responsable. Sense canvis a Supabase.

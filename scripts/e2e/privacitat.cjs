@@ -1,7 +1,7 @@
 // Privacitat de punta a punta: sense compte, sortida, canvi de compte, accés retirat, sessió caducada, grups. Nedadors inventats.
 const assert=require('assert'),{engega,mobil,chromium}=require('./servidor.cjs');
 const NOMS=['Ona Fictícia','Biel Inventat','Carla Exemple'],H='00000000-0000-0000-0000-0000000000';
-(async()=>{const srv=await engega(),b=await chromium.launch();let pas='';const ok=t=>console.log('  ✓ '+t);
+(async()=>{const srv=await engega({fins:'concurrencia'}),b=await chromium.launch();let pas='';const ok=t=>console.log('  ✓ '+t);
  try{
   await srv.usuari(H+'f1','COORD','coord@example.com','entrenador','Coordinadora');await srv.sql(`insert into public.coach_access values('${H}f1',true)`);
   await srv.usuari(H+'c2','DOS','dos@example.com','entrenador','Entrenador Dos');await srv.usuari(H+'a1','ONA','ona@example.com','nedador',NOMS[0],'ona-f');await srv.usuari(H+'b1','BIEL','biel@example.com','nedador',NOMS[1],'biel-i');
@@ -30,6 +30,12 @@ const NOMS=['Ona Fictícia','Biel Inventat','Carla Exemple'],H='00000000-0000-00
   await entra(p,'dos@example.com');net(await text(p),'entrenador sense grup');
   await srv.sql(`update public.coach_access set grups='{g1}' where user_id='${H}c2'`);if(!+await srv.sql(`select count(*) from public.coach_access where user_id='${H}c2'`))await srv.sql(`insert into public.coach_access(user_id,grups) values('${H}c2','{g1}')`);
   await srv.sql(`update public.club_data set updated_at=now()`);await p.reload();await p.waitForTimeout(4200);await arriba(p,'ona-f');t=await text(p)+await magatzem(p);assert(t.includes(NOMS[0]));assert(!t.includes(NOMS[1])&&!t.includes(NOMS[2]),'veu nedadors d’un altre grup');ok('entrenador de grup: només els seus');
+  // 4b se li treu un grup dels dos: del mòbil marxen les dades d'aquell grup, també sense connexió, i les de l'altre es queden
+  await srv.sql(`insert into public.train_plans(id,plan) values('g1','{}'),('g2','{"nota":"PLA-G2"}') on conflict(id) do nothing;insert into public.assist_sessions(id,group_id,day,time,minutes,done) values('s2','g2',current_date,'18:00',90,true);insert into public.assist_marks(session_id,swimmer_key,name,status,extra) values('s2','biel-i','${NOMS[1]}','a',false);update public.coach_access set grups='{g1,g2}' where user_id='${H}c2'`);
+  await p.reload();await arriba(p,'carla-e');await p.waitForFunction(()=>(localStorage.getItem('cne-plan-v1')||'').includes('PLA-G2')&&(localStorage.getItem('cne-assist-v1')||'').includes('biel-i'),null,{timeout:20000});assert((await text(p)).includes(NOMS[1]),'amb dos grups els veu tots dos');
+  await srv.sql(`update public.coach_access set grups='{g1}' where user_id='${H}c2'`);await p.reload();await p.waitForFunction(()=>!/biel-i|carla-e/.test(JSON.stringify(localStorage))&&NUVOL.estat==='ok',null,{timeout:20000}).catch(()=>{});await p.waitForTimeout(600);
+  await p.context().setOffline(true);t=await text(p)+await magatzem(p);for(const x of [NOMS[1],NOMS[2],'biel-i','carla-e','PLA-G2'])assert(!t.includes(x),'grup retirat: encara hi ha '+x+' a '+await p.evaluate(x=>Object.keys(localStorage).filter(k=>localStorage[k].includes(x)).join(),x));
+  assert(t.includes(NOMS[0]),'ha tret el grup que encara porta');await p.context().setOffline(false);assert.equal(await srv.sql(`select count(*) from public.assist_marks where swimmer_key='biel-i'`),'1','al servidor no s\'esborra res');assert.deepEqual(p.errs,[]);ok('grup retirat: les seves dades marxen del mòbil, i les de l\'altre grup es queden');
   // 5 sessió tancada des del servidor: tancat però no perdut
   await srv.sql(`delete from auth.sessions`);await p.reload();await p.waitForTimeout(3500);net(await text(p),'sessió caducada');assert((await magatzem(p)).includes('ona-f'));ok('sessió caducada: dades tancades, no perdudes');
   // 6 un altre compte amb dades de l'anterior pendents

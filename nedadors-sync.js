@@ -33,6 +33,8 @@ function nsPayload(){const today=todayISO();const rows=new Map();
  const gone=new Set((typeof RD!=='undefined'&&RD.gone)||[]);
  return[...rows.values()].filter(r=>r.name&&!gone.has(r.swimmer_key))}
 async function nsSync(force){const st=nsState();if(!st.on||!BOVEDA.obert())return;if(force)NUVOL.tot();const btn=document.getElementById('nsNow'),msg=document.getElementById('nsMsg');if(force&&btn){btn.disabled=true;btn.textContent='Enviant…'}
+ // Primer es baixa el que han canviat els altres: un mòbil que ha estat dies apagat no pot tornar a publicar proves o marques antigues.
+ if(NUVOL.estat!=='ok'&&NUVOL.estat!=='local'){await NUVOL.sincronitza();if(NUVOL.estat!=='ok'&&NUVOL.estat!=='local'){if(force)nsPaint('No s’ha pogut enviar. Revisa la connexió i torna-ho a provar.',true);else if(navigator.onLine)nsSoon();return}}
  const rows=nsPayload();const sig=JSON.stringify(rows);if(!force&&sig===nsLast)return;
  try{const sb=await nsGet();const{data:{session}}=await sb.auth.getSession();if(!session){nsPaint('La sessió ha caducat. Torna a entrar.',true);return}
   for(let i=0;i<rows.length;i+=200){const{error}=await sb.from('coach_sync').upsert(rows.slice(i,i+200).map(r=>({...r,updated_at:new Date().toISOString()})));if(error)throw error}

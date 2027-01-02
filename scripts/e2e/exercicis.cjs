@@ -19,7 +19,7 @@ const assert=require('assert'),{engega,mobil,chromium}=require('./servidor.cjs')
    assert(await cap(p),'el catàleg surt de la pantalla a '+ample);assert.equal(await p.locator('.ex3 .pest').count(),0,'sense apartat d\'entrenador');
    await p.locator(`.carta[data-ex="${l[0]}"]`).click();await p.waitForSelector('#fx[open]');assert(await cap(p,'#fx'),'la fitxa surt de la pantalla a '+ample);
    if(ample===390){const f=F.find(x=>x.id===l[0]),t=await p.locator('#fx').innerText();
-    assert(t.includes(f.dosi)&&/orientativa/i.test(t)&&/entrenador te'ls ha ensenyat/.test(t),'quantitat orientativa i avís');assert(!/Quantitat validada/.test(t),'cap quantitat surt validada sense signatura');
+    assert(t.includes('Te la diu l’entrenador')&&!t.includes(f.dosi)&&!(f.det&&t.includes(f.det))&&/entrenador te'ls ha ensenyat/.test(t),'sense signatura, la quantitat la diu l\'entrenador');assert(!/Quantitat validada/.test(t),'cap quantitat surt validada sense signatura');
     await p.click('[data-ea="1"]');assert.equal(await p.getAttribute('[data-ea="1"]','aria-pressed'),'true');await p.click('[data-evel="0.5"]');assert.equal(await p.getAttribute('[data-evel="0.5"]','aria-pressed'),'true');
     await p.click('[data-epau]');await p.click('[data-egran]');assert(await p.locator('.visor.gran').isVisible());await p.click('[data-egran]');assert.equal(await p.locator('.visor.gran').count(),0);
     await p.locator('.amp').first().click();await p.waitForSelector('#lupa[open]');await p.click('#lupa [data-eln="1"]');await p.click('#lupa [data-elt]');await p.locator('#fx .nav button').last().click();assert.equal(await p.locator('#fxN').evaluate(e=>e.firstChild.textContent),F.find(x=>x.id===l[1]).nom);
