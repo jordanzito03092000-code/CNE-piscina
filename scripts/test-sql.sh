@@ -23,10 +23,13 @@ q prod nedadors/convocatories.sql; prova scripts/test-convocatories.sql
 # Informació de la competició i relleus: aplicar, desfer i tornar a aplicar sense perdre les convocatòries.
 q prod nedadors/competicions.sql; prova scripts/test-competicions.sql; prova scripts/test-convocatories.sql; q prod nedadors/competicions.down.sql; prova scripts/test-convocatories.sql; q prod nedadors/competicions.sql; prova scripts/test-competicions.sql; q prod nedadors/competicions.down.sql
 # Dos mòbils alhora i permisos amb comptes ficticis: aplicar, desfer i tornar a aplicar.
-q prod scripts/sql/abans-concurrencia.sql; q prod nedadors/concurrencia.sql; q prod scripts/sql/despres-concurrencia.sql; prova scripts/test-concurrencia.sql; prova scripts/test-acces.sql; q prod nedadors/concurrencia.down.sql; q prod scripts/sql/despres-concurrencia.sql; q prod scripts/sql/treu-concurrencia.sql; prova scripts/test-desenvolupament.sql; prova scripts/test-acces.sql; q prod nedadors/concurrencia.sql; prova scripts/test-concurrencia.sql; q prod nedadors/concurrencia.down.sql
+q prod scripts/sql/abans-concurrencia.sql; q prod nedadors/concurrencia.sql; q prod scripts/sql/despres-concurrencia.sql; prova scripts/test-concurrencia.sql; prova scripts/test-acces.sql; prova scripts/sql/anada-i-tornada.sql
+enrere(){ { echo "set cne.reobre_escriptures='si';"; cat nedadors/concurrencia.down.sql; } >"$D/enrere.sql"; q prod "$D/enrere.sql"; }
+enrere; q prod scripts/sql/despres-concurrencia.sql; q prod scripts/sql/treu-concurrencia.sql; prova scripts/test-desenvolupament.sql; prova scripts/test-acces.sql; q prod nedadors/concurrencia.sql; prova scripts/test-concurrencia.sql; enrere
 q prod nedadors/convocatories.down.sql
 # Proposta encara no aplicada: les files de setmana, i la marxa enrere.
 q prod nedadors/setmanes.sql; prova scripts/test-setmanes.sql; prova scripts/test-acces.sql; q prod nedadors/setmanes.down.sql; prova scripts/test-acces.sql
-# 3. Es pot desfer i tornar a posar.
+# 3. Es pot desfer i tornar a posar. Mentre hi hagi l'històric d'objectius, desenvolupament.down.sql s'hi nega.
+if (q prod nedadors/desenvolupament.down.sql) 2>/dev/null; then echo "ha esborrat amb històric" >&2; exit 1; fi; q prod scripts/sql/treu-historic.sql
 q prod nedadors/desenvolupament.down.sql; q prod nedadors/nuvol.down.sql; q prod nedadors/acces.down.sql; for t in scripts/test-assistencia.sql scripts/test-planificacio.sql scripts/test-perfil.sql; do prova "$t"; done; q prod nedadors/acces.sql; q prod nedadors/nuvol.sql; q prod nedadors/desenvolupament.sql; prova scripts/test-desenvolupament.sql
 echo "SQL: migracions, permisos i marxa enrere correctes"

@@ -28,7 +28,7 @@ insert into public.assist_sessions(id,group_id,day,time,minutes,done) select 's'
 insert into public.assist_marks(session_id,swimmer_key,name,status,extra) values('sg1','ana','Ana','p',false),('sg2','biel','Biel','p',false),('sg3','carla','Carla','p',false);
 create temp table ids as select id,swimmer_key k,steps#>>'{0,id}' p0,steps#>>'{1,id}' p1 from public.swimmer_goals;grant select on ids to authenticated,anon;
 do $$ begin assert (select count(distinct x->>'id')=count(*) and bool_and(x->>'id' ~ '^[0-9a-f]{12}$') from public.swimmer_goals,jsonb_array_elements(steps) x),'cada pas té un identificador propi'; end $$;
-insert into public.comp_calendari(ev,fins,proves) values('e',current_date+10,'{100|Lliure,50|Esquena,15|15 m Sortida}'),('tancada',current_date-2,'{100|Lliure}');
+insert into public.comp_calendari(ev,fins,proves,font_at) values('e',current_date+10,'{100|Lliure,50|Esquena,15|15 m Sortida}',now()-interval '1 day'),('tancada',current_date-2,'{100|Lliure}',now()-interval '1 day');
 set local role authenticated;
 do $$ begin
   perform pg_temp.com('11');assert pg_temp.veu()=pg_temp.tot('a'),'un grup: '||pg_temp.veu();assert public.access_mine()='{"tot":false,"qui":["ana"],"grups":["g1"]}';
@@ -41,86 +41,103 @@ do $$ begin
   perform pg_temp.com('a2');assert pg_temp.veu()='|||||||a||a|','família: '||pg_temp.veu();assert (public.my_profile()::text) !~ 'biel|carla';
 end $$;
 -- El nedador no es fa passar per entrenador.
-select pg_temp.com('a1');select pg_temp.falla('select public.access_mine()');select pg_temp.diu((select format('select public.goal_confirma(%s,%L,true)',id,p0) from ids where k='ana'),'NOMES_ENTRENADORS');select pg_temp.diu((select format('select public.goal_estat(%s,''actiu'',''assolit'')',id) from ids where k='ana'),'NOMES_ENTRENADORS');
+select pg_temp.com('a1');select pg_temp.falla('select public.access_mine()');select pg_temp.diu((select format('select public.goal_confirma(%s,%L,true,0)',id,p0) from ids where k='ana'),'NOMES_ENTRENADORS');select pg_temp.diu((select format('select public.goal_estat(%s,''assolit'',0)',id) from ids where k='ana'),'NOMES_ENTRENADORS');
 select pg_temp.falla($$update public.coach_access set tot=true$$);
 -- La coordinadora posa un substitut a g2; després el treu. Un entrenador de grup no pot donar accés a ningú.
 select pg_temp.com('11');select pg_temp.falla($$select public.access_set('00000000-0000-0000-0000-000000000013',false,'{g1}')$$);
 select pg_temp.com('15');select public.access_set('00000000-0000-0000-0000-000000000013',false,'{g2}');
 select pg_temp.com('13');do $$ begin assert pg_temp.veu()=pg_temp.tot('b'),'substitut: '||pg_temp.veu(); end $$;
-select public.goal_confirma(id,p0,true) from ids where k='biel';select pg_temp.diu((select format('select public.goal_confirma(%s,%L,true)',id,p0) from ids where k='ana'),'NO_TROBAT');
+select public.goal_confirma(id,p0,true,0) from ids where k='biel';select pg_temp.diu((select format('select public.goal_confirma(%s,%L,true,0)',id,p0) from ids where k='ana'),'NO_TROBAT');
 select pg_temp.com('15');select public.access_set('00000000-0000-0000-0000-000000000013',false,'{}');
-select pg_temp.com('13');do $$ begin assert pg_temp.veu()=pg_temp.tot(''),'substitut revocat: '||pg_temp.veu(); end $$;select pg_temp.diu((select format('select public.goal_confirma(%s,%L,true)',id,p1) from ids where k='biel'),'NO_TROBAT');
+select pg_temp.com('13');do $$ begin assert pg_temp.veu()=pg_temp.tot(''),'substitut revocat: '||pg_temp.veu(); end $$;select pg_temp.diu((select format('select public.goal_confirma(%s,%L,true,0)',id,p1) from ids where k='biel'),'NO_TROBAT');
 -- Canvi de grup d'un nedador: qui el perd deixa de veure'l, i qui el rep el veu.
 select pg_temp.com('15');update public.assist_groups set members=case id when 'g1' then '[]'::jsonb else '[{"k":"carla","n":"Carla"},{"k":"ana","n":"Ana"}]'::jsonb end where id in('g1','g3');
 select pg_temp.com('11');do $$ begin assert (select count(*) from public.swimmer_goals)+(select count(*) from public.coach_notes)=0,'ja no és del seu grup'; end $$;
 select pg_temp.com('15');update public.assist_groups set members=case id when 'g1' then '[{"k":"ana","n":"Ana"}]'::jsonb else '[{"k":"carla","n":"Carla"}]'::jsonb end where id in('g1','g3');
 
--- La incidència: l'entrenador té oberta una còpia vella i confirma; mentrestant la nedadora ja ha respost.
-select pg_temp.com('a1');select public.goal_percep((select id from ids where k='ana'),0,'si');
+-- La incidència: l'entrenador té oberta una còpia vella i confirma; mentrestant, des del compte de la nedadora ja s'ha respost.
+create function pg_temp.r(j jsonb,v text) returns jsonb language plpgsql as $$ begin assert j->>'result'=v,'esperava '||v||': '||j::text; return coalesce(j->'goal',j); end $$;
+select pg_temp.com('a1');select pg_temp.r(public.goal_percep(id,p0,'si',0),'ok') from ids where k='ana';
 select pg_temp.com('11');
-do $$ declare g bigint:=(select id from ids where k='ana'); r jsonb; begin
-  r:=public.goal_confirma(g,pg_temp.pas(g,0),true);assert r#>>'{steps,0,n}'='si' and r#>>'{steps,0,e}'='true' and r#>>'{steps,0,ed}'=(now() at time zone 'Europe/Andorra')::date::text,'es conserven les dues coses: '||r::text;
-  r:=public.goal_confirma(g,pg_temp.pas(g,0),true);assert (select count(*) from public.swimmer_goal_log where goal_id=g and que='confirmacio')=1,'repetir-ho no fa res';
-  r:=public.goal_confirma(g,pg_temp.pas(g,0),false);assert r#>>'{steps,0,n}'='si' and r#>>'{steps,0,e}' is null;
-  r:=public.goal_estat(g,'actiu','assolit');assert r->>'result'='ok';r:=public.goal_estat(g,'actiu','arxivat');assert r->>'result'='conflicte' and r#>>'{goal,status}'='assolit','no trepitja el que ha fet un altre';
-  assert (select string_agg(que,',' order by id) from public.swimmer_goal_log where goal_id=g)='creat,percepcio,confirmacio,confirmacio,estat','històric sencer';
-  assert (select count(distinct by) from public.swimmer_goal_log where goal_id=g and by is not null)=2,'consta qui ho va dir';
+do $$ declare g bigint:=(select id from ids where k='ana'); p text:=(select p0 from ids where k='ana'); q text:=(select p1 from ids where k='ana'); r jsonb; n int; begin
+  r:=pg_temp.r(public.goal_confirma(g,p,true,0),'ok');assert r#>>'{steps,0,n}'='si' and r#>>'{steps,0,e}'='true' and r#>>'{steps,0,ed}'=(now() at time zone 'Europe/Andorra')::date::text and r#>>'{steps,0,er}'='1' and r#>>'{steps,0,nr}'='1','es conserven les dues coses: '||r::text;
+  -- Repetida: cap canvi ni cap línia nova a l'històric.
+  select count(*) into n from public.swimmer_goal_log;perform pg_temp.r(public.goal_confirma(g,p,true,0),'ok');assert (select count(*) from public.swimmer_goal_log)=n,'repetir-ho no fa res';
+  -- Dos entrenadors, la mateixa confirmació. El segon (revisió 1) la treu; el primer hi torna amb el que veia (revisió 0) i no la pot desfer.
+  perform pg_temp.com('12');r:=pg_temp.r(public.goal_confirma(g,p,false,1),'ok');assert r#>>'{steps,0,e}' is null and r#>>'{steps,0,er}'='2' and r#>>'{steps,0,n}'='si';
+  perform pg_temp.com('11');r:=pg_temp.r(public.goal_confirma(g,p,true,0),'conflicte');assert r#>>'{steps,0,e}' is null,'una petició vella ha desfet la decisió posterior';
+  -- El valor ha tornat al d'abans (buit), però no és el mateix buit: qui veia una revisió anterior no hi pot escriure.
+  perform pg_temp.r(public.goal_confirma(g,p,true,1),'conflicte');perform pg_temp.r(public.goal_confirma(g,p,true,2),'ok');
+  -- Un canvi independent, en un altre pas i amb la mateixa còpia vella, sí que entra.
+  r:=pg_temp.r(public.goal_confirma(g,q,true,0),'ok');assert r#>>'{steps,0,e}'='true' and r#>>'{steps,1,e}'='true' and r#>>'{steps,0,n}'='si';
+  -- Estat: actiu, assolit i altre cop actiu. Qui el va veure actiu al principi no el pot arxivar sense tornar-ho a mirar.
+  perform pg_temp.r(public.goal_estat(g,'assolit',0),'ok');perform pg_temp.r(public.goal_estat(g,'actiu',1),'ok');
+  r:=pg_temp.r(public.goal_estat(g,'arxivat',0),'conflicte');assert r->>'status'='actiu' and r->>'estat_rev'='2';
+  assert (select string_agg(que||coalesce(rev::text,''),',' order by id) from public.swimmer_goal_log where goal_id=g)='creat0,percepcio1,confirmacio1,confirmacio2,confirmacio3,confirmacio1,estat1,estat2','històric: '||(select string_agg(que||coalesce(rev::text,''),',' order by id) from public.swimmer_goal_log where goal_id=g);
+  assert (select count(distinct canal) from public.swimmer_goal_log where goal_id=g)=3 and (select bool_and(pas_id in(p,q)) from public.swimmer_goal_log where goal_id=g and pas_id is not null);
 end $$;
+-- Peticions desordenades des de dos mòbils amb el mateix compte familiar: la que va sortir abans i arriba tard no mana.
+select pg_temp.com('a1');do $$ declare g bigint:=(select id from ids where k='ana'); p text:=(select p0 from ids where k='ana'); begin perform pg_temp.r(public.goal_percep(g,p,'no',1),'ok');perform pg_temp.r(public.goal_percep(g,p,'mig',1),'conflicte');perform pg_temp.r(public.goal_percep(g,p,'no',0),'ok');perform pg_temp.r(public.goal_percep(g,p,null,2),'ok');perform pg_temp.r(public.goal_percep(g,p,'no',2),'conflicte'); end $$;
+select pg_temp.com('11');
 -- Nuls, valors, passos i transicions.
 select pg_temp.diu(q,m) from (select id g,p0 from ids where k='ana') x cross join lateral (values
- (format('select public.goal_confirma(null,%L,true)',p0),'VALOR'),(format('select public.goal_confirma(%s,null,true)',g),'VALOR'),(format('select public.goal_confirma(%s,%L,null)',g,p0),'VALOR'),
- (format('select public.goal_confirma(%s,''Un'',true)',g),'PAS'),(format('select public.goal_confirma(999999,%L,true)',p0),'NO_TROBAT'),
- (format('select public.goal_estat(%s,null,''actiu'')',g),'VALOR'),(format('select public.goal_estat(%s,''assolit'',null)',g),'VALOR'),(format('select public.goal_estat(%s,''assolit'',''esborrat'')',g),'VALOR'),(format('select public.goal_estat(%s,''inventat'',''actiu'')',g),'VALOR'),
- (format('insert into public.swimmer_goals(swimmer_key,kind,title,status) values(''ana'',''proces'',''x'',''assolit'')'),'TRANSICIO'),('insert into public.swimmer_goals(swimmer_key,kind,title,steps) values(''ana'',''proces'',''x'',''[{"t":"  "}]'')','PAS'),
- ('insert into public.swimmer_goals(swimmer_key,kind,title) values(''biel'',''proces'',''x'')','policy')) v(q,m);
--- Un objectiu nou neix net, encara que l'app hi envii respostes, confirmacions o identificadors.
-insert into public.swimmer_goals(swimmer_key,kind,title,steps) values('ana','proces','Nou','[{"t":"A","n":"si","e":true,"id":"x"},{"t":"B"},{"t":"C"}]');
-do $$ begin assert (select steps->0 ? 'n' or steps->0 ? 'e' or steps#>>'{0,id}'='x' from public.swimmer_goals where title='Nou') is false,'neix net'; end $$;
--- Taules: cap drecera. Ni el títol, ni de qui és, ni esborrar, ni l'històric.
-select pg_temp.diu(q,'permission denied') from unnest(array[$$update public.swimmer_goals set title='x'$$,$$update public.swimmer_goals set swimmer_key='biel'$$,'delete from public.swimmer_goals','delete from public.swimmer_goal_log',$$update public.swimmer_goal_log set ara='x'$$,$$insert into public.swimmer_goal_log(goal_id,swimmer_key,que) values(1,'ana','creat')$$,'select * from public.comp_calendari']) q;
-
--- App antiga de l'entrenador: envia tots els passos, amb una còpia que no té ni identificadors ni la resposta de la nedadora.
-create temp table nou as select id,steps#>>'{0,id}' p0,steps#>>'{2,id}' p2 from public.swimmer_goals where title='Nou';grant select on nou to authenticated;
-select pg_temp.com('a1');select public.goal_percep((select id from nou),0,'mig');
-select pg_temp.com('11');update public.swimmer_goals set steps='[{"t":"A"},{"t":"B","e":true,"ed":"2020-01-01"},{"t":"C"}]',updated_at=now() where id=(select id from nou);
-do $$ declare s jsonb:=(select steps from public.swimmer_goals where title='Nou'); begin assert s#>>'{0,n}'='mig' and s#>>'{1,e}'='true' and s#>>'{1,ed}'<>'2020-01-01' and s#>>'{0,id}'=(select p0 from nou),'l''app antiga ja no esborra la resposta: '||s::text; end $$;
--- Una còpia massa vella (desfaria la confirmació del pas B i en posa una altra), passos reescrits, moguts o de menys.
-select pg_temp.diu(format('update public.swimmer_goals set steps=%L where title=''Nou''',v),m) from (values('[{"t":"A","e":true},{"t":"B"},{"t":"C"}]','CONFLICTE'),('[{"t":"Z"},{"t":"B","e":true},{"t":"C"}]','PAS'),('[{"t":"B","e":true},{"t":"A"},{"t":"C"}]','PAS'),('[{"t":"A"}]','PAS')) q(v,m);
-update public.swimmer_goals set status='arxivat' where title='Nou';
-select pg_temp.diu($$update public.swimmer_goals set status='actiu' where title='Nou'$$,'TRANSICIO');select pg_temp.diu(format('select public.goal_estat(%s,''arxivat'',''actiu'')',id),'TRANSICIO'),pg_temp.diu(format('select public.goal_confirma(%s,%L,true)',id,p0),'ESTAT') from nou;
--- La nedadora: només la seva resposta, només en objectius seus i actius. Per identificador i, amb l'app antiga, per posició.
-select pg_temp.com('15');select public.goal_estat(id,'assolit','actiu') from ids where k='ana';
+ (format('select public.goal_confirma(null,%L,true,0)',p0),'VALOR'),(format('select public.goal_confirma(%s,null,true,0)',g),'VALOR'),(format('select public.goal_confirma(%s,%L,null,0)',g,p0),'VALOR'),(format('select public.goal_confirma(%s,%L,true,null)',g,p0),'VALOR'),
+ (format('select public.goal_confirma(%s,''Un'',true,0)',g),'PAS'),(format('select public.goal_confirma(999999,%L,true,0)',p0),'NO_TROBAT'),
+ (format('select public.goal_estat(%s,''actiu'',null)',g),'VALOR'),(format('select public.goal_estat(%s,null,0)',g),'VALOR'),(format('select public.goal_estat(%s,''esborrat'',0)',g),'VALOR'),
+ ($q$select public.goal_crea(null,'ana','proces','x',null,null,'[]',null)$q$,'VALOR'),($q$select public.goal_crea(gen_random_uuid(),'ana','proces','x',null,null,'{}',null)$q$,'VALOR'),($q$select public.goal_crea(gen_random_uuid(),'ana','proces','x',null,null,'["  "]',null)$q$,'PAS'),($q$select public.goal_crea(gen_random_uuid(),'ana','proces','x',null,null,'[{"t":"a","e":true}]',null)$q$,'PAS'),
+ ($q$select public.goal_crea(gen_random_uuid(),'ana','resultat','x',null,null,'[]',null)$q$,'check'),($q$select public.goal_crea(gen_random_uuid(),'biel','proces','x',null,null,'[]',null)$q$,'NO_TROBAT'),($q$select public.goal_crea(gen_random_uuid(),null,'proces','x',null,null,'[]',null)$q$,'NO_TROBAT')) v(q,m);
+-- Crear-lo dues vegades amb la mateixa referència (la primera resposta s'ha perdut) en fa un de sol. Neix net.
+do $$ declare u uuid:=gen_random_uuid(); a jsonb; b jsonb; begin a:=pg_temp.r(public.goal_crea(u,'ana','proces','Nou',null,null,'["A","B","C"]',null),'ok');b:=pg_temp.r(public.goal_crea(u,'ana','proces','Nou',null,null,'["A","B","C"]',null),'ok');
+  assert a=b and (select count(*) from public.swimmer_goals where title='Nou')=1 and not (a#>'{steps,0}' ? 'n') and not (a#>'{steps,0}' ? 'e') and (select count(distinct x->>'id') from jsonb_array_elements(a->'steps') x)=3; end $$;
+-- Cap drecera per les taules, ni amb una app antiga: ni l'entrenador ni el nedador, encara que només hi hagi una diferència.
+select pg_temp.diu(q,'permission denied') from unnest(array[$$update public.swimmer_goals set title='x'$$,$$update public.swimmer_goals set steps=steps$$,$$update public.swimmer_goals set status='assolit'$$,$$insert into public.swimmer_goals(swimmer_key,kind,title) values('ana','proces','x')$$,'delete from public.swimmer_goals','delete from public.swimmer_goal_log',$$update public.swimmer_goal_log set ara='x'$$,'select * from public.comp_calendari','select * from public.comp_calendari_log']) q;
+create temp table nou as select id,steps#>>'{0,id}' p0 from public.swimmer_goals where title='Nou';grant select on nou to authenticated;
+-- Arxivat: no es mou per cap canal, tampoc des de l'administració, i la petició que arriba tard rep com està.
+do $$ declare g bigint:=(select id from nou); begin perform pg_temp.r(public.goal_estat(g,'arxivat',0),'ok');perform pg_temp.r(public.goal_estat(g,'actiu',1),'conflicte');perform pg_temp.r(public.goal_confirma(g,(select p0 from nou),true,0),'conflicte'); end $$;
+reset role;select pg_temp.diu(q,'ARXIVAT') from unnest(array[$$update public.swimmer_goals set steps='[{"t":"Z"}]' where title='Nou'$$,$$update public.swimmer_goals set status='actiu' where title='Nou'$$,$$update public.swimmer_goals set title='Z' where title='Nou'$$]) q;
+-- Ni l'administració pot moure passos, canviar-ne l'identificador, de qui són o posar-hi valors estranys.
+select pg_temp.diu('update public.swimmer_goals set '||v||$$ where swimmer_key='carla'$$,m) from (values($$steps=jsonb_set(steps,'{0,id}','"aaaaaaaaaaaa"')$$,'PAS'),($$steps=jsonb_set(steps,'{0,t}','"z"')$$,'PAS'),($$steps=jsonb_build_array(steps->1,steps->0)$$,'PAS'),($$steps='[]'$$,'PAS'),($$steps=null$$,'PAS'),($$steps=jsonb_set(steps,'{0,n}','"potser"')$$,'VALOR'),($$swimmer_key='ana'$$,'CAMP')) q(v,m);
+update public.swimmer_goals set steps=jsonb_set(jsonb_set(steps,'{0,er}','99'),'{0,hack}','1') where swimmer_key='carla';do $$ begin assert (select steps->0->>'er'='0' and not steps->0 ? 'hack' from public.swimmer_goals where swimmer_key='carla'),'la revisió només la posa el servidor'; end $$;
+set local role authenticated;
+-- La nedadora: només els seus i actius. L'app antiga, per posició, rep un avís i no escriu res.
 select pg_temp.com('a1');
-select pg_temp.diu(format('select public.goal_percep(%s,%L::text,''si'')',id,p0),'NO_TROBAT') from nou union all select pg_temp.diu(format('select public.goal_percep(%s,%L::text,''si'')',id,p0),'NO_TROBAT') from ids where k='biel';
-select pg_temp.diu(format('select public.goal_percep(%s,0,''si'')',id),'PAS') from ids where k='biel';
-select pg_temp.diu(format(q,id),m) from ids,(values('select public.goal_percep(%s,0,''potser'')','VALOR'),('select public.goal_percep(%s,null::text,''si'')','VALOR'),('select public.goal_percep(%s,null::int,''si'')','PAS'),('select public.goal_percep(%s,-1,''si'')','PAS'),('select public.goal_percep(%s,9,''si'')','PAS'),('select public.goal_percep(%s,''cap''::text,''si'')','PAS')) v(q,m) where k='ana';
-do $$ declare r jsonb; begin select public.goal_percep(id,p1,'no') into r from ids where k='ana';assert r#>>'{1,n}'='no';select public.goal_percep(id,1,'mig') into r from ids where k='ana';assert r#>>'{1,n}'='mig';
-  update public.swimmer_goals set status='assolit';assert (public.my_profile()#>>'{objectius,0,status}')='actiu','el nedador no canvia estats'; end $$;
-select pg_temp.com('11');select pg_temp.diu(format('select public.goal_percep(%s,%L::text,''si'')',id,p0),'SENSE_FITXA') from ids where k='ana';
--- Un compte que ja no és d'entrenador, encara que li hagi quedat una fila d'accés, no fa ni veu res.
-reset role;update public.profiles set role='nedador' where id='00000000-0000-0000-0000-000000000012';set local role authenticated;select pg_temp.com('12');
-do $$ begin assert (select count(*) from public.swimmer_goals)+(select count(*) from public.swimmer_goal_log)=0; end $$;select pg_temp.diu(format('select public.goal_confirma(%s,%L,true)',id,p0),'NOMES_ENTRENADORS') from ids where k='ana';
+select pg_temp.diu(format('select public.goal_percep(%s,%L::text,''si'',0)',id,p0),'NO_TROBAT') from nou union all select pg_temp.diu(format('select public.goal_percep(%s,%L::text,''si'',0)',id,p0),'NO_TROBAT') from ids where k='biel';
+select pg_temp.diu(format(q,id),m) from ids,(values('select public.goal_percep(%s,0,''si'')','Actualitza l.app'),('select public.goal_percep(%s,null::text,''si'',0)','VALOR'),('select public.goal_percep(%s,''cap''::text,''si'',0)','PAS'),('select public.goal_percep(%s,''cap''::text,''potser'',0)','VALOR'),('select public.goal_percep(%s,''cap''::text,''si'',null)','VALOR')) v(q,m) where k='ana';
+select pg_temp.com('11');select pg_temp.diu(format('select public.goal_percep(%s,%L::text,''si'',0)',id,p0),'SENSE_FITXA') from ids where k='ana';
+-- Un compte que ja no és d'entrenador, encara que li hagi quedat una fila d'accés, no fa ni veu res. Un que no existeix, o cap, tampoc.
+reset role;update public.profiles set role='nedador' where id='00000000-0000-0000-0000-000000000012';set local role authenticated;
+do $$ declare u text; f text; begin foreach u in array array['12','99',''] loop if u='' then perform set_config('request.jwt.claims','',false); else perform pg_temp.com(u); end if;
+  assert (select count(*) from public.swimmer_goals)+(select count(*) from public.swimmer_goal_log)+(select count(*) from public.event_prefs)=0 and public.prefs_meves()='{}';
+  for f in select format(q,g.id,g.p0) from ids g,(values('select public.goal_confirma(%s,%L,true,0)'),('select public.goal_estat(%s,''assolit'',0),%L'),('select public.goal_percep(%s,%L,''si'',0)')) v(q) where g.k='ana' loop perform pg_temp.diu(f,'NOMES_ENTRENADORS|SENSE_FITXA'); end loop;
+  perform pg_temp.diu('select public.access_mine()','NOMES_ENTRENADORS');perform pg_temp.diu($q$select public.pref_posa('e','100|Lliure','v',0)$q$,'SENSE_FITXA');perform pg_temp.diu($q$select public.calendari_posa(now(),'[]')$q$,'NOMES_COORDINADOR');perform pg_temp.diu($q$select public.goal_crea(gen_random_uuid(),'ana','proces','x',null,null,'[]',null)$q$,'NO_TROBAT'); end loop; end $$;
 
--- Preferències. Dos mòbils de la mateixa família trien proves diferents.
-select pg_temp.com('a1');select public.pref_posa('e','100|Lliure','v');select pg_temp.com('a2');
-do $$ begin assert public.pref_posa('e','50|Esquena','n')='{"100|Lliure":"v","50|Esquena":"n"}';assert public.pref_posa('e','100|Lliure',null)='{"50|Esquena":"n"}'; end $$;
-select pg_temp.diu(q,m) from (values($$select public.pref_posa('e','100|Lliure','zzz')$$,'VALOR'),($$select public.pref_posa(null,'100|Lliure','v')$$,'VALOR'),($$select public.pref_posa('e',null,'v')$$,'VALOR'),($$select public.pref_posa('inventada','100|Lliure','v')$$,'COMPETICIO'),($$select public.pref_posa('e','200|Papallona','v')$$,'PROVA'),($$select public.pref_posa('tancada','100|Lliure','v')$$,'TANCADA'),
- ($$insert into public.event_prefs(swimmer_key,ev,prefs) values('biel','e','{"100|Lliure":"v"}')$$,'policy'),('delete from public.event_prefs','permission denied'),($$select public.calendari_posa('[]')$$,'NOMES_ENTRENADORS')) v(q,m);
--- App antiga de la família: envia la llista sencera. Un canvi entra; una còpia vella, no.
-insert into public.event_prefs(swimmer_key,ev,prefs) values('ana','e','{"50|Esquena":"n","100|Lliure":"i"}') on conflict(swimmer_key,ev) do update set prefs=excluded.prefs;
-select pg_temp.diu($$insert into public.event_prefs(swimmer_key,ev,prefs) values('ana','e','{"15|15 m Sortida":"v"}') on conflict(swimmer_key,ev) do update set prefs=excluded.prefs$$,'CONFLICTE');
--- El calendari l'envien els entrenadors amb grup; qui no en té, no.
-select pg_temp.com('14');select pg_temp.diu($$select public.calendari_posa('[]')$$,'NOMES_ENTRENADORS');
-select pg_temp.com('11');do $$ declare j jsonb:=jsonb_build_array(jsonb_build_object('ev','nova','fins',current_date+5,'proves','["100|Estils"]'::jsonb)); begin assert public.calendari_posa(j)=1;assert public.calendari_posa(j)=0,'repetir-ho no fa res'; end $$;
-select pg_temp.diu(q,'VALOR') from unnest(array[$$select public.calendari_posa('{}')$$,$$select public.calendari_posa('[{"ev":"x"}]')$$,$$select public.calendari_posa('[{"ev":"x","fins":"2027-01-01","proves":["<b>"]}]')$$]) q;
-select pg_temp.diu($$select public.pref_posa('e','100|Lliure','v')$$,'SENSE_FITXA');
-select pg_temp.com('a1');select public.pref_posa('nova','100|Estils','v');
+-- Preferències. Dos mòbils de la mateixa família trien proves diferents, i la mateixa amb una còpia vella.
+select pg_temp.com('a1');select pg_temp.r(public.pref_posa('e','100|Lliure','v',0),'ok');select pg_temp.com('a2');
+do $$ declare r jsonb; begin r:=pg_temp.r(public.pref_posa('e','50|Esquena','n',0),'ok');assert r->'prefs'='{"100|Lliure":"v","50|Esquena":"n"}';
+  r:=pg_temp.r(public.pref_posa('e','100|Lliure','n',0),'conflicte');assert r#>>'{prefs,100|Lliure}'='v';
+  perform pg_temp.r(public.pref_posa('e','100|Lliure','v',0),'ok');r:=pg_temp.r(public.pref_posa('e','100|Lliure',null,1),'ok');assert r->'prefs'='{"50|Esquena":"n"}' and r#>>'{revs,100|Lliure,r}'='2';
+  perform pg_temp.r(public.pref_posa('e','100|Lliure','i',0),'conflicte');perform pg_temp.r(public.pref_posa('e','100|Lliure','i',2),'ok'); end $$;
+select pg_temp.diu(q,m) from (values($$select public.pref_posa('e','100|Lliure','zzz',0)$$,'VALOR'),($$select public.pref_posa(null,'100|Lliure','v',0)$$,'VALOR'),($$select public.pref_posa('e',null,'v',0)$$,'VALOR'),($$select public.pref_posa('e','100|Lliure','v',null)$$,'VALOR'),($$select public.pref_posa('inventada','100|Lliure','v',0)$$,'COMPETICIO'),($$select public.pref_posa('e','200|Papallona','v',0)$$,'PROVA'),($$select public.pref_posa('tancada','100|Lliure','v',0)$$,'TANCADA'),
+ ($$insert into public.event_prefs(swimmer_key,ev,prefs) values('ana','x','{}')$$,'permission denied'),($$update public.event_prefs set prefs='{}'$$,'permission denied'),('delete from public.event_prefs','permission denied'),($$select public.calendari_posa(now(),'[]')$$,'NOMES_COORDINADOR')) v(q,m);
+-- El calendari oficial: un entrenador de grup no l'actualitza. Una lectura antiga no restaura res, i una del futur no bloqueja les següents.
+select pg_temp.com('11');select pg_temp.diu($$select public.calendari_posa(now(),'[]')$$,'NOMES_COORDINADOR'),pg_temp.diu($$select public.calendari_estat('e','cancellada',1)$$,'NOMES_COORDINADOR'),pg_temp.diu($$select public.pref_posa('e','100|Lliure','v',0)$$,'SENSE_FITXA');
+select pg_temp.com('15');do $$ declare nou jsonb:=jsonb_build_array(jsonb_build_object('ev','e','fins',current_date+9,'proves','["100|Lliure","200|Estils"]'::jsonb)); vell jsonb:=jsonb_build_array(jsonb_build_object('ev','e','fins',current_date+9,'proves','["25|Lliure"]'::jsonb)); begin
+  assert public.calendari_posa(now()-interval '1 hour',nou)=1;assert public.calendari_posa(now()-interval '1 hour',nou)=0,'repetir-ho no fa res';assert public.calendari_posa(now()-interval '2 days',vell)=0,'una app antiga ha restaurat un programa obsolet'; end $$;
+select pg_temp.diu(q,'VALOR') from unnest(array[$$select public.calendari_posa(now(),'{}')$$,$$select public.calendari_posa(null,'[]')$$,$$select public.calendari_posa(now()+interval '1 day','[]')$$,$$select public.calendari_posa(now(),'[{"ev":"x"}]')$$,$$select public.calendari_posa(now(),'[{"ev":"x","fins":"2027-01-01","proves":["<b>"]}]')$$]) q;
+-- Ha canviat el programa: les preferències no es toquen. Es diu quina ja no hi és i quina s'ha de tornar a mirar.
+select pg_temp.com('a1');do $$ declare r jsonb; begin r:=public.prefs_meves()->'e';assert r->'prefs'='{"100|Lliure":"i","50|Esquena":"n"}' and r->'canvis'='{"100|Lliure":"canviada","50|Esquena":"fora"}' and r->>'estat'='oberta',r::text; end $$;
+-- Ajornada o cancel·lada: no se'n poden marcar de noves i les que hi havia es conserven. Queda a l'històric del calendari.
+select pg_temp.com('15');do $$ declare r jsonb; begin r:=pg_temp.r(public.calendari_estat('e','ajornada',2),'ok');assert r->>'versio'='3';perform pg_temp.r(public.calendari_estat('e','cancellada',2),'conflicte'); end $$;
+select pg_temp.com('a1');select pg_temp.diu($$select public.pref_posa('e','200|Estils','v',0)$$,'AJORNADA');do $$ begin assert public.prefs_meves()#>>'{e,estat}'='ajornada' and public.prefs_meves()#>'{e,prefs}'='{"100|Lliure":"i","50|Esquena":"n"}'; end $$;
+select pg_temp.com('15');select pg_temp.r(public.calendari_estat('e','oberta',3),'ok');reset role;do $$ begin assert (select string_agg(versio||estat,',' order by id) from public.comp_calendari_log where ev='e')='1oberta,2oberta,3ajornada,4oberta'; end $$;
+-- La convocatòria és una altra cosa: marcar o treure preferències no en canvia cap.
+do $$ begin assert (select estat from public.comp_convocatories where swimmer_key='ana' and ev='e')='prevista'; end $$;set local role authenticated;
 
 -- Objectiu eliminat des de l'administració: l'històric es queda, hi consta i només el veu qui porta la nedadora.
 reset role;delete from public.swimmer_goals where title='Nou';set local role authenticated;
-select pg_temp.com('11');do $$ begin assert (select string_agg(que,',' order by id) from public.swimmer_goal_log where goal_id=(select id from nou))='creat,percepcio,confirmacio,estat,eliminat'; end $$;
+select pg_temp.com('11');do $$ begin assert (select string_agg(que,',' order by id) from public.swimmer_goal_log where goal_id=(select id from nou))='creat,estat,eliminat'; end $$;
 select pg_temp.com('a1');do $$ begin assert (select count(*) from public.swimmer_goal_log)=0; end $$;
-reset role;set local role anon;select pg_temp.falla('select public.access_mine()');select pg_temp.falla('select * from public.swimmer_goal_log');select pg_temp.diu(q,'permission denied') from unnest(array[$$select public.pref_posa('e','x','v')$$,$$select public.calendari_posa('[]')$$,$$select public.goal_confirma(1,'x',true)$$,$$select public.goal_estat(1,'actiu','assolit')$$,$$select public.goal_percep(1,'x'::text,'si')$$,'select * from public.comp_calendari']) q;
+reset role;set local role anon;select pg_temp.falla('select public.access_mine()');select pg_temp.falla('select * from public.swimmer_goal_log');select pg_temp.diu(q,'permission denied') from unnest(array[$$select public.pref_posa('e','x','v',0)$$,$$select public.prefs_meves()$$,$$select public.calendari_posa(now(),'[]')$$,$$select public.calendari_estat('e','oberta',0)$$,$$select public.goal_crea(gen_random_uuid(),'ana','proces','x',null,null,'[]',null)$$,$$select public.goal_confirma(1,'x',true,0)$$,$$select public.goal_estat(1,'assolit',0)$$,$$select public.goal_percep(1,'x'::text,'si',0)$$,$$select public.goal_percep(1,0,'si')$$,$$select public.is_coach()$$,$$select public.can_swimmer('ana')$$,$$select public.my_swimmer_id()$$,'select * from public.event_prefs','select * from public.comp_calendari']) q;
 -- Dret de supressió: en esborrar l'últim compte de l'Ana, el seu històric també desapareix. El d'en Biel, no.
 reset role;delete from auth.users where id::text like '%a1';do $$ begin assert (select count(*) from public.swimmer_goal_log where swimmer_key='ana')>0,'queda el compte de la família'; end $$;
 delete from auth.users where id::text like '%a2';do $$ begin assert (select count(*) from public.swimmer_goal_log where swimmer_key='ana')+(select count(*) from public.swimmer_goals where swimmer_key='ana')=0 and (select count(*) from public.swimmer_goal_log where swimmer_key='biel')>0; end $$;
