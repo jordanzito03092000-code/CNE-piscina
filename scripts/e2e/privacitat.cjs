@@ -24,7 +24,10 @@ const NOMS=['Ona Fictícia','Biel Inventat','Carla Exemple'],H='00000000-0000-00
   await entra(p,'coord@example.com');await arriba(p,'carla-e');let t=await text(p);for(const n of NOMS)assert(t.includes(n),'la coordinadora no veu '+n);assert.deepEqual(p.errs,[]);
   await p.context().setOffline(true);t=await text(p);assert(t.includes(NOMS[0]),'sense connexió no veu les fitxes');await p.context().setOffline(false);ok('amb compte: ho veu tot, també sense connexió');
   // 3 sortir ho esborra tot
-  await p.evaluate(()=>{location.hash='#inici'});await p.waitForTimeout(2500);await p.click('#settingsBtn');await Promise.all([p.waitForNavigation({timeout:20000}),p.click('#nsOut')]);await p.waitForTimeout(500);
+  await p.evaluate(()=>{location.hash='#inici'});await p.waitForTimeout(2500);await p.click('#settingsBtn');
+  // Una baixada que acaba just mentre s'esborra: no pot tornar a deixar dades al mòbil.
+  await p.evaluate(n=>{window.abans=1;const treu=caches.delete.bind(caches);caches.delete=async k=>{for(const c of BOVEDA.CLAUS)BOVEDA.set(c,[{name:n}]);return treu(k)}},NOMS[0]);
+  await p.click('#nsOut');await p.waitForFunction(()=>!window.abans&&typeof BOVEDA!=='undefined'&&document.readyState==='complete',null,{timeout:40000});await p.waitForTimeout(500);
   net(await text(p)+await magatzem(p),'després de sortir');assert.equal(await p.evaluate(()=>caches.has('cne-privat-pdf')),false);ok('en sortir no queda res, ni a la pantalla ni al mòbil');
   // 4 un altre compte al mateix mòbil
   await entra(p,'dos@example.com');net(await text(p),'entrenador sense grup');
