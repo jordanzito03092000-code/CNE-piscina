@@ -17,11 +17,13 @@
   return{fam:st==='Estils'&&d<=200?'e':d<=50?'v':d<=100?'c':d<=200?'m':'l',d,st,k:d+'|'+st,nom:d+' '+nomSt(st)}}
 
  // Hàbit: el que el nedador s'ha d'endur automatitzat, segons la distància i segons l'estil.
- const H={v:'Primers i últims 5 metres sense respirar i braços ràpids fins a tocar.',c:'Sortir amb control i mantenir la llargada de braçada quan arriba el cansament.',m:'Repartir l’esforç: el tercer quart es neda amb més atenció, perquè és on es perd més temps.',l:'Tots els 50 iguals. Respirar des de la primera braçada i no sortir massa ràpid.',e:'Canviar d’estil sense pausa a la paret i sortir ja nedant l’estil següent.',hab:'Fletxa ben tancada: una mà sobre l’altra, colzes estesos i cap entre els braços.'};
+ const H={v:'Primers i últims 5 metres sense respirar. Mantenir la velocitat, l’alineació i el control tècnic fins a tocar.',c:'Sortir amb control i mantenir la llargada de braçada quan arriba el cansament.',m:'Repartir l’esforç: el tercer quart es neda amb més atenció, perquè és on es perd més temps.',l:'Tots els 50 iguals. Respirar des de la primera braçada i no sortir massa ràpid.',e:'Canviar d’estil sense pausa a la paret i sortir ja nedant l’estil següent.',hab:'Fletxa ben tancada: una mà sobre l’altra, colzes estesos i cap entre els braços.'};
  // Els petits no entrenen sense respirar ni per metres sota l'aigua, encara que la prova de la Lliga Base ho demani.
- const HPET={...H,v:'Respiració lliure i braços ràpids fins a tocar.'},SBQ=5;
+ const HPET={...H,v:'Respiració lliure. Mantenir la velocitat, l’alineació i el control tècnic fins a tocar.'},SBQ=5;
+ // Nom del bloc d'entrenament. La denominació oficial de la prova (f.nom) només surt quan es parla de la prova.
+ const HN={sortida:'sortida i transició a la superfície',esquena:'ondulació dorsal i transició a la superfície',viratge:'tombarella i lliscament dorsal'};
  const HS={Lliure:'Colze alt i girar el cap sense aixecar-lo.',Esquena:'Maluc alt i comptar les braçades des de les banderes.',Braça:'Acabar la cama i lliscar abans de tornar a estirar.',Papallona:'Dos batecs per cicle i braços relaxats per sobre de l’aigua.',Estils:'Cuidar l’estil més fluix: és on hi ha més temps per guanyar.'};
- const HH={sortida:'Batecs amb els dos peus alhora, des del tronc, i sortir a respirar sempre que calgui.',esquena:'Empenta per sota de l’aigua, d’esquena, i batecs amb els peus junts. Sortir a respirar sempre que calgui.',viratge:'Respirar quan calgui abans de girar i sortir en fletxa d’esquena.'};
+ const HH={sortida:'Batecs amb els dos peus alhora, des del tronc, i sortir a respirar sempre que calgui. Del podi, només qui ja n’ha après; si no, impuls des de la paret.',esquena:'Empenta per sota de l’aigua, d’esquena, i batecs amb els peus junts. Sortir a respirar sempre que calgui.',viratge:'Tombarella, com a habilitat general: no és el viratge de braça. Respirar quan calgui abans de girar i sortir en fletxa d’esquena.'};
 
  // Quin tipus de sessió encaixa amb cada família.
  const FIT={AEL:{hab:2,v:1.2,c:1,m:1,l:1,e:1.6},AEM:{hab:.4,v:.4,c:1,m:1.8,l:2,e:1.4},AEI:{hab:0,v:.3,c:1.2,m:2,l:2,e:1},VO2:{hab:0,v:.6,c:1.8,m:2,l:1.4,e:1.2},RP:{hab:2,v:2,c:2,m:1.4,l:1,e:1.4}};
@@ -64,11 +66,11 @@
   if(f.st==='Estils'){a(R(.12,pet?25:50,4,8),pet?25:50,'TEC estils','20"','Un estil a cada repetició. '+HS.Estils)}
   else a(R(.12,pap||pet?25:50,4,8),pap||pet?25:50,`TEC ${st}`,pet?'20"':'15"',HS[f.st]);
   if(f.fam==='hab'||nv<4&&(f.fam==='v'||pap))a(f.fam==='hab'?0:4,25,`${pap?'batecs de papallona':'sortida i nedar '+st}`,'30"','Fletxa ben tancada i batecs fins a les banderes');
-  a=bl(f.fam==='hab'?'Habilitat: '+f.nom:`Principal: ${f.nom}`);
+  a=bl(f.fam==='hab'?'Habilitat: '+HN[f.h]:`Principal: ${f.nom}`);
   const pa=(d,t)=>pap&&d>(nv<3?25:50)?`${t} (meitat papallona, meitat crol)`:t;
   if(f.fam==='hab'){const L=Math.min(f.d,SBQ);
-   if(f.h==='viratge'){a(8,25,'viratge i lliscament','30"','Entrar des de les banderes, viratge i fletxa d’esquena, '+SBQ+' m com a màxim. '+HH.viratge);a(4,25,'VEL crol amb viratge',"1'",'Respiració lliure')}
-   else{a(8,25,f.h==='esquena'?'empenta, subaquàtic d’esquena i nedar':'sortida, subaquàtic i nedar',ph?"1'":'45"',`Màxim ${L} m sota l’aigua i la resta suau. ${HH[f.h]} D’un en un, amb descans complet.`);a(4,25,f.h==='esquena'?'peus esquena':'peus de papallona','20"','Mateix ritme de batecs')}}
+   if(f.h==='viratge'){a(8,25,'tombarella i lliscament','30"','Entrar des de les banderes, tombarella i fletxa d’esquena. '+SBQ+' m és el límit, no un objectiu. '+HH.viratge+' D’un en un, amb l’entrenador mirant.');a(4,25,'VEL crol amb viratge',"1'",'Respiració lliure')}
+   else{a(8,25,f.h==='esquena'?'empenta, subaquàtic d’esquena i nedar':'sortida, subaquàtic i nedar',ph?"1'":'45"',`Màxim ${L} m sota l’aigua, que és un límit i no un objectiu, i la resta suau. ${HH[f.h]} D’un en un, amb l’entrenador mirant i descans complet.`);a(4,25,f.h==='esquena'?'peus esquena':'peus de papallona','20"','Mateix ritme de batecs')}}
   else if(Z==='AEL'){a(R(.3,f.fam==='v'||pet?50:100,3,pet?8:16),f.fam==='v'||pet?50:100,pa(f.fam==='v'||pet?50:100,`AEL ${st}`),'15"','Comptar braçades: les mateixes a totes');}
   else if(Z==='AEM'){const d=pet?50:f.fam==='l'?al||!g?200:400:f.fam==='m'?al||!g?100:200:f.fam==='e'?100:al?50:100;a(R(.38,d,pet?4:3,pet?10:14),d,pa(d,`AEM ${st}`),d>=200?'20"':'15"',HX[f.fam]);if(f.fam==='v'||f.fam==='c')a(pet?4:6,25,`VEL ${st}`,'45"','Ràpid i ben nedat')}
   else if(Z==='AEI'){const d=f.fam==='v'?50:f.fam==='c'?al?50:100:f.fam==='m'?al?100:150:f.fam==='e'?al?50:100:al?100:200;a(Math.min(Math.floor([0,0,900,1500,2000,2000][nv]/d),R(.32,d,4,24)),d,pa(d,`AEI ${st}`),d>=150?'20"':'15"',HX[f.fam])}
@@ -94,6 +96,6 @@
  function perfil(marques,f,rati){if(!f||f.fam==='hab'||f.st==='Estils')return null;const L=Object.entries(marques||{}).map(([k,t])=>{const[d,st]=k.split('|');return{d:+d,st,t}}).filter(x=>x.st===f.st&&x.d>=50).sort((a,b)=>a.d-b.d);if(L.length<2)return null;
   const i=L.findIndex(x=>x.d>=f.d),b=L[i<1?i<0?L.length-1:1:i],a=L[L.indexOf(b)-1],q=b.t/(a.t*rati(f.st,a.d,b.d))-1;
   return{a,b,q,tipus:q>.025?'aguantar':q<-.025?'velocitat':'equilibri'}}
- const api={CATS,cat,pot,focus,H,HPET,HS,HH,vigents,opcions,setmana,relleus,fase,FASE,sessio,perfil,RIT,dies};
+ const api={CATS,cat,pot,focus,H,HPET,HN,HS,HH,vigents,opcions,setmana,relleus,fase,FASE,sessio,perfil,RIT,dies};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.PROVES=api;
 })(typeof self!=='undefined'?self:this);
