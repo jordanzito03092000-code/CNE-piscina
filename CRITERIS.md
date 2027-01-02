@@ -33,7 +33,7 @@ La resta de criteris no té cap estudi registrat aquí.
 
 ## 3. Pendents de validació empírica
 
-Cap dels 32 criteris no s'ha comprovat encara amb dades reals del CNE, tampoc els aprovats. Quan se'n comprovi un, s'hi afegeix el camp `dades` amb la mostra i la data.
+Cap dels 34 criteris no s'ha comprovat encara amb dades reals del CNE, tampoc els aprovats. Quan se'n comprovi un, s'hi afegeix el camp `dades` amb la mostra i la data.
 
 ## Com es registra i es compara el que s'ha nedat
 
@@ -94,6 +94,8 @@ Propostes de l'app. La pantalla diu que no estan validades.
 | Diferència de ritme màxima dins d’un carril | `1.07` | proposta de l’app |
 | Temps que no és nedar (explicacions, canvis i sortides) i ajust dels temps estimats segons el domini del grup | `{inici:60,blocs:30,explica:[60,60,45,30,30,30],entre:5,un:10,carrer:6,nivell:{solt:0.9,mig:1,apren:1.2}}` | proposta de l’app. Nereu l’accepta com a referència inicial editable (2/1/2027), no com a criteri validat: falta contrastar-la amb sessions reals del club |
 | Durada de referència de la sessió segons l’edat | `[60,60,75,105,105,105]` | proposta de l’app |
+| En quin ordre surten les propostes: seguretat i compatibilitat, objectiu principal, progressió, sessions del voltant, prova i estil, recursos i, al final, varietat | `shared/temporada.js`, `JER` | dictamen de Nereu sobre el planificador (2/1/2027), pendent de provar |
+| Quants dies enrere es mira per dir quan es va fer la mateixa estructura. Informa; no descarta ni endarrereix cap proposta | `14` | referència editable a cada pla, no és cap criteri científic |
 | Quines sessions van bé per a cada prova | `shared/propostes.js`, `PLA` | proposta de l’app |
 | Hores de son recomanades segons l’edat, per avisar de les sessions de primera hora. No bloqueja res i no es demana a ningú quant dorm | `{fins:12,petits:[9,12],joves:[8,10]}` | consens de l’American Academy of Sleep Medicine, citat per Nereu al dictamen de les Metodologies 5, 6 i 7 (2/1/2027) com a orientació general de salut |
 | Hora abans de la qual una sessió es considera de primera hora i surt l’avís | `8:00` | proposta de l’app |

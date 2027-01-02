@@ -30,6 +30,8 @@
   // Segons. inici: abans de començar. blocs: canvi de bloc. explica: cada sèrie principal, per categoria. entre: entre nedadors d'un carril; un: quan surten d'un en un. carrer: nedadors per carril si no se sap. nivell: només multiplica temps estimats.
   'sessio.temps':{n:'Temps que no és nedar (explicacions, canvis i sortides) i ajust dels temps estimats segons el domini del grup',v:{inici:60,blocs:30,explica:[60,60,45,30,30,30],entre:5,un:10,carrer:6,nivell:{solt:.9,mig:1,apren:1.2}},font:'proposta de l’app. Nereu l’accepta com a referència inicial editable (2/1/2027), no com a criteri validat: falta contrastar-la amb sessions reals del club'},
   'sessio.minuts':{n:'Durada de referència de la sessió segons l’edat',v:[60,60,75,105,105,105],font:'proposta de l’app'},
+  'sessio.ordre':{n:'En quin ordre surten les propostes: seguretat i compatibilitat, objectiu principal, progressió, sessions del voltant, prova i estil, recursos i, al final, varietat',a:['shared/temporada.js','JER'],font:'dictamen de Nereu sobre el planificador (2/1/2027), pendent de provar'},
+  'sessio.enrere':{n:'Quants dies enrere es mira per dir quan es va fer la mateixa estructura. Informa; no descarta ni endarrereix cap proposta',v:14,font:'referència editable a cada pla, no és cap criteri científic'},
   'sessio.prova':{n:'Quines sessions van bé per a cada prova',a:['shared/propostes.js','PLA'],font:'proposta de l’app'},
   'descans.son':{n:'Hores de son recomanades segons l’edat, per avisar de les sessions de primera hora. No bloqueja res i no es demana a ningú quant dorm',v:{fins:12,petits:[9,12],joves:[8,10]},font:'consens de l’American Academy of Sleep Medicine, citat per Nereu al dictamen de les Metodologies 5, 6 i 7 (2/1/2027) com a orientació general de salut'},
   'descans.matinal':{n:'Hora abans de la qual una sessió es considera de primera hora i surt l’avís',v:'8:00',font:'proposta de l’app'},
@@ -82,7 +84,7 @@
   {n:'Propostes de reajustament',t:'Han de dir els fets i d’on surten, l’objectiu afectat, la interpretació, el que falta, l’alternativa si es justifica, les conseqüències i els límits. Decideix l’entrenador. Si falten dades, no són compatibles o no hi ha criteri aprovat, no es proposa res. Cap compensació automàtica de volum ni diagnòstic de fatiga.'}],
  fonts:['ravé-2021','bergeron-2015']};
  // Quins criteris hi ha darrere de cada recomanació que surt a la pantalla.
- const US={sessio:['zones.factors','zones.curtes','sessio.metres_minut','sessio.temps','sessio.recuperacio','sessio.velocitat','velocitat.fatiga','sessio.carrils','sessio.prova'],pla:['pla.progressio','pla.zones','pla.duresa','pla.cicles'],
+ const US={sessio:['zones.factors','zones.curtes','sessio.metres_minut','sessio.temps','sessio.recuperacio','sessio.velocitat','velocitat.fatiga','sessio.carrils','sessio.ordre','sessio.prova'],pla:['pla.progressio','pla.zones','pla.duresa','pla.cicles'],
   tests:['tests.marge','tests.repeticio','tests.cicle','tests.sortides'],proves:['comp.aprop','comp.cami','comp.proves'],nereu:['marques.curses','sessio.prova']};
  const fixa=o=>{if(o&&typeof o==='object'){Object.values(o).forEach(fixa);Object.freeze(o)}return o};fixa(L);fixa(US);fixa(REGISTRE);fixa(PLANIFICACIO);fixa(FONTS);
  const cal=id=>{if(!Object.hasOwn(L,id))throw new Error('criteri desconegut: '+id);return L[id]};

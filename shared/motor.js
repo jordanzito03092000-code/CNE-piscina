@@ -37,7 +37,7 @@
  function mirades(k){const q=TEC[k]||CAPS[k];if(!q)return[];const c=D.CAP[k],fk=q.fk||(k==='for'?['fg']:k==='pot'?['pot']:[]),tit=r=>D.fitxa(r)?.t||'Obre la fitxa',a=r=>[tit(r),r];
   return[['Biomecànica',q.bio[0],[a(q.bio[1])]],
    ['Fisiologia',q.ef?q.ef[0]:'La zona és el que demanes, no el que el cos hi respon.',q.ef?[a(q.ef[1])]:c.aca.slice(0,2).map(x=>[...x])],
-   ['Preparació física',fk.length?`${esTec(k)?'Opcional. Un error tècnic no demostra cap mancança física. Hi pot anar: ':''}${fk.map(x=>D.FIS[x].t.toLowerCase()).join(', ')}.${esTec(k)?' Només amb exercicis que ja teniu autoritzats.':''}`:'No cal afegir-hi físic per aquest objectiu.',[...fk.map(x=>a('forca|'+x)),...(q.pont?[['Com podria arribar a l’aigua','aigua|con-'+q.pont]]:[])]],
+   ['Preparació física',fk.length?`${esTec(k)?'Opcional. Un error tècnic no demostra cap mancança física. Hi pot anar: ':'Es treballa amb '}${fk.map(x=>D.FIS[x].t.toLowerCase()).join(', ')}.${esTec(k)?' Només amb exercicis que ja teniu autoritzats.':''}`:'No cal afegir-hi físic per aquest objectiu.',[...fk.map(x=>a('forca|'+x)),...(q.pont?[['Com podria arribar a l’aigua','aigua|con-'+q.pont]]:[])]],
    ['Aprenentatge','Tria una consigna, o deixa que la trobin. Primer que surti, després que es quedi.',[a('aprendre|consignes'),a('aprendre|retenir')]],
    ['Preparació mental',INT[q.men],[a('ment|'+q.men)]],
    ['Rendiment',q.ren[0],[a(q.ren[1])]],

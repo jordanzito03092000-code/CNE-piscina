@@ -26,7 +26,7 @@ as(pocs.length===0,'menys de 3 propostes: '+pocs.length+' '+pocs.slice(0,6).join
  const v=S.ambForca({...s,b:[{n:'P',p:1,i:[S.I(10,100,'AEI','Lliure')]}]},c);as(v.s.b.flatMap(b=>b.i).find(i=>i.z==='AEI').r===9||v.s.b.flatMap(b=>b.i).find(i=>i.z==='AEI').r===8);
  // Una sortida massa justa s'ha de detectar
  const w=S.copia(s);for(const i of w.b.filter(b=>b.p).flatMap(b=>b.i))i.dcd=-60;as(!S.comprova(w,c,gr(w)).find(x=>x.n==='Sortides').ok);
- const h=S.comprova(s,{...c,fetes:[{e:s.e,dia:'dilluns'}]},gr(s));as(!h.find(x=>x.n==='Varietat').ok);
+ const h=S.comprova(s,{...c,fetes:[{e:s.e,dia:'dilluns'}]},gr(s));as(h.find(x=>x.n==='Varietat').ok,'repetir una estructura no és cap error');
  as(!S.comprova({...s,z:'VO2'},{...c,ahir:{z:'VO2'}},gr(s)).find(x=>x.n==='Setmana').ok)}
 // Biblioteca: tot es classifica, els nous tenen font i cap no s'ofereix fora de la seva edat.
 {const fs=require('fs'),p=f=>fs.readFileSync(__dirname+'/../'+f,'utf8'),a=p('app.js'),i=a.indexOf('function parseTraining'),{L,N,F,parse}=new Function(p('library-data.js')+a.slice(i,a.indexOf('const metres=blocks'))+';return{L:[...BASE_LIBRARY,...CLUB_LIBRARY,...NEW_LIBRARY],N:NEW_LIBRARY,F:LIB_FONTS,parse:parseTraining}')();
