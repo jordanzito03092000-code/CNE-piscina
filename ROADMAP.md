@@ -37,7 +37,8 @@ Coneixement aplicable, amb el mateix contingut per a entrenadors, nedadors i fam
 - [x] Correccions del dictamen de Nereu del 2/1/2027 i unitat d'aprenentatge motor i pedagogia
 - [x] Unitat de biomecànica i hidrodinàmica, ampliada amb el dictamen sobre la segona entrega; pendent de dictamen
 - [x] Correccions del dictamen sobre la tercera entrega (2/1/2027) i unitat de planificació; pendents de dictamen
-- [ ] Unitats següents, en aquest ordre: salut i anàlisi del rendiment
+- [x] Correccions del dictamen sobre la quarta entrega (2/1/2027) i unitat de rendiment; pendent de dictamen
+- [ ] Unitats següents, en aquest ordre: salut, recuperació i desenvolupament integral, i especificitat competitiva
 - [ ] El club ha de dir qui és el referent de protecció dels menors, el circuit i la confidencialitat
 
 ## 2c. Direcció esportiva
