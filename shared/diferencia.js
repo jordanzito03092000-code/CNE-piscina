@@ -16,7 +16,7 @@
   return o}
  const n1=v=>(Math.round(Math.abs(v)*1000)/10).toFixed(1).replace('.',',')+' %',s2=v=>Math.abs(v).toFixed(2).replace('.',',')+' s',igual=s=>Math.abs(s)<.005;
  const TXT={
-  ultimes:x=>x.dir?`en les últimes tres curses comparables s’observen temps progressivament més ${x.dir<0?'baixos':'alts'} (${s2(x.s)}, ${n1(x.p)})`:'en les últimes tres curses comparables els temps pugen i baixen',
+  ultimes:x=>x.dir?`en les últimes tres curses comparables s’observen temps progressivament més ${x.dir<0?'baixos':'alts'} (${s2(x.s)}, ${n1(x.p)})`:'en les últimes tres curses comparables els temps no baixen ni pugen de manera seguida',
   anterior:x=>igual(x.s)?'la mateixa marca que l’anterior':`${s2(x.s)} més ${x.s<0?'ràpida':'lenta'} que l’anterior (${n1(x.p)})`,
   dispersio:x=>`Entre la més ràpida i la més lenta de ${x.n} curses hi ha ${s2(x.max-x.min)}. Descriu les marques observades: no és l’error de mesura ni diu si l’últim canvi surt del que és normal en ell`,
   poques:'Encara no hi ha prou informació per establir si reflecteixen una adaptació sostinguda',

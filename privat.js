@@ -35,6 +35,9 @@ const PRIVAT=(()=>{
   if(!g.error&&!q.error){const m=new Map(q.data.map(x=>[x.id,x.swimmer_id])),l=g.data.filter(x=>m.get(x.user_id)).map(x=>({k:m.get(x.user_id),ev:x.event,t:+x.time}));if(JSON.stringify(l)!==JSON.stringify(d.objectius||[])){d.objectius=l;nou=true}}
   if(!connectat())return 'entra';
   if(nou)desa();return nou?'nou':'igual'}
+ // Bloquejat per temps: quan torna la connexió i el servidor confirma el compte i el rol, s'obre sol. Si ja no és d'entrenador, comprovaAcces ho esborra tot.
+ async function reobre(){if(BOVEDA.motiu!=='caducat'||!navigator.onLine)return;try{await llest;const sb=await nsGet(),{data:{session}}=await sb.auth.getSession();if(session&&await comprovaAcces(sb))location.reload()}catch(e){console.warn(e)}}
+ if(BOVEDA.motiu==='caducat'){addEventListener('online',reobre);document.addEventListener('visibilitychange',()=>{if(!document.hidden)reobre()});reobre()}
  async function pdf(file){const name=String(file).split('/').pop(),clau='/privat/'+encodeURIComponent(name)+'?h='+(d.series?.docs.find(x=>x.file===file)?.hash||'');let c=null;
   try{c=await caches.open(CN);const r=await c.match(clau);if(r)return r.blob()}catch{}
   const sb=await client();if(!sb)return null;const{data,error}=await sb.storage.from('series').download(name);if(error)return null;
@@ -44,5 +47,5 @@ const PRIVAT=(()=>{
  const prefs=(ev,key)=>d.prefs?.find(x=>x.ev===ev&&x.swimmer_key===key)?.prefs||{};
  const OBJ={Lliure:'lliures',Esquena:'esquena','Braça':'braça',Papallona:'papallona',Estils:'estils'};
  const objectiu=(key,dist,st,pool)=>d.objectius?.find(x=>x.k===key&&x.ev===`${dist} ${OBJ[st]||st}${String(pool).startsWith('50')?' (P50)':''}`)?.t||null;
- return{actualitza,pdf,prefs,objectiu,connectat,get resultats(){return d.resultats},get preferencies(){return d.prefs||[]},get series(){return d.series}}})();
+ return{actualitza,pdf,prefs,objectiu,connectat,get acces(){return d.acc?JSON.parse(d.acc):null},get resultats(){return d.resultats},get preferencies(){return d.prefs||[]},get series(){return d.series}}})();
 const prefKey=ev=>ev.dist+'|'+(ev.stroke||ev.name);

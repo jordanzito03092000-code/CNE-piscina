@@ -51,6 +51,7 @@ Els mòduls de `shared/` funcionen igual al navegador i a Node. Per això es pro
 | `velocitat` | Metres al màxim, velocitat pura o sota fatiga, i descans parat i suau |
 | `desat` | Com es parteix, s'ajunta i es compara la planificació per desar-la |
 | `direccio`, `temporada` | El fil de la temporada, la prioritat de cada nedador i replanificar una setmana |
+| `etapes`, `blocs`, `pla-fisic` | Sis etapes per habilitat, el bloc principal explicat (sis preguntes, `BLOCS.PREG`, també per a la fitxa de traspàs) i el físic de cada cicle |
 | `motor` | Un objectiu tècnic o físic: fitxes, tasques i dies que hi van bé |
 | `models` | Sis maneres d'organitzar una temporada, comparades amb el pla que hi ha |
 | `descans` | Dies lliures, pauses de la temporada i sessions de primera hora |
@@ -119,6 +120,14 @@ L'**executat** no entra mai a l'ordre: amb 3 repeticions en 6 setmanes i totes l
 - `shared/transfer-sec.js`: de cada capacitat, quina variable es podria mirar a l'aigua, amb quina prova i amb quins límits. Cap està connectada a dades reals ni en treu conclusions.
 - No desa res, no crida Supabase i no toca el pla. La taula `exercises` ja no es fa servir.
 
+### Estats, ordre i perspectives
+
+- Una capacitat té un sol estat per nivell (`DIRECCIO.ESTATS`). `contradiu` compara un nivell amb el de dalt; `marc.*.jus` en guarda el motiu. `marc.*.eta` guarda l'etapa de cada habilitat.
+- `TEMPORADA.jerarquia` ordena les propostes en set nivells. Cada un només desempata el de dalt. Cap número no es mostra: només el motiu.
+- Es desa dins del pla: `p.cmp[competició]` (objectius i anàlisi), `p.m[].fp` (físic del cicle), `p.ind[nedador].pd` (el que espera ocasió) i `p.vrt` (dies que es mira enrere). Mai el motiu d'una absència.
+- `perspectives.js` només llegeix el pla. El color diu la zona prescrita, no la resposta.
+- Un pla del tot ple fa uns 290 kB i el servidor n'accepta 300. Abans de fer servir el registre de decisions durant anys convé posar-lo en una taula pròpia, amb permís.
+
 ### El fil de la temporada
 
 `shared/direccio.js` (càlculs) i `direccio.js` (pantalla). Lliga els nivells del pla, la sessió i Metodologia CNE.
@@ -126,7 +135,7 @@ L'**executat** no entra mai a l'ordre: amb 3 repeticions en 6 setmanes i totes l
 - Es desa dins del pla del grup: `marc.t` (temporada), `marc.m[índex]` (macrocicle), `m[].marc` (cicle; l'objectiu continua a `goal`), `marc.s[dilluns]` (setmana) i `dec` (decisions, que només creix). No cal cap taula nova. `test-direccio` comprova que una temporada plena cap a la fila.
 - `vigent` calcula què val per a una setmana: mana el nivell més concret. No es copia mai res avall, i per això un canvi a dalt es veu de seguida a baix.
 - `CAP`, `FIS` i `HAB` lliguen cada objectiu amb fitxes de Metodologia CNE, per identificador. Si se'n canvia un, `test-direccio` falla.
-- `perque` respon les set preguntes del dictamen de Nereu del 2 de gener de 2027: què volem provocar, per què avui, com s'executa, quina càrrega representa, com s'adapta, què observem i quan ho modifiquem o aturem. Cada frase porta l'origen: sessió, pla, comptat, motiu de la proposta, Acadèmia, orientació per validar o falta.
+- `perque` respon sis preguntes, les de `BLOCS.PREG`, i marca a dins les set justificacions de `DIRECCIO.JUST`: estímul, habilitat, per què avui, competicions, físic i aigua, perfils i quan canviar-la. És l'única llista: la fitxa de traspàs ha de llegir les mateixes claus. Cada línia diu d'on surt (`ORIGEN`) i el que falta es diu, no s'omple.
 - El motiu d'una sessió és a `days[dia].jor[n].pq`. Res d'això no va a CNE Nedadors ni a Nereu.
 - No canvia cap càrrega, no crea cap sessió i no fa dependre res del model de periodització.
 
@@ -240,11 +249,11 @@ La duresa de «Com estàs» només arriba a la planificació com a mitjana de gr
 
 ### Objectius: qui escriu què
 
-`swimmer_goals.steps` porta dues veus: la percepció del nedador (`n`) i la confirmació de l'entrenador (`e`). Cadascuna té la seva funció al servidor (`goal_percep`, `goal_confirma`), que bloqueja la fila i canvia només el seu camp. `goal_estat` només canvia l'estat si encara és el que l'entrenador veia. Ningú no pot fer un `update` directe de la taula. `swimmer_goal_log` guarda cada canvi, amb qui i quan; només el llegeixen els entrenadors del nedador.
+`swimmer_goals.steps` porta dues veus: la percepció del nedador (`n`) i la confirmació de l'entrenador (`e`). Cadascuna té la seva funció al servidor (`goal_percep`, `goal_confirma`), que bloqueja la fila i canvia només el seu camp. Cada camp té una revisió (`nr`, `er`, `estat_rev`): qui escriu diu quina veia, i si ja n'hi ha una altra rep `conflicte` i com ha quedat. Cap app no escriu directament a la taula. Al mòbil, `enCua` envia els tocs d'un en un. `event_prefs` funciona igual (`revs`), i `comp_calendari` diu quines proves existeixen: només l'actualitza la coordinació. `swimmer_goal_log` guarda cada canvi, amb qui i quan; només el llegeixen els entrenadors del nedador.
 
 ### Quan es retira l'accés a un grup
 
-`access_mine()` diu quins grups i nedadors porta ara l'entrenador. Si ha canviat, `privat.js` treu del mòbil les fitxes, les llistes, els plans i els resultats que ja no li toquen. Un mòbil sense connexió no ho sap fins que es connecta. Les sessions en directe que l'entrenador va dirigir es conserven: són les seves.
+`access_mine()` diu quins grups i nedadors porta ara l'entrenador. Si ha canviat, `privat.js` treu del mòbil les fitxes, les llistes, els plans i els resultats que ja no li toquen. Un mòbil sense connexió no ho sap fins que es connecta: mentrestant, `boveda.js` elimina o bloqueja segons el tipus de dada ([SUPRESSIO.md](SUPRESSIO.md)). Les sessions en directe que l'entrenador va dirigir es conserven: són les seves.
 
 ### Preparar una setmana
 
@@ -306,7 +315,8 @@ La validació esportiva va a part: l'estat és a `shared/criteris.js` i a `DOSI_
 | Tipus | On | Què protegeix |
 |---|---|---|
 | Càlculs | `scripts/test-*.cjs` | Cada motor, els criteris i que no hi hagi dades de nedadors |
-| Permisos | `scripts/test-*.sql` | Qui pot llegir i escriure cada taula, aplicar i desfer |
+| Permisos | `scripts/test-*.sql`, `test-copia.sh` | Qui pot llegir i escriure cada taula, aplicar, desfer i restaurar |
+| API real | `scripts/prova-api.cjs`, a mà: cal PostgREST | Els mateixos permisos amb testimonis signats, caducats i falsos |
 | Navegador | `scripts/e2e/` | Privacitat, sincronització, capacitat d'una temporada, del pla al directe i a la llista, seguiment i text maliciós, connexió dolenta (`xarxa.cjs`) i permisos de cada compte a totes les taules i funcions (`permisos.cjs`), amb les dues apps |
 
 ## Nereu amb model extern

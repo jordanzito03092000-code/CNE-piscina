@@ -43,6 +43,8 @@ window.assistNomes=ids=>{const G=new Set(ids);for(const g of Object.values(D.gro
 // Recompte d'un nedador: vingudes, faltes, justificades i dies extra, de les llistes ja passades.
 window.assistDe=(k,des,fins)=>{const c={p:0,a:0,j:0},r={ex:0};for(const s of Object.values(D.sess)){const x=s.done&&(!des||s.d>=des&&s.d<=(fins||des))&&s.l?.[k];if(!x||x.s!=='p'&&comp(k,s))continue;if(x.x)r.ex++;else if(x.s in c)c[x.s]++}return{...c,...r,n:c.p+c.a+c.j,pc:ASSIST.pct(c,JUST_BAIXA)}};
 window.assistNouGrup=name=>{const id='g-'+uid();D.groups[id]={id,name,sched:[],m:null,members:[],deleted:false,v:0,dirty:Date.now()};canvia();return id};
+// Metres per minut que ha fet el grup, de les últimes sessions amb metres i durada. És una observació, no una recomanació.
+window.assistRitme=g=>{const l=Object.values(D.sess).filter(s=>s.g===g&&s.done&&s.m>0&&s.min>0).sort((a,b)=>a.d<b.d?1:-1).slice(0,12).map(s=>Math.round(s.m/s.min)).sort((a,b)=>a-b);return l.length?{n:l.length,min:l[0],max:l.at(-1),mig:l[l.length>>1]}:null};
 window.assistFets=g=>{const o={};for(const s of Object.values(D.sess)){if(s.g!==g)continue;const x=o[s.d]??={m:0,no:true};if(s.done){x.no=false;x.m=x.m==null||s.m==null?null:x.m+s.m}}return o};
 // Qui hi és un dia, si ja s'ha passat llista.
 window.assistPresents=(g,d)=>{const l=Object.values(D.sess).filter(s=>s.g===g&&s.d===d&&s.done&&s.l);if(!l.length)return null;return new Set(l.flatMap(s=>Object.entries(s.l).filter(([,v])=>(v.s||v)==='p').map(([k])=>k)))};

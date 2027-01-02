@@ -1,18 +1,18 @@
--- Desfà concurrencia.sql. Objectius, respostes, confirmacions i preferències es conserven, també els canvis fets mentre era aplicada.
--- L'identificador dels passos s'hi queda: cap versió de l'app el fa servir per a res si no hi ha la migració, i tornar-la a aplicar en posa un de nou.
--- S'esborren l'històric d'objectius i la llista de competicions. Abans, desa'n una còpia fora del repositori:
---   \copy (select * from public.swimmer_goal_log order by id) to 'historic-objectius.csv' csv header
--- Ordre: primer es torna a publicar la versió anterior de l'app; després, aquest fitxer.
+-- Torna enrere concurrencia.sql SENSE esborrar res: es conserven objectius, respostes, confirmacions, preferències, calendari i tot l'històric, també el que s'ha fet mentrestant.
+-- ATENCIÓ: torna a obrir les escriptures directes, i amb elles el problema que la migració corregeix. Abans de fer-ho, CONCURRENCIA.md, «Si alguna cosa va malament»:
+-- gairebé sempre n'hi ha prou de publicar una correcció, o l'app anterior, que llegeix però no escriu. Per això cal dir-ho expressament, a la mateixa pestanya:
+--   set cne.reobre_escriptures = 'si';
+-- L'històric es continua omplint: si una app antiga trepitja una resposta, hi queda el valor d'abans i es pot recuperar.
 begin;
+set local lock_timeout = '5s';
+do $$ begin if current_setting('cne.reobre_escriptures', true) is distinct from 'si' then raise exception 'LLEGEIX_CONCURRENCIA_MD'; end if; end $$;
+lock table public.swimmer_goals, public.event_prefs in share row exclusive mode;
 drop trigger goal_guarda on public.swimmer_goals;
-drop trigger goal_log on public.swimmer_goals;
-drop trigger pref_guarda on public.event_prefs;
-drop function public.goal_guarda(), public.goal_log(), public.pref_guarda(), public.goal_confirma(bigint, text, boolean), public.goal_estat(bigint, text, text), public.goal_percep(bigint, text, text), public.pref_posa(text, text, text), public.calendari_posa(jsonb), public.access_mine();
-drop table public.swimmer_goal_log, public.comp_calendari;
-revoke update (steps, status, updated_at) on public.swimmer_goals from authenticated;
-grant update, delete on public.swimmer_goals to authenticated;
-grant delete on public.event_prefs to authenticated;
--- Com a desenvolupament.sql.
+drop function public.goal_guarda(), public.goal_crea(uuid, text, text, text, text, numeric, jsonb, date), public.goal_confirma(bigint, text, boolean, int), public.goal_estat(bigint, text, int), public.goal_percep(bigint, text, text, int),
+  public.pref_posa(text, text, text, int), public.prefs_meves(), public.calendari_posa(timestamptz, jsonb), public.calendari_estat(text, text, int), public.access_mine();
+grant insert, update, delete on public.swimmer_goals, public.event_prefs to authenticated;
+revoke select on public.swimmer_goal_log from authenticated;              -- cap app antiga no el llegeix; només l'administració
+-- Com a desenvolupament.sql. profile_cleanup() es queda com està: també esborra l'històric quan marxa l'últim compte.
 create or replace function public.goal_percep(p_id bigint, p_step int, p_val text) returns jsonb language plpgsql security definer set search_path = '' as $$
 declare k text := public.my_swimmer_id(); g public.swimmer_goals;
 begin
@@ -25,17 +25,6 @@ begin
     where id = p_id returning * into g;
   return g.steps;
 end $$;
-create or replace function public.profile_cleanup() returns trigger language plpgsql security definer set search_path = '' as $$
-begin
-  if old.swimmer_id is not null and not exists (select 1 from public.profiles where swimmer_id = old.swimmer_id) then
-    delete from public.tech_reviews where swimmer_key = old.swimmer_id;
-    delete from public.swimmer_awards where swimmer_key = old.swimmer_id;
-    delete from public.comp_focus where swimmer_key = old.swimmer_id;
-    delete from public.event_prefs where swimmer_key = old.swimmer_id;
-    delete from public.swimmer_goals where swimmer_key = old.swimmer_id;
-    delete from public.coach_notes where swimmer_key = old.swimmer_id;
-    delete from public.swimmer_settings where swimmer_key = old.swimmer_id;
-  end if;
-  return null;
-end $$;
+revoke all on function public.goal_percep(bigint, int, text) from public, anon;
+grant execute on function public.goal_percep(bigint, int, text) to authenticated;
 commit;

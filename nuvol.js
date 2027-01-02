@@ -93,6 +93,7 @@ const NUVOL=(()=>{
  function treu(kind,id){const k=kind+'|'+id;if(N.base[k]||kind==='own')N.morts[k]={v:N.base[k]?.v||0,at:Date.now()};desaN();aviat()}
  // Indicador de la capçalera.
  function text(){if(!BOVEDA.obert())return null;const n=totalPendents(),c=cues().reduce((n,q)=>n+(q.conflictes?.()||0),0);
+  if(!n&&!c&&document.readyState==='complete'&&!window.liveObert?.()&&!N.conf.length)BOVEDA.net();
   if(c)return['err','!',`${c===1?'1 canvi':c+' canvis'} de dos entrenadors per decidir`];
   {const f=falla();if(f&&(navigator.onLine||/no té espai/.test(f)))return['err','!',f]}
   if(!navigator.onLine)return['sense',n||'–',n?`Sense connexió. ${n===1?'1 canvi desat':n+' canvis desats'} al mòbil, per enviar`:'Sense connexió. Tot el que tens està desat'];

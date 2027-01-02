@@ -44,5 +44,10 @@
  const aplica=(p,o,vell)=>{if(!o.w)return true;if(vell&&p.m.map(x=>x.w).join()!==vell)return false;if(o.w.length!==p.m.length||o.w.some(x=>!(x>=1))||o.w.reduce((a,b)=>a+b,0)!==p.m.reduce((a,x)=>a+x.w,0))return false;p.m=p.m.map((x,n)=>({...x,w:o.w[n]}));return true};
  // Competicions amb prioritat que tenen una data diferent de la que tenien quan es va posar.
  const mogudes=(p,C,avui)=>C.filter(c=>{const v=p.pr[c.id]?.[2];return v?.d&&v.d!==c.d&&c.e>=avui&&p.pr[c.id][0]!=='X'}).map(c=>({id:c.id,t:c.t,de:p.pr[c.id][2].d,a:c.d}));
- const api={llista,qui,mou,data,resposta,aplica,mogudes,CONSERVA};if(nod)module.exports=api;else root.CICLES=api;
+ // Dates que no lliguen: una competició que orienta un nivell i cau després que s'acabi, i una A sense cap setmana al darrere per revisar. Només ho diu.
+ function coherencia(p,W,C,avui){const l=llista(p),o=[],fi=l.at(-1)?.b,nx=(id,nom,b)=>{const c=C.find(y=>y.id===id);if(c&&c.e>=avui&&c.d>b)o.push({id,t:`«${nom}» acaba el ${curt(b)} i orienta ${c.t}, que és el ${curt(c.d)}.`})};
+  p.macs.forEach((n,i)=>{const q=l.filter((_,k)=>p.m[k].mac===i);if(q.length)for(const id of p.marc?.m?.[i]?.comp||[])nx(id,n,q.at(-1).b)});p.m.forEach((x,k)=>{for(const id of x.marc?.comp||[])nx(id,x.name,l[k].b)});
+  for(const c of C)if(p.pr[c.id]?.[0]==='A'&&c.e>=avui&&P.diff(c.e,fi)<7)o.push({id:c.id,t:`Després de ${c.t} el pla s’acaba. No queda cap setmana per revisar-ho i fer la transició.`});
+  return o}
+ const api={coherencia,llista,qui,mou,data,resposta,aplica,mogudes,CONSERVA};if(nod)module.exports=api;else root.CICLES=api;
 })(typeof self!=='undefined'?self:this);
