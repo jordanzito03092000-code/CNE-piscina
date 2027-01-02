@@ -352,3 +352,4 @@ a.btn.tr-go{display:flex;align-items:center;justify-content:center;margin:10px 0
 .cv-dia h4{margin:16px 0 6px;font-size:16px}.cv-h{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 8px;margin-bottom:12px}.cv-h label{grid-column:1/-1;margin:0}.cv-h input,.cv-h select{min-width:0}
 .cv-doc{display:grid;gap:8px;margin-bottom:14px}.cv-doc button{justify-self:start}.cv-al{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--border)}.cv-al>div{flex:1;min-width:0}.cv-al:first-of-type{margin-top:10px}
 .cv-peu{position:sticky;bottom:0;background:var(--surface);padding:10px 0 4px;border-top:1px solid var(--border);margin-top:14px}.cv-peu p:empty{display:none}.cv-peu p{margin:0 0 8px;font-weight:600;color:var(--text)}
+.cv-li{margin-top:8px;min-height:44px}

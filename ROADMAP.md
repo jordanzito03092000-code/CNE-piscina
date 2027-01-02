@@ -35,7 +35,9 @@ Coneixement aplicable, amb el mateix contingut per a entrenadors, nedadors i fam
 - [ ] Dictamen de Nereu i signatura de l'entrenador responsable, fitxa per fitxa
 - [ ] Prova de comprensió amb nedadors, sense puntuar ni desar
 - [x] Correccions del dictamen de Nereu del 2/1/2027 i unitat d'aprenentatge motor i pedagogia
-- [ ] Unitats següents, en aquest ordre: biomecànica i hidrodinàmica, planificació, salut, i anàlisi del rendiment
+- [x] Unitat de biomecànica i hidrodinàmica, pendent de dictamen
+- [ ] Dictamen de la segona entrega (2/1/2027): falta rebre'n la part de correccions de les fitxes reactives
+- [ ] Unitats següents, en aquest ordre: planificació, salut, i anàlisi del rendiment
 - [ ] El club ha de dir qui és el referent de protecció dels menors, el circuit i la confidencialitat
 
 ## 3. Unir la feina i el rendiment

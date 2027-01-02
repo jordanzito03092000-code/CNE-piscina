@@ -29,6 +29,14 @@ Textos pendents de Nereu i de l'entrenador responsable. Sense canvis a Supabase,
 - CNE Nedadors, a Aprèn: tres temes nous amb tres nivells, una cosa per tocar i preguntes sense nota. A «Per a la família», tres pàgines noves.
 - No es desa res i no es puntua ningú.
 
+## 2027-01-02 · Convocar per llicència catalana
+
+Publicat amb l'autorització de l'entrenador responsable. Sense canvis a Supabase.
+
+- A les competicions de la Federació Catalana, la convocatòria mostra primer els nedadors amb la llicència catalana, sigui quina sigui la categoria. Amb «Mostra» es poden veure tots.
+- La llicència es marca des de la mateixa llista. És la mateixa dada que surt a Classificacions.
+- Abans de publicar, avisa si hi ha convocats sense la llicència marcada.
+
 ## 2027-01-02 · Competicions, relleus i famílies
 
 Publicat amb l'autorització de l'entrenador responsable. `nedadors/competicions.sql` ja és a Supabase (marxa enrere: `competicions.down.sql`, que esborra horaris, informació i relleus però no les convocatòries).

@@ -26,4 +26,6 @@ assert.deepEqual(C.equips(R),T);assert.equal(C.estatRelleu(R[0]),'confirmat');as
 // Entrenament afectat
 const cr=[{...base,ev:'x',swimmer_key:'a',estat:'confirmada'}],se={id:'2027-02-01|g|18:15',d:'2027-02-01'};
 assert(C.competeix(cr,{},'a',se));assert(!C.competeix(cr,{},'b',se));assert(!C.competeix(cr,{x:{ent:[]}},'a',se));assert(!C.competeix([{...cr[0],estat:'descartada'}],{},'a',se));assert(!C.competeix([{...cr[0],end_date:'2027-02-12'}],{},'a',se));
+// Competicions de la Federació Catalana: hi va qui té llicència
+for(const[e,r,v]of[[{cats:['Competició nacional','Lliga Catalana']},null,true],[null,{org:'FCN',t:'Trofeu inventat'},true],[null,{org:'FAN',t:'4a jornada Lliga'},true],[{cats:['Campionats de Catalunya','FCN']},null,true],[{cats:['Competició nacional','FAN']},{org:'FAN',t:'Lliga Base, 2a jornada: esquena'},false],[{cats:['Campionats Espanya']},null,false],[null,undefined,false]])assert.equal(C.catalana(e,r),v,JSON.stringify([e,r]));
 console.log('Convocatòries: només les pròpies publicades i actives, proves i sèries correctes');
