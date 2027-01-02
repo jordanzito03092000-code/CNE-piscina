@@ -21,6 +21,7 @@ const diesX=(m,no,at)=>`<div class="chips wrap tm-d" role="group" aria-label="Di
 // ——— La setmana, tal com la llegeix el càlcul ———
 const STM={fet:'Fet',conf:'Confirmat',mig:'A mitges',pend:'Pendent',desc:'Descans'};
 function diesDe(m){const F=Q.focusSetmana(m,m.i);return m.dies(m.i).map(x=>{const e=Q.estat(m,x,F.W[x.d]||[])[0],te=Object.keys(m.p.days[x.d]?.ses||{}).length,st=x.off?'desc':['fet','no'].includes(e)?'fet':e==='posat'||te&&e!=='mig'?'conf':e==='mig'?'mig':x.d<m.avui?'fet':'pend';return{d:x.d,st,z:window.sesZ(m.p,x),t:m.p.days[x.d]?.ty==='FISIC'?'Treball físic':x.t,dry:x.dry,l:window.dirSes(m.p,x.d),x}})}
+window.tmDies=diesDe;
 const efDe=(m,l)=>Object.fromEntries(l.map(y=>[y.d,{t:y.x.t,z:y.x.z,dry:y.x.dry,m:y.x.m0??y.x.m,r:y.x.r,ty:m.p.days[y.d]?.ty||''}]));
 // A «Què busquem»: si una prioritat no surt enlloc i hi ha un dia pendent que no en treballa cap, es diu.
 window.tmBuits=m=>{const l=diesDe(m),{v}=window.dirDe(m,m.i),o=T.replanifica({v,dies:l,no:[],qui:'',prio:null,avui:m.avui}).op.filter(y=>y.id==='dia');return o.length?`<p class="pl-note">Possibilitat: ${o.map(y=>`${dd(y.b)}, ${esc(y.nt.toLowerCase())} en lloc de «${esc(y.can[0].a.toLowerCase())}»`).join('. ')}. <a href="${Q.href('replanifica')}" data-tmr="obj|">Mira-ho</a></p>`:''};

@@ -8,7 +8,7 @@ Primera peça del sistema de direcció esportiva. Només CNE Piscina. Sense canv
 
 - Temporada, macrocicle, cicle i setmana tenen objectiu, capacitats, estímuls que es mantenen, tècnica, físic, preparació mental, competicions, indicador i revisió. El que es deixa buit ve del nivell de dalt.
 - «Què busquem»: a quins dies de la setmana surt cada capacitat. Compta les zones i el text de les sèries, i no en treu cap conclusió.
-- «Per què avui»: nou respostes per sessió. Cada una diu d'on surt, i el que falta es diu. Porten a la fitxa de Metodologia CNE.
+- «Per què avui»: set respostes per sessió: què volem provocar, per què avui, com es fa, quina càrrega és, com s'adapta, què observem i quan ho canviem o aturem. Cada una diu d'on surt, i el que falta es diu. Porten a la fitxa de Metodologia CNE.
 - Registre de decisions: què deia abans, què diu ara i per què. Només creix.
 - Plantejament de la temporada, amb el motiu. Cap model és el recomanat i cap càrrega no en depèn.
 - Prioritat A, B o C de cada nedador a cada competició, amb què hi busca i com es veurà. Mana sobre la del grup. A CNE Nedadors només surt com a «Important».
@@ -17,6 +17,11 @@ Primera peça del sistema de direcció esportiva. Només CNE Piscina. Sense canv
 - «Per què avui» comença amb la cadena sencera, de la competició a l'adaptació. «Del previst a l'ajust» hi afegeix què s'ha vist i una orientació per a la tasca següent.
 - Cada proposta diu si desenvolupa, manté o treballa una cosa ajornada. Les que toquen alguna prioritat surten primer i les fetes fa poc, al darrere. Si la força s'ajorna, la proposta de físic no en porta.
 - Les decisions de replanificar guarden el fonament, la versió, l'estat de validació i els límits.
+- «Com treballar un objectiu»: viratges, sortides, velocitat i la resta, mirats des de set llocs, amb les fitxes, les tasques i els dies que hi van bé. Un error tècnic no es converteix mai en una mancança física.
+- «El dia complet»: aigua, físic, tècnica, el cap, control i descans. L'objectiu i la consigna són de la sessió; posar-los no canvia cap entrenament.
+- «Maneres d'organitzar-lo»: sis models de periodització comparats amb el pla. Cap és el recomanat. Triar-ne un només omple cicles buits i es pot desfer.
+- Descans: dies lliures, pauses de la temporada i avís d'horari a les sessions de primera hora. No bloqueja res ni pregunta quant dorm ningú.
+- Afinament: freqüència, durada, densitat, força i potència, familiarització i recuperació, amb el motiu escrit. Sense percentatges ni durades de sèrie.
 - Fora la frase «S'hi arriba afinat» de les competicions A.
 
 ## Pendent de publicar · Consolidació: dades, permisos i publicació

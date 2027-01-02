@@ -139,7 +139,8 @@ function afiHTML(p,c){const a=AFINAMENT.de(p,c.id),id=esc(c.id),x=(q,L,l,t)=>`<s
  <span class="lbl">Setmanes amb menys metres</span>${tria('af',[0,1,2,3].map(n=>[`n~${n}~${id}`,n||'Cap']),`n~${a?.f.length||0}~${id}`,'Setmanes amb menys metres')}
  ${(a?.f||[]).map((f,i)=>`<div class="pl-ct"><div><strong>${i===a.f.length-1?'Setmana de la competició':`${a.f.length-1-i===1?'1 setmana':a.f.length-1-i+' setmanes'} abans`}</strong><div class="muted small">dels metres del cicle</div></div>${step(`af:${i}:${id}`,Math.round(f*100),'metres',' %')}</div>`).join('')}
  <button type="button" class="chip" style="margin-top:12px" data-af="u~~${id}" aria-pressed="${!!a?.u}">Els dos últims dies, suaus</button><p class="muted small">Dos dies abans, recuperació i tècnica. El dia abans, activació curta i sortides. Canvia el tipus de sessió i prou: els metres, tu.</p>
- <p class="muted small">Els percentatges són teus: l’app no en proposa cap.</p>${a&&!a.heretat?`<button type="button" class="link" data-af="x~~${id}">Esborra aquest afinament</button>`:''}</details>`}
+ <div class="field"><label for="afj-${id}">Per què ho fas així</label><input id="afj-${id}" data-afj="${id}" maxlength="160" autocomplete="off" value="${esc(a?.j||'')}" placeholder="Per exemple: com van arribar l’última vegada"></div>
+ <p class="muted small">Els percentatges i les setmanes són teus: l’app no en proposa cap.</p>${a&&!a.heretat?`<button type="button" class="link" data-af="x~~${id}">Esborra aquest afinament</button>`:''}</details>`}
 // ——— Referències del grup (shared/referencies.js) ———
 // Categoria més habitual del grup, per a les estimacions d'horari.
 const nvGrup=m=>{const n=m.g.members.map(x=>PROVES.CATS.indexOf(S.swimmers.filter(s=>nsKey(s)===x.k&&s.year).map(s=>PROVES.cat(s.year,m.avui))[0])).filter(x=>x>=0).sort((a,b)=>a-b);return n.length?n[n.length>>1]:3};
@@ -156,6 +157,7 @@ const V={
  material(m){return fisMaterial(m)},
  marc(m,k){return dirNivell(m,k)},
  prioritat(m,id){return tmPrio(m,id)},nedador(m,k){return tmNed(m,k)},replanifica(m){return tmRep(m)},
+ motor(m,k){return moTreballa(m,k)},models(m,k){return moModels(m,k)},
  any(m){const{p,W}=m,mx=Math.max(...W.map(w=>w.km),1),tots=W.map(w=>m.dies(w.i)),fet=tots.map(ds=>P.compare(ds,m.F,m.avui));
   let ml='',lm='';W.forEach((w,i)=>{const k=A.addDays(w.mon,3).slice(5,7);if(k!==lm){if(i||A.addDays(w.mon,17).slice(5,7)===k)ml+=`<span style="left:${i/W.length*100}%">${MON3[+k-1].slice(0,3)}</span>`;lm=k}});
   const ks=[...new Set(p.m.map(x=>x.k))],nx=m.cs(m.avui,'9').filter(c=>c.d>=m.avui).slice(0,3),w=W[m.i];
@@ -291,7 +293,7 @@ main.addEventListener('click',e=>{if(route().tab!=='planificacio')return;const y
 main.addEventListener('keydown',e=>{if(e.target.id!=='plYr')return;const k={ArrowLeft:-1,ArrowRight:1,ArrowDown:-1,ArrowUp:1}[e.key];if(k){e.preventDefault();const m=M();setW(m,m.i+k);$('#plYr').focus({preventScroll:true})}});
 main.addEventListener('input',e=>{const n=e.target.dataset?.n;if(n&&route().tab==='planificacio')nou[n]=e.target.value});
 main.addEventListener('toggle',e=>{if(e.target.dataset?.edia!=null){U.ed=e.target.open?1:0;desaU()}if(e.target.dataset?.gcic!=null){U.gc=e.target.open?1:0;desaU()}if(e.target.dataset?.afi!=null){if(e.target.open)U.afi=e.target.dataset.afi;else if(U.afi===e.target.dataset.afi)U.afi='';desaU()}if(e.target.dataset?.gmes!=null){U.gm=e.target.open?1:0;desaU()}const k=e.target.dataset?.pv;if(k&&e.target.open){U.pv=U.d+k;desaU()}},true);
-main.addEventListener('change',e=>{if(route().tab!=='planificacio')return;const fo=e.target.dataset?.fo&&FISIC.cat(e.target.dataset.fo);if(fo){const v=e.target.value;U.pv=U.d+fo;canvi('Prova canviada',p=>edD(p,'fo',{...p.days[U.d]?.fo,[fo]:v}));return}const f=e.target.dataset?.f;if(!f)return;const v=e.target.value.trim(),me=pla(G())?.m.find(x=>x.id===lloc()[1]);
+main.addEventListener('change',e=>{if(route().tab!=='planificacio')return;const aj=e.target.dataset?.afj;if(aj){const t=e.target.value.trim().slice(0,160);U.afi=aj;canvi('Motiu desat',p=>{const a=afiDe(p,aj);if(t)a.j=t;else delete a.j});return}const fo=e.target.dataset?.fo&&FISIC.cat(e.target.dataset.fo);if(fo){const v=e.target.value;U.pv=U.d+fo;canvi('Prova canviada',p=>edD(p,'fo',{...p.days[U.d]?.fo,[fo]:v}));return}const f=e.target.dataset?.f;if(!f)return;const v=e.target.value.trim(),me=pla(G())?.m.find(x=>x.id===lloc()[1]);
  if(f==='rfper'){canvi('Canvi desat',p=>{const r=p.rf??={};r.at=todayISO();r.per=v});return}
  if(f==='t'||f==='dry')canvi('Canvi desat',p=>edD(p,f,v||(f==='t'?'Sessió':'')));
  else if(f==='lib'){const l=library().find(x=>x.id===v);canvi(l?'Entrenament posat al dia':'Entrenament tret',p=>{if(!l){delete p.days[U.d].lib;return}edD(p,'lib',l.id);edD(p,'t',l.name.slice(0,80));const k=metres(parseTraining(l.text));if(k)edD(p,'m',k)})}
