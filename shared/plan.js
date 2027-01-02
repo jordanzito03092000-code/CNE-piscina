@@ -30,7 +30,7 @@
   // Dos dies abans, suau; el dia abans, activació curta. Només si l'entrenador ho ha triat (u), sigui quina sigui la lletra. Els metres no es toquen, tret dels plans antics.
   const U=comps.filter(c=>'ABC'.includes(p.pr[c.id]?.[0]||'-')).map(c=>({d:c.d,a:AF.de(p,c.id)})).filter(c=>c.a?.u),ab=(x,k)=>U.find(c=>c.d===add(x,k));
   const t=ab(d,1)?['Activació curta i sortides','RP','Mobilitat, 10 min']:ab(d,2)?['Recuperació i tècnica','AEL','']:TD[w.m.k][dies.length>4?n%5:Math.min(4,n)];
-  const pes=k=>{const x=add(w.mon,k);return SH[k]*(cu(x)?0:ab(x,1)?.a.heretat?.65:ab(x,2)?.a.heretat?.9:1)},T=dies.reduce((s,k)=>s+pes(k),0)||1,z=o.z||t[1];
+  const pes=k=>{const x=add(w.mon,k);return SH[k]*(cu(x)?0:ab(x,1)?.a.w?.65:ab(x,2)?.a.w?.9:1)},T=dies.reduce((s,k)=>s+pes(k),0)||1,z=o.z||t[1];
   const base=ctx.min(d)||p.min||90;
   return{d,n,w,off:!!o.off,m:o.off?0:o.m??Math.round(w.km*10*pes(n)/T)*100,min:o.off?0:o.min??Math.round(base*Math.min(1,.62+.38*w.t)*(w.m.k==='transicio'?.6:1)/5)*5,z,r:o.r??ZR[z],t:o.t??t[0],dry:o.dry??t[2],lib:o.lib||null,ed:Object.keys(o).some(k=>k!=='ses'&&k!=='fo')}}
  // Pla i fet. fets: {dia:{m,min,no}}; m null = llista sense metres. Els dies sense dades queden fora dels dos costats.

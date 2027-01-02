@@ -1,7 +1,6 @@
 // Nereu escrit: llegeix les dades que l'entrenador ja té autoritzades i les separa en fets, inferències i hipòtesis.
 // Tot es calcula al mòbil: cap nom ni cap dada surt a cap model extern. No canvia mai res: només proposa. Provat a scripts/test-nereu.cjs.
 (function(root){
- const LE=(typeof module!=='undefined'&&module.exports?require('./criteris.js'):root.CRITERIS).v('nereu.lectura');
  const R=typeof module!=='undefined'&&module.exports?require('./ritmes.js'):root.RITMES,V=typeof module!=='undefined'&&module.exports?require('./diferencia.js'):root.DIFERENCIA,K=typeof module!=='undefined'&&module.exports?require('./control.js'):root.CONTROL;
  const dies=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5),n1=(v,d=1)=>(Math.round(v*10**d)/10**d).toFixed(d).replace('.',','),pc=v=>n1(Math.abs(v)*100)+' %';
  const tm=s=>{const c=Math.round(s*100),m=Math.floor(c/6000),x=Math.floor(c%6000/100),y=String(c%100).padStart(2,'0');return m?`${m}:${String(x).padStart(2,'0')},${y}`:`${x},${y}`};
@@ -14,7 +13,8 @@
   for(const l of proves.slice(0,3)){const a=l[0],z=l.at(-1),b=l.reduce((x,m)=>m.t<x.t?m:x);F.push(l.length===1?`${a.nom}: ${tm(a.t)}, una sola marca en un any`:`${a.nom}: de ${tm(a.t)} a ${tm(z.t)} en ${l.length} curses. La millor, ${tm(b.t)}`);
    if(l.length>=3){const v=V.llegeix(l);F.push(`${a.nom}: ${V.TXT.tendencia(v.tendencia)}`);if(v.tendencia.s>=0)senyals.noBaixa=1;if(v.variacio)I.push(`${a.nom}: ${V.TXT.variacio(v)[0].toLowerCase()+V.TXT.variacio(v).slice(1)}`);senyals.tend=1}
    const p=[...l].reverse().find(m=>R.trams(m)&&m.d>=100),q=p&&R.trams(p);if(q&&q.pas===50&&q.l.length>=3){const r=q.l.slice(1),cai=r.at(-1)/r[0]-1,so=q.l[0]/(r.reduce((s,x)=>s+x,0)/r.length);F.push(`${p.nom} del ${p.date.split('-').reverse().join('/')}: ${q.l.map(x=>n1(x)).join(' · ')}`);
-    if(cai>LE.caiguda){I.push(`Al ${p.nom} perd ${pc(cai)} entre el segon 50 i l’últim`);senyals.cau=1;if(so<LE.sortida){H.push('Potser surt massa ràpid i ho paga al final. Es pot provar amb una sortida més controlada i comparar els parcials');senyals.surt=1}}}}
+    // Només la diferència observada. Cap llindar no diu si és una caiguda o si ha sortit massa ràpid: ho interpreta l'entrenador (dictamen de Nereu del 2/1/2027).
+    F.push(`En aquella cursa, l’últim 50 va ser un ${pc(cai)} més ${cai>0?'lent':'ràpid'} que el segon, i el primer, un ${pc(1-so)} més ${so<1?'ràpid':'lent'} que la mitjana dels altres`);senyals.sp=1}}
   if(proves.length&&proves.every(l=>l.length<3))X.push('Calen tres curses de la mateixa prova per parlar de tendència');
   const as=d.assist;if(!as||as.n<8)X.push('Falten llistes d’assistència per valorar-la'+(as?.n?` (n’hi ha ${as.n})`:''));else{F.push(`Assistència: ${as.pc} % (${as.p} de ${as.n} sessions)`);if(as.pc<60&&senyals.noBaixa)H.push('Els temps no baixen i ve a menys del 60 % dels entrenaments. Pot ser que hi faltin hores d’aigua, abans que un altre tipus d’entrenament')}
   const se=(d.sessions||[]).filter(s=>s.pct!=null);if(se.length>=3)F.push(`Ha fet ${se.length} sessions cronometrades, amb un ${Math.round(se.reduce((n,s)=>n+s.pct,0)/se.length)} % dels metres amb dada`);
@@ -25,9 +25,9 @@
   if(!de.length)X.push('Sense cap debriefing de cursa');else{const ob=de.filter(x=>x.prio&&!x.fet);if(ob.length)F.push(`Prioritat marcada per l’entrenador: ${ob[0].prio}${ob[0].accio?`. Acció: ${ob[0].accio}`:''}`);if(tec.length)(tec[0][1]>=2?I:F).push(`${tec[0][1]===1?'En un debriefing':`En ${tec[0][1]} dels últims ${de.length} debriefings`} surt per millorar ${ASP[tec[0][0]]}`)}
   for(const o of (d.obj||[]).filter(o=>!o.fet).slice(0,3)){const b=(d.marques||[]).filter(m=>m.t>0&&m.d===o.d&&m.st===o.st&&m.pool===o.pool).reduce((x,m)=>!x||m.t<x.t?m:x,null);F.push(b?`Objectiu ${o.nom}: ${tm(o.t)}. ${b.t<=o.t?'Ja l’ha fet':`Li falten ${tm(b.t-o.t)} s (${pc(b.t/o.t-1)})`}`:`Objectiu ${o.nom}: ${tm(o.t)}, sense cap marca encara`)}
   for(const m of (d.minimes||[]).slice(0,3))F.push(`${m.nom}, ${m.prova}: ${m.falta<=0?m.estat==='ok'?'té la mínima':'té el temps, però fora de dates':`a ${tm(m.falta)} s de la mínima`}${m.falta<=0?m.req==='si'?' i compleix els requisits comprovables':'. Els requisits per participar no estan tots confirmats':''}`);
-  if(senyals.tend)X.push(V.TXT.nota);
+  if(senyals.tend)X.push(V.TXT.nota);if(senyals.sp)X.push('Els parcials d’una cursa no diuen sols si va sortir massa ràpid: hi compten la prova, el pla de cursa, la sortida i els viratges');
   // Propostes: una o dues, sempre de la biblioteca validada, amb el motiu a la vista.
-  const mot=tec[0]?[TIPUS[tec[0][0]],`per treballar ${ASP[tec[0][0]]}, que surt als debriefings`]:senyals.surt||senyals.cau?['RP','per aprendre a sostenir el ritme de la segona meitat']:null;
+  const mot=tec[0]?[TIPUS[tec[0][0]],`per treballar ${ASP[tec[0][0]]}, que surt als debriefings`]:null;
   if(mot)P.push({tipus:mot[0],per:mot[1],...tria(d.lib,mot[0])});if(!ev.length)P.push({test:1,per:'Fes un test de control ara i repeteix-lo d’aquí a 4 o 6 setmanes en les mateixes condicions'});
   const proves_=F.length;return{fets:F,inferencies:I,hipotesis:H,falta:X,propostes:P,prou:any.length>=3||proves_>=4}}
  // Primer els validats pels entrenadors o del club. Si no n'hi ha cap, es diu.

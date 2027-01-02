@@ -33,7 +33,7 @@ La resta de criteris no té cap estudi registrat aquí.
 
 ## 3. Pendents de validació empírica
 
-Cap dels 28 criteris no s'ha comprovat encara amb dades reals del CNE, tampoc els aprovats. Quan se'n comprovi un, s'hi afegeix el camp `dades` amb la mostra i la data.
+Cap dels 26 criteris no s'ha comprovat encara amb dades reals del CNE, tampoc els aprovats. Quan se'n comprovi un, s'hi afegeix el camp `dades` amb la mostra i la data.
 
 ## Com es registra i es compara el que s'ha nedat
 
@@ -91,7 +91,6 @@ Propostes de l'app. La pantalla diu que no estan validades.
 | Marge respecte a la velocitat crítica | `{alt:1.05,baix:0.9}` | proposta de l’app |
 | Límit d’horari: metres per minut que s’estimen per categoria quan el grup no diu els seus | `[16,22,30,38,42,42]` | proposta de l’app |
 | Repeticions mínimes per descriure la caiguda en velocitat sota fatiga | `{reps:3}` | proposta de l’app. No hi ha cap llindar de caiguda: falten dades del club |
-| Metres intensos per sessió: números de partida per omplir les referències d’un grup. No limiten res si l’entrenador no els agafa (0 = cap número) | `{RP:[0,0,500,800,1000,1000],VO2:[0,0,0,900,1200,1200],VEL:[250,300,400,500,500,500],AEI:[0,0,900,1500,2000,2000]}` | proposta de l’app |
 | Diferència de ritme màxima dins d’un carril | `1.07` | proposta de l’app |
 | Durada de referència de la sessió segons l’edat | `[60,60,75,105,105,105]` | proposta de l’app |
 | Quines sessions van bé per a cada prova | `shared/propostes.js`, `PLA` | proposta de l’app |
@@ -107,4 +106,3 @@ Propostes de l'app. La pantalla diu que no estan validades.
 | Fins on es mira una mínima per proposar una prova | `1.06` | proposta de l’app |
 | Proves per nedador si la normativa no posa límit | `3` | proposta de l’app |
 | Curses de la mateixa prova i piscina que calen per parlar de tendència, i per estimar la variació pròpia del nedador | `{tendencia:3,variacio:8}` | proposta de l’app |
-| Quan Nereu parla de caiguda al final o de sortida massa ràpida | `{caiguda:0.04,sortida:0.88}` | proposta de l’app |

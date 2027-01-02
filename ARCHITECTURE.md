@@ -60,7 +60,7 @@ Cada entrada de `shared/criteris.js` té nom, valor (`v`) o lloc on és (`a`), f
 - `nereu`: versió i document de la base de coneixement que l'ha contrastat.
 - `entrenador`: data en què l'entrenador responsable l'ha aprovat.
 
-Només és **validat** si hi són tots dos. `US` diu quins criteris hi ha darrere de cada recomanació, i `senseValidar()` escriu l'avís a la pantalla mentre en falti algun. Avui n'hi ha 28 i set de validats. **Validat vol dir contrastat i aprovat, no demostrat:** `CRITERIS.md`, que surt del registre, separa els aprovats pel club, els que tenen fonament científic (`cient`) i els que falta comprovar amb dades del CNE (`dades`; avui, tots).
+Només és **validat** si hi són tots dos. `US` diu quins criteris hi ha darrere de cada recomanació, i `senseValidar()` escriu l'avís a la pantalla mentre en falti algun. Avui n'hi ha 26 i set de validats. **Validat vol dir contrastat i aprovat, no demostrat:** `CRITERIS.md`, que surt del registre, separa els aprovats pel club, els que tenen fonament científic (`cient`) i els que falta comprovar amb dades del CNE (`dades`; avui, tots).
 
 **Velocitat** (`shared/velocitat.js`). `esprint` diu els metres al màxim i `tipus` si és pura, sota fatiga o per revisar (més de 50 m sense objectiu clar). L'interval de descans només s'aplica a la pura i compta el temps parat a la paret. El tram suau de dins de la repetició es registra a part: metres a la planificació i segons en directe, si es marca el final de l'esprint amb el parcial. Sota fatiga, `avalua` descriu la caiguda respecte de la millor repetició i la compara amb l'última sèrie idèntica. No posa nota: no hi ha llindar aprovat.
 
