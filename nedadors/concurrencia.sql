@@ -269,6 +269,12 @@ begin
         on conflict (swimmer_key, ev) do update set prefs = case when p_val is null then e.prefs - p_prova else e.prefs || excluded.prefs end, revs = e.revs || excluded.revs, updated_at = now() returning * into p;
     end if;
   end if;
+  -- Enviar el mateix valor amb la revisió d'ara vol dir «ho mantinc»: queda lligat al programa vigent.
+  if r = 'ok' and n = p_rev and p_val is not null then
+    update public.event_prefs e set revs = jsonb_set(e.revs, array[p_prova, 'v'], to_jsonb(q.versio)) from public.comp_calendari q
+      where e.swimmer_key = k and e.ev = p_ev and q.ev = p_ev and q.estat = 'oberta' and p_prova = any (q.proves) and (e.revs -> p_prova ->> 'v')::int is distinct from q.versio returning e.* into p;
+    if not found then select * into p from public.event_prefs where swimmer_key = k and ev = p_ev; end if;
+  end if;
   return jsonb_build_object('result', r, 'prefs', coalesce(p.prefs, '{}'), 'revs', coalesce(p.revs, '{}'));
 end $$;
 -- Les meves preferències amb la revisió, i què ha canviat a la competició des que es van marcar. No es reinterpreten: es diu i prou.

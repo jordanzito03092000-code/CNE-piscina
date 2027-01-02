@@ -40,10 +40,22 @@ function errMsg(e){const m=(e&&(e.message||e.error_description))||String(e);
  if(/Password should|at least/i.test(m))return'La contrasenya ha de tenir com a mínim 8 caràcters.';
  if(/Email not confirmed/i.test(m))return'Cal confirmar el correu (l\'entrenador ha de desactivar «Confirm email» a Supabase).';
  if(/Failed to fetch|NetworkError/i.test(m))return'No hi ha connexió. Torna-ho a provar.';
- if(/^(PAS|ESTAT|TRANSICIO|CONFLICTE|NO_TROBAT)$/.test(m))return'Això ha canviat des que ho has obert, o ja no hi tens accés. Torna a obrir la pantalla.';
+ if(/^(AJORNADA|CANCELLADA)$/.test(m))return m==='AJORNADA'?'La competició està ajornada: ara no s’hi poden triar proves.':'La competició s’ha cancel·lat.';
+ if(/^(PAS|ESTAT|TRANSICIO|CONFLICTE|NO_TROBAT|ARXIVAT)$/.test(m))return'Això ha canviat des que ho has obert, o ja no hi tens accés. Torna a obrir la pantalla.';
  if(/^(COMPETICIO|PROVA)$/.test(m))return'Aquesta competició encara no està a punt per triar proves. Torna-ho a provar demà.';
  if(/^TANCADA$/.test(m))return'El termini ja ha passat. Parla-ho amb l’entrenador.';
  return m}
+
+// Tocs seguits, l'un darrere l'altre. Si un falla, o el servidor diu que allò ja ha canviat, els tocs del mateix lloc que esperaven no s'envien:
+// es van fer sobre una pantalla que ja no val. Si mentrestant ha entrat un altre compte, tampoc.
+const CUA={p:Promise.resolve(),pend:{},tall:{},n:0};
+function enCua(clau,crida,fi){const n=++CUA.n,me=S.me;CUA.pend[clau]=(CUA.pend[clau]||0)+1;
+ return CUA.p=CUA.p.then(async()=>{if(n<=(CUA.tall[clau]||0)||S.me!==me)return;let r;try{r=await crida()}catch(e){r={error:e}}if(S.me!==me)return;
+  if(r.error||r.data?.result==='conflicte'){CUA.tall[clau]=CUA.n;CUA.pend[clau]=0}else CUA.pend[clau]--;fi(r.error,r.data)}).catch(e=>console.warn(e))}
+const nouRef=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');
+// El que ha tocat i encara no ha confirmat el servidor: {competició:{prova:valor o null}}. No es desa a la còpia.
+const PFT={};
+const pfDe=(P,ev)=>Object.fromEntries(Object.entries({...P.prefs?.[ev],...(P===S.prof?PFT[ev]:null)}).filter(([,v])=>v));
 
 // ── Accés ──
 $('toSignup').onclick=()=>{$('loginForm').hidden=true;$('signupForm').hidden=false};
@@ -68,7 +80,7 @@ $('signupForm').onsubmit=async e=>{e.preventDefault();$('sErr').hidden=true;if(!
  $('sPass').value='';toast('Compte creat. Benvingut!');start()};
 // En sortir (o si la sessió es tanca des del servidor) es torna a carregar l'app: així no queda a la pantalla ni a la memòria res del compte anterior.
 let sortint=false;
-function neteja(){copia(null);try{for(const k of [COF,'cne-ned-min'])localStorage.removeItem(k)}catch(e){}}
+function neteja(){copia(null);for(const k in PFT)delete PFT[k];try{for(const k of [COF,'cne-ned-min'])localStorage.removeItem(k)}catch(e){}}
 $('logout').onclick=async()=>{sortint=true;neteja();try{await sb.auth.signOut({scope:'local'})}catch(e){}location.reload()};
 // Còpia de la fitxa en aquest mòbil per consultar-la sense connexió. S'esborra en sortir. No hi va res de «Com estàs».
 const COPIA='cne-ned-fitxa',COPIA_DIES=30;
@@ -115,7 +127,8 @@ const cvFalta=e=>/^(PGRST205|42P01)$/.test(e?.code||'');
 // Horaris, lloc i documents de les competicions on està convocat (comp_info). Si no arriben, null: val la còpia. Si la taula encara no hi és, no n'hi ha cap.
 async function cvInfo(p){if(!p.swimmer_id)return{};const{data,error}=await sb.from('comp_info').select('*');return error?cvFalta(error)?{}:null:Object.fromEntries((data||[]).map(x=>[x.ev,x.info||{}]))}
 async function loadSwimmer(){const p=S.me;
- const[sy,pr,cv,ci]=await Promise.all([p.swimmer_id?sb.from('coach_sync').select('name,year,manual,plan').eq('swimmer_key',p.swimmer_id).maybeSingle():{data:null},sb.rpc('my_profile'),p.swimmer_id?sb.from('comp_convocatories').select('*').eq('swimmer_key',p.swimmer_id):{data:[]},cvInfo(p)]);
+ const[sy,pr,cv,ci,pm]=await Promise.all([p.swimmer_id?sb.from('coach_sync').select('name,year,manual,plan').eq('swimmer_key',p.swimmer_id).maybeSingle():{data:null},sb.rpc('my_profile'),p.swimmer_id?sb.from('comp_convocatories').select('*').eq('swimmer_key',p.swimmer_id):{data:[]},cvInfo(p),p.swimmer_id?sb.rpc('prefs_meves'):{data:null}]);
+ if(pr.data&&pm.data){pr.data.pf=pm.data;pr.data.prefs=Object.fromEntries(Object.entries(pm.data).map(([ev,x])=>[ev,x.prefs]))}
  if(pr.error)toast('Ara no es poden carregar les teves marques. Torna-ho a provar d\'aquí a una estona.');
  const cp=copia();// Si una crida no arriba, val l'última còpia d'aquest mateix compte: sense any de naixement no se sap quins exercicis són per a la seva edat.
  const meva=cp?.me?.id===p.id?cp:null,sync=sy.error?meva?.sync:sy.data,prof=pr.error?meva?.prof:pr.data;S.profErr=!!pr.error;S.convError=!!cv.error&&!cvFalta(cv.error);S.conv=S.convError?(cp?.me?.id===p.id?cp.conv||[]:[]):cv.data||[];S.cinfo=ci||(cp?.me?.id===p.id?cp.cinfo:null)||{};
@@ -226,7 +239,7 @@ function renderInici(){renderNou();const td=iso(new Date()),P=S.prof||{},k=S.kid
  // Propera competició, amb l'objectiu de l'entrenador si n'hi ha i, si cal, la tria de proves.
  const c=convocades()[0]||general()[0];$('nextCard').hidden=!c;
  if(c){const n=Math.round((new Date(c.date+'T12:00')-new Date(td+'T12:00'))/864e5),ev=String(c.id).startsWith('fan-')?c.id:(FAN.find(e=>cvClau(e.id)===cvClau(c.id))||FAN.find(e=>e.start<=c.date&&(e.end||e.start)>=c.date&&e.program?.events?.length))?.id||null,ob=ev&&P.focus?.[ev],
-   tria=FX&&!FX.coach?fxProximes(FX).find(({e})=>e.id===ev&&(!e.deadline?.close||e.deadline.close>=td)&&!Object.keys((P.prefs||{})[e.id]||{}).length):null,m1=+c.date.slice(5,7)-1;
+   tria=FX&&!FX.coach?fxProximes(FX).find(({e})=>e.id===ev&&(!e.deadline?.close||e.deadline.close>=td)&&!Object.keys(pfDe(P,e.id)).length):null,m1=+c.date.slice(5,7)-1;
   // Amb convocatòria publicada, la primera; si no, al seu lloc de sempre.
   const conv=!!c.estat;$(conv?'nouCard':'goalHome').after($('nextCard'));$('nextCard').classList.toggle('cp-av',conv);
   $('nextCard').innerHTML=conv?`${cpAvui(c,n)}${ob?`<div class="note"><b>Objectiu de l’entrenador:</b> ${esc(ob)}</div>`:''}<div class="row" style="margin-top:12px"><button class="btn main" data-go="competicions" style="flex:1">Tota la informació</button>${tria?'<button class="btn goldb" data-go="competicions">Tria les proves</button>':''}</div>`:`<p class="eye"><span>Propera competició</span>${c.imp?'<span class="de">★ Important</span>':''}</p><div class="cal-c" style="border:0;padding:0"><div class="cal-d"><b>${+c.date.slice(8)}</b>${MESC[m1]}</div><div class="cal-t"><h3>${esc(c.title)}</h3>${c.estat?`<span class="pill${c.estat==='confirmada'?' ok':''}">${estatComp(c)}</span>`:''}<p class="sub">${[c.city&&esc(c.city),n<=0?'Ara':n===1?'Demà':`D’aquí a ${n} dies`].filter(Boolean).join(' · ')}</p></div></div>
@@ -784,8 +797,9 @@ function fxLimit(F,e){const f=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'
 const fxProximes=F=>{const td=iso(new Date());return F.any?FAN.filter(e=>(e.end||e.start)>=td&&(F.coach||!(S.conv||[]).some(c=>c.estat==='descartada'&&cvClau(c.ev)===cvClau(e.id)))).map(e=>({e,ev:fxPot(F,e)})).filter(x=>x.ev.length).sort((a,b)=>a.e.start<b.e.start?-1:1).slice(0,4):[]};
 function fxCompes(F){const c=F.coach,L=fxProximes(F),td=iso(new Date());if(!L.length)return `<section class="card" id="fxComp"><h2>Pròximes competicions</h2><p class="sub">${F.any?'Quan surti el programa de proves de la pròxima competició, aquí veuràs les que '+(c?'pot':'pots')+' nedar.':'Falta l’any de naixement per saber quines proves pot nedar.'}</p></section>`;
  return `<section class="card" id="fxComp"><h2>Pròximes competicions</h2><p class="sub">${c?`Les preferències que ha marcat ${fxPrimer(F)}.`:F.gran?'Tria què t’agradaria nedar. Pots deixar-ne sense marcar.':'Quines proves t’agradaria nedar? Només marca les que vulguis.'}</p>${c?'':'<p class="sub" style="margin-top:6px"><b>La vull</b>: per sobre de tot. <b>Igual</b>: no et fa res nedar-la. <b>No</b>: prefereixes no nedar-la.</p>'}
- ${L.map(({e,ev},i)=>{const f=(F.prof.prefs||{})[e.id]||{},n=ev.filter(v=>f[fxKey(v)]).length,lim=fxLimit(F,e),tanca=e.deadline?.close,tard=tanca?tanca<td:e.start<=td,fo=(F.prof.focus||{})[e.id],pl=F.plan.find(x=>x.ev===e.id&&x.events?.length),dis=tard||S.sense?' disabled':'';
+ ${L.map(({e,ev},i)=>{const f=pfDe(F.prof,e.id),pf=c?null:F.prof.pf?.[e.id],atur=pf?.estat&&pf.estat!=='oberta',cv=Object.entries(pf?.canvis||{}).filter(([k])=>f[k]),n=ev.filter(v=>f[fxKey(v)]).length,lim=fxLimit(F,e),tanca=e.deadline?.close,tard=tanca?tanca<td:e.start<=td,fo=(F.prof.focus||{})[e.id],pl=F.plan.find(x=>x.ev===e.id&&x.events?.length),dis=tard||atur||S.sense?' disabled':'';
   return `<div class="fx-cm"><h3>${esc(e.title)}</h3><p class="sub">${dLlarg(e.start)}${e.city?', '+esc(e.city):''}</p>${c?`<label class="q" for="fxFo${i}">Objectiu per a aquesta competició</label><input type="text" id="fxFo${i}" data-fxfo="${esc(e.id)}" maxlength="200" placeholder="Per exemple: sortir de cada paret amb cinc batecs" value="${esc(fo||'')}">`:fo?`<div class="note" style="margin-top:6px"><b>El teu objectiu:</b> ${esc(fo)}</div>`:''}${pl?`<p class="sub" style="margin-top:6px">${c?'Previstes':'L’entrenador t’hi ha previst'}: ${esc(pl.events.map(x=>x.name).join(', '))}</p>`:''}
+ ${atur?`<p class="fx-dr" role="status">${pf.estat==='ajornada'?'Aquesta competició està <b>ajornada</b>. El que havies marcat es conserva.':'Aquesta competició s’ha <b>cancel·lat</b>.'}</p>`:''}${!atur&&cv.length?`<div class="fx-dr" role="status"><p style="margin:0 0 6px"><b>El programa ha canviat</b> des que ho vas marcar. Repassa-ho:</p>${cv.map(([k,q])=>{const[dist,st]=k.split('|'),t=esc(fxProva(ev.find(v=>fxKey(v)===k)||{dist,stroke:st,name:st}));return`<div class="fx-pv"><div><strong>${t}</strong><small>${q==='fora'?'Ja no surt al programa':'Havies dit: '+PF_[f[k]][0]}</small></div>${q==='fora'?`<button class="btn" data-fxp="${esc(e.id)}~${esc(k)}~${f[k]}"${dis}>Treu-la</button>`:`<button class="btn" data-fxpm="${esc(e.id)}~${esc(k)}"${dis}>Ho mantinc</button>`}</div>`}).join('')}</div>`:''}
  ${c?`<div class="fx-rs">${n?[['v','La vol nedar per sobre de tot'],['i','Li és igual'],['n','Prefereix no nedar-la'],['','Sense marcar']].map(([q,l])=>{const x=ev.filter(v=>(f[fxKey(v)]||'')===q);return x.length?`<div><strong>${l}</strong>${x.map(v=>`<span class="fx-ct ${q}">${q==='v'?'★ ':''}${esc(fxProva(v))}</span>`).join('')}</div>`:''}).join(''):'<p class="sub">Encara no ha marcat res.</p>'}</div>`
  :`<details data-fxo="${esc(e.id)}"${fxObert[e.id]??i===0?' open':''}><summary>Proves que pots nedar: ${ev.length}<span class="pill" style="margin-left:auto">${n?`${n} ${n===1?'marcada':'marcades'}`:tard?'Tancat':'Tria-les'}</span></summary>
  ${ev.map(v=>{const k=fxKey(v),m=fxBest(F,evName(v.dist,v.stroke));return `<div class="fx-pv"><div><strong>${esc(fxProva(v))}</strong><small>${m?'Marca '+fmt(m.t):'Sense marca'}</small></div><div class="fx-p3" role="group" aria-label="${esc(fxProva(v))}">${Object.entries(PF_).map(([q,[l,s]])=>`<button class="${q}" data-fxp="${esc(e.id)}~${esc(k)}~${q}" aria-pressed="${f[k]===q}"${dis}>${s}${l}</button>`).join('')}</div></div>`}).join('')}
@@ -801,18 +815,23 @@ function fxAssolits(F){const a=fxLlistaAss(F);return `<section class="card"><h2>
 
 // ══ FASE 2: objectius acordats, comentaris i com es veu l'app ══
 // Cada pas d'un objectiu guarda per separat el que diu el nedador (n) i el que confirma l'entrenador (e). El resultat mesurat surt de les marques.
-const dvObj=o=>({id:o.id,kind:o.kind,title:o.title,ev:o.ev,target:o.target==null?null:+o.target,steps:o.steps||[],status:o.status,agreed:o.agreed_on||o.agreed,review:o.review_on??o.review??null,upd:(o.updated_at||o.upd||'').slice(0,10)||null});
+const dvObj=o=>({id:o.id,kind:o.kind,title:o.title,ev:o.ev,target:o.target==null?null:+o.target,steps:(o.steps||[]).map(({v,...x})=>x),status:o.status,erev:o.estat_rev??o.erev??0,agreed:o.agreed_on||o.agreed,review:o.review_on??o.review??null,upd:(o.updated_at||o.upd||'').slice(0,10)||null});
+// n: el que té el servidor. v: el que s'acaba de tocar i encara no ha confirmat.
+const dvN=x=>(x.v!==undefined?x.v:x.n)??null;
 const PERCEP={si:'Sí',mig:'A vegades',no:'Encara no'},NIV_NOM=['Descobreix','Hàbits','Progrés','Rendiment','Avançat'];
 function dvMesura(F,o){if(o.kind!=='resultat')return'';const b=fxBest(F,o.ev);return b?`<p class="sub">Mesurat: ${F.coach?'la seva':'la teva'} millor és <strong>${fmt(b.t)}</strong> (${esc(b.comp)}, ${dLabel(b.d)})${b.t<=o.target?' · <strong>aconseguit</strong>':`, falten ${fmt(b.t-o.target)} s`}.</p>`:`<p class="sub">Encara no hi ha cap marca ${F.coach?'seva':'teva'} en aquesta prova.</p>`}
 // Vista del nedador: un objectiu acordat, amb «com ho veus tu» a cada pas.
 function dvTarja(F,o){const k=S.kids,ro=S.sense?' disabled':'';
  return `<div class="dv-o"><h3>${esc(o.title)}</h3>${o.kind==='resultat'?`<p style="margin:2px 0 0"><strong>${esc(o.ev)} en ${fmt(o.target)}</strong></p>${dvMesura(F,o)}`:''}
  ${o.steps.length?`<ul class="dv-st">${o.steps.map((x,i)=>`<li><div class="dv-t">${x.e?'<span class="dv-ok" title="Confirmat per l’entrenador">✓</span>':''}${esc(x.t)}</div>${x.e?`<p class="sub">Confirmat per l’entrenador${x.ed?' el '+dLlarg(x.ed):''}</p>`:''}
-  <div class="dv-p" role="group" aria-label="${k?'Ho fas?':'Com ho veus tu?'} ${esc(x.t)}"><span class="sub">${k?'Ho fas?':'Com ho veus tu?'}</span>${Object.entries(PERCEP).map(([v,l])=>`<button type="button" data-gp="${o.id},${i},${v}" aria-pressed="${x.n===v}"${ro}>${l}</button>`).join('')}</div></li>`).join('')}</ul>`:''}
+  <div class="dv-p" role="group" aria-label="${k?'Ho fas?':'Com ho veus tu?'} ${esc(x.t)}"><span class="sub">${k?'Ho fas?':'Com ho veus tu?'}</span>${Object.entries(PERCEP).map(([v,l])=>`<button type="button" data-gp="${o.id},${i},${v}" aria-pressed="${dvN(x)===v}"${ro}>${l}</button>`).join('')}</div></li>`).join('')}</ul>`:''}
  <p class="sub" style="margin-top:6px">Acordat amb l’entrenador el ${dLlarg(o.agreed)}${o.review?` · ho revisareu el ${dLlarg(o.review)}`:''}</p></div>`}
 $('v-inici').addEventListener('click',async e=>{const b=e.target.closest('[data-gp]');if(!b||b.disabled)return;const[id,i,v]=b.dataset.gp.split(','),o=(S.prof.objectius||[]).find(x=>x.id===+id);if(!o)return;
- const vell=o.steps[i].n??null,nou=vell===v?null:v;o.steps[i]={...o.steps[i],n:nou};renderInici();
- const{data,error}=await sb.rpc('goal_percep',{p_id:+id,...(o.steps[i].id?{p_pas:o.steps[i].id}:{p_step:+i}),p_val:nou});if(error){o.steps[i]={...o.steps[i],n:vell};renderInici();return toast(senseXarxa(error)?'Sense connexió: no s’ha desat.':errMsg(error))}o.steps=data;desaCopia()});
+ const pas=o.steps[i].id,clau=id+'|'+pas,X=()=>o.steps.find(x=>x.id===pas),nou=dvN(X())===v?null:v;X().v=nou;renderInici();
+ enCua(clau,()=>sb.rpc('goal_percep',{p_id:+id,p_pas:pas,p_val:nou,p_rev:X().nr??0}),(error,data)=>{
+  if(error)delete X().v;else{const esp=Object.fromEntries(o.steps.map(x=>[x.id,x.v]));o.steps=data.steps.map(x=>CUA.pend[id+'|'+x.id]>0&&esp[x.id]!==undefined?{...x,v:esp[x.id]}:x)}
+  renderInici();if(error)return toast(senseXarxa(error)?'Sense connexió: no s’ha desat.':errMsg(error));desaCopia();if(data.result==='conflicte')toast('Això ja s’havia canviat des d’un altre mòbil. Et mostro com ha quedat.')})});
+const DV_CANVI='Un altre entrenador l’acabava de canviar. Et mostro com ha quedat.';
 // Fitxa de l'entrenador: nivell de l'app, objectius i comentaris.
 function fxDesenv(F){const v=F.prof.vista||{},cat=category(F.any),def=NIVELLS[cat]||3,obs=(F.prof.objectius||[]).filter(o=>o.status!=='arxivat'),nt=F.prof.notesAll||[],E=fxTotes(F);
  return `<section class="card" id="fxDv"><h2>Desenvolupament</h2>
@@ -821,7 +840,7 @@ function fxDesenv(F){const v=F.prof.vista||{},cat=category(F.any),def=NIVELLS[ca
  <p class="sub" style="margin-top:6px">La categoria només és un punt de partida: no diu què sap fer. Canvia el nivell segons el que entén i el que li serveix.</p>
  <h3 style="margin-top:16px">Objectius acordats</h3>${obs.length?obs.map(o=>`<div class="dv-o${o.status==='assolit'?' fet':''}"><div class="dv-cap"><strong>${esc(o.title)}</strong><span class="pill">${o.kind==='proces'?'Procés':'Resultat'}${o.status==='assolit'?' · assolit':''}</span></div>
   ${o.kind==='resultat'?`<p style="margin:2px 0 0">${esc(o.ev)} en ${fmt(o.target)}</p>${dvMesura(F,o)}`:''}
-  ${o.steps.map((x,i)=>`<div class="dv-ce"><div><div>${esc(x.t)}</div><p class="sub">${x.n?`Diu: <strong>${PERCEP[x.n]}</strong>${x.nd?' ('+dLlarg(x.nd)+')':''}`:'Encara no ha dit res'}</p></div><button class="btn${x.e?' ok':''}" data-dvconf="${o.id},${i}" aria-pressed="${!!x.e}">${x.e?'✓ Confirmat':'Confirma'}</button></div>`).join('')}
+  ${o.steps.map((x,i)=>`<div class="dv-ce"><div><div>${esc(x.t)}</div><p class="sub">${x.n?`Des del seu compte: <strong>${PERCEP[x.n]}</strong>${x.nd?' ('+dLlarg(x.nd)+')':''}`:'Encara no ha dit res'}</p></div><button class="btn${x.e?' ok':''}" data-dvconf="${o.id},${i}" aria-pressed="${!!x.e}">${x.e?'✓ Confirmat':'Confirma'}</button></div>`).join('')}
   <p class="sub">Acordat el ${dLlarg(o.agreed)}${o.review?` · revisar el ${dLlarg(o.review)}`:''}</p>
   <div class="row" style="margin-top:6px">${o.status==='actiu'?`<button class="btn" data-dvst="${o.id},assolit">Assolit</button>`:`<button class="btn" data-dvst="${o.id},actiu">Torna a actiu</button>`}<button class="btn" data-dvst="${o.id},arxivat">Arxiva</button></div></div>`).join(''):'<p class="sub">Encara no n’hi ha cap. Un o dos alhora, acordats amb el nedador.</p>'}
  <details class="dv-nou"><summary>Afegeix un objectiu</summary>
@@ -838,14 +857,16 @@ function fxDesenv(F){const v=F.prof.vista||{},cat=category(F.any),def=NIVELLS[ca
 const dvTemps=v=>{v=String(v||'').trim().replace('.',',');if(/^\d{3,}$/.test(v))return parseT(v);const q=v.match(/^(?:(\d{1,2}):)?(\d{1,2})(?:,(\d{1,2}))?$/);return q&&!(q[1]&&+q[2]>59)?(+q[1]||0)*60+ +q[2]+(q[3]?+q[3].padEnd(2,'0')/100:0):null};
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||b.disabled||!FX?.coach)return;const d=b.dataset,F=FX,P=F.prof,O=id=>P.objectius.find(o=>o.id===+id);
  if(d.dvk){b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('dvRes').hidden=d.dvk!=='resultat';return}
- if('dvadd' in d){const kind=$('fxDv').querySelector('[data-dvk][aria-pressed=true]').dataset.dvk,title=$('dvTi').value.trim(),steps=$('dvPa').value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,6).map(t=>({t:t.slice(0,120)})),rec={swimmer_key:F.k,kind,title,steps,review_on:$('dvRv').value||null};
-  if(!title)return $('dvTi').focus();if(kind==='resultat'){rec.ev=$('dvEv').value;rec.target=dvTemps($('dvTe').value);if(!rec.ev||!rec.target)return toast('Tria la prova i escriu el temps, com 1:06,50.')}
-  b.disabled=true;const{data,error}=await sb.from('swimmer_goals').insert(rec).select().single();b.disabled=false;if(error)return toast(errMsg(error));P.objectius.push(dvObj(data));fxPinta();toast('Objectiu desat');return}
+ if('dvadd' in d){const kind=$('fxDv').querySelector('[data-dvk][aria-pressed=true]').dataset.dvk,title=$('dvTi').value.trim(),steps=$('dvPa').value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,6).map(t=>t.slice(0,120)),rec={p_key:F.k,p_kind:kind,p_title:title,p_ev:null,p_target:null,p_passos:steps,p_revisio:$('dvRv').value||null};
+  if(!title)return $('dvTi').focus();if(kind==='resultat'){rec.p_ev=$('dvEv').value;rec.p_target=dvTemps($('dvTe').value);if(!rec.p_ev||!rec.p_target)return toast('Tria la prova i escriu el temps, com 1:06,50.')}
+  // Si la resposta es perd i es torna a tocar, la mateixa referència fa que no se'n creïn dos.
+  const sig=JSON.stringify(rec);if(F.ref?.sig!==sig)F.ref={sig,id:nouRef()};
+  b.disabled=true;const{data,error}=await sb.rpc('goal_crea',{...rec,p_ref:F.ref.id});b.disabled=false;if(error)return toast(errMsg(error));F.ref=null;if(!O(data.goal.id))P.objectius.push(dvObj(data.goal));fxPinta();toast('Objectiu desat');return}
  if(d.dvconf){const[id,i]=d.dvconf.split(','),o=O(id),p=o.steps[+i];b.disabled=true;
   // Només viatja el que ha tocat l'entrenador. El que ha dit el nedador el posa el servidor, i la resposta ja porta l'últim.
-  const{data,error}=await sb.rpc('goal_confirma',{p_id:o.id,p_pas:p.id,p_val:!p.e});b.disabled=false;if(error)return toast(errMsg(error));Object.assign(o,dvObj(data));fxPinta();return}
+  const{data,error}=await sb.rpc('goal_confirma',{p_id:o.id,p_pas:p.id,p_val:!p.e,p_rev:p.er??0});b.disabled=false;if(error)return toast(errMsg(error));Object.assign(o,dvObj(data.goal));fxPinta();if(data.result==='conflicte')toast(DV_CANVI);return}
  if(d.dvst){const[id,st]=d.dvst.split(','),o=O(id);if(st==='arxivat'&&!confirm('Arxivar l’objectiu? El nedador ja no el veurà.'))return;
-  const{data,error}=await sb.rpc('goal_estat',{p_id:o.id,p_de:o.status,p_a:st});if(error)return toast(errMsg(error));Object.assign(o,dvObj(data.goal));fxPinta();if(data.result==='conflicte')toast('Un altre entrenador l’acabava de canviar. Et mostro com ha quedat.');return}
+  const{data,error}=await sb.rpc('goal_estat',{p_id:o.id,p_a:st,p_rev:o.erev});if(error)return toast(errMsg(error));Object.assign(o,dvObj(data.goal));fxPinta();if(data.result==='conflicte')toast(DV_CANVI);return}
  if(d.dvnote){const txt=$('dvNo').value.trim();if(!txt)return $('dvNo').focus();b.disabled=true;const{data,error}=await sb.from('coach_notes').insert({swimmer_key:F.k,txt,published_at:d.dvnote==='pub'?new Date().toISOString():null}).select('id,txt,published_at,created_at').single();b.disabled=false;
   if(error)return toast(errMsg(error));P.notesAll.unshift(data);fxPinta();toast(d.dvnote==='pub'?'Publicat: ja el pot llegir':'Desat sense publicar');return}
  if(d.dvnp){const[id,pub]=d.dvnp.split(','),n=P.notesAll.find(x=>x.id===+id),v=pub==='1'?new Date().toISOString():null;const{error}=await sb.from('coach_notes').update({published_at:v}).eq('id',n.id);if(error)return toast(errMsg(error));n.published_at=v;fxPinta()}});
@@ -886,8 +907,10 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
   if(!v){const{error}=await sb.from('goals').delete().eq('user_id',S.me.id).eq('event',F.ev);if(error)return toast(errMsg(error));delete S.goals[F.ev];desaCopia();renderSwimmer();toast('Objectiu tret');return}
   if(!t){m.textContent='Escriu el temps així: 1:01,50 o 32,40.';return}if(t>best*1.05||t<best*.7){m.textContent=`Has escrit ${fmt(t)}? Repassa-ho: la teva millor marca és ${fmt(best)}.`;return}
   const{error}=await sb.from('goals').upsert({user_id:S.me.id,event:F.ev,time:t,updated_at:new Date().toISOString()});if(error)return toast(errMsg(error));S.goals[F.ev]=t;desaCopia();renderSwimmer();toast('Objectiu desat: '+fmt(t));return}
- if(d.fxp){const[ev,k,q]=d.fxp.split('~'),P=F.prof.prefs=F.prof.prefs||{},vell={...P[ev]},nou={...vell},val=nou[k]===q?null:q;if(val)nou[k]=val;else delete nou[k];P[ev]=nou;fxPinta();[...document.querySelectorAll('[data-fxp]')].find(x=>x.dataset.fxp===d.fxp)?.focus({preventScroll:true});
-  fxCua=fxCua.then(async()=>{const{data,error}=await sb.rpc('pref_posa',{p_ev:ev,p_prova:k,p_val:val});if(error)throw error;if(P[ev]===nou&&JSON.stringify(Object.entries(data).sort())!==JSON.stringify(Object.entries(nou).sort())){P[ev]=data;if(FX===F)fxPinta()}desaCopia()}).catch(x=>{if(P[ev]===nou){P[ev]=vell;if(FX===F)fxPinta()}toast(senseXarxa(x)?'Sense connexió: no s’ha desat. Torna-ho a provar.':errMsg(x))});return}
+ if(d.fxp||d.fxpm){const[ev,k,q]=(d.fxp||d.fxpm).split('~'),P=F.prof,T=PFT[ev]=PFT[ev]||{},ara=pfDe(P,ev)[k],val=d.fxpm?ara:ara===q?null:q;T[k]=val;fxPinta();[...document.querySelectorAll('[data-fxp]')].find(x=>x.dataset.fxp===d.fxp)?.focus({preventScroll:true});
+  enCua(ev+'~'+k,()=>sb.rpc('pref_posa',{p_ev:ev,p_prova:k,p_val:val,p_rev:P.pf?.[ev]?.revs?.[k]?.r??0}),(error,data)=>{if(!CUA.pend[ev+'~'+k])delete T[k];
+   if(!error){const x=(P.pf=P.pf||{})[ev]=P.pf[ev]||{};(P.prefs=P.prefs||{})[ev]=x.prefs=data.prefs;x.revs=data.revs;if(data.result==='ok'&&x.canvis)delete x.canvis[k];desaCopia()}
+   if(FX===F)fxPinta();if(error)toast(senseXarxa(error)?'Sense connexió: no s’ha desat. Torna-ho a provar.':errMsg(error));else if(data.result==='conflicte')toast('Això ja s’havia canviat des d’un altre mòbil. Et mostro com ha quedat.')});return}
  if(d.fxlv){const[i,l]=d.fxlv.split(',');fxEsb(F);F.dt[i].l=+l;fxPinta();fxDesaEsb(F);return}
  if(d.fxdel){fxEsb(F);F.dt.splice(+d.fxdel,1);fxPinta();fxDesaEsb(F);return}
  if('fxadd' in d){const t=$('fxT').value.trim();if(!t)return $('fxT').focus();fxEsb(F);if(F.dt.length>=8)return toast('Vuit coses alhora ja són moltes. Treu-ne alguna abans.');F.dt.push({a:$('fxA').value,t,l:1,nx:''});fxPinta();fxDesaEsb(F);return}

@@ -6,7 +6,7 @@
 const LKEY='cne-live-v1';
 let L=BOVEDA.get(LKEY)||{};
 L={cur:null,history:[],lastPresent:{},stagger:5,...L};
-window.liveRitme=(sw,set,pool)=>targetFor(sw,set,pool);window.liveHist=()=>L.history;window.liveComenca=l=>{if(!BOVEDA.obert())return demanaCompte();if(L.cur&&!confirm(`Hi ha una sessió a mig fer (${L.cur.name}). Vols descartar-la i començar-ne una de nova?`))return openLive();if(L.cur){L.cur=null;lsave()}presenceScreen(l)};
+window.liveRitme=(sw,set,pool)=>targetFor(sw,set,pool);window.liveHist=()=>L.history;window.liveObert=()=>!!L.cur;window.liveComenca=l=>{if(!BOVEDA.obert())return demanaCompte();if(L.cur&&!confirm(`Hi ha una sessió a mig fer (${L.cur.name}). Vols descartar-la i començar-ne una de nova?`))return openLive();if(L.cur){L.cur=null;lsave()}presenceScreen(l)};
 // Una sessió posada a la planificació: d ve de sessions.js (dia, grup, categoria, qui, carrils). No passa per la biblioteca.
 window.liveDelPla=d=>{if(!BOVEDA.obert())return demanaCompte();if(L.cur&&!confirm(`Hi ha una sessió a mig fer (${L.cur.name}). Vols descartar-la i començar-ne una de nova?`))return openLive();if(L.cur){L.cur=null;lsave()}presenceScreen({id:'pla',name:`${d.nom} · ${d.pla.ct}`,d})};
 window.liveCur=()=>L.cur;window.liveObre=()=>L.cur&&openLive();

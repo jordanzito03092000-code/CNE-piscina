@@ -23,6 +23,16 @@ const NOMS=['Ona Fictícia','Biel Inventat','Carla Exemple'],H='00000000-0000-00
   // 2
   await entra(p,'coord@example.com');await arriba(p,'carla-e');let t=await text(p);for(const n of NOMS)assert(t.includes(n),'la coordinadora no veu '+n);assert.deepEqual(p.errs,[]);
   await p.context().setOffline(true);t=await text(p);assert(t.includes(NOMS[0]),'sense connexió no veu les fitxes');await p.context().setOffline(false);ok('amb compte: ho veu tot, també sense connexió');
+  // 2b dies sense comprovar el compte: el que és de consulta s'elimina, el de peu de piscina es bloqueja, i només s'elimina si ja és al servidor
+  const CL=['cne-app-priv-v1','cne-assist-v1','cne-plan-v1','cne-live-v1','cne-nuvol-v1'],CO=['cne-privat-v1','cne-conv-v1','cne-piscina-vist'];
+  const fa=async(dies,brut)=>{await p.evaluate(([d,b])=>{const m=JSON.parse(localStorage.getItem('cne-boveda'));m.ok=Date.now()-d*864e5;if(b)m.brut=1;else delete m.brut;BOVEDA.set=()=>true;BOVEDA.net=()=>{};BOVEDA.confirma=()=>{};localStorage.setItem('cne-boveda',JSON.stringify(m))},[dies,brut]);await p.reload();await p.waitForTimeout(900)},hi=l=>p.evaluate(l=>l.filter(k=>localStorage.getItem(k)!=null),l);
+  await p.waitForFunction(()=>!BOVEDA.brut,null,{timeout:20000});
+  srv.talla=true;
+  await fa(1.5,false);assert((await hi(CO)).includes('cne-privat-v1'));assert((await text(p)).includes(NOMS[0]));
+  await fa(2.5,false);assert.deepEqual(await hi(CO),[],'consulta: s\'havia d\'eliminar');assert((await text(p)).includes(NOMS[0]),'les fitxes encara calen');assert(/S’hi han esborrat els resultats/.test(await text(p)));
+  await fa(3.5,true);assert((await hi(CL)).length,'hi havia canvis per enviar: no es poden eliminar');net(await text(p),'bloquejat');assert(/bloquejat/.test(await text(p)));
+  await fa(3.5,false);assert.deepEqual(await hi([...CL,...CO]),[],'tot era al servidor: s\'havia d\'eliminar');net(await text(p)+await magatzem(p),'eliminat');
+  srv.talla=false;await p.evaluate(()=>dispatchEvent(new Event('online')));await arriba(p,'carla-e');assert((await text(p)).includes(NOMS[2]));ok('dies sense connexió: consulta eliminada, peu de piscina bloquejat, i en tornar s\'obre sol');
   // 3 sortir ho esborra tot
   await p.evaluate(()=>{location.hash='#inici'});await p.waitForTimeout(2500);await p.click('#settingsBtn');
   // Una baixada que acaba just mentre s'esborra: no pot tornar a deixar dades al mòbil.

@@ -158,11 +158,11 @@ La duresa de «Com estàs» només arriba a la planificació com a mitjana de gr
 
 ### Objectius: qui escriu què
 
-`swimmer_goals.steps` porta dues veus: la percepció del nedador (`n`) i la confirmació de l'entrenador (`e`). Cadascuna té la seva funció al servidor (`goal_percep`, `goal_confirma`), que bloqueja la fila i canvia només el seu camp. `goal_estat` només canvia l'estat si encara és el que l'entrenador veia. Ningú no pot fer un `update` directe de la taula. `swimmer_goal_log` guarda cada canvi, amb qui i quan; només el llegeixen els entrenadors del nedador.
+`swimmer_goals.steps` porta dues veus: la percepció del nedador (`n`) i la confirmació de l'entrenador (`e`). Cadascuna té la seva funció al servidor (`goal_percep`, `goal_confirma`), que bloqueja la fila i canvia només el seu camp. Cada camp té una revisió (`nr`, `er`, `estat_rev`): qui escriu diu quina veia, i si ja n'hi ha una altra rep `conflicte` i com ha quedat. Cap app no escriu directament a la taula. Al mòbil, `enCua` envia els tocs d'un en un. `event_prefs` funciona igual (`revs`), i `comp_calendari` diu quines proves existeixen: només l'actualitza la coordinació. `swimmer_goal_log` guarda cada canvi, amb qui i quan; només el llegeixen els entrenadors del nedador.
 
 ### Quan es retira l'accés a un grup
 
-`access_mine()` diu quins grups i nedadors porta ara l'entrenador. Si ha canviat, `privat.js` treu del mòbil les fitxes, les llistes, els plans i els resultats que ja no li toquen. Un mòbil sense connexió no ho sap fins que es connecta. Les sessions en directe que l'entrenador va dirigir es conserven: són les seves.
+`access_mine()` diu quins grups i nedadors porta ara l'entrenador. Si ha canviat, `privat.js` treu del mòbil les fitxes, les llistes, els plans i els resultats que ja no li toquen. Un mòbil sense connexió no ho sap fins que es connecta: mentrestant, `boveda.js` elimina o bloqueja segons el tipus de dada ([SUPRESSIO.md](SUPRESSIO.md)). Les sessions en directe que l'entrenador va dirigir es conserven: són les seves.
 
 ### Preparar una setmana
 
@@ -224,7 +224,8 @@ La validació esportiva va a part: l'estat és a `shared/criteris.js` i a `DOSI_
 | Tipus | On | Què protegeix |
 |---|---|---|
 | Càlculs | `scripts/test-*.cjs` | Cada motor, els criteris i que no hi hagi dades de nedadors |
-| Permisos | `scripts/test-*.sql` | Qui pot llegir i escriure cada taula, aplicar i desfer |
+| Permisos | `scripts/test-*.sql`, `test-copia.sh` | Qui pot llegir i escriure cada taula, aplicar, desfer i restaurar |
+| API real | `scripts/prova-api.cjs`, a mà: cal PostgREST | Els mateixos permisos amb testimonis signats, caducats i falsos |
 | Navegador | `scripts/e2e/` | Privacitat, sincronització, capacitat d'una temporada, del pla al directe i a la llista, seguiment i text maliciós, amb les dues apps |
 
 ## Nereu amb model extern

@@ -45,7 +45,7 @@ const assert=require('assert'),{engega,mobil,chromium}=require('./servidor.cjs')
 
   // L'entrenadora veu el que diu ella i ho confirma a part; després el dona per assolit.
   await q.reload();await q.waitForFunction(()=>document.getElementById('swList')?.children.length);await fitxa(q);
-  await text(q,'#fxDv',/Diu: Sí/);assert(/Diu: Sí/.test(await q.locator('#fxDv').innerText()));await toca(q,'[data-dvconf$=",0"]');
+  await text(q,'#fxDv',/Des del seu compte: Sí/);assert(/Des del seu compte: Sí/.test(await q.locator('#fxDv').innerText()));await toca(q,'[data-dvconf$=",0"]');
   await espera(`select (steps->0->>'n')||(steps->0->>'e') from public.swimmer_goals where kind='proces'`,'sitrue','percepció i confirmació, per separat');
   const id=await srv.sql(`select id from public.swimmer_goals where kind='proces'`);await toca(q,`[data-dvst="${id},assolit"]`);
   await p.reload();await p.waitForFunction(()=>!document.getElementById('calCard').hidden);await p.waitForTimeout(300);
