@@ -1,5 +1,5 @@
 // Les sis etapes d'una habilitat, compartides per l'Acadèmia, el catàleg de sèries i la planificació (dictamen de Nereu sobre el planificador, 2/1/2027, punt 7).
-// Són una orientació per saber on és cadascú. No són sis setmanes, no cal passar-les totes seguides i es pot tornar enrere. Cap etapa no posa metres ni repeticions.
+// Són una ajuda pedagògica per saber on és cadascú, no nivells obligatoris (Nereu ho accepta amb aquesta condició, 2/1/2027). No són sis setmanes, no cal passar-les totes seguides i es pot tornar enrere. Cap etapa no posa metres ni repeticions.
 // Claus: les de DIRECCIO.HAB. Contingut de Claude, pendent de Nereu i de l'entrenador responsable. Provat a scripts/test-etapes.cjs.
 (function(root){
  const E=[
@@ -25,7 +25,7 @@
   Braça:[['Peus cap enfora i patada sense forçar el genoll. Braços per separat.','Peus simètrics, sense dolor.'],['Braços, respiració, peus i extensió, en ordre.','Acaba alineat a cada cicle.'],['Nedar sencer en trams que pot mantenir.','No avança els peus.'],['Ritme còmode i ritme alt: canvia quant llisca.','Escurça el lliscament sense perdre l’ordre.'],['Sèries de la prova, amb la braçada subaquàtica i el viratge a dues mans.','Manté la patada quan es cansa.'],['Parcials, cicles i vídeo de la cursa.','Què passa amb el lliscament al final.']],
   Papallona:[['Ondular a poc a poc, sense braços i amb braços.','El moviment passa pel cos, sense exagerar-lo.'],['Un braç i trams molt curts sencers.','Dues batudes per cicle, sense pausa.'],['Trams curts nedant sencer i acabant bé.','Atura’t abans que es desfaci.'],['Curts a ritmes diferents.','Com respira quan va més ràpid.'],['Trams de la prova amb descans, sense perdre la forma.','Fins on manté l’ordre.'],['Parcials, cicles i vídeo de la cursa.','On canvia la coordinació.']]};
  // Quan té sentit canviar d'etapa. Cap número: ho decideix l'entrenador.
- const PAS='Té sentit provar l’etapa següent quan ho fa sense recordar-li-ho, també un altre dia. Si es desfà, torna a l’anterior: no és perdre el temps.';
+ const PAS='Són una ajuda per ensenyar, no nivells que calgui superar: no tothom les ha de passar totes ni en aquest ordre. Té sentit provar l’etapa següent quan ho fa sense recordar-li-ho, també un altre dia. Si es desfà, torna a l’anterior: no és perdre el temps.';
  const valida=n=>Number.isInteger(+n)&&+n>=1&&+n<=6,de=(h,n)=>H[h]&&valida(n)?{...E[n-1],fa:H[h][n-1][0],mira:H[h][n-1][1]}:null;
  // {habilitat: etapa}, només amb habilitats i etapes que existeixen.
  const neteja=o=>Object.fromEntries(Object.entries(o||{}).filter(([h,n])=>H[h]&&valida(n)).map(([h,n])=>[h,+n]));

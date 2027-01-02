@@ -9,7 +9,8 @@ Sense canvis a Supabase. Pendent de Nereu i de l'entrenador responsable. Cap tex
 - Set estats per a cada capacitat: desenvolupar, consolidar, mantenir, avaluar, reduir, ajornar o sense definir. Si una setmana contradiu el cicle, s'avisa i cal escriure per què.
 - Força i potència, sortides i viratges, i posició i ondulació, separats.
 - L'ordre de les propostes segueix set nivells: seguretat, objectiu, progressió, dies del costat, prova, recursos i varietat. Repetir una estructura ja no la descarta. «Per què surt aquí» ho explica. Els catorze dies només informen i es poden canviar.
-- Sis preguntes per bloc (`BLOCS.PREG`), amb els errors i l'animació de l'Acadèmia. La fitxa de traspàs farà servir les mateixes. El descans es calcula amb el ritme previst de cadascú. Fora la regla de «les mateixes braçades, amb una de marge».
+- «Per què avui» respon sis preguntes, una sola llista (`BLOCS.PREG`), amb els errors i l'animació de l'Acadèmia. La fitxa de traspàs farà servir les mateixes. A dins, les set coses que ha de justificar cada proposta: estímul, habilitat, per què avui, competicions, físic i aigua, perfils i quan canviar-la. Porta al laboratori de transferència sense afegir cap exercici.
+- El descans es calcula amb el ritme previst de cadascú. Fora la regla de «les mateixes braçades, amb una de marge».
 - El bloc principal es compta a part: metres de tasca i metres explosius, què cal concretar, què s'hi mira, com s'adapta i quan s'atura. Quatre maneres de progressar.
 - Sis etapes per habilitat (`shared/etapes.js`), compartides amb l'Acadèmia. No són setmanes i es pot tornar enrere.
 - Absències: res no es recupera. Canviar el dia, adaptar una altra sessió, un primer dia més fàcil o deixar-ho pendent. Una tornada que ha de valorar un professional no proposa res ni s'apunta.

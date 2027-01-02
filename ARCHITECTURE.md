@@ -134,7 +134,7 @@ L'**executat** no entra mai a l'ordre: amb 3 repeticions en 6 setmanes i totes l
 - Es desa dins del pla del grup: `marc.t` (temporada), `marc.m[índex]` (macrocicle), `m[].marc` (cicle; l'objectiu continua a `goal`), `marc.s[dilluns]` (setmana) i `dec` (decisions, que només creix). No cal cap taula nova. `test-direccio` comprova que una temporada plena cap a la fila.
 - `vigent` calcula què val per a una setmana: mana el nivell més concret. No es copia mai res avall, i per això un canvi a dalt es veu de seguida a baix.
 - `CAP`, `FIS` i `HAB` lliguen cada objectiu amb fitxes de Metodologia CNE, per identificador. Si se'n canvia un, `test-direccio` falla.
-- `perque` respon les set preguntes del dictamen de Nereu del 2 de gener de 2027: què volem provocar, per què avui, com s'executa, quina càrrega representa, com s'adapta, què observem i quan ho modifiquem o aturem. Cada frase porta l'origen: sessió, pla, comptat, motiu de la proposta, Acadèmia, orientació per validar o falta.
+- `perque` respon sis preguntes, les de `BLOCS.PREG`, i marca a dins les set justificacions de `DIRECCIO.JUST`: estímul, habilitat, per què avui, competicions, físic i aigua, perfils i quan canviar-la. És l'única llista: la fitxa de traspàs ha de llegir les mateixes claus. Cada línia diu d'on surt (`ORIGEN`) i el que falta es diu, no s'omple.
 - El motiu d'una sessió és a `days[dia].jor[n].pq`. Res d'això no va a CNE Nedadors ni a Nereu.
 - No canvia cap càrrega, no crea cap sessió i no fa dependre res del model de periodització.
 
