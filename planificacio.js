@@ -138,6 +138,7 @@ function afiHTML(p,c){const a=AFINAMENT.de(p,c.id),id=esc(c.id),x=(q,L,l,t)=>`<s
  ${x('r',AFINAMENT.REDUIR,0,'Què reduiràs')}${x('m',AFINAMENT.MANTENIR,0,'Què mantindràs')}${x('v',AFINAMENT.VALORAR,0,'Com valoraràs la resposta')}
  <span class="lbl">Setmanes amb menys metres</span>${tria('af',[0,1,2,3].map(n=>[`n~${n}~${id}`,n||'Cap']),`n~${a?.f.length||0}~${id}`,'Setmanes amb menys metres')}
  ${(a?.f||[]).map((f,i)=>`<div class="pl-ct"><div><strong>${i===a.f.length-1?'Setmana de la competició':`${a.f.length-1-i===1?'1 setmana':a.f.length-1-i+' setmanes'} abans`}</strong><div class="muted small">dels metres del cicle</div></div>${step(`af:${i}:${id}`,Math.round(f*100),'metres',' %')}</div>`).join('')}
+ <button type="button" class="chip" style="margin-top:12px" data-af="u~~${id}" aria-pressed="${!!a?.u}">Els dos últims dies, suaus</button><p class="muted small">Dos dies abans, recuperació i tècnica. El dia abans, activació curta i sortides. Canvia el tipus de sessió i prou: els metres, tu.</p>
  <p class="muted small">Els percentatges són teus: l’app no en proposa cap.</p>${a&&!a.heretat?`<button type="button" class="link" data-af="x~~${id}">Esborra aquest afinament</button>`:''}</details>`}
 // ——— Referències del grup (shared/referencies.js) ———
 // Categoria més habitual del grup, per a les estimacions d'horari.
@@ -272,6 +273,7 @@ main.addEventListener('click',e=>{if(route().tab!=='planificacio')return;const y
  else if(d.af){const[q,v,...r]=d.af.split('~'),id=r.join('~');canvi('Afinament canviat',p=>{const a=afiDe(p,id);
   if(q==='n'){const n=+v;a.f=n>a.f.length?[...Array(n-a.f.length).fill(1),...a.f]:a.f.slice(a.f.length-n)}
   else if(q==='e'){const e=AFINAMENT.ESTRAT.find(x=>x.id===v);a.e=v;a.r=[...e.r];a.m=[...e.m];a.v=[...e.v]}
+  else if(q==='u'){if(a.u)delete a.u;else a.u=1}
   else if(q==='x'){delete p.af[id];return}
   else if(['r','m','v'].includes(q)){const t=AFINAMENT[{r:'REDUIR',m:'MANTENIR',v:'VALORAR'}[q]][v];a[q]=a[q].includes(t)?a[q].filter(x=>x!==t):[...a[q],t]}})}
  else if(d.rf){const[q,v]=d.rf.split('~');canvi('Referències canviades',p=>{const r=p.rf??={};r.at=todayISO();if(q==='pales')r.pales=!r.pales;else if(q==='partida')r.top={...REFERENCIES.partida(nvGrup(m)),...r.top};else if(q==='treu')delete(r.top||{})[v];else if(q==='posa')(r.top??={})[v]=REFERENCIES.partida(nvGrup(m))[v]||200;else if(r[q]===+v)delete r[q];else r[q]=+v})}
