@@ -19,3 +19,6 @@ as(/Tecnificació no té pales/.test(R(base('4x200 AEL pull crol amb pales r20"'
 // La biblioteca sencera no té cap error de càlcul. Els 16 nous continuen per validar: això no els aprova.
 for(const l of L){const q=V.revisa(l,parse(l.text));as.equal(E(q),'',l.id)}as.equal(N.length,16);as(N.every(l=>!('val'in l)));as(!('aprovat'in r));
 console.log('OK revisió:',L.length,'entrenaments');
+// Lliga Base i sortides: les condicions de seguretat hi són escrites, cap mínim d'ondulacions i la tombarella no és el viratge de braça.
+{for(const id of['base-18','base-20','base-28','base-29','base-30','base-31']){const t=L.find(x=>x.id===id).text;as(/# Condicions/.test(t)&&/límit, no un objectiu/.test(t)&&/mira directament/.test(t),id);if(/podi|vora/.test(t.split('# Condicions')[0]))as(/impuls des de la paret/.test(t),id)}
+ as(/no és el viratge de braça/.test(L.find(x=>x.id==='base-30').text))}
